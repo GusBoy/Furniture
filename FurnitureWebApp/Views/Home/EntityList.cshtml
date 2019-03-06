@@ -1,0 +1,430 @@
+﻿@model EntityListViewModel
+
+@{
+    ViewData["Title"] = "View";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var m = new Entity();
+}
+
+<h1>View</h1>
+
+<p>
+    @*<a asp-action="Create">Create New</a>*@
+  Products qty: @Model.EntityList.metadata.totalRecords
+</p>
+
+
+@if (Model.PageViewModel.HasPreviousPage)
+{
+    <a class="btn btn-default btn" href="/home/EntityList/@(+Model.PageViewModel.PageNumber - 1)">Back <i class="glyphicon glyphicon-chevron-left"></i></a>
+}
+
+@if (Model.PageViewModel.HasNextPage)
+{
+    <a class="btn btn-default btn" href="/home/EntityList/@(+Model.PageViewModel.PageNumber + 1)">Forward <i class="glyphicon glyphicon-chevron-right"></i></a>
+}
+
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => m.brandName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.cartonDepthInches)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.cartonDepthMm)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.cartonHeightInches)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.cartonHeightMm)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.cartonVolumeCuFeet)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.cartonVolumeCuMeters)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.cartonWidthInches)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.cartonWidthMm)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.chairQtyPerCarton)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.color)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.consumerAssembly)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.detailedDescription)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.fobBasePrice)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.friendlyDescription)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.harmonizationCode)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.isExpressShipEligible)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.isSupplierDirectShipOnly)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.itemClass)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.itemCode)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.itemName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.itemsPerCase)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.itemRoomImage)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.itemType)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.itemWeightKg)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.itemWeightLbs)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.isCommodity)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.knockout)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.largeImageUrl)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.manufacturerWarrantyDays)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.mediumImageUrl)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.numberofPieces)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.seatCount)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.seriesId)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.shippingWeightKg)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.shippingWeightLbs)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.sku)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.status)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.statusDate)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.unitDepthInches)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.unitDepthMm)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.unitFriendlyDimensionsInches)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.unitFriendlyDimensionsMm)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.unitHeightInches)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.unitHeightMm)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.unitWidthInches)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.unitWidthMm)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.upc)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.vendorName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.isExclusive)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.retailType)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.consumerDescription)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.assemblyInstructionsUrl)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.lampHeight)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.bedSize)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.colorSwatch)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.dimensionSketch)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.numberofDrawers)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.assemblyVideo1)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.numberofDoors)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.numberofShelves)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.pillowSize)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.EntityList.entities)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.brandName)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.cartonDepthInches)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.cartonDepthMm)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.cartonHeightInches)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.cartonHeightMm)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.cartonVolumeCuFeet)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.cartonVolumeCuMeters)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.cartonWidthInches)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.cartonWidthMm)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.chairQtyPerCarton)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.color)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.consumerAssembly)
+                </td>
+                <td>
+                    <a title="@item.detailedDescription" href="javascript:void(0);">Description</a>
+
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.fobBasePrice)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.friendlyDescription)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.harmonizationCode)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.isExpressShipEligible)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.isSupplierDirectShipOnly)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.itemClass)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.itemCode)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.itemName)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.itemsPerCase)
+                </td>
+                <td>
+                    <img width="100" height="100" src="@item.itemRoomImage" />
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.itemType)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.itemWeightKg)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.itemWeightLbs)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.isCommodity)
+                </td>
+                <td>
+                    <img width="100" height="100" src="@item.knockout" />
+                </td>
+                <td>
+                    <a href="@item.largeImageUrl">image</a>
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.manufacturerWarrantyDays)
+                </td>
+                <td>
+                    <a href="@item.mediumImageUrl">image</a>
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.numberofPieces)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.seatCount)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.seriesId)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.shippingWeightKg)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.shippingWeightLbs)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.sku)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.status)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.statusDate)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.unitDepthInches)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.unitDepthMm)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.unitFriendlyDimensionsInches)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.unitFriendlyDimensionsMm)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.unitHeightInches)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.unitHeightMm)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.unitWidthInches)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.unitWidthMm)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.upc)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.vendorName)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.isExclusive)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.retailType)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.consumerDescription)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.assemblyInstructionsUrl)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.lampHeight)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.bedSize)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.colorSwatch)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.dimensionSketch)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.numberofDrawers)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.assemblyVideo1)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.numberofDoors)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.numberofShelves)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.pillowSize)
+                </td>
+                <td>
+                    @*@Html.ActionLink("Edit", "Edit", new { /* id=item.PrimaryKey */ }) |
+                        @Html.ActionLink("Details", "Details", new { /* id=item.PrimaryKey */ }) |
+                        @Html.ActionLink("Delete", "Delete", new { /* id=item.PrimaryKey */ })*@
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (Model.PageViewModel.HasPreviousPage)
+{
+    <a class="btn btn-default btn" href="/home/EntityList/@(+Model.PageViewModel.PageNumber - 1)">Back <i class="glyphicon glyphicon-chevron-left"></i></a>
+}
+
+@if (Model.PageViewModel.HasNextPage)
+{
+    <a class="btn btn-default btn" href="/home/EntityList/@(+Model.PageViewModel.PageNumber + 1)">Forward <i class="glyphicon glyphicon-chevron-right"></i></a>
+}
