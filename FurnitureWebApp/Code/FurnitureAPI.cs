@@ -15,12 +15,14 @@ namespace FurnitureWebApp.Code
     {
         public string BaseUrl = "https://apigw3.ashleyfurniture.com/productinformation/products?";
         public string Customer = "Customer=3753000";
-        public string ClientId = "295a63c5437e4d8c8ffdeb5c0f1a989b";
-        public string UserPassword = "AD_3753000:Gr33nh!lls";
+        public string ClientId = "965d5befdb76472c9ef1ef436dc50e4d";
+        //public string UserPassword = "AD_3753000:Gr33nh!lls";
+          public string UserPassword = "AD_3753000:Greenhills50";
 
         public EntityList  GetList(int page=0,int limit=100)
         {
             WebRequest req = WebRequest.Create(BaseUrl  + Customer
+                + "&Query=Sofa"
           +    /*  "&Skus&Series" +
                 "&Type=kit" +
                 "&Status=current" +
@@ -57,8 +59,12 @@ namespace FurnitureWebApp.Code
 
                     {
                         string responseText = sr.ReadToEnd();
+                        
+                        elist.JsonData = responseText;
 
                         elist = JsonConvert.DeserializeObject<EntityList>(responseText);
+
+
 
                     }
                 }

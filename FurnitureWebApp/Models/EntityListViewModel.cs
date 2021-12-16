@@ -16,6 +16,8 @@ namespace FurnitureWebApp.Models
         public Link[] links { get; set; }
         public Metadata metadata { get; set; }
         public Entity[] entities { get; set; }
+
+        public string JsonData { get; set; }
     }
 
     public class Metadata

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -32,7 +33,17 @@ namespace FurnitureWebApp.Controllers
 
             var api = new FurnitureAPI();
 
-            var list = api.GetList();
+            EntityList elist = null;
+
+
+
+           
+               var list = api.GetList(0,300);
+                
+             
+
+
+
 
             var pv = new PageViewModel(list.metadata.totalRecords,id ,100);
 
