@@ -1,0 +1,442 @@
+﻿@model Furniture5.Models.Entity
+
+@{
+    ViewData["Title"] = "EntityListDetails";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h1>EntityListDetails</h1>
+
+<div>
+    <h4>Entity</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.brandName)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;
+            @Html.DisplayFor(model => model.brandName)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.cartonDepthInches)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;
+            @Html.DisplayFor(model => model.cartonDepthInches)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.cartonDepthMm)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;
+            @Html.DisplayFor(model => model.cartonDepthMm)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.cartonHeightInches)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;
+            @Html.DisplayFor(model => model.cartonHeightInches)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.cartonHeightMm)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;
+            @Html.DisplayFor(model => model.cartonHeightMm)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.cartonVolumeCuFeet)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;
+            @Html.DisplayFor(model => model.cartonVolumeCuFeet)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.cartonVolumeCuMeters)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;
+            @Html.DisplayFor(model => model.cartonVolumeCuMeters)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.cartonWidthInches)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;
+            @Html.DisplayFor(model => model.cartonWidthInches)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.cartonWidthMm)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;
+            @Html.DisplayFor(model => model.cartonWidthMm)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.chairQtyPerCarton)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;
+            @Html.DisplayFor(model => model.chairQtyPerCarton)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.color)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;
+            @Html.DisplayFor(model => model.color)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.consumerAssembly)
+        </dt>
+        <dd class="col-sm-10">&nbsp;
+            @Html.DisplayFor(model => model.consumerAssembly)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.detailedDescription)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;
+            @Html.DisplayFor(model => model.detailedDescription)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.fobBasePrice)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.fobBasePrice)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.friendlyDescription)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.friendlyDescription)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.harmonizationCode)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.harmonizationCode)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.isExpressShipEligible)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.isExpressShipEligible)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.isSupplierDirectShipOnly)
+        </dt> 
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.isSupplierDirectShipOnly)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.itemClass)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.itemClass)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.itemCode)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.itemCode)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.itemName)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.itemName)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.itemsPerCase)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.itemsPerCase)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.itemRoomImage)
+        </dt>
+        <dd class="col-sm-10">
+            <img width="100" height="100" src="@Model.itemRoomImage" />
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.itemType)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.itemType)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.itemWeightKg)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.itemWeightKg)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.itemWeightLbs)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.itemWeightLbs)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.isCommodity)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.isCommodity)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.knockout)
+        </dt>
+        <dd class="col-sm-10">
+            <img width="100" height="100" src="@Model.knockout" />
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.largeImageUrl)
+        </dt>
+        <dd class="col-sm-10">
+            <img width="100" height="100" src="@Model.largeImageUrl" />
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.manufacturerWarrantyDays)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.manufacturerWarrantyDays)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.mediumImageUrl)
+        </dt>
+        <dd class="col-sm-10">
+            <img width="100" height="100" src="@Model.mediumImageUrl" />
+
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.numberofPieces)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.numberofPieces)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.seatCount)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.seatCount)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.seriesId)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.seriesId)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.shippingWeightKg)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.shippingWeightKg)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.shippingWeightLbs)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.shippingWeightLbs)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.sku)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.sku)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.status)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.status)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.statusDate)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.statusDate)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.unitDepthInches)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.unitDepthInches)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.unitDepthMm)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.unitDepthMm)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.unitFriendlyDimensionsInches)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.unitFriendlyDimensionsInches)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.unitFriendlyDimensionsMm)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.unitFriendlyDimensionsMm)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.unitHeightInches)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.unitHeightInches)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.unitHeightMm)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.unitHeightMm)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.unitWidthInches)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.unitWidthInches)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.unitWidthMm)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.unitWidthMm)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.upc)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.upc)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.vendorName)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.vendorName)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.isExclusive)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.isExclusive)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.retailType)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.retailType)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.consumerDescription)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.consumerDescription)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.assemblyInstructionsUrl)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.assemblyInstructionsUrl)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.lampHeight)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.lampHeight)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.bedSize)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.bedSize)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.colorSwatch)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.colorSwatch)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.dimensionSketch)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.dimensionSketch)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.numberofDrawers)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.numberofDrawers)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.assemblyVideo1)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.assemblyVideo1)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.numberofDoors)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.numberofDoors)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.numberofShelves)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.numberofShelves)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.pillowSize)
+        </dt>
+        <dd class="col-sm-10">
+            &nbsp;&nbsp;
+            @Html.DisplayFor(model => model.pillowSize)
+        </dd>
+    </dl>
+</div>
+<div>
+    @Html.ActionLink("Edit", "Edit", new { /* id = Model.PrimaryKey */ }) |
+    <a asp-action="Index">Back to List</a>
+</div>

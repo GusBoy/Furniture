@@ -7,7 +7,7 @@ namespace FurnitureWebApp.Models
 {
     public class EntityListViewModel
     {
-        public EntityList EntityList { get; set; }
+        public List<Entity> EntityList { get; set; }
         public PageViewModel PageViewModel { get; set; }
     }
 

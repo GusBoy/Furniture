@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using FurnitureWebApp.Models;
 using FurnitureWebApp.Code;
+using Newtonsoft.Json;
 
 namespace FurnitureWebApp.Controllers
 {
@@ -31,31 +32,49 @@ namespace FurnitureWebApp.Controllers
         public IActionResult EntityList(int id=0)
         {
 
-            var api = new FurnitureAPI();
+            //var api = new FurnitureAPI();
 
-            EntityList elist = null;
+            //EntityList elist = null;
 
+            // var list = api.GetList(0,300);
+            string path = @"C:\Projects\orange5\Furniture\Load\bin\Files\";
 
+            List<Entity> list = new List<Entity>();
 
-           
-               var list = api.GetList(0,300);
-                
-             
+            for (int i=0;i<34;i++)
+            {
+                using (StreamReader fs = System.IO.File.OpenText(path + i + ".json"))
+                {
+                   string jsdata =  fs.ReadToEnd();
 
+                    EntityList elist = JsonConvert.DeserializeObject<EntityList>(jsdata);
 
+                    list.AddRange(elist.entities);
+                }
+            } 
 
+            var pv = new PageViewModel(list.Count,id ,99999);
 
-            var pv = new PageViewModel(list.metadata.totalRecords,id ,100);
-
+            var grouped = list.OrderBy(x=>x.itemName ).ThenBy(b=>b.brandName).ToList();
 
             var model = new EntityListViewModel
             {
-                EntityList = list,
+                EntityList = grouped,
                 PageViewModel = pv
             };
 
 
+          
+
             return View(model);
+        }
+        
+
+        public IActionResult EntityListDetails(string id = 0)
+        {
+
+
+            return 
         }
 
     }
