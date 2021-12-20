@@ -10,4 +10,10 @@
     <PackageReference Include="System.Configuration.ConfigurationManager" Version="6.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Reference Include="Catalog">
+      <HintPath>..\bigcommerce-api-csharp-dotnet-master\clients\catalog\src\Catalog\bin\Debug\Catalog.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
 </Project>
