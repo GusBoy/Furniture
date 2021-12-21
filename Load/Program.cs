@@ -62,8 +62,12 @@ namespace Load
                 Catalog.Api.ProductsApi productsApi1 = new Catalog.Api.ProductsApi(config);
 
                 Catalog.Model.ProductResponse p =   productsApi1.GetProductById(response.Data[0].Id, accept, contentType);
-
                 Console.WriteLine(p.Data);
+
+                Catalog.Api.ProductCustomFieldsApi custApi = new Catalog.Api.ProductCustomFieldsApi(config);
+                custApi.GetCustomFields(response.Data[0].Id, accept, contentType);
+                Catalog.Model.InlineResponse2008 prodFull = custApi.GetCustomFieldById(response.Data[0].Id, 0, accept, contentType);
+
                 }
                 catch (Exception e)
                 {

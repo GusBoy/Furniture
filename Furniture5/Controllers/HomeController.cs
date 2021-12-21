@@ -34,16 +34,147 @@ namespace Furniture5.Controllers
             return View();
         }
 
+        public ActionResult EntityBySerial(string id ="")
+        {
+
+            List<Entity> listEntity = LoadItems();
+
+            listEntity = listEntity.OrderBy(x => x.seriesId).ThenBy(x=>x.itemClass).ToList();
+
+            List<MainEntity> mains = new List<MainEntity>();
+
+            Entity prev = null;
+            foreach (var ent in listEntity)
+            {
+                if( (ent.largeImageUrl+"").Contains("NOIMAGEAVAILABLE"))
+                {
+                    ent.largeImageUrl = "https://lh3.googleusercontent.com/oucDcDAOVG1fLnm_XdisT0Sp3c72sI8JuR_PWKWmeXBn5_rNadTd7pW3FXuGQrOz8zHwhlhX2OYCPGBzfHNR_X8LWg=w640-h400-e365-rj-sc0x00ffffff";
+                }
+                // 
+                //if (ent.status.Contains("Discontinued")) continue;
+                if (ent.brandName == null) { ent.brandName = ""; }
+
+                if (prev == null)
+                {
+                    var m = new MainEntity();
+                    m.Info = ent;
+                    m.Entities.Add(ent);
+                    mains.Add(m);
+                    prev = ent;
+
+                    continue;
+                }
+
+                bool conditionCheck = prev.seriesId.ToLower() == ent.seriesId.ToLower();
+              
+                if(id=="itemClass")
+                {
+                    conditionCheck = prev.seriesId.ToLower() == ent.seriesId.ToLower() && prev.itemClass==ent.itemClass;
+                }
+
+                if (conditionCheck )
+                {
+                    var last = mains.Last();
+                    if (last.Entities.FirstOrDefault(s => s.sku == ent.sku) == null)
+                    {
+                        last.Entities.Add(ent);
+                    }
+
+                }
+                else
+                {
+                    var m = new MainEntity();
+                    m.Info = ent;
+                    m.Entities.Add(ent);
+                    mains.Add(m);
+                    prev = ent;
+                }
+            }
+
+            var pv = new PageViewModel(mains.Count, 0, 99999);
+
+            var model = new EntityListViewModel
+            {
+                EntityList = mains,
+                PageViewModel = pv
+            };
+
+            Session["prodsSerial"] = listEntity;
+
+
+            return View(model);
+        }
+
+
         public ActionResult EntityList(int id = 0)
         {
 
-            string path = ConfigurationManager.AppSettings["Path"]+""; 
+            List<Entity> listEntity = LoadItems();
+             
+            var sortEntites = listEntity.OrderBy(x => x.itemName).ThenBy(b => b.brandName).ToList();
 
+
+            List<MainEntity> mains = new List<MainEntity>();
+
+            Entity prev = null;
+            foreach (var ent in sortEntites)
+            {
+                //if (ent.status.Contains("Discontinued")) continue;
+                if (ent.brandName == null) { ent.brandName = ""; }
+
+                if (prev == null)
+                {
+                    var m = new MainEntity();
+                    m.Info = ent;
+                    m.Entities.Add(ent);
+                    mains.Add(m);
+                    prev = ent;
+
+                    continue;
+                }
+                //
+                if (prev.itemName.ToLower() == ent.itemName.ToLower() && prev.brandName.ToLower() == ent.brandName.ToLower())
+                {
+                    var last = mains.Last();
+                    if (last.Entities.FirstOrDefault(s => s.sku == ent.sku) == null)
+                    {
+                        last.Entities.Add(ent);
+                    }
+
+                }
+                else
+                {
+                    var m = new MainEntity();
+                    m.Info = ent;
+                    m.Entities.Add(ent);
+                    mains.Add(m);
+                    prev = ent;
+                }
+            }
+             
+            var pv = new PageViewModel(mains.Count, id, 99999);
+             
+            var model = new EntityListViewModel
+            {
+                EntityList = mains,
+                PageViewModel = pv
+            };
+
+            Session["prods"] = sortEntites;
+
+
+            return View(model);
+        }
+
+        private  List<Entity> LoadItems()
+        {
             List<Entity> listEntity = new List<Entity>();
+            string path = ConfigurationManager.AppSettings["Path"] + "";
 
-            string[] filePaths = Directory.GetFiles(path, "*.json").OrderBy(c => c).ToArray() ;
 
-           foreach(var file in filePaths)
+            string[] filePaths = Directory.GetFiles(path, "*.json").OrderBy(c => c).ToArray();
+
+            foreach (var file in filePaths)
             {
                 using (StreamReader fs = System.IO.File.OpenText(file))
                 {
@@ -55,69 +186,38 @@ namespace Furniture5.Controllers
                 }
             }
 
-            var sortEntites = listEntity.OrderBy(x => x.itemName).ThenBy(b => b.brandName).ToList();
-
-
-            List<MainEntity> mains = new List<MainEntity>();
-
-            Entity prev = null;
-            foreach(var ent in sortEntites)
-            {
-                //if (ent.status.Contains("Discontinued")) continue;
-                if (ent.brandName == null) { ent.brandName = ""; }
-
-                if (prev==null)
-                {
-                    var m = new MainEntity();
-                    m.Info = ent;
-                    m.Entities.Add(ent);
-                    mains.Add(m);
-                    prev = ent;
-                 
-                    continue;
-                }
-                //
-                 if ( prev.itemName.ToLower() == ent.itemName.ToLower() && prev.brandName.ToLower() == ent.brandName.ToLower())
-                 {
-                    var last = mains.Last();
-                    if (last.Entities.FirstOrDefault(s => s.sku == ent.sku) == null)
-                    {
-                        last.Entities.Add(ent);
-                    }
-
-                }else
-                {
-                    var m = new MainEntity();
-                    m.Info = ent;
-                    m.Entities.Add(ent);
-                    mains.Add(m);
-                    prev = ent;
-                }
-            }
-
-
-
-            var pv = new PageViewModel(mains.Count, id, 99999);
-
-           
-
-            var model = new EntityListViewModel
-            {
-                EntityList = mains,
-                PageViewModel = pv
-            };
-
-            Session["prods"] = sortEntites;
-            
-
-            return View(model);
+            return listEntity;
         }
 
+        public ActionResult EntityListDetailsSerial(string id)
+        {
+            object ob = Session["prodsSerial"];
+
+            if (ob == null)
+            {
+                ob = LoadItems();
+                Session["prodsSerial"] = ob;
+            }
+
+            var prods = ob as List<Entity>;
+
+            var prod = prods.FirstOrDefault(c => c.sku == id);
+
+
+            return View("~/Views/EntityListDetails.cshtml", prod);
+        }
 
         public ActionResult EntityListDetails(string id )
         {
+            object ob = Session["prods"];
 
-            var prods  = Session["prods"] as List<Entity>;
+            if(ob==null)
+            {
+                ob = LoadItems();
+                Session["prods"] = ob;
+            }
+
+            var prods  = ob as List<Entity>;
 
             var prod = prods.FirstOrDefault(c => c.sku == id);
            
