@@ -204,7 +204,7 @@ namespace Furniture5.Controllers
             var prod = prods.FirstOrDefault(c => c.sku == id);
 
 
-            return View("~/Views/EntityListDetails.cshtml", prod);
+            return View("~/Views/HOME/EntityListDetails.cshtml", prod);
         }
 
         public ActionResult EntityListDetails(string id )
