@@ -855,9 +855,9 @@ namespace Catalog.Api
             String localVarHttpContentType = this.Configuration.ApiClient.SelectHeaderContentType(localVarHttpContentTypes);
 
             // to determine the Accept header
-            //String[] localVarHttpHeaderAccepts = new String[] {
-            //    "application/json"
-            //};
+            String[] localVarHttpHeaderAccepts = new String[] {
+                "application/json"
+            };
             String localVarHttpHeaderAccept = this.Configuration.ApiClient.SelectHeaderAccept(localVarHttpHeaderAccepts);
             if (localVarHttpHeaderAccept != null)
                 localVarHeaderParams.Add("Accept", localVarHttpHeaderAccept);

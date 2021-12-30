@@ -1,4 +1,4 @@
-﻿ 
+﻿
 @model Furniture5.Models.EntityListViewModel
 
 @{
@@ -7,8 +7,14 @@
 
     var m = new Furniture5.Models.Entity();
 }
-
-<h1>View</h1>
+@if (ViewBag.id == "itemClass")
+{
+    <text><h1>View by serialid and itemclass</h1></text>
+}
+else
+{
+    <text><h1>View by serialid</h1></text>
+}
 
 <p>
     @*<a asp-action="Create">Create New</a>*@
@@ -16,7 +22,7 @@
 </p>
 
 
-@if (Model.PageViewModel.HasPreviousPage)
+@*@if (Model.PageViewModel.HasPreviousPage)
 {
     <a class="btn btn-default btn" href="/home/EntityList/@(+Model.PageViewModel.PageNumber - 1)">Back <i class="glyphicon glyphicon-chevron-left"></i></a>
 }
@@ -24,7 +30,7 @@
 @if (Model.PageViewModel.HasNextPage)
 {
     <a class="btn btn-default btn" href="/home/EntityList/@(+Model.PageViewModel.PageNumber + 1)">Forward <i class="glyphicon glyphicon-chevron-right"></i></a>
-}
+}*@
 
 
 <table class="table">
@@ -64,15 +70,15 @@
                     {
                         <text><span class="bg-danger text-white">
                                 @Html.DisplayFor(modelItem => item.Info.status)
-                             </span>
+                            </span>
                         </text>
-                            }
-                            else
-                            {<text>
-                                @Html.DisplayFor(modelItem => item.Info.status)
-                            </text>
-                            }
-                        </td>
+                    }
+                    else
+                    {<text>
+                            @Html.DisplayFor(modelItem => item.Info.status)
+                    </text>
+                }
+                </td>
                 <td>
                     @Html.DisplayFor(modelItem => item.Info.itemName)
                 </td>
@@ -91,50 +97,57 @@
                             <th>ItemName</th>
                             <th>ItemClass</th>
                             <th>Status</th>
-                            <th>Color</th>
-                            <th>colorSwatch</th>
-                            <th>|bedSize|</th>
-                            <th>lampHeight|</th>
-                            <th>dimensionSwatch|</th>
-                            <th align="center">Image</th>
+                            <th>Color/<br />colorSwatch</th>
+                            <th>&nbsp; bedSize &nbsp;</th>
+                            <th>&nbsp; lampHeight &nbsp; </th>
+                            <th>dimension<br />Swatch</th>
                             <th>SKU</th>
                         </tr>
                         @foreach (var it in item.Entities)
                         {
                             <text>
-                                                    <tr>
-                                                        <td alt="itemName">@it.itemName</td>
-                                                        <td alt="itemClass">@it.itemClass</td>
-                                                        <td alt="status">@it.status</td>
-                                                        <td alt="Color">@it.color</td>
-                                                        <td alt="colorSwatch"><img width="15" height="15" src="@it.colorSwatch" /></td>
-                                                        <td alt="bedSize">@it.bedSize</td>
-                                                        <td alt="lampHeight">@it.lampHeight</td>
-                                                        <td alt="dimensionSwatch">
-                                                            @if ((it.dimensionSketch + "") != string.Empty)
-                                                            {
-                                                                if (it.dimensionSketch.Contains("-66-17-"))
-                                                                {
-                                                                    <text>Right</text>
-                                                                }
+                                <tr>
+                                                                <td alt="itemName">
+                                                                    @it.itemName<br />
+                                                                    @if (String.IsNullOrEmpty(it.mediumImageUrl))
+                                                                    {
+                                                                        <text><img width="200" height="100" src="@it.knockout" /></text>
+                                                                    }
+                                                                    else
+                                                                    {<text>
+                                                                            @if (it.mediumImageUrl.Contains("NOIMAGEAVAILABLE"))
+                                                                            {
+                                                                                <img width="200" height="100" src="~/Content/noimage.jpg" />
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <img width="200" height="100" src="@it.mediumImageUrl" />
+                                                                            }
+                                                                    </text>}
+                                                                </td>
+                                    <td alt="itemClass">@it.itemClass</td>
+                                    <td alt="status">@it.status</td>
+                                    <td alt="Color">@it.color <img width="15" height="15" src="@it.colorSwatch" /></td>
+                                    <td alt="bedSize">@it.bedSize</td>
+                                    <td alt="lampHeight">@it.lampHeight</td>
+                                    <td alt="dimensionSwatch">
+                                        @if ((it.dimensionSketch + "") != string.Empty)
+                                        {
+                                            if (it.dimensionSketch.Contains("-66-17-"))
+                                            {
+                                                <text>Right</text>
+                                            }
 
-                                                                if (it.dimensionSketch.Contains("-16-67-"))
-                                                                {
-                                                                    <text>Left</text>
-                                                                }
-                                                                <text><a href="@it.dimensionSketch" target="_blank">URL</a></text>
-                                                            }
-                                                        </td>
-                                                        <td alt="image">
-                                                            @if (String.IsNullOrEmpty(it.mediumImageUrl))
-                                                            {
-                                                                <text><img width="200" height="100" src="@it.knockout" /></text>
-                                                            }
-                                                            else
-                                                            {<text><img width="200" height="100" src="@it.mediumImageUrl" /></text>}
-                                                        </td>
-                                                        <td>@Html.ActionLink(it.sku, "EntityListDetailsSerial", "Home", new { id = it.sku }, new { target = "_blank" })</td>
-                                                    </tr>
+                                            if (it.dimensionSketch.Contains("-16-67-"))
+                                            {
+                                                <text>Left</text>
+                                            }
+                                            <text><a href="@it.dimensionSketch" target="_blank">URL</a></text>
+                                        }
+                                    </td>
+
+                                    <td>@Html.ActionLink(it.sku, "EntityListDetailsSerial", "Home", new { id = it.sku }, new { target = "_blank" })</td>
+                                </tr>
 
 
 
@@ -146,12 +159,12 @@
                         }
                     </table>
 
-                    </td>
+                </td>
 
                 @*<td>
-                    @Html.ActionLink("Details", "EntityListDetails", "Home", new { id= item.Info.sku },null)
+                        @Html.ActionLink("Details", "EntityListDetails", "Home", new { id= item.Info.sku },null)
 
-                </td>*@
+                    </td>*@
 
 
 
@@ -160,7 +173,7 @@
     </tbody>
 </table>
 
-@if (Model.PageViewModel.HasPreviousPage)
+@*@if (Model.PageViewModel.HasPreviousPage)
 {
     <a class="btn btn-default btn" href="/home/EntityList/@(+Model.PageViewModel.PageNumber - 1)">Back <i class="glyphicon glyphicon-chevron-left"></i></a>
 }
@@ -168,4 +181,4 @@
 @if (Model.PageViewModel.HasNextPage)
 {
     <a class="btn btn-default btn" href="/home/EntityList/@(+Model.PageViewModel.PageNumber + 1)">Forward <i class="glyphicon glyphicon-chevron-right"></i></a>
-}
+}*@

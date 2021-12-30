@@ -41,3 +41,17 @@ table.intdetail td{
     padding:10px 10px 10px 10px;
     border: 1px solid black;
 }
+
+table.intdetail td:nth-of-type(2) {
+    width: 150px;
+    word-wrap: break-word!important;
+}
+table.intdetail td:nth-of-type(1) {
+        width: 150px;
+        word-wrap: break-word !important;
+} 
+
+  .container {
+    margin-right: 0px!important;
+    margin-left: 2%!important;
+} 

@@ -7,6 +7,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Load", "Load\Load.csproj", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Furniture5", "Furniture5\Furniture5.csproj", "{0AC5EF83-1F11-4D49-B2FB-71D1328AAF88}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BigCommerceAPI", "BigCommerceAPI\BigCommerceAPI.csproj", "{882C60D2-84B2-4D9C-A268-025757B8D856}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{0AC5EF83-1F11-4D49-B2FB-71D1328AAF88}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0AC5EF83-1F11-4D49-B2FB-71D1328AAF88}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0AC5EF83-1F11-4D49-B2FB-71D1328AAF88}.Release|Any CPU.Build.0 = Release|Any CPU
+		{882C60D2-84B2-4D9C-A268-025757B8D856}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{882C60D2-84B2-4D9C-A268-025757B8D856}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{882C60D2-84B2-4D9C-A268-025757B8D856}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{882C60D2-84B2-4D9C-A268-025757B8D856}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

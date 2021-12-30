@@ -9,6 +9,17 @@ namespace Load
     {
         static void Main(string[] args)
         {
+            string ClientId = "s1ajbv68r7jtm2sm8q2xg1ql18fg1je";
+            string StoreId = "v6qnks6i43";
+            string AccessToken = "1l70so0x5nanebdmdj2grt2yhdt21o";
+
+            BigCommerceAPI.BcApi bcApi = new BigCommerceAPI.BcApi(ClientId, StoreId, AccessToken);
+
+            bcApi.CreateProduct();
+
+           var prods = bcApi.GetProducts(1, 0);
+
+
             bool LoadOnline = false;
             if (LoadOnline)
             {
@@ -41,42 +52,42 @@ namespace Load
 
             JObject authConfig = JObject.Parse(File.ReadAllText(@"C:\Projects\orange5\Furniture\Load\gulpfile.config.sample.json"));
 
-                Catalog.Client.Configuration config = Catalog.Client.Configuration.Default;
-                config.ApiKey.Add("X-Auth-Token", (string)authConfig["accessToken"]);
-                config.BasePath = config.BasePath.Replace("{$$.env.store_hash}", (string)authConfig["storeId"]);
+            Catalog.Client.Configuration config = Catalog.Client.Configuration.Default;
+            config.ApiKey.Add("X-Auth-Token", (string)authConfig["accessToken"]);
+            config.BasePath = config.BasePath.Replace("{$$.env.store_hash}", (string)authConfig["storeId"]);
 
 
-                Catalog.Api.ProductsApi productsApi =new Catalog.Api.ProductsApi(config );
+            Catalog.Api.ProductsApi productsApi = new Catalog.Api.ProductsApi(config);
 
-                try
+            try
+            {
+
+
+                Catalog.Model.InlineResponse2001 response = productsApi.GetProducts();
+
+                foreach (var product in response.Data)
                 {
-                        
-
-                   Catalog.Model.InlineResponse2001 response = productsApi.GetProducts();
-                        
-                    foreach (var product in response.Data)
-                    {
-                        Console.WriteLine(product);
-                    }
+                    Console.WriteLine(product);
+                }
 
                 Catalog.Api.ProductsApi productsApi1 = new Catalog.Api.ProductsApi(config);
 
-                Catalog.Model.ProductResponse p =   productsApi1.GetProductById(response.Data[0].Id, accept, contentType);
+                Catalog.Model.ProductResponse p = productsApi1.GetProductById(response.Data[0].Id, accept, contentType);
                 Console.WriteLine(p.Data);
 
                 Catalog.Api.ProductCustomFieldsApi custApi = new Catalog.Api.ProductCustomFieldsApi(config);
                 custApi.GetCustomFields(response.Data[0].Id, accept, contentType);
                 Catalog.Model.InlineResponse2008 prodFull = custApi.GetCustomFieldById(response.Data[0].Id, 0, accept, contentType);
 
-                }
-                catch (Exception e)
-                {
-                    Console.WriteLine("Exception when calling ProductsApi.GetProducts: " + e.ToString());
-                }
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("Exception when calling ProductsApi.GetProducts: " + e.ToString());
+            }
 
 
 
-       
+
 
 
 

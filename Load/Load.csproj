@@ -11,9 +11,23 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\BigCommerceAPI\BigCommerceAPI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="API\" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Reference Include="Catalog">
       <HintPath>..\bigcommerce-api-csharp-dotnet-master\clients\catalog\src\Catalog\bin\Debug\Catalog.dll</HintPath>
     </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Prod.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

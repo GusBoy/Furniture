@@ -1,0 +1,41 @@
+{
+  "name": "BigCommerceVariants Images 2",
+  "price": "13.00",
+  "images": [
+    {
+      "image_url": "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/7500138-10x8-CROP?$AFHS-PDP-Zoomed$",
+      "is_thumbnail": true
+    },
+    {
+      "image_url": "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/7500438-10x8-CROP?$AFHS-PDP-Zoomed$"
+    }
+
+  ],
+  "categories": [
+    24
+  ],
+  
+  "weight": 4,
+  "type": "physical",
+  "variants": [
+    {
+      "sku": "SKU-BLU22",
+      "image_url": "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/7500238-10x8-CROP?$AFHS-PDP-Zoomed$",
+      "option_values": [
+        {
+          "option_display_name": "Mug Color",
+          "label": "Blue"
+        }
+      ]
+    },
+    {
+      "sku": "SKU-GRAY22",
+      "option_values": [
+        {
+          "option_display_name": "Mug Color",
+          "label": "Gray"
+        }
+      ]
+    }
+  ]
+}

@@ -36,7 +36,7 @@ namespace Furniture5.Controllers
 
         public ActionResult EntityBySerial(string id ="")
         {
-
+            ViewBag.id = id;
             List<Entity> listEntity = LoadItems();
 
             listEntity = listEntity.OrderBy(x => x.seriesId).ThenBy(x=>x.itemClass).ToList();
@@ -46,10 +46,7 @@ namespace Furniture5.Controllers
             Entity prev = null;
             foreach (var ent in listEntity)
             {
-                if( (ent.largeImageUrl+"").Contains("NOIMAGEAVAILABLE"))
-                {
-                    ent.largeImageUrl = "https://lh3.googleusercontent.com/oucDcDAOVG1fLnm_XdisT0Sp3c72sI8JuR_PWKWmeXBn5_rNadTd7pW3FXuGQrOz8zHwhlhX2OYCPGBzfHNR_X8LWg=w640-h400-e365-rj-sc0x00ffffff";
-                }
+                
                 // 
                 //if (ent.status.Contains("Discontinued")) continue;
                 if (ent.brandName == null) { ent.brandName = ""; }
