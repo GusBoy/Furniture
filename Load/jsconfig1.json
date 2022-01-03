@@ -1,0 +1,38 @@
+{
+  "name": "BigCommerceVariants Images 5",
+  "price": "12.96",
+  "images": [
+    {
+      "image_url": "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/7500138-10x8-CROP?$AFHS-PDP-Zoomed$",
+      "is_thumbnail": true
+    },
+    { "image_url": "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/7500438-10x8-CROP?$AFHS-PDP-Zoomed$" }
+  ],
+  "categories": [
+    24 
+  ],
+  "weight": 4,
+  "type": "physical",
+  "variants": [
+    {
+      "sku": "SKU-BLU235",
+      "image_url": "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/7500238-10x8-CROP?$AFHS-PDP-Zoomed$",
+      "option_values": [
+        {
+          "option_display_name": "Blue Color",
+          "label": "Blue"
+        }
+      ]
+    },
+    {
+      "sku": "SKU-BLU245",
+      "image_url": "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/7500938-SET-10X8-CROP1?$AFHS-PDP-Zoomed$",
+      "option_values": [
+        {
+          "option_display_name": "Steel Color",
+          "label": "Gray"
+        }
+      ]
+    }
+  ]
+}

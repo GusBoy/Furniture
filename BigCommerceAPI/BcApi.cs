@@ -1,15 +1,68 @@
 ﻿using BigCommerceAPI.Data;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Net;
 using System.Text;
 
 namespace BigCommerceAPI
 {
- 
+    public class CustomJsonConverter : JsonConverter
+    {
+        private readonly Type[] _types;
+
+        public CustomJsonConverter(params Type[] types)
+        {
+            _types = types;
+        }
+
+        public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
+        {
+            JToken t = JToken.FromObject(value);
+
+            if (t.Type != JTokenType.Object)
+            {
+                t.WriteTo(writer);
+            }
+            else
+            {
+                JObject o = (JObject)t;
+                IList<string> propertyNames = o.Properties().Select(p => p.Name).ToList();
+
+                o.AddFirst(new JProperty("Keys", new JArray(propertyNames)));
+
+                o.WriteTo(writer);
+            }
+        }
+
+        public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
+        {
+            throw new NotImplementedException("Unnecessary because CanRead is false. The type will skip the converter.");
+        }
+
+        public override bool CanRead
+        {
+            get { return false; }
+        }
+
+        public override bool CanConvert(Type objectType)
+        {
+            return _types.Any(t => t == objectType);
+        }
+    }
+
+
+
+    public class ResultJson
+    {
+      public string Result="";
+      public string Error="";
+      public HttpStatusCode Status;
+    }
 
     public class BcApi
     {
@@ -33,30 +86,28 @@ namespace BigCommerceAPI
             AccessToken = accessToken;
         }
 
-        public Product CreateProduct()
+        private ResultJson GetRequest(string url,string jsonData,string method="GET")
         {
-            WebRequest req = WebRequest.Create(baseUrl + "v3/catalog/products");
-            req.Credentials = new NetworkCredential(ClientId, AccessToken);
-            req.Method = "POST";
-            req.Headers["Accept"] = "application/json";
-            req.Headers["X-Auth-Token"] = AccessToken;
-            req.Headers["Language"] = "en-US";
-            req.ContentType = "application/json";
 
-            req.Headers.Add(HttpRequestHeader.AcceptEncoding, "gzip, deflate");
-
-            using (var streamWriter = new StreamWriter(req.GetRequestStream()))
-            {
-                string json = File.ReadAllText("Prod.json");
-                streamWriter.Write(json);
-            }
-
+            ResultJson result = new ResultJson();
             try
             {
+                WebRequest req = WebRequest.Create(baseUrl + url);
+                req.Credentials = new NetworkCredential(ClientId, AccessToken);
+                req.Method = method;
+                req.Headers["Accept"] = "application/json";
+                req.Headers["X-Auth-Token"] = AccessToken;
+                req.Headers["Language"] = "en-US";
+                req.ContentType = "application/json";
 
-                Product  prod = null;
+                req.Headers.Add(HttpRequestHeader.AcceptEncoding, "gzip, deflate");
 
-                using (var resp = req.GetResponse())
+                using (var streamWriter = new StreamWriter(req.GetRequestStream()))
+                {
+                    streamWriter.Write(jsonData);
+                }
+
+                using (var resp = (HttpWebResponse) req.GetResponse())
                 {
                     using (var str = resp.GetResponseStream())
                     using (var gsr = new GZipStream(str, CompressionMode.Decompress))
@@ -64,23 +115,39 @@ namespace BigCommerceAPI
 
                     {
                         string responseText = sr.ReadToEnd();
+                        result.Result = responseText;
 
-
-
-                        prod = JsonConvert.DeserializeObject<Product>(responseText);
-
-                        
 
                     }
+                    result.Status = resp.StatusCode;
+                   
                 }
-                return prod;
-            }
-            catch (Exception ex)
+            }catch(Exception ex)
             {
-                throw ex;
+                result.Error = ex.Message;
             }
-            return null;
+
+            return result;
         }
+
+        public ProductResponse CreateProduct(string jsonData)
+        {
+                 ProductResponse prod = null;
+
+                ResultJson data = GetRequest("v3/catalog/products", jsonData, "POST");
+                if (data.Status == HttpStatusCode.OK)
+                {
+                    prod = JsonConvert.DeserializeObject<ProductResponse>(data.Result);
+
+                }else
+                {
+                   throw new Exception("HttpStatus:" + (int)data.Status + " " + data.Error);
+                }
+                 
+                return prod;
+        }
+
+
 
 
         public ProductResponse GetProducts(int page = 0, int limit = 100)

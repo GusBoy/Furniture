@@ -1,7 +1,11 @@
-﻿using Newtonsoft.Json.Linq;
+﻿using Newtonsoft.Json.Serialization;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System;
  
 using System.IO;
+using Newtonsoft.Json.Converters;
+using System.Text;
 
 namespace Load
 {
@@ -13,9 +17,81 @@ namespace Load
             string StoreId = "v6qnks6i43";
             string AccessToken = "1l70so0x5nanebdmdj2grt2yhdt21o";
 
+            string Random = "7";
+
             BigCommerceAPI.BcApi bcApi = new BigCommerceAPI.BcApi(ClientId, StoreId, AccessToken);
 
-            bcApi.CreateProduct();
+            //string json = File.ReadAllText("Prod.json");
+
+            BigCommerceAPI.Data.Product prod = new BigCommerceAPI.Data.Product();
+            prod.name = "BigCommerceVariants Images "+ Random;
+            prod.price = "12.96";
+            //prod.date_created = DateTime.Now.AddDays(-1);
+            //prod.date_modified = DateTime.Now;
+            prod.images = new BigCommerceAPI.Data.ProductImage[2];
+            prod.images[0] = new BigCommerceAPI.Data.ProductImage()
+            {
+                image_url = "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/7500138-10x8-CROP?$AFHS-PDP-Zoomed$",
+                is_thumbnail = true
+            };
+            prod.images[1] = new BigCommerceAPI.Data.ProductImage()
+            {
+                image_url = "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/7500438-10x8-CROP?$AFHS-PDP-Zoomed$",
+            };
+
+            prod.categories = new int[] { 24 };
+            prod.weight = 4;
+            prod.type = "physical";
+            prod.variants = new BigCommerceAPI.Data.ProductVariant[]
+            {
+              new BigCommerceAPI.Data.ProductVariant()
+              {
+                  sku="SKU-BLU24"+Random,
+                  image_url="https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/7500238-10x8-CROP?$AFHS-PDP-Zoomed$",
+                  option_values= new BigCommerceAPI.Data.OptionValue[1]{
+                  new BigCommerceAPI.Data.OptionValue ()
+                  {
+                      option_display_name="Select Color",
+                      label="Blue"
+                  }
+                }
+              },
+              new BigCommerceAPI.Data.ProductVariant()
+              {
+                  sku="SKU-GRAY24"+Random,
+                  image_url="https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/7500938-SET-10X8-CROP1?$AFHS-PDP-Zoomed$",
+                  option_values= new BigCommerceAPI.Data.OptionValue[1]{
+                  new BigCommerceAPI.Data.OptionValue ()
+                  {
+                      option_display_name="Select Color",
+                      label="Gray"
+                  }
+                }
+              }
+            };
+
+           
+
+            Newtonsoft.Json.JsonSerializer serializer = new JsonSerializer();
+            serializer.Converters.Add(new BigCommerceAPI.Data.CustomDateTimeConverter());
+            serializer.NullValueHandling = NullValueHandling.Ignore;
+            serializer.DefaultValueHandling = DefaultValueHandling.Ignore;
+            serializer.Formatting = Formatting.Indented;
+
+            
+            MemoryStream mem = new MemoryStream();
+            using (StreamWriter sw = new StreamWriter(mem))
+            using (JsonWriter writer = new JsonTextWriter(sw))
+            {
+                serializer.Serialize(writer, prod);
+
+            }
+
+           string json = Encoding.UTF8.GetString(mem.ToArray());
+
+            //  string json = JsonConvert.SerializeObject(prod, Formatting.Indented, new BigCommerceAPI.CustomJsonConverter(typeof(BigCommerceAPI.Data.Product)));
+             //json = File.ReadAllText("Prod.json");
+            bcApi.CreateProduct(json);
 
            var prods = bcApi.GetProducts(1, 0);
 

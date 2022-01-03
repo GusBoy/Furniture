@@ -1,5 +1,5 @@
 {
-  "name": "BigCommerceVariants Images 2",
+  "name": "BigCommerceVariants Images 4",
   "price": "13.00",
   "images": [
     {
@@ -19,7 +19,7 @@
   "type": "physical",
   "variants": [
     {
-      "sku": "SKU-BLU22",
+      "sku": "SKU-BLU24",
       "image_url": "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/7500238-10x8-CROP?$AFHS-PDP-Zoomed$",
       "option_values": [
         {
@@ -29,7 +29,7 @@
       ]
     },
     {
-      "sku": "SKU-GRAY22",
+      "sku": "SKU-GRAY24",
       "option_values": [
         {
           "option_display_name": "Mug Color",
