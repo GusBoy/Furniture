@@ -70,19 +70,27 @@ namespace Load
               }
             };
 
-            bcApi.ProductGetAll(0, 5);
 
+           var brand = bcApi.BrandCreate(new BigCommerceAPI.Data.Brand()
+            {
+                name = "Signature Design by Ashley®",
+                image_url = "https://cdn11.bigcommerce.com/s-vxysi4y4go/images/stencil/100x100/x/signaturedesign_logo_1513891319__09840.original.jpg"
+            });
 
-            bcApi.ProductGetById(131);
+            var brands = bcApi.BrandGetAll();
+
+            bcApi.BrandDelete(brand.data.id);
+
+            var brands1 = bcApi.BrandGetAll();
 
             //bcApi.VariantsGet("SKU-GRAY2412");
 
             //bcApi.ProductDelete(132);
 
             //json = File.ReadAllText("Prod.json");
-           
 
-         
+
+
 
 
             bool LoadOnline = false;
