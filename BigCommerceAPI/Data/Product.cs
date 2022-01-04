@@ -12,7 +12,8 @@ namespace BigCommerceAPI.Data
     {
         public CustomDateTimeConverter()
         {
-            base.DateTimeFormat = "yyyy-MM-dd";
+            //base.DateTimeFormat = "yyyy-MM-dd";
+            base.DateTimeFormat = "yyyy-MM-ddTHH:mm:ss";
         }
     }
     public class ProductResponse
@@ -41,17 +42,30 @@ namespace BigCommerceAPI.Data
     {
         public string current { get; set; }
     }
-
     public class ProductImage
     {
         public string image_url { get; set; }
         public bool is_thumbnail { get; set; }
     }
 
+    public class ProductImageFile
+    {
+        public int id { get; set; }
+        public int product_id { get; set; }
+        public bool is_thumbnail { get; set; }
+        public int sort_order { get; set; }
+        public string description { get; set; }
+        public string image_file { get; set; }
+        public string url_zoom { get; set; }
+        public string url_standard { get; set; }
+        public string url_thumbnail { get; set; }
+        public string url_tiny { get; set; }
+        public DateTime date_modified { get; set; }
+    }
+
     public class Product
     {
-      
-
+       
         public int id { get; set; }
         public string name { get; set; }
         public string price { get; set; }
@@ -135,46 +149,20 @@ namespace BigCommerceAPI.Data
 
         public ProductVariant[] variants { get; set; }
 
+        public ProductImage primary_image { get; set; }
+        public object[] videos { get; set; }
+        public object[] custom_fields { get; set; }
+        public object[] bulk_pricing_rules { get; set; }
+        public object[] reviews { get; set; }
+        public Options[] options { get; set; }
+        public object[] modifiers { get; set; }
+        public object[] parent_relations { get; set; }
 
     }
 
-    public class ProductVariant
-    {
-        public int id { get; set; }
-        public int product_id { get; set; }
-        public string sku { get; set; }
-        public Sku_Id sku_id { get; set; }
-        public float price { get; set; }
-        public float calculated_price { get; set; }
-        public int sale_price { get; set; }
-        public int retail_price { get; set; }
-        public int map_price { get; set; }
-        public int weight { get; set; }
-        public int width { get; set; }
-        public int height { get; set; }
-        public int depth { get; set; }
-        public bool is_free_shipping { get; set; }
-        public int fixed_cost_shipping_price { get; set; }
-        public int calculated_weight { get; set; }
-        public bool purchasing_disabled { get; set; }
-        public string purchasing_disabled_message { get; set; }
-        public string image_url { get; set; }
-        public int cost_price { get; set; }
-        public string upc { get; set; }
-        public string mpn { get; set; }
-        public string gtin { get; set; }
-        public int inventory_level { get; set; }
-        public int inventory_warning_level { get; set; }
-        public string bin_picking_number { get; set; }
-        public OptionValue [] option_values { get; set; }
-    }
+    
 
-
-    public class OptionValue
-    {
-        public string option_display_name { get; set; }
-        public string label { get; set; }
-    }
+    
 
 
     public class Custom_Url
@@ -183,8 +171,8 @@ namespace BigCommerceAPI.Data
         public bool is_customized { get; set; }
     }
 
-    public class Sku_Id
-    {
-    }
+    //public class Sku_Id
+    //{
+    //}
 
 }

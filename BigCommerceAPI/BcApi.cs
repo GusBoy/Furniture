@@ -66,9 +66,7 @@ namespace BigCommerceAPI
 
     public class BcApi
     {
-        ///
-            
-           
+       
             private string ClientId = "";
             private string StoreId = "";
             private string AccessToken = "";
@@ -77,13 +75,36 @@ namespace BigCommerceAPI
 
         public BcApi(string clientId, string storeId, string accessToken)
         {
-            //https://api.bigcommerce.com/stores/{{STORE_HASH}}/v3/catalog/products
-
+            
             // https://api.bigcommerce.com/stores/v6qnks6i43/v3}
             baseUrl = "https://api.bigcommerce.com/stores/" + storeId + "/";
             ClientId = clientId;
             StoreId = storeId;
             AccessToken = accessToken;
+        }
+
+        private string Serialize(object obj)
+        {
+            Newtonsoft.Json.JsonSerializer serializer = new JsonSerializer();
+            serializer.Converters.Add(new BigCommerceAPI.Data.CustomDateTimeConverter());
+            serializer.NullValueHandling = NullValueHandling.Ignore;
+            serializer.DefaultValueHandling = DefaultValueHandling.Ignore;
+            serializer.Formatting = Formatting.Indented;
+
+            string json = string.Empty;
+            using (MemoryStream mem = new MemoryStream())
+            {
+                using (StreamWriter sw = new StreamWriter(mem))
+                using (JsonWriter writer = new JsonTextWriter(sw))
+                {
+                    serializer.Serialize(writer, obj);
+
+                }
+
+                 json = Encoding.UTF8.GetString(mem.ToArray());
+            }
+            
+            return json;
         }
 
         private ResultJson GetRequest(string url,string jsonData,string method="GET")
@@ -102,9 +123,12 @@ namespace BigCommerceAPI
 
                 req.Headers.Add(HttpRequestHeader.AcceptEncoding, "gzip, deflate");
 
-                using (var streamWriter = new StreamWriter(req.GetRequestStream()))
+                if (jsonData != null)
                 {
-                    streamWriter.Write(jsonData);
+                    using (var streamWriter = new StreamWriter(req.GetRequestStream()))
+                    {
+                        streamWriter.Write(jsonData);
+                    }
                 }
 
                 using (var resp = (HttpWebResponse) req.GetResponse())
@@ -124,13 +148,34 @@ namespace BigCommerceAPI
                 }
             }catch(Exception ex)
             {
+
                 result.Error = ex.Message;
             }
 
             return result;
         }
 
-        public ProductResponse CreateProduct(string jsonData)
+        public ProductReturn ProductCreate(Product product)
+        {
+            ProductReturn prod = null;
+
+            string jsonData = Serialize(product);
+
+            ResultJson data = GetRequest("v3/catalog/products", jsonData, "POST");
+            if (data.Status == HttpStatusCode.OK)
+            {
+                prod = JsonConvert.DeserializeObject<ProductReturn>(data.Result);
+
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + data.Error);
+            }
+
+            return prod;
+        }
+
+        public ProductResponse ProductCreate(string jsonData)
         {
                  ProductResponse prod = null;
 
@@ -149,73 +194,81 @@ namespace BigCommerceAPI
 
 
 
+        /// <summary>
+        /// with variants
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public ProductReturn ProductGetById(int id)
+        {
+            ProductReturn result = null;
 
-        public ProductResponse GetProducts(int page = 0, int limit = 100)
+            ResultJson data = GetRequest("v3/catalog/products/"+id+"?include=variants", null, "GET");
+
+            if (data.Status == HttpStatusCode.OK)
             {
-                WebRequest req = WebRequest.Create(baseUrl + "v3/catalog/products"
-
-               /* + "&Skus&Series" +
-             "&Type=kit" +
-             "&Status=current" +
-             "&ExpressShip=false" +
-             "&Exclusive=false" +
-             "&Commodity=false" +
-             "&StartUtcLastModifiedDateTime=2017-03-22T09:40:15Z" +
-             "&EndUtcLastModifiedDateTime=2018-03-22T09:40:15Z" +
-             "&Warehouse=5" +
-             "&Environment" +
-             "&ShipTo=480" + 
-                 "&Page=" + page +
-                 "&Limit=" + limit
-           */
-               );
-
-            req.Credentials = new NetworkCredential(ClientId, AccessToken);
-            req.Method = "GET";
-                req.Headers["Accept"] = "application/json";
-                req.Headers["X-Auth-Token"] = AccessToken;
-                req.Headers["Language"] = "en-US";
-                req.ContentType = "application/json";
-
-                req.Headers.Add(HttpRequestHeader.AcceptEncoding, "gzip, deflate");
-
-                try
-                {
-
-                    ProductResponse elist = null;
-
-                    using (var resp = req.GetResponse())
-                    {
-                        using (var str = resp.GetResponseStream())
-                        using (var gsr = new GZipStream(str, CompressionMode.Decompress))
-                        using (var sr = new StreamReader(gsr))
-
-                        {
-                            string responseText = sr.ReadToEnd();
-
-
-
-                            elist = JsonConvert.DeserializeObject<ProductResponse>(responseText);
-
-                           
-
-                        }
-                    }
-
-
-
-                    return elist;
-
-
-                }
-                catch (Exception ex)
-                {
-                    throw ex;
-                }
+                result = JsonConvert.DeserializeObject<ProductReturn>(data.Result);
 
             }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + data.Error);
+            }
 
-        
+            return result;
+        }
+
+        public ProductResponse ProductGetAll(int page,int limit)
+        {
+            ProductResponse result = null;
+
+            ResultJson data = GetRequest("v3/catalog/products?include=variants&page=" + page+"&limit="+limit, null, "GET");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<ProductResponse>(data.Result);
+
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + data.Error);
+            }
+
+            return result;
+        }
+
+        public void ProductDelete(int id)
+        {
+            ResultJson data = GetRequest("v3/catalog/products?id:in="+id, null, "DELETE");
+            if (data.Status == HttpStatusCode.NoContent) //204 No Content
+            {
+
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + data.Error);
+            }
+        }
+
+        public VariantResponse VariantsGet(string sku)
+        {
+            VariantResponse result = null;
+
+            ResultJson data = GetRequest("v3/catalog/variants?sku="+sku, null, "GET");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<VariantResponse>(data.Result);
+
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + data.Error);
+            }
+
+            return result;
+        }
+
 
 
         //public ApiResponse<InlineResponse2001> GetProductsWithHttpInfo(int? id = null, List<int?> idin = null, List<int?> idnotIn = null, List<int?> idmin = null, List<int?> idmax = null, List<int?> idgreater = null, List<int?> idless = null, string name = null, string sku = null, string upc = null, decimal? price = null, decimal? weight = null, string condition = null, int? brandId = null, DateTime? dateModified = null, DateTime? dateLastImported = null, bool? isVisible = null, int? isFeatured = null, int? isFreeShipping = null, int? inventoryLevel = null, int? inventoryLow = null, int? outOfStock = null, int? totalSold = null, string type = null, int? categories = null, string keyword = null, string keywordContext = null, int? status = null, string include = null, string includeFields = null, string excludeFields = null, string availability = null, int? priceListId = null, int? page = null, int? limit = null, string direction = null, string sort = null)

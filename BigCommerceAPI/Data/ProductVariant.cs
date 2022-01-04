@@ -1,0 +1,87 @@
+﻿using Newtonsoft.Json.Converters;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Text.Json.Serialization;
+using System.Threading.Tasks;
+
+namespace BigCommerceAPI.Data
+{
+   
+    public class VariantResponse
+    {
+        public ProductVariant[] data { get; set; }
+        public Meta meta { get; set; }
+    } 
+    public class ProductVariant
+    {
+        public int id { get; set; }
+        public int product_id { get; set; }
+        public string sku { get; set; }
+        public System.Int64? sku_id { get; set; }
+
+        //public float price { get; set; }
+
+        public Single? price { get; set; }
+
+       // public float calculated_price { get; set; }
+
+        public Single? calculated_price { get; set; }
+
+       // public int sale_price { get; set; }
+
+        public Single? sale_price { get; set; }
+        //public int retail_price { get; set; }
+
+        public Single? retail_price { get; set; }
+       // public int map_price { get; set; }
+        public Single? map_price { get; set; }
+
+
+        public int? weight { get; set; }
+        public int? width { get; set; }
+        public int? height { get; set; }
+        public int? depth { get; set; }
+        public bool? is_free_shipping { get; set; }
+        public int? fixed_cost_shipping_price { get; set; }
+        public int? calculated_weight { get; set; }
+        public bool? purchasing_disabled { get; set; }
+        public string purchasing_disabled_message { get; set; }
+        public string image_url { get; set; }
+        public Single? cost_price { get; set; }
+        public string upc { get; set; }
+        public string mpn { get; set; }
+        public string gtin { get; set; }
+        public int? inventory_level { get; set; }
+        public int? inventory_warning_level { get; set; }
+        public string bin_picking_number { get; set; }
+        public OptionValue [] option_values { get; set; }
+    }
+
+
+    public class Options
+    {
+        public int? id { get; set; }
+        public int? product_id { get; set; }
+        public string name { get; set; }
+        public string display_name { get; set; }
+        public string type { get; set; }
+        public int? sort_order { get; set; }
+        // public OptionValue[] option_values { get; set; }
+        public OptionValue[] option_values { get; set; }
+        public object[] config { get; set; }
+    }
+
+    public class OptionValue
+    {
+        public string option_display_name { get; set; }
+        public string label { get; set; }
+
+        public int id { get; set; }
+        public int option_id { get; set; }
+    }
+
+    
+
+}

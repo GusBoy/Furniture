@@ -17,7 +17,7 @@ namespace Load
             string StoreId = "v6qnks6i43";
             string AccessToken = "1l70so0x5nanebdmdj2grt2yhdt21o";
 
-            string Random = "7";
+            string Random = "15";
 
             BigCommerceAPI.BcApi bcApi = new BigCommerceAPI.BcApi(ClientId, StoreId, AccessToken);
 
@@ -70,30 +70,19 @@ namespace Load
               }
             };
 
+            bcApi.ProductGetAll(0, 5);
+
+
+            bcApi.ProductGetById(131);
+
+            //bcApi.VariantsGet("SKU-GRAY2412");
+
+            //bcApi.ProductDelete(132);
+
+            //json = File.ReadAllText("Prod.json");
            
 
-            Newtonsoft.Json.JsonSerializer serializer = new JsonSerializer();
-            serializer.Converters.Add(new BigCommerceAPI.Data.CustomDateTimeConverter());
-            serializer.NullValueHandling = NullValueHandling.Ignore;
-            serializer.DefaultValueHandling = DefaultValueHandling.Ignore;
-            serializer.Formatting = Formatting.Indented;
-
-            
-            MemoryStream mem = new MemoryStream();
-            using (StreamWriter sw = new StreamWriter(mem))
-            using (JsonWriter writer = new JsonTextWriter(sw))
-            {
-                serializer.Serialize(writer, prod);
-
-            }
-
-           string json = Encoding.UTF8.GetString(mem.ToArray());
-
-            //  string json = JsonConvert.SerializeObject(prod, Formatting.Indented, new BigCommerceAPI.CustomJsonConverter(typeof(BigCommerceAPI.Data.Product)));
-             //json = File.ReadAllText("Prod.json");
-            bcApi.CreateProduct(json);
-
-           var prods = bcApi.GetProducts(1, 0);
+         
 
 
             bool LoadOnline = false;
