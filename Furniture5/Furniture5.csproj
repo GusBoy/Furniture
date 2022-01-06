@@ -170,6 +170,7 @@
     <Content Include="Views\Home\EntityList.cshtml" />
     <Content Include="Views\Home\EntityListDetails.cshtml" />
     <Content Include="App_Data\Output.csv" />
+    <Content Include="App_Data\OutputSerialId.csv" />
     <None Include="Scripts\jquery-3.4.1.intellisense.js" />
     <Content Include="Scripts\jquery-3.4.1.js" />
     <Content Include="Scripts\jquery-3.4.1.min.js" />
@@ -198,6 +199,7 @@
     <Content Include="Views\Home\EntityBySerial.cshtml" />
     <Content Include="Views\Home\EntityWondersignBySerialIdAndTypeProduct.cshtml" />
     <Content Include="Views\Home\EntityListDetailsWondersign.cshtml" />
+    <Content Include="Views\Home\EntityWondersignBySerialId.cshtml" />
   </ItemGroup>
   <ItemGroup />
   <ItemGroup>

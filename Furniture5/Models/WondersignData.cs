@@ -112,6 +112,7 @@ namespace Furniture5.Models
         public string upc { get; set; }
         public DateTime? updatedAt { get; set; }
 
+        public int cnt{get;set;}
         
        //public string ItemClass { get; set; }
     }
@@ -121,8 +122,10 @@ namespace Furniture5.Models
         public WondersignDataMap()
         {
             // Map(m => m.SerialId).Ignore();
-            //Map(m => m.ItemClass).Ignore();
-            
+            Map(m => m.cnt).Ignore();
+
+            //Map(m => m.SerialId).Ignore();
+
             Map(m => m.SerialId).Name("SerialId");
             Map(m => m.productType).Name("productType");
 

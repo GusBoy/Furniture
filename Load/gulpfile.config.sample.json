@@ -1,7 +1,338 @@
 {
   "// instructions": "copy to gulpfile.config.json and replace with your custom values",
-  
+
   "clientId": "s1ajbv68r7jtm2sm8q2xg1ql18fg1je",
   "accessToken": "1l70so0x5nanebdmdj2grt2yhdt21o",
-  "storeId": "v6qnks6i43"  
+  "storeId": "v6qnks6i43"
+}
+
+
+
+{
+  "sku": "1660125!",
+  "seriesID": "16601",
+  "isDead": false,
+  "divisionCode": "V",
+  "divisionName": "Signature Stationary",
+  "itemStatusChangedDate": "2017-09-20T05:00:00",
+  "statusCode": "C",
+  "statusDescription": "Current",
+  "friendlyDescription": "Rocker Recliner",
+  "lifestyles": [ "Vintage Casual®" ],
+  "image": "https://www.ashleydirect.com/Graphics/16601-25-SW_BIG.jpg",
+  "color": "Charcoal",
+  "colorSet": [],
+  "publishFlags": [ "Catalog", "Price List" ],
+  "isCommodity": true,
+  "isExclusive": false,
+  "isExpressShip": false,
+  "itemDescription": "Merging a decidedly clean profile with cozy comfort, this rocker recliner is high style made for real living. Neatly tailored with simple divided back styling and crisp, track arms, it entices with a fresh-hued microfiber upholstery that naturally works.",
+  "features": "Frame constructions have been rigorously tested to simulate the home and transportation environments for improved durability. Components are secured with combinations of glue, blocks, interlocking panels and staples.  Stripes and patterns are match cut.  All fabrics are pre-approved for wearability and durability against AHFA standards.  Cushions are constructed of low melt fiber wrapped over high quality foam.  Features metal drop-in unitized seat box for strength and durability.  All metal construction to the floor for strength and durability.  The reclining mechanism features infinite positions for comfort.",
+  "productDetails": [ "Gentle rocking motion", "One-pull reclining motion", "Corner-blocked frame with metal reinforced seat and footrest", "Attached cushions", "High-resiliency foam cushions wrapped in thick poly fiber", "Polyester/nylon upholstery" ],
+  "groupingID": "20",
+  "groupDescription": "Sectionals",
+  "style": "Casual",
+  "customStyle": "Casual",
+  "covers": [
+    {
+      "name": "Nolana",
+      "percentageMakeup": 0.0,
+      "location": "Body",
+      "cleaningCode": {
+        "id": "W",
+        "shortDescription": "Water"
+      },
+      "coverContents": [
+        {
+          "name": "NYLON",
+          "percentage": 5.0
+        },
+        {
+          "name": "POLYESTER",
+          "percentage": 95.0
+        }
+      ]
+    }
+  ],
+  "upc": "024052431360",
+  "numberOfSeats": 1.0,
+  "isDiningChair": false,
+  "diningChairCartonQty": 0,
+  "qtyPerBox": 1,
+  "unitOfMeasure": "EA",
+  "isDimensionsConfirmed": false,
+  "standardDepth": 39.0,
+  "standardWidth": 34.0,
+  "standardHeight": 40.0,
+  "metricDepth": 990.6,
+  "metricWidth": 863.6,
+  "metricHeight": 1016.0,
+  "standardCartonDepth": 33.0,
+  "standardCartonWidth": 44.0,
+  "standardCartonHeight": 34.0,
+  "metricCartonDepth": 838.2,
+  "metricCartonWidth": 1117.6,
+  "metricCartonHeight": 863.6,
+  "standardShippingDepth": 33.0,
+  "standardShippingWidth": 44.0,
+  "standardShippingHeight": 34.0,
+  "metricShippingDepth": 838.2,
+  "metricShippingWidth": 1117.6,
+  "metricShippingHeight": 863.6,
+  "standardCubes": 19.46,
+  "metricCubes": 0.55,
+  "standardShippingWeight": 97.0,
+  "metricShippingWeight": 44.0,
+  "extraDimensions": [
+    {
+      "itemNumber": "1660125",
+      "dimensionDescription": "Seat depth",
+      "standardDepth": 0.0,
+      "standardWidth": 0.0,
+      "standardHeight": 0.0,
+      "standardAlternateDim": 22.00,
+      "metricDepth": 0.0,
+      "metricWidth": 0.0,
+      "metricHeight": 0.0,
+      "metricAlternateDim": 558.80
+    },
+    {
+      "itemNumber": "1660125",
+      "dimensionDescription": "Seat height",
+      "standardDepth": 0.0,
+      "standardWidth": 0.0,
+      "standardHeight": 0.0,
+      "standardAlternateDim": 20.00,
+      "metricDepth": 0.0,
+      "metricWidth": 0.0,
+      "metricHeight": 0.0,
+      "metricAlternateDim": 508.00
+    },
+    {
+      "itemNumber": "1660125",
+      "dimensionDescription": "Arm height",
+      "standardDepth": 0.0,
+      "standardWidth": 0.0,
+      "standardHeight": 0.0,
+      "standardAlternateDim": 26.00,
+      "metricDepth": 0.0,
+      "metricWidth": 0.0,
+      "metricHeight": 0.0,
+      "metricAlternateDim": 660.40
+    },
+    {
+      "itemNumber": "1660125",
+      "dimensionDescription": "Distance between arms",
+      "standardDepth": 0.0,
+      "standardWidth": 0.0,
+      "standardHeight": 0.0,
+      "standardAlternateDim": 22.00,
+      "metricDepth": 0.0,
+      "metricWidth": 0.0,
+      "metricHeight": 0.0,
+      "metricAlternateDim": 558.80
+    },
+    {
+      "itemNumber": "1660125",
+      "dimensionDescription": "Distance between recliner and wall",
+      "standardDepth": 0.0,
+      "standardWidth": 0.0,
+      "standardHeight": 0.0,
+      "standardAlternateDim": 12.00,
+      "metricDepth": 0.0,
+      "metricWidth": 0.0,
+      "metricHeight": 0.0,
+      "metricAlternateDim": 304.80
+    },
+    {
+      "itemNumber": "1660125",
+      "dimensionDescription": "Reclined footrest height",
+      "standardDepth": 0.0,
+      "standardWidth": 0.0,
+      "standardHeight": 0.0,
+      "standardAlternateDim": 19.00,
+      "metricDepth": 0.0,
+      "metricWidth": 0.0,
+      "metricHeight": 0.0,
+      "metricAlternateDim": 482.60
+    },
+    {
+      "itemNumber": "1660125",
+      "dimensionDescription": "Fully reclined length",
+      "standardDepth": 0.0,
+      "standardWidth": 0.0,
+      "standardHeight": 0.0,
+      "standardAlternateDim": 67.00,
+      "metricDepth": 0.0,
+      "metricWidth": 0.0,
+      "metricHeight": 0.0,
+      "metricAlternateDim": 1701.80
+    },
+    {
+      "itemNumber": "1660125",
+      "dimensionDescription": "Minimum width of doorway for delivery",
+      "standardDepth": 0.0,
+      "standardWidth": 0.0,
+      "standardHeight": 0.0,
+      "standardAlternateDim": 32.00,
+      "metricDepth": 0.0,
+      "metricWidth": 0.0,
+      "metricHeight": 0.0,
+      "metricAlternateDim": 812.80
+    },
+    {
+      "itemNumber": "1660125",
+      "dimensionDescription": "Top of cushion to top of back",
+      "standardDepth": 0.0,
+      "standardWidth": 0.0,
+      "standardHeight": 0.0,
+      "standardAlternateDim": 20.00,
+      "metricDepth": 0.0,
+      "metricWidth": 0.0,
+      "metricHeight": 0.0,
+      "metricAlternateDim": 508.00
+    }
+  ],
+  "partsDrawingList": [
+    {
+      "filename": "166-00-01-25R1-3",
+      "url": "https://www.ashleydirect.com/SmarTeamVault/166-00-01-25R1-3.pdf"
+    }
+  ],
+  "instructionList": [
+    {
+      "filename": "RECLINER-MOTION BACK ASSEM_183368270_1382R1-2",
+      "url": "https://www.ashleydirect.com/SmarTeamVault/RECLINER-MOTION BACK ASSEM_183368270_1382R1-2.pdf"
+    }
+  ],
+  "mechanismGuideList": [
+    {
+      "filename": "252MECHBY_184002426_1382R1-2",
+      "url": "https://www.ashleydirect.com/SmarTeamVault/252MECHBY_184002426_1382R1-2.pdf"
+    }
+  ],
+  "imageSet": [ "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/16601-25-SW-P1-KO", "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/16601-25-10x8-CROP", "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/16601-SWATCH-BODY-A-500", "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/16601-25-BACK-SW-QL", "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/16601-25-DETAIL-A-QL", "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/16601-25-DETAIL-B-QL", "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/16601-25-HEAD-ON-SW-QL", "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/16601-25-SIDE-OPEN-SW-QL", "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/16601-25-SIDE-SW-QL" ],
+  "unavailableByWarehouse": [],
+  "itemSupplierDirectShipOnly": "False",
+  "itemMfgWarranty": "365",
+  "itemThirdPartyItem": "False",
+  "itemConsumerAssembly": "Assembly Required",
+  "itemAmazonManufacturerName": "Ashley Furniture Industries",
+  "itemATPSeries": "1660125",
+  "itemScene7ImageSet": "1660125-IS",
+  "itemRollOverimage": "16601-25-10x8-CROP",
+  "itemKnockout": "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/16601-25-SW-P1-KO",
+  "itemColorSwatch": "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/16601-SWATCH-BODY-A-500",
+  "itemAssemblyInstructionsPublic": "https://www.ashleydirect.com/GraphicsVault/Assembly_Instr/RECLINER-MOTION BACK ASSEM.pdf",
+  "itemIntendedRoom": [ "Living Room" ],
+  "itemImportDomestic": "Domestic",
+  "itemImportDomesticKey": "1",
+  "itemClass": "STAT SDG MOTION UPH",
+  "itemClassKey": "ZUMU",
+  "has360Spin": true,
+  "defaultNavigableCategory": "Furniture - Living Room - Recliners",
+  "isItemConsumerChoice": true,
+  "seriesName": "Alenya",
+  "alternateDescription3": "Alenya Recliner",
+  "priceInfo": [
+    {
+      "itemPrice": 196.99,
+      "itemNumber": "1660125",
+      "itemOldPrice": 0.000,
+      "warehouse": "ECR",
+      "warehouseDescription": "",
+      "originalWarehouse": "ECR",
+      "originalWarehouseDescription": ""
+    }
+  ],
+  "productAvailabilityInfo": [
+    {
+      "firstDate": "2022-01-06T00:00:00",
+      "firstDateQty": 32,
+      "itemNumber": "1660125",
+      "warehouse": "ECR",
+      "isOutOfStock": false,
+      "unavailable": false
+    }
+  ],
+  "tagsInfo": {
+    "hotBuy": false,
+    "purchasedInPast": false,
+    "consumerChoice": true,
+    "newItem": false,
+    "ashleyExpress": false,
+    "discountedPrice": 0,
+    "consumerChoiceRank": ""
+  },
+  "itemType": "Item",
+  "variantItems": [
+    {
+      "sku": "1660025",
+      "color": "Quartz",
+      "itemStatus": "Current",
+      "itemColorImage": "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/16600-SWATCH-BODY-A-500",
+      "itemScene7ImageSet": "1660025-IS",
+      "itemRollOverimage": "16600-25-OPEN",
+      "itemKnockout": "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/16600-25-SW-P1-KO",
+      "itemColorSwatch": "16600-SWATCH-BODY-A-500",
+      "isItemConsumerChoice": true,
+      "variantTypes": [ "Color" ],
+      "priceInfo": [
+        {
+          "itemPrice": 196.99,
+          "itemNumber": "1660025",
+          "itemOldPrice": 0.000,
+          "warehouse": "ECR",
+          "warehouseDescription": "",
+          "originalWarehouse": "ECR",
+          "originalWarehouseDescription": ""
+        }
+      ],
+      "masterIdList": [ "AMP000118", "AMP008764" ],
+      "unavailableByWarehouse": [ "C", "CNW", "335" ],
+      "itemComponentQuantityList": []
+    },
+    {
+      "sku": "1660125",
+      "color": "Charcoal",
+      "itemStatus": "Current",
+      "itemColorImage": "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/16601-SWATCH-BODY-A-500",
+      "itemScene7ImageSet": "1660125-IS",
+      "itemRollOverimage": "16601-25-10x8-CROP",
+      "itemKnockout": "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/16601-25-SW-P1-KO",
+      "itemColorSwatch": "16601-SWATCH-BODY-A-500",
+      "isItemConsumerChoice": true,
+      "variantTypes": [ "Color" ],
+      "priceInfo": [
+        {
+          "itemPrice": 196.99,
+          "itemNumber": "1660125",
+          "itemOldPrice": 0.000,
+          "warehouse": "ECR",
+          "warehouseDescription": "",
+          "originalWarehouse": "ECR",
+          "originalWarehouseDescription": ""
+        }
+      ],
+      "masterIdList": [ "AMP000118", "AMP008764" ],
+      "unavailableByWarehouse": [],
+      "itemComponentQuantityList": []
+    }
+  ],
+  "masterProducts": [
+    {
+      "masterId": "AMP000118",
+      "masterVariantDefault": "1660025",
+      "masterVariantType": [ "Color" ]
+    },
+    {
+      "masterId": "AMP008764",
+      "masterVariantDefault": "1660125",
+      "masterVariantType": [ "Color" ]
+    }
+  ],
+  "itemComponentQuantities": [],
+  "seriesShowroom": "Signature Design",
+  "catalogSheets": [],
+  "controlledItemInformation": { "isControlledItem": false }
 }

@@ -73,7 +73,8 @@ namespace Load
                         int indexSlash = r.sku.IndexOf("/");
                         if (indexSlash > 0)
                         {
-                            r.SerialId = r.sku.Substring(0, indexSlash);
+                           // r.SerialId = r.sku.Substring(0, indexSlash);
+                            r.SerialId = r.sku.Substring(0, 4);
                             wList.Add(r);
                             continue;
                         }
@@ -86,7 +87,7 @@ namespace Load
                         }
                         if( Char.IsNumber( r.sku[0] ))
                         {
-                            r.SerialId = r.sku.Substring(0, 5);
+                            r.SerialId = r.sku.Substring(0, 4);
                         }else
                         {
                            r.SerialId = r.sku.Substring(0, 4);
@@ -96,9 +97,11 @@ namespace Load
 
 
 
-                    wList = wList.OrderBy(s => s.SerialId).ThenBy(t => t.productType).ToList();
-                    File.Delete(@"Output.csv");
-                   using (TextWriter writer = new StreamWriter(@"Output.csv", false, System.Text.Encoding.UTF8))
+                    // wList = wList.OrderBy(s => s.SerialId).ThenBy(t => t.productType).ToList();
+                    wList = wList.OrderBy(s => s.SerialId).ToList();
+
+                    File.Delete(@"OutputSerialId.csv");
+                   using (TextWriter writer = new StreamWriter(@"OutputSerialId.csv", false, System.Text.Encoding.UTF8))
                     {
                         var csvWriter = new CsvWriter(writer, configCSV);
 
@@ -117,13 +120,17 @@ namespace Load
 
         static void Main(string[] args)
         {
-            KeyValueConfigurationCollection settings = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None).AppSettings.Settings;
+            FurnitureAPI api = new FurnitureAPI();
+            var ret = api.GetProductDetails("1660125");
 
-            Work work = new Work(settings["ClientId"].Value, settings["StoreId"].Value, settings["AccessToken"].Value);
 
-            work.Execute();
+            //KeyValueConfigurationCollection settings = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None).AppSettings.Settings;
 
-             
+            //Work work = new Work(settings["ClientId"].Value, settings["StoreId"].Value, settings["AccessToken"].Value);
+
+            //work.Execute();
+
+
 
             //string Random = "15";
             ////string json = File.ReadAllText("Prod.json");
@@ -227,7 +234,9 @@ namespace Load
 
 
 
+            //FurnitureAPI api = new FurnitureAPI();
 
+            //var ret = api.GetListDirect();
 
           
             

@@ -1,0 +1,243 @@
+/*
+POST https://apigw3.ashleyfurniture.com/ashley-direct-catalog-experience/Catalog/product-detail/3912208 HTTP/1.1
+Host: apigw3.ashleyfurniture.com
+Connection: keep-alive
+Content-Length: 561
+sec-ch-ua: " Not A;Brand";v="99", "Chromium";v="96", "Microsoft Edge";v="96"
+DNT: 1
+Accept-Language: en-US
+sec-ch-ua-mobile: ?0
+User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.110 Safari/537.36 Edg/96.0.1054.62
+Content-Type: application/json
+Accept: application/json
+apikey: 2503838c02de4480979988aa635a096e
+client-id: 8baab116aed24d008865a31b8df5b679
+sec-ch-ua-platform: "Windows"
+Origin: https://catalog.ashleydirect.com
+Sec-Fetch-Site: cross-site
+Sec-Fetch-Mode: cors
+Sec-Fetch-Dest: empty
+Referer: https://catalog.ashleydirect.com/
+Accept-Encoding: gzip, deflate, br
+  */
+{
+  "customerDetails": {
+    "customerNumber": "3753000",
+    "shipTo": "",
+    "allShipTo": true,
+    "environment": "AFI",
+    "warehouse": [ "ECR" ],
+    "checkWarehouseOverrides": true,
+    "noShowPricing": false,
+    "securityAccesses": {
+      "customerEdiAuthorization": true,
+      "customerServiceAuthorization": false,
+      "marketingSpecialistAuthorization": false,
+      "homeStoreAuthorization": false,
+      "aTPAuthorization": true,
+      "mSEdiAuthorization": false,
+      "hasPricingAuthorization": true,
+      "isITAdmin": false,
+      "wishListAuthorization": false,
+      "isMasterUser": false
+    }
+  },
+  "includePrice": true,
+  "includeATP": true,
+  "includeTags": true,
+  "includeVideo": false
+} ############################ RESPONSE: ########################
+
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Access-Control-Allow-Origin: *
+Request-Context: appId=cid-v1:18597e6d-3d8c-4c23-b85e-0f59cbd0a67e
+Strict-Transport-Security: max-age=15724800; includeSubDomains
+Access-Control-Expose-Headers: Transfer-Encoding,Connection,Request-Context,Strict-Transport-Security,Date
+Date: Thu, 06 Jan 2022 15:45:33 GMT
+Content-Length: 5125
+
+
+
+{
+  "sku": "3912208",
+  "seriesID": "39122",
+  "isDead": false,
+  "divisionCode": "V",
+  "divisionName": "Signature Stationary",
+  "itemStatusChangedDate": "2021-04-30T05:00:00",
+  "statusCode": "C",
+  "statusDescription": "Current",
+  "friendlyDescription": "Oversized Accent Ottoman",
+  "image": "https://www.ashleydirect.com/Graphics/39122-08-SW_BIG.jpg",
+  "color": "Driftwood",
+  "colorSet": [],
+  "publishFlags": [ "Catalog", "Intro Price List", "Benchcraft Product", "Price List" ],
+  "isCommodity": true,
+  "isExclusive": false,
+  "isExpressShip": false,
+  "itemDescription": "This oversized ottoman speaks to those drawn to fresh, contemporary style with richly neutral appeal. Oversized scale invites everyone to kick up their heels in comfort. Subtle and sophisticated, the designer upholstery with multi-tonal interest is a natural complement for so many color schemes.",
+  "features": "Frame constructions have been tested with various equipment to simulate the home and transportation environments to insure durability. Components are secured with combinations of glue, blocks, interlocking panels and staples. Stripes and patterns are match cut. All fabrics are pre-approved for wearability and durability against AHFA standards. Cushion cores are constructed of low melt fiber wrapped over foam.",
+  "productDetails": [ "Corner-blocked frame", "Firmly cushioned", "Polyester/polyester chenille upholstery", "High-resiliency foam cushion wrapped in thick poly fiber", "Exposed black feet" ],
+  "groupingID": "20",
+  "groupDescription": "Sectionals",
+  "style": "Contemporary",
+  "customStyle": "Contemporary",
+  "covers": [
+    {
+      "name": "Framework",
+      "percentageMakeup": 0.0,
+      "location": "Body",
+      "cleaningCode": {
+        "id": "S",
+        "shortDescription": "Solvent"
+      },
+      "coverContents": [
+        {
+          "name": "Polyester",
+          "percentage": 45.0
+        },
+        {
+          "name": "Polyester Chenille",
+          "percentage": 55.0
+        }
+      ]
+    }
+  ],
+  "upc": "024052780673",
+  "numberOfSeats": 0.5,
+  "isDiningChair": false,
+  "diningChairCartonQty": 0,
+  "qtyPerBox": 1,
+  "unitOfMeasure": "EA",
+  "isDimensionsConfirmed": false,
+  "standardDepth": 27.0,
+  "standardWidth": 39.0,
+  "standardHeight": 20.0,
+  "metricDepth": 685.8,
+  "metricWidth": 990.6,
+  "metricHeight": 508.0,
+  "standardCartonDepth": 27.0,
+  "standardCartonWidth": 39.0,
+  "standardCartonHeight": 18.0,
+  "metricCartonDepth": 685.8,
+  "metricCartonWidth": 990.6,
+  "metricCartonHeight": 457.2,
+  "standardShippingDepth": 27.0,
+  "standardShippingWidth": 39.0,
+  "standardShippingHeight": 18.0,
+  "metricShippingDepth": 685.8,
+  "metricShippingWidth": 990.6,
+  "metricShippingHeight": 457.2,
+  "standardCubes": 10.5,
+  "metricCubes": 0.3,
+  "standardShippingWeight": 43.0,
+  "metricShippingWeight": 19.5,
+  "extraDimensions": [
+    {
+      "itemNumber": "3912208",
+      "dimensionDescription": "Ottoman",
+      "standardDepth": 39.00,
+      "standardWidth": 39.00,
+      "standardHeight": 19.00,
+      "standardAlternateDim": 0.0,
+      "metricDepth": 990.60,
+      "metricWidth": 990.60,
+      "metricHeight": 482.60,
+      "metricAlternateDim": 0.0
+    },
+    {
+      "itemNumber": "3912208",
+      "dimensionDescription": "Minimum width of doorway for delivery",
+      "standardDepth": 0.0,
+      "standardWidth": 0.0,
+      "standardHeight": 0.0,
+      "standardAlternateDim": 30.00,
+      "metricDepth": 0.0,
+      "metricWidth": 0.0,
+      "metricHeight": 0.0,
+      "metricAlternateDim": 762.00
+    },
+    {
+      "itemNumber": "3912208",
+      "dimensionDescription": "Leg height",
+      "standardDepth": 0.0,
+      "standardWidth": 0.0,
+      "standardHeight": 0.0,
+      "standardAlternateDim": 3.00,
+      "metricDepth": 0.0,
+      "metricWidth": 0.0,
+      "metricHeight": 0.0,
+      "metricAlternateDim": 76.20
+    }
+  ],
+  "partsDrawingList": [
+    {
+      "filename": "3912208",
+      "url": "https://www.ashleydirect.com/SmarTeamVault/3912208.pdf"
+    }
+  ],
+  "instructionList": [],
+  "mechanismGuideList": [],
+  "imageSet": [ "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/39122-08-SW-P1-KO", "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/3912208-10X8-CROP", "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/39122-SWATCH-BODY-A-500" ],
+  "unavailableByWarehouse": [],
+  "itemSupplierDirectShipOnly": "False",
+  "itemMfgWarranty": "365",
+  "itemThirdPartyItem": "False",
+  "itemATPSeries": "39122",
+  "itemScene7ImageSet": "3912208-IS",
+  "itemRollOverimage": "3912208-10X8-CROP",
+  "itemKnockout": "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/39122-08-SW-P1-KO",
+  "itemColorSwatch": "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/39122-SWATCH-BODY-A-500",
+  "itemImportDomestic": "Domestic",
+  "itemImportDomesticKey": "1",
+  "itemClass": "STATIONARY SDG MIL UPH ",
+  "itemClassKey": "ZXUC",
+  "has360Spin": false,
+  "defaultNavigableCategory": "Furniture - Living Room - Ottomans",
+  "isItemConsumerChoice": false,
+  "seriesName": "Pantomine",
+  "alternateDescription3": "Pantomine Oversized Accent Ottoman",
+  "priceInfo": [
+    {
+      "itemPrice": 201.99,
+      "itemNumber": "3912208",
+      "itemOldPrice": 0.000,
+      "warehouse": "ECR",
+      "warehouseDescription": "",
+      "originalWarehouse": "ECR",
+      "originalWarehouseDescription": ""
+    }
+  ],
+  "productAvailabilityInfo": [
+    {
+      "firstDate": "2022-01-14T00:00:00",
+      "firstDateQty": 3,
+      "itemNumber": "3912208",
+      "warehouse": "ECR",
+      "isOutOfStock": false,
+      "unavailable": false
+    }
+  ],
+  "tagsInfo": {
+    "hotBuy": false,
+    "purchasedInPast": true,
+    "consumerChoice": false,
+    "newItem": false,
+    "ashleyExpress": false,
+    "discountedPrice": 0,
+    "consumerChoiceRank": ""
+  },
+  "itemType": "Item",
+  "masterProducts": [],
+  "itemComponentQuantities": [],
+  "seriesShowroom": "Benchcraft",
+  "catalogSheets": [
+    {
+      "series": "39122",
+      "fileName": "39122-55-77-17-75(BCM)",
+      "sheetName": "39122-55-77-17-75(BCM)"
+    }
+  ],
+  "controlledItemInformation": { "isControlledItem": false }
+}
