@@ -1,175 +1,236 @@
-﻿using Newtonsoft.Json.Serialization;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
+﻿ 
 using System;
- 
+using System.Linq;
+
 using System.IO;
-using Newtonsoft.Json.Converters;
+ 
 using System.Text;
+using BigCommerceAPI.Data;
+using System.Configuration;
+using CsvHelper;
+using CsvHelper.Configuration;
+using System.Globalization;
+using BigCommerceAPI;
+using System.Collections.Generic;
+using Load.Data;
 
 namespace Load
 {
     class Program
     {
+
+        public class Work
+        {
+            private BcApi bcApi = null;
+            private CategoryResponse catResponse = null;
+            public Work(string clientId, string storeId, string accessToken)
+            {
+              bcApi =  new BigCommerceAPI.BcApi(clientId,storeId,accessToken);
+              catResponse = bcApi.CategoryGetAll();
+            }
+           
+            private void Message(string output)
+            {
+                Console.WriteLine(output);
+            }
+            private int CreateOrReturnCategory(BcApi bcApi, string category)
+            {
+
+                var cats = bcApi.CategoryGetAll();
+                return 0;
+            }
+
+            public void Execute()
+            {
+                var configCSV = new CsvConfiguration(CultureInfo.InvariantCulture)
+                {
+                    PrepareHeaderForMatch = args => args.Header.ToLower(),
+                };
+
+                List<WondersignData> wList = new List<WondersignData>();
+
+                using (var reader = new StreamReader("wondersignProductData.csv"))
+                using (var csv = new CsvReader(reader, configCSV))
+                {
+                    csv.Context.RegisterClassMap<Data.WondersignDataMap>();
+                   
+                    #region byrecord
+                    //csv.Read();
+                    //csv.ReadHeader();
+                    //int i = 0;
+                    //while (csv.Read())
+                    //{
+                    //    var r = csv.GetRecord<Data.WondersignData>();
+                    //    Message("Loaded:" + i + " " + r.sku);
+                    //}
+                    #endregion
+
+                    var records = csv.GetRecords<Data.WondersignData>();
+                    int i = 0;
+                   foreach(var r in records)
+                   {
+                        Message("Work on:" + i + " " + r.sku);i++;
+                        int indexSlash = r.sku.IndexOf("/");
+                        if (indexSlash > 0)
+                        {
+                            r.SerialId = r.sku.Substring(0, indexSlash);
+                            wList.Add(r);
+                            continue;
+                        }
+                        int indexMinus = r.sku.IndexOf("-");
+                        if(indexMinus>0)
+                        {
+                            r.SerialId = r.sku.Substring(0, indexMinus);
+                            wList.Add(r);
+                            continue;
+                        }
+                        if( Char.IsNumber( r.sku[0] ))
+                        {
+                            r.SerialId = r.sku.Substring(0, 5);
+                        }else
+                        {
+                           r.SerialId = r.sku.Substring(0, 4);
+                        }
+                        wList.Add(r);
+                    }
+
+
+
+                    wList = wList.OrderBy(s => s.SerialId).ThenBy(t => t.productType).ToList();
+                    File.Delete(@"Output.csv");
+                   using (TextWriter writer = new StreamWriter(@"Output.csv", false, System.Text.Encoding.UTF8))
+                    {
+                        var csvWriter = new CsvWriter(writer, configCSV);
+
+
+                        csvWriter.WriteRecords(wList); // where values implements IEnumerable
+
+                    }
+
+                }
+
+            }
+        }
+        
+        
+
+
         static void Main(string[] args)
         {
-            string ClientId = "s1ajbv68r7jtm2sm8q2xg1ql18fg1je";
-            string StoreId = "v6qnks6i43";
-            string AccessToken = "1l70so0x5nanebdmdj2grt2yhdt21o";
+            KeyValueConfigurationCollection settings = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None).AppSettings.Settings;
 
-            string Random = "15";
+            Work work = new Work(settings["ClientId"].Value, settings["StoreId"].Value, settings["AccessToken"].Value);
 
-            BigCommerceAPI.BcApi bcApi = new BigCommerceAPI.BcApi(ClientId, StoreId, AccessToken);
+            work.Execute();
 
-            //string json = File.ReadAllText("Prod.json");
+             
 
-            BigCommerceAPI.Data.Product prod = new BigCommerceAPI.Data.Product();
-            prod.name = "BigCommerceVariants Images "+ Random;
-            prod.price = "12.96";
-            //prod.date_created = DateTime.Now.AddDays(-1);
-            //prod.date_modified = DateTime.Now;
-            prod.images = new BigCommerceAPI.Data.ProductImage[2];
-            prod.images[0] = new BigCommerceAPI.Data.ProductImage()
-            {
-                image_url = "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/7500138-10x8-CROP?$AFHS-PDP-Zoomed$",
-                is_thumbnail = true
-            };
-            prod.images[1] = new BigCommerceAPI.Data.ProductImage()
-            {
-                image_url = "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/7500438-10x8-CROP?$AFHS-PDP-Zoomed$",
-            };
+            //string Random = "15";
+            ////string json = File.ReadAllText("Prod.json");
 
-            prod.categories = new int[] { 24 };
-            prod.weight = 4;
-            prod.type = "physical";
-            prod.variants = new BigCommerceAPI.Data.ProductVariant[]
-            {
-              new BigCommerceAPI.Data.ProductVariant()
-              {
-                  sku="SKU-BLU24"+Random,
-                  image_url="https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/7500238-10x8-CROP?$AFHS-PDP-Zoomed$",
-                  option_values= new BigCommerceAPI.Data.OptionValue[1]{
-                  new BigCommerceAPI.Data.OptionValue ()
-                  {
-                      option_display_name="Select Color",
-                      label="Blue"
-                  }
-                }
-              },
-              new BigCommerceAPI.Data.ProductVariant()
-              {
-                  sku="SKU-GRAY24"+Random,
-                  image_url="https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/7500938-SET-10X8-CROP1?$AFHS-PDP-Zoomed$",
-                  option_values= new BigCommerceAPI.Data.OptionValue[1]{
-                  new BigCommerceAPI.Data.OptionValue ()
-                  {
-                      option_display_name="Select Color",
-                      label="Gray"
-                  }
-                }
-              }
-            };
+            //BigCommerceAPI.Data.Product prod = new BigCommerceAPI.Data.Product();
+            //prod.name = "BigCommerceVariants Images "+ Random;
+            //prod.price = "12.96";
+            ////prod.date_created = DateTime.Now.AddDays(-1);
+            ////prod.date_modified = DateTime.Now;
+            //prod.images = new BigCommerceAPI.Data.ProductImage[2];
+            //prod.images[0] = new BigCommerceAPI.Data.ProductImage()
+            //{
+            //    image_url = "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/7500138-10x8-CROP?$AFHS-PDP-Zoomed$",
+            //    is_thumbnail = true
+            //};
+            //prod.images[1] = new BigCommerceAPI.Data.ProductImage()
+            //{
+            //    image_url = "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/7500438-10x8-CROP?$AFHS-PDP-Zoomed$",
+            //};
 
+            //prod.categories = new int[] { 24 };
+            //prod.weight = 4;
+            //prod.type = "physical";
+            //prod.variants = new BigCommerceAPI.Data.ProductVariant[]
+            //{
+            //  new BigCommerceAPI.Data.ProductVariant()
+            //  {
+            //      sku="SKU-BLU24"+Random,
+            //      image_url="https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/7500238-10x8-CROP?$AFHS-PDP-Zoomed$",
+            //      option_values= new BigCommerceAPI.Data.OptionValue[1]{
+            //      new BigCommerceAPI.Data.OptionValue ()
+            //      {
+            //          option_display_name="Select Color",
+            //          label="Blue"
+            //      }
+            //    }
+            //  },
+            //  new BigCommerceAPI.Data.ProductVariant()
+            //  {
+            //      sku="SKU-GRAY24"+Random,
+            //      image_url="https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/7500938-SET-10X8-CROP1?$AFHS-PDP-Zoomed$",
+            //      option_values= new BigCommerceAPI.Data.OptionValue[1]{
+            //      new BigCommerceAPI.Data.OptionValue ()
+            //      {
+            //          option_display_name="Select Color",
+            //          label="Gray"
+            //      }
+            //    }
+            //  }
+            //};
+            //var cats = bcApi.CategoryGetAll();
 
-           var brand = bcApi.BrandCreate(new BigCommerceAPI.Data.Brand()
-            {
-                name = "Signature Design by Ashley®",
-                image_url = "https://cdn11.bigcommerce.com/s-vxysi4y4go/images/stencil/100x100/x/signaturedesign_logo_1513891319__09840.original.jpg"
-            });
+            //Category cat1 = cats.data[0];
+            //cat1.parent_id = 0;
+            //cat1.id = 0;
+            //cat1.name = "Furniture New";
+            //cat1.custom_url.url = "/furniturenew/";
 
-            var brands = bcApi.BrandGetAll();
+            //bcApi.CategoryCreate(cat1);
 
-            bcApi.BrandDelete(brand.data.id);
+            //var cat = bcApi.CategoryCreate(new BigCommerceAPI.Data.Category()
+            //{
+            //    name="Furniture New",
+            //    parent_id=24//,
+            //    //description= "We offer a wide variety",
+            //    //views= 1050,
+            //    //sort_order=3,
+            //    //is_visible= true,
+            //    //page_title= "Title Furniture New",
+            //    //default_product_sort="use_store_settings",
+            //    //custom_url=new BigCommerceAPI.Data.Custom_Url()
+            //    //{
+            //    //url="/furnitureNew/",
+            //    //is_customized=false
+            //    //}
+            // });
 
-            var brands1 = bcApi.BrandGetAll();
+            //var cats2 = bcApi.CategoryGetAll();
 
-            //bcApi.VariantsGet("SKU-GRAY2412");
+            //bcApi.CategoryDelete(cat.data.id);
 
-            //bcApi.ProductDelete(132);
+            //var cats1 = bcApi.CategoryGetAll();
 
-            //json = File.ReadAllText("Prod.json");
+            ////var brand = bcApi.BrandCreate(new BigCommerceAPI.Data.Brand()
+            //// {
+            ////     name = "Signature Design by Ashley®",
+            ////     image_url = "https://cdn11.bigcommerce.com/s-vxysi4y4go/images/stencil/100x100/x/signaturedesign_logo_1513891319__09840.original.jpg"
+            //// });
 
+            //// var brands = bcApi.BrandGetAll();
 
+            //// bcApi.BrandDelete(brand.data.id);
 
+            //// var brands1 = bcApi.BrandGetAll();
 
+            ////bcApi.VariantsGet("SKU-GRAY2412");
 
-            bool LoadOnline = false;
-            if (LoadOnline)
-            {
+            ////bcApi.ProductDelete(132);
 
-                string path = System.Configuration.ConfigurationManager.AppSettings["path"]; // @"C:\Projects\orange5\Furniture\Load\bin\Files\";
-
-                FurnitureAPI api = new FurnitureAPI();
-
-                int pages = 1;
-                for (var i = 0; i < pages; i++)
-                {
-
-                    var data = api.GetList(i, 300);
-                    if (i == 0)
-                    {
-                        pages = data.metadata.totalRecords / 300 + 2;
-                    }
-                    string nameFile = (i < 10) ? ("0" + i) : ("" + i);
-                    using (StreamWriter sw = File.CreateText(path + nameFile + ".json"))
-                    {
-                        sw.WriteLine(data.JsonData);
-                    }
-                    Console.Write(i + " ");
-
-                }
-            }
-
-            string accept = "application/json";
-            string contentType = "application/json";
-
-            JObject authConfig = JObject.Parse(File.ReadAllText(@"C:\Projects\orange5\Furniture\Load\gulpfile.config.sample.json"));
-
-            Catalog.Client.Configuration config = Catalog.Client.Configuration.Default;
-            config.ApiKey.Add("X-Auth-Token", (string)authConfig["accessToken"]);
-            config.BasePath = config.BasePath.Replace("{$$.env.store_hash}", (string)authConfig["storeId"]);
-
-
-            Catalog.Api.ProductsApi productsApi = new Catalog.Api.ProductsApi(config);
-
-            try
-            {
-
-
-                Catalog.Model.InlineResponse2001 response = productsApi.GetProducts();
-
-                foreach (var product in response.Data)
-                {
-                    Console.WriteLine(product);
-                }
-
-                Catalog.Api.ProductsApi productsApi1 = new Catalog.Api.ProductsApi(config);
-
-                Catalog.Model.ProductResponse p = productsApi1.GetProductById(response.Data[0].Id, accept, contentType);
-                Console.WriteLine(p.Data);
-
-                Catalog.Api.ProductCustomFieldsApi custApi = new Catalog.Api.ProductCustomFieldsApi(config);
-                custApi.GetCustomFields(response.Data[0].Id, accept, contentType);
-                Catalog.Model.InlineResponse2008 prodFull = custApi.GetCustomFieldById(response.Data[0].Id, 0, accept, contentType);
-
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine("Exception when calling ProductsApi.GetProducts: " + e.ToString());
-            }
+            ////json = File.ReadAllText("Prod.json");
 
 
 
 
 
-
-
-
-
-
-
-
-
+          
+            
 
         }
     }

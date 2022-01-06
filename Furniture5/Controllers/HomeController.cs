@@ -9,6 +9,9 @@ using System.Web.Mvc;
 using System.Web.Caching;
 using System.Runtime.Caching;
 using System.Configuration;
+using CsvHelper.Configuration;
+using System.Globalization;
+using CsvHelper;
 
 namespace Furniture5.Controllers
 {
@@ -33,6 +36,109 @@ namespace Furniture5.Controllers
 
             return View();
         }
+        public ActionResult EntityListDetailsWondersign(string id)
+        {
+            object ob = Session["prodswondersign"];
+
+            if (ob == null)
+            {
+                EntityWondersignBySerialIdAndTypeProduct();
+                Session["prodswondersign"] = ob;
+            }
+
+            var prods = ob as List<WondersignData>;
+            id = id.Replace("-","/");
+
+            var prod = prods.FirstOrDefault(c => c.sku == id);
+
+
+            return View("~/Views/HOME/EntityListDetailsWondersign.cshtml", prod);
+        }
+
+        public ActionResult EntityWondersignBySerialIdAndTypeProduct(string id = "")
+        {
+            ViewBag.id = id;
+
+            var configCSV = new CsvConfiguration(CultureInfo.InvariantCulture)
+            {
+                PrepareHeaderForMatch = args => args.Header.ToLower(),
+            };
+
+            List<WondersignData> wList = new List<WondersignData>();
+            #region LoadData
+            string appdatafolder = Path.Combine(HttpContext.Request.PhysicalApplicationPath, "App_Data");
+            
+            using (var reader = new StreamReader(appdatafolder+@"\Output.csv"))
+            using (var csv = new CsvReader(reader, configCSV))
+            {
+                csv.Context.RegisterClassMap<WondersignDataMap>();
+
+                var records = csv.GetRecords<WondersignData>();
+
+                foreach (var r in records)
+                {
+                    wList.Add(r);
+                }
+            }
+            #endregion
+
+            List<MainWondersign> mains = new List<MainWondersign>();
+            WondersignData prev = null;
+            foreach (var ent in wList)
+            {
+                // 
+                //if (ent.status.Contains("Discontinued")) continue;
+                if (ent.brand == null) { ent.brand = ""; }
+
+                if (prev == null)
+                {
+                    var m = new MainWondersign();
+                    m.Info = ent;
+                    m.Entities.Add(ent);
+                    mains.Add(m);
+                    prev = ent;
+
+                    continue;
+                }
+
+                bool conditionCheck = false;// prev.SerialId.ToLower() == ent.SerialId.ToLower();
+
+                
+                    conditionCheck = prev.SerialId.ToLower() == ent.SerialId.ToLower() && prev.productType == ent.productType;
+                
+
+                if (conditionCheck)
+                {
+                    var last = mains.Last();
+                    if (last.Entities.FirstOrDefault(s => s.sku == ent.sku) == null)
+                    {
+                        last.Entities.Add(ent);
+                    }
+
+                }
+                else
+                {
+                    var m = new MainWondersign();
+                    m.Info = ent;
+                    m.Entities.Add(ent);
+                    mains.Add(m);
+                    prev = ent;
+                }
+            }
+
+            var pv = new PageViewModel(mains.Count, 0, 99999);
+
+            var model = new EntityListWondersignViewModel
+            {
+                EntityList = mains,
+                PageViewModel = pv
+            };
+
+            Session["prodswondersign"] = wList;
+
+            return View(model);
+        }
+
 
         public ActionResult EntityBySerial(string id ="")
         {

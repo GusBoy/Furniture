@@ -168,7 +168,7 @@ namespace BigCommerceAPI.Data
     public class Custom_Url
     {
         public string url { get; set; }
-        public bool is_customized { get; set; }
+        public bool? is_customized { get; set; }
     }
 
     //public class Sku_Id
