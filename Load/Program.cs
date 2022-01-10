@@ -120,8 +120,18 @@ namespace Load
 
         static void Main(string[] args)
         {
-            FurnitureAPI api = new FurnitureAPI();
-            var ret = api.GetProductDetails("1660125");
+        
+         string BaseUrl = "https://apigw3.ashleyfurniture.com/";
+         string customer = "3753000";
+         string ClientId = "965d5befdb76472c9ef1ef436dc50e4d";
+        //public string UserPassword = "AD_3753000:Gr33nh!lls";
+         string UserPassword = "AD_3753000:Greenhills50";
+         string directApiKey = "2503838c02de4480979988aa635a096e";
+         string directApiClientId = "8baab116aed24d008865a31b8df5b679";
+
+        AshleyApiClient api = new AshleyApiClient(BaseUrl, customer, ClientId, UserPassword,directApiClientId,directApiKey);
+        
+        var ret = api.GetProductDetails("1660125");
 
 
             //KeyValueConfigurationCollection settings = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None).AppSettings.Settings;

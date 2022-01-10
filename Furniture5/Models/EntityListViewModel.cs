@@ -3,12 +3,22 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
+
 namespace Furniture5.Models
 {
     public class EntityListViewModel
     {
         public List<MainEntity> EntityList { get; set; }
         public PageViewModel PageViewModel { get; set; }
+    }
+    public class MainEntity
+    {
+        public MainEntity()
+        {
+            Entities = new List<Entity>();
+        }
+      public  Entity Info { get; set; }
+      public  List<Entity> Entities { get; set; }
     }
 
     public class EntityList
@@ -32,19 +42,10 @@ namespace Furniture5.Models
         public string href { get; set; }
     }
 
-    public class MainEntity
-    {
-        public MainEntity()
-        {
-            Entities = new List<Entity>();
-        }
-      public  Entity Info { get; set; }
-      public  List<Entity> Entities { get; set; }
-    }
-    
+
     public class Entity
     {
-        
+
 
         public Additionaldimension[] additionalDimensions { get; set; }
         public string brandName { get; set; }
