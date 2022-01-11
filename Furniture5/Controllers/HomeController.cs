@@ -12,7 +12,7 @@ using System.Configuration;
 using CsvHelper.Configuration;
 using System.Globalization;
 using CsvHelper;
- 
+using Furniture5.Code;
 
 namespace Furniture5.Controllers
 {
@@ -378,7 +378,7 @@ namespace Furniture5.Controllers
        
 
             List<Entity> listEntity = new List<Entity>();
-            string path = ConfigurationManager.AppSettings["Path"] + "";
+            string path = SSettings.Path;
 
 
             string[] filePaths = Directory.GetFiles(path, "*.json").OrderBy(c => c).ToArray();
@@ -432,6 +432,26 @@ namespace Furniture5.Controllers
            
 
             return View(prod);
+        }
+
+        public ActionResult EntityDirect(string id)
+        {
+            AshleyApi.ProductDirect prod = null;
+            using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.BaseUrl,SSettings.Customer,SSettings.ClientId,SSettings.UserPassword,SSettings.DirectApiClientId,SSettings.DirectApiKey))
+            {
+
+                prod = api.GetProductDetails(id);
+
+
+            }
+
+
+
+
+
+
+
+                return View(prod);
         }
 
     }

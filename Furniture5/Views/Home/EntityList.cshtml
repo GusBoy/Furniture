@@ -98,6 +98,8 @@
                             {<text><img width="200" height="100" src="@it.mediumImageUrl" /></text>}
 
                             @Html.ActionLink(it.sku, "EntityListDetails", "Home", new { id = it.sku }, null)
+                            <br/>
+                            @Html.ActionLink("DirectInfo", "EntityDirect", "Home", new { id = it.sku }, null)
                             <br />
                         </text>
                     }

@@ -8,6 +8,7 @@ using System.Text;
 using System.Net;
 
 using Newtonsoft.Json;
+using System.Net.Http;
 
 namespace AshleyApi
 {
@@ -31,7 +32,7 @@ namespace AshleyApi
         }
 
 
-    public class AshleyApiClient
+    public class AshleyApiClient:IDisposable
     {
        
         private string BaseUrl = "https://apigw3.ashleyfurniture.com/";
@@ -41,7 +42,7 @@ namespace AshleyApi
         private string UserPassword = "AD_3753000:Greenh!lls50";
         private string directApiKey = "2503838c02de4480979988aa635a096e";
         private string directApiClientId= "8baab116aed24d008865a31b8df5b679";
-
+        private string warehouse = "ECR";
         public AshleyApiClient(string baseurl,string customer,string ashleyClientId,string ashleyPwd,
          string directApiClientId,string directApiKey  )
         {
@@ -140,7 +141,9 @@ namespace AshleyApi
 
         public ProductDirect GetProductDetails(string sku)
         {
-            string jsonData = "{  \"customerDetails\": {     \"customerNumber\": \""+Customer+"\",    \"shipTo\": \"\",    \"allShipTo\": true,    \"environment\": \"AFI\",    \"warehouse\": [ \"ECR\" ],    \"checkWarehouseOverrides\": true,    \"noShowPricing\": false,    \"securityAccesses\": {      \"customerEdiAuthorization\": true,      \"customerServiceAuthorization\": false,      \"marketingSpecialistAuthorization\": false,      \"homeStoreAuthorization\": false,      \"aTPAuthorization\": true,      \"mSEdiAuthorization\": false,      \"hasPricingAuthorization\": true,      \"isITAdmin\": false,      \"wishListAuthorization\": false,      \"isMasterUser\": false    }  },  \"includePrice\": true,  \"includeATP\": true,  \"includeTags\": true,  \"includeVideo\": false}";
+            string jsonData = "{  \"customerDetails\": {     " +
+                "\"customerNumber\": \""+Customer+"\",    \"shipTo\": \"\",    \"allShipTo\": true,    \"environment\": \"AFI\",    " +
+                "\"warehouse\": [ \"ECR\" ],    \"checkWarehouseOverrides\": true,    \"noShowPricing\": false,    \"securityAccesses\": {      \"customerEdiAuthorization\": true,      \"customerServiceAuthorization\": false,      \"marketingSpecialistAuthorization\": false,      \"homeStoreAuthorization\": false,      \"aTPAuthorization\": true,      \"mSEdiAuthorization\": false,      \"hasPricingAuthorization\": true,      \"isITAdmin\": false,      \"wishListAuthorization\": false,      \"isMasterUser\": false    }  },  \"includePrice\": true,  \"includeATP\": true,  \"includeTags\": true,  \"includeVideo\": false}";
 
             ResultJson data = GetRequestDirect("ashley-direct-catalog-experience/Catalog/product-detail/" + sku, jsonData, "POST");
 
@@ -160,22 +163,38 @@ namespace AshleyApi
 
         }
 
-       
-        public EntityList  GetList(int page=0,int limit=100)
+        public async Task<SeriesList> GetSeriesAllAsync(int page, int limit=100)
+        {
+            using (var client = new HttpClient())
+            {
+                
+                client.DefaultRequestHeaders.Add("Authorization", "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword)));
+                client.DefaultRequestHeaders.Add("Client_Id", ClientId);
+                client.DefaultRequestHeaders.Add("Accept-Language", "en");
+                client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
+
+                var request = await client.GetAsync(BaseUrl+ "productinformation/Series?Customer=" + Customer+
+                    //"SeriesIds=string&Status=string" +
+                    //"&Warehouse=string&Environment=string" +
+                    //"&Customer=string" +
+                    //"&ShipTo=string&FilterByParty=string" +
+                    "&Page="+ page +
+                    "&Limit=" +limit
+                    //+"&StartUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z" +
+                    //"&EndUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z"
+                    );
+                var responseText = await request.Content.ReadAsStringAsync();
+
+                SeriesList elist = JsonConvert.DeserializeObject<SeriesList>(responseText);
+
+                return elist;
+            }
+        }
+        public EntityList  GetProductAll(int page=0,int limit=100)
         {
             WebRequest req = WebRequest.Create(BaseUrl+ "productinformation/products?Customer=" + Customer
                 
-          +    /*  "&Skus&Series" +
-                "&Type=kit" +
-                "&Status=current" +
-                "&ExpressShip=false" +
-                "&Exclusive=false" +
-                "&Commodity=false" +
-                "&StartUtcLastModifiedDateTime=2017-03-22T09:40:15Z" +
-                "&EndUtcLastModifiedDateTime=2018-03-22T09:40:15Z" +
-                "&Warehouse=5" +
-                "&Environment" +
-                "&ShipTo=480" + */
+          +   
                 "&Page="+page +
                 "&Limit="+limit
                 
@@ -196,8 +215,8 @@ namespace AshleyApi
                 using (var resp = req.GetResponse())
                 {
                     using (var str = resp.GetResponseStream())
-                   // using (var gsr = new GZipStream(str, CompressionMode.Decompress))
-                    using (var sr = new StreamReader(str))
+                    using (var gsr = new GZipStream(str, CompressionMode.Decompress))
+                    using (var sr = new StreamReader(gsr))
 
                     {
                         string responseText = sr.ReadToEnd();
@@ -224,5 +243,9 @@ namespace AshleyApi
 
         }
 
+        public void Dispose()
+        {
+            
+        }
     }
 }

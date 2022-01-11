@@ -14,6 +14,7 @@ using BigCommerceAPI;
 using System.Collections.Generic;
  
 using Furniture5.Models;
+using System.Threading.Tasks;
 
 namespace Load
 {
@@ -119,7 +120,7 @@ namespace Load
         
 
 
-        static void Main(string[] args)
+        static async Task Main(string[] args)
         {
         
          string BaseUrl = "https://apigw3.ashleyfurniture.com/";
@@ -131,8 +132,14 @@ namespace Load
          string directApiClientId = "8baab116aed24d008865a31b8df5b679";
 
             AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(BaseUrl, customer, ClientId, UserPassword,directApiClientId,directApiKey);
-            var col = api.GetList(1,20);
-        var ret = api.GetProductDetails("1660125");
+
+            var t1 =  api.GetProductAll(1,10);
+
+            var task = await api.GetSeriesAllAsync(0,10);
+
+            
+
+            // var ret = api.GetProductDetails("1660125");
 
 
             //KeyValueConfigurationCollection settings = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None).AppSettings.Settings;
@@ -249,8 +256,8 @@ namespace Load
 
             //var ret = api.GetListDirect();
 
-          
-            
+
+
 
         }
     }
