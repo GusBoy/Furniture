@@ -13,6 +13,7 @@ using CsvHelper.Configuration;
 using System.Globalization;
 using CsvHelper;
 using Furniture5.Code;
+using System.Threading.Tasks;
 
 namespace Furniture5.Controllers
 {
@@ -36,7 +37,8 @@ namespace Furniture5.Controllers
             ViewBag.Message = "Your contact page.";
 
             return View();
-        }public ActionResult EntityListDetailsWondersignSerialId(int id)
+        }
+        public ActionResult EntityListDetailsWondersignSerialId(int id)
         {
             object ob = Session["prodswondersignserial"];
 
@@ -434,24 +436,116 @@ namespace Furniture5.Controllers
             return View(prod);
         }
 
+        public async Task<ActionResult> EntitySeriesAsync(string id = "")
+        {
+            List<AshleyApi.SeriesEntity> listSaved = null;
+            object olistSaved = MemoryCache.Default.Get("EntityDirectSeriesAsync");
+            if (olistSaved == null)
+            {
+                List<AshleyApi.SeriesEntity> seriesList = new List<AshleyApi.SeriesEntity>();
+                using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.BaseUrl, SSettings.Customer, SSettings.ClientId, SSettings.UserPassword, SSettings.DirectApiClientId, SSettings.DirectApiKey))
+                {
+                    AshleyApi.SeriesList series = await api.GetSeriesAllAsync(1, 100);
+                    if (series != null && series.entities != null)
+                    {
+                        seriesList.AddRange(series.entities);
+                        int pageCount = Convert.ToInt32(Math.Ceiling(series.metadata.totalRecords / 100.0));
+                         
+                        for (int i = 2; i <=pageCount;i++)
+                        {
+                            series = await api.GetSeriesAllAsync(i, 100);
+                            seriesList.AddRange(series.entities);
+                        }
+                    }
+                }
+                MemoryCache.Default.AddOrGetExisting("EntityDirectSeriesAsync", seriesList, DateTime.Now.AddMinutes(60));
+                listSaved = seriesList;
+            }
+            else
+            {
+                listSaved = olistSaved as List<AshleyApi.SeriesEntity>;
+            }
+
+             
+            
+             
+            //var pv = new PageViewModel(listSaved.Count, 0, 99999);
+
+            //var model = new SeriesListViewModel
+            //{
+            //    EntityList = listSaved,
+            //    PageViewModel = pv
+            //};
+
+ 
+
+
+            return View(listSaved);
+        }
+
         public ActionResult EntityDirect(string id)
         {
             AshleyApi.ProductDirect prod = null;
             using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.BaseUrl,SSettings.Customer,SSettings.ClientId,SSettings.UserPassword,SSettings.DirectApiClientId,SSettings.DirectApiKey))
             {
 
-                prod = api.GetProductDetails(id);
+                prod = api.GetProductDetailsDirect(id);
 
 
             }
 
+            return View(prod);
+        }
+
+        public  ActionResult EntityProductSearchAsync(string id = "")
+        {
+            List<AshleyApi.Productdetail> listSaved = null;
+            object olistSaved = MemoryCache.Default.Get("EntityProductSearchAsync");
+            if (olistSaved == null)
+            {
+                List<AshleyApi.Productdetail> prodDetailList = new List<AshleyApi.Productdetail>();
+                using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.BaseUrl, SSettings.Customer, SSettings.ClientId, SSettings.UserPassword, SSettings.DirectApiClientId, SSettings.DirectApiKey))
+                {
+                    AshleyApi.ProductDirectSearchResult result = null;
+                    int i = 1;
+                    do
+                    {
+                        result = api.GetAllProductDirect(i++, 75, SSettings.Customer, "ECR");
+
+                        if (result != null && result.productDetails != null)
+                        {
+                            prodDetailList.AddRange(result.productDetails);
+                            //  int pageCount = Convert.ToInt32(Math.Ceiling(result.metadata.totalRecords / 100.0));
+                        }
+                        Utils.AddLog("EntityProductSearchAsync", prodDetailList.Count()+" p:"+ result.nextPageSeqNumber, NLog.LogLevel.Info);
+                        
+                        if (result.productDetails == null) break;
+
+                    } while (result.productDetails.Count()<=75);
+                }
+                MemoryCache.Default.AddOrGetExisting("EntityProductSearchAsync", prodDetailList, DateTime.Now.AddMinutes(60));
+                listSaved = prodDetailList;
+            }
+            else
+            {
+                listSaved = olistSaved as List<AshleyApi.Productdetail>;
+            }
+
+             
+            
+             
+            //var pv = new PageViewModel(listSaved.Count, 0, 99999);
+
+            //var model = new SeriesListViewModel
+            //{
+            //    EntityList = listSaved,
+            //    PageViewModel = pv
+            //};
+
+ 
 
 
-
-
-
-
-                return View(prod);
+            return View(listSaved);
         }
 
     }

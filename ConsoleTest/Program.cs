@@ -15,6 +15,7 @@ using System.Collections.Generic;
  
 using Furniture5.Models;
 using System.Threading.Tasks;
+using ConsoleTest;
 
 namespace Load
 {
@@ -131,13 +132,55 @@ namespace Load
          string directApiKey = "2503838c02de4480979988aa635a096e";
          string directApiClientId = "8baab116aed24d008865a31b8df5b679";
 
-            AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(BaseUrl, customer, ClientId, UserPassword,directApiClientId,directApiKey);
 
-            var t1 =  api.GetProductAll(1,10);
+            RepoDb.SqlServerBootstrap.Initialize();
 
-            var task = await api.GetSeriesAllAsync(0,10);
 
+           string s =  DatabaseService.ConnectionCheckDatabase();
+     
             
+             //List<AshleyApi.Productdetail> prodDetailList = new List<AshleyApi.Productdetail>();
+            using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(BaseUrl, customer, ClientId, UserPassword, directApiClientId, directApiKey))
+            {
+                AshleyApi.ProductDirectSearchResult result = null;
+                int i = 1, sum = 0 ;
+                DateTime start = DateTime.Now;
+                do
+                {
+                    try
+                    {
+                        result = api.GetAllProductDirect(i, 75, customer, "ECR");
+
+                        if (result != null && result.productDetails != null)
+                        {
+
+                            foreach (var insert in result.productDetails)
+                            {
+                                sum += await DatabaseService.ProductUpdateOrInsert(insert.sku, api.Serialize(insert));
+                            }
+                            
+                            //prodDetailList.AddRange(result.productDetails);
+                        }
+
+                        Console.WriteLine(sum + " of " + result.totalSearchCount);
+
+
+                        if (result.productDetails == null) break;
+                        
+                        i++;
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine(ex.ToString());
+                    }
+                    
+
+                } while (result.productDetails.Count() <= 75);
+
+                Console.WriteLine((DateTime.Now-start).TotalMinutes+" minutes");
+            }
+
+
 
             // var ret = api.GetProductDetails("1660125");
 

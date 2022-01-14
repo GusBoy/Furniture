@@ -45,6 +45,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AshleyApiClient.cs" />
+    <Compile Include="ProductDirectSearch.cs" />
     <Compile Include="ProductDirect.cs" />
     <Compile Include="EntityList.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

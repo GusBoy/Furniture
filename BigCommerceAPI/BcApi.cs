@@ -101,7 +101,7 @@ namespace BigCommerceAPI
             StoreId = storeId;
             AccessToken = accessToken;
         }
-
+       
         private string Serialize(object obj)
         {
             Newtonsoft.Json.JsonSerializer serializer = new JsonSerializer();

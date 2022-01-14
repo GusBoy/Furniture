@@ -1,0 +1,130 @@
+﻿@model IEnumerable<AshleyApi.Productdetail>
+
+@{
+    ViewBag.Title = "EntityProductSearchAsync";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Entity Product Search Direct  QTY:@Model.Count()</h2>
+
+ 
+<table class="table">
+    <tr>
+        <th class="text-nowrap">
+            @Html.DisplayNameFor(model => model.sku)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.itemStatus)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.color)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.itemKnockout)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.itemScene7ImageSet)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.itemRollOverimage)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.isMainVariant)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.seriesName)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.alternateDescription3)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.isItemConsumerChoice)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.isExpressShip)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.itemType)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.is3DView)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.diningChairCartonQty)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.packageHero)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.packageItemQuantity)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.isCommodity)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.isExclusive)
+        </th>
+        <th></th>
+    </tr>
+
+@foreach (var item in Model) {
+    <tr>
+        <td class="text-nowrap">
+            @Html.DisplayFor(modelItem => item.sku)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.itemStatus)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.color)
+        </td>
+        <td>
+            <img width="100"  src="@item.itemKnockout" />
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.itemScene7ImageSet)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.itemRollOverimage)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.isMainVariant)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.seriesName)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.alternateDescription3)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.isItemConsumerChoice)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.isExpressShip)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.itemType)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.is3DView)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.diningChairCartonQty)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.packageHero)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.packageItemQuantity)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.isCommodity)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.isExclusive)
+        </td>
+       
+    </tr>
+}
+
+</table>

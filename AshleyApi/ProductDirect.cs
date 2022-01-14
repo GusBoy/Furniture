@@ -90,7 +90,7 @@ namespace AshleyApi
         public string seriesName { get; set; }
         public string alternateDescription3 { get; set; }
         public PriceinfoDirect[] priceInfo { get; set; }
-        public ProductavailabilityinfoDirect[] productAvailabilityInfo { get; set; }
+        public ProductavailabilityinfoDirect [] productAvailabilityInfo { get; set; }
         public Tagsinfo tagsInfo { get; set; }
         public string itemType { get; set; }
         public VariantitemDirect[] variantItems { get; set; }
@@ -108,7 +108,7 @@ namespace AshleyApi
         public bool consumerChoice { get; set; }
         public bool newItem { get; set; }
         public bool ashleyExpress { get; set; }
-        public int discountedPrice { get; set; }
+        public float discountedPrice { get; set; }
         public string consumerChoiceRank { get; set; }
     }
 
@@ -183,7 +183,7 @@ namespace AshleyApi
 
     public class ProductavailabilityinfoDirect
     {
-        public DateTime firstDate { get; set; }
+        public DateTime? firstDate { get; set; }
         public int firstDateQty { get; set; }
         public string itemNumber { get; set; }
         public string warehouse { get; set; }
@@ -209,7 +209,7 @@ namespace AshleyApi
         public object[] itemComponentQuantityList { get; set; }
     }
 
-    
+
 
     public class MasterproductDirect
     {
@@ -219,3 +219,15 @@ namespace AshleyApi
     }
 
 }
+
+
+
+
+
+
+ 
+ 
+
+ 
+
+ 

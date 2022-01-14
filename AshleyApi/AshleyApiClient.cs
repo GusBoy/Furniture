@@ -9,6 +9,7 @@ using System.Net;
 
 using Newtonsoft.Json;
 using System.Net.Http;
+using Newtonsoft.Json.Converters;
 
 namespace AshleyApi
 {
@@ -32,9 +33,20 @@ namespace AshleyApi
         }
 
 
+    
+
     public class AshleyApiClient:IDisposable
     {
-       
+        public class CustomDateTimeConverter : IsoDateTimeConverter
+        {
+            public CustomDateTimeConverter()
+            {
+                //base.DateTimeFormat = "yyyy-MM-dd";
+                base.DateTimeFormat = "yyyy-MM-ddTHH:mm:ss";
+            }
+        }
+
+
         private string BaseUrl = "https://apigw3.ashleyfurniture.com/";
         private string Customer = "3753000";
         private string ClientId = "965d5befdb76472c9ef1ef436dc50e4d";
@@ -53,6 +65,32 @@ namespace AshleyApi
             this.directApiKey = directApiKey;
             this.directApiClientId = directApiClientId;
         }
+
+        public string Serialize(object obj)
+        {
+            Newtonsoft.Json.JsonSerializer serializer = new JsonSerializer();
+            serializer.Converters.Add(new CustomDateTimeConverter());
+            serializer.NullValueHandling = NullValueHandling.Ignore;
+            serializer.DefaultValueHandling = DefaultValueHandling.Ignore;
+            serializer.Formatting = Formatting.Indented;
+
+            string json = string.Empty;
+            using (MemoryStream mem = new MemoryStream())
+            {
+                using (StreamWriter sw = new StreamWriter(mem))
+                using (JsonWriter writer = new JsonTextWriter(sw))
+                {
+                    serializer.Serialize(writer, obj);
+
+                }
+
+                json = Encoding.UTF8.GetString(mem.ToArray());
+            }
+
+            return json;
+        }
+
+
         private ResultJson GetRequestDirect(string url, string jsonData, string method = "GET")
         {
 
@@ -138,8 +176,56 @@ namespace AshleyApi
 
             return result;
         }
+        
+        public ProductDirectSearchResult GetAllProductDirect(int page,int pagecount,string customer,string warehouse="ECR")
+        {
+            //string jsonData1 = "{  \"customerDetails\": {     " +
+            //    "\"customerNumber\": \""+Customer+"\",    \"shipTo\": \"\",    \"allShipTo\": true,    \"environment\": \"AFI\",    " +
+            //    "\"warehouse\": [ \"ECR\" ],    \"checkWarehouseOverrides\": true,    \"noShowPricing\": false,    \"securityAccesses\": {      \"customerEdiAuthorization\": true,      \"customerServiceAuthorization\": false,      \"marketingSpecialistAuthorization\": false,      \"homeStoreAuthorization\": false,      \"aTPAuthorization\": true,      \"mSEdiAuthorization\": false,      \"hasPricingAuthorization\": true,      \"isITAdmin\": false,      \"wishListAuthorization\": false,      \"isMasterUser\": false    }  },  \"includePrice\": true,  \"includeATP\": true,  \"includeTags\": true,  \"includeVideo\": false}";
 
-        public ProductDirect GetProductDetails(string sku)
+            string jsonData = "{\"productSearchCriteria\":" +
+                "{" +
+                //"\"catalogItemCategories\":\"Furniture - Bedroom - Bedroom Chairs\"," +
+                //"\"categoryType\":2," +
+                "\"includeFilterOptions\":true,\"" +
+                "isCountApplicable\":true," +
+                "\"pageIndex\":"+ page + "," +
+                "\"pageCount\":"+ pagecount + "," +
+                "\"searchText\":\"\"," +
+                "\"sortExpression\":{\"type\":0,\"sortBy\":0,\"index\":0}," +
+                "\"filterOptionsId\":\"\",\"previousFilterOptionsId\":\"\",\"searchResultId\":\"\",\"previousSearchResultId\":\"\"," +
+                "\"sequenceNumber\":0,\"divisionKey\":\"\",\"warehousesForFilter\":[]," +
+                "\"itemStatus\":[\"Current\",\"New\"]},\"customerDetails\":" +
+                "{\"customerNumber\":\""+ customer + "\",\"shipTo\":\"\",\"allShipTo\":true," +
+                "\"environment\":\"AFI\",\"warehouse\":[\""+ warehouse + "\"]," +
+                "\"checkWarehouseOverrides\":true,\"noShowPricing\":false," +
+                "\"securityAccesses\":{\"customerEdiAuthorization\":true," +
+                "\"customerServiceAuthorization\":false,\"marketingSpecialistAuthorization\":false," +
+                "\"homeStoreAuthorization\":false,\"aTPAuthorization\":true," +
+                "\"mSEdiAuthorization\":false,\"hasPricingAuthorization\":true,\"isITAdmin\":false," +
+                "\"wishListAuthorization\":false,\"isMasterUser\":false}}}";
+
+           
+
+            ResultJson data = GetRequestDirect("ashley-direct-catalog-experience/Catalog/product-search", jsonData, "POST");
+
+            ProductDirectSearchResult prods = null;
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                prods = JsonConvert.DeserializeObject<ProductDirectSearchResult>(data.Result);
+
+                
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            }
+
+            return prods;
+
+        }
+        public ProductDirect GetProductDetailsDirect(string sku)
         {
             string jsonData = "{  \"customerDetails\": {     " +
                 "\"customerNumber\": \""+Customer+"\",    \"shipTo\": \"\",    \"allShipTo\": true,    \"environment\": \"AFI\",    " +

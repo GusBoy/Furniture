@@ -14,8 +14,8 @@ namespace AshleyApi
         public SeriesEntity[] entities { get; set; }
     }
 
- 
- 
+
+
 
     public class SeriesEntity
     {
@@ -41,10 +41,26 @@ namespace AshleyApi
 
     public class Resources
     {
-        public object[] images { get; set; }
+        public ResProduct[] images { get; set; }
     }
 
-   
-   
+
+    public class ResProduct
+    {
+        public string href { get; set; }
+        public Hotspot[] hotspots { get; set; }
+    }
+
+    public class Hotspot
+    {
+        public string sku { get; set; }
+        public Link link { get; set; }
+        public float xCoordinate { get; set; }
+        public float yCoordinate { get; set; }
+    }
+
+  
+
+
 
 }
