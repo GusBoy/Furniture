@@ -2,7 +2,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace FurnitureDatabase.Database.Model
+namespace FurnitureDatabase.Model
 {
     [Serializable]
     public class BaseDTO : INotifyPropertyChanged

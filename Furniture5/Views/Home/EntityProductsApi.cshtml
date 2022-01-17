@@ -1,0 +1,89 @@
+﻿@model IEnumerable<AshleyApi.ProductAPI>
+
+@{
+    ViewBag.Title = "EntityProductsApi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int varNumber = -1;
+}
+
+<h2>EntityProductsApi  count=@Model.Count()</h2>
+
+ 
+<table class="table">
+    <tr>
+        <th>
+            @Html.DisplayNameFor(model => model.sku)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.status)
+        </th>
+
+        <th>
+
+            @Html.DisplayNameFor(model => model.itemRoomImage)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.seriesId)
+        </th>
+
+        <th>
+            @Html.DisplayNameFor(model => model.brandName)
+        </th>
+
+        <th>
+            @Html.DisplayNameFor(model => model.color)
+        </th>
+
+
+
+
+        <th>ImageSet</th>
+
+        <th>Details</th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        varNumber++;
+
+       <text> @if (varNumber % 1000 == 0) { Html.Raw("</table><table class=\"table\">"); }</text>
+<tr>
+    <td>
+        @Html.DisplayFor(modelItem => item.sku)
+    </td>
+    <td>
+        @Html.DisplayFor(modelItem => item.status)
+    </td>
+    <td>
+
+        <img width="100" src="@item.itemRoomImage" />
+    </td>
+    <td>
+        @Html.DisplayFor(modelItem => item.seriesId)
+    </td>
+    <td>
+        @Html.DisplayFor(modelItem => item.brandName)
+    </td>
+
+    <td>
+        @Html.DisplayFor(modelItem => item.color)
+    </td>
+
+
+    <td>
+        @if (item.imageSet != null)
+        {
+           <b>@item.imageSet.Count() </b>
+        }
+    </td>
+    <td>
+        @Html.ActionLink(item.sku, "EntityProductsApiDetails", "Home", new { id = varNumber }, new { target = "_blank" })
+    </td>
+
+</tr>
+
+        <text>@if ((varNumber % 1000) == 0) { Html.Raw("</table><table>"); }</text>
+
+        }
+
+</table>

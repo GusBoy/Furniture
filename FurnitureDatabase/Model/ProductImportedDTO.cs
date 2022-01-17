@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace FurnitureDatabase.Database.Model
+namespace FurnitureDatabase.Model
 {
 
 

@@ -530,22 +530,57 @@ namespace Furniture5.Controllers
             {
                 listSaved = olistSaved as List<AshleyApi.Productdetail>;
             }
-
              
-            
-             
-            //var pv = new PageViewModel(listSaved.Count, 0, 99999);
 
-            //var model = new SeriesListViewModel
-            //{
-            //    EntityList = listSaved,
-            //    PageViewModel = pv
-            //};
+            return View(listSaved);
+        }
 
- 
+
+        public ActionResult EntityProductsApi(string id = "")
+        {
+            List<AshleyApi.ProductAPI> listSaved = null;
+            object olistSaved = MemoryCache.Default.Get("EntityProductsApi");
+            if (olistSaved == null)
+            {
+                List<AshleyApi.ProductAPI> prodDetailList = new List<AshleyApi.ProductAPI>();
+
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+
+                        var prodsDTO = db.GetProductAllApi();
+
+                foreach (var prod in prodsDTO)
+                {
+                    if (prod.FullData != null)
+                    {
+                        var prodFull = AshleyApi.AshleyApiClient.Deserialize<AshleyApi.ProductAPI>(prod.FullData);
+                        if (prodFull.status == "New" || prodFull.status == "Current")
+                        {
+                            prodDetailList.Add(prodFull);
+                        }
+
+                    }
+                }
+
+                MemoryCache.Default.AddOrGetExisting("EntityProductsApi", prodDetailList, DateTime.Now.AddMinutes(60));
+                listSaved = prodDetailList;
+            }
+            else
+            {
+                listSaved = olistSaved as List<AshleyApi.ProductAPI>;
+            }
 
 
             return View(listSaved);
+        }
+
+        public ActionResult EntityProductsApiDetails(int id )
+        {
+            List<AshleyApi.ProductAPI> listSaved = null;
+            object olistSaved = MemoryCache.Default.Get("EntityProductsApi");
+             
+            listSaved = olistSaved as List<AshleyApi.ProductAPI>;
+
+            return View(listSaved[id]);
         }
 
     }

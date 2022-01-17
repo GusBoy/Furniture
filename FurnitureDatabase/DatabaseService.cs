@@ -1,4 +1,4 @@
-﻿using FurnitureDatabase.Database.Model;
+﻿using FurnitureDatabase.Model;
 using Microsoft.Data.SqlClient;
 using RepoDb;
 using System;
@@ -200,6 +200,22 @@ namespace FurnitureDatabase
             }
 
             
+        }
+
+        public IEnumerable<ProductImportedDTO> GetProductAllApi()
+        {
+
+            using (var cn = new SqlConnection(ashleysql))
+            {
+               
+                    var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
+                        "[Sku],[Data],[LastUpdate],[FullData]," +
+                        "[LastUpdateFull],[SeriesId],[Category] from ProductImportedApi "  );
+                return res;
+
+            }
+
+
         }
 
         #endregion

@@ -180,7 +180,11 @@ namespace FurnitureService
                     SSettings.AshleyClientId, SSettings.AshleyUserPassword,
                     SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey))
                 {
-                   
+
+                    //
+
+                    var result11 = api.GetProductBySkuApi("U6340477");
+
 
                     var StateDTO = db.GetState();
                    

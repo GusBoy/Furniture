@@ -35,7 +35,7 @@ namespace AshleyApi
 
     
 
-    public class AshleyApiClient:IDisposable
+    public  class AshleyApiClient:IDisposable
     {
         public class CustomDateTimeConverter : IsoDateTimeConverter
         {
@@ -64,6 +64,11 @@ namespace AshleyApi
             UserPassword= ashleyPwd;
             this.directApiKey = directApiKey;
             this.directApiClientId = directApiClientId;
+        }
+
+        public static T Deserialize<T>(string json)
+        {
+          return  JsonConvert.DeserializeObject<T>(json);
         }
 
         public string Serialize(object obj)

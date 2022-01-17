@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace FurnitureDatabase.Database.Model
+namespace FurnitureDatabase.Model
 {
     public class StateDTO : BaseDTO
     {
