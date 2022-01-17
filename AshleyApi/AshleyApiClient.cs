@@ -276,9 +276,114 @@ namespace AshleyApi
                 return elist;
             }
         }
+
+        public ProductAPI GetProductBySkuApi(string sku)
+        {
+
+            WebRequest req = WebRequest.Create(BaseUrl + "productinformation/Products/"+sku+"?Warehouse=ECR&Customer=" + Customer// + "&StartUtcLastModifiedDateTime=2010-08-24T14%3A15%3A22Z&EndUtcLastModifiedDateTime=2010-08-24T14%3A15%3A22Z"
+           );
+
+            req.Method = "GET";
+            req.Headers["Client_id"] = ClientId;
+            req.Headers["Authorization"] = "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword));
+            req.Headers["Language"] = "en-US";
+            req.ContentType = "application/x-www-form-urlencoded";
+            req.Headers.Add(HttpRequestHeader.AcceptEncoding, "gzip, deflate");
+
+            try
+            {
+
+                ProductAPI elist = null;
+
+                using (var resp = req.GetResponse())
+                {
+                    using (var str = resp.GetResponseStream())
+                    using (var gsr = new GZipStream(str, CompressionMode.Decompress))
+                    using (var sr = new StreamReader(gsr))
+
+                    {
+                        string responseText = sr.ReadToEnd();
+
+
+
+                        elist = JsonConvert.DeserializeObject<ProductAPI>(responseText);
+
+
+
+                    }
+                }
+
+
+
+                return elist;
+
+
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+
+        }
+
+        public EntityList GetProductAllApi(int page = 0, int limit = 100)
+        {
+
+            WebRequest req = WebRequest.Create(BaseUrl + "productinformation/Products?Warehouse=ECR&Customer=" + Customer// + "&StartUtcLastModifiedDateTime=2010-08-24T14%3A15%3A22Z&EndUtcLastModifiedDateTime=2010-08-24T14%3A15%3A22Z"
+
+          +
+                "&Page=" + page +
+                "&Limit=" + limit
+
+           );
+
+            req.Method = "GET";
+            req.Headers["Client_id"] = ClientId;
+            req.Headers["Authorization"] = "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword));
+            req.Headers["Language"] = "en-US";
+            req.ContentType = "application/x-www-form-urlencoded";
+            req.Headers.Add(HttpRequestHeader.AcceptEncoding, "gzip, deflate");
+
+            try
+            {
+
+                EntityList elist = null;
+
+                using (var resp = req.GetResponse())
+                {
+                    using (var str = resp.GetResponseStream())
+                    using (var gsr = new GZipStream(str, CompressionMode.Decompress))
+                    using (var sr = new StreamReader(gsr))
+
+                    {
+                        string responseText = sr.ReadToEnd();
+
+                       
+
+                        elist = JsonConvert.DeserializeObject<EntityList>(responseText);
+
+                       
+
+                    }
+                }
+
+
+
+                return elist;
+
+
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+
+        }
+
         public EntityList  GetProductAll(int page=0,int limit=100)
         {
-            WebRequest req = WebRequest.Create(BaseUrl+ "productinformation/products?Customer=" + Customer
+
+            WebRequest req = WebRequest.Create(BaseUrl+ "productinformation/Products?Warehouse=ECR&Customer="+Customer+"StartUtcLastModifiedDateTime=2010-08-24T14%3A15%3A22Z&EndUtcLastModifiedDateTime=2010-08-24T14%3A15%3A22Z"
                 
           +   
                 "&Page="+page +

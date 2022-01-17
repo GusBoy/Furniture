@@ -101,12 +101,6 @@
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
-    <Reference Include="RepoDb, Version=1.12.8.6, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\RepoDb.1.12.8\lib\netstandard2.0\RepoDb.dll</HintPath>
-    </Reference>
-    <Reference Include="RepoDb.SqlServer, Version=1.1.4.2, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\RepoDb.SqlServer.1.1.4\lib\netstandard2.0\RepoDb.SqlServer.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
@@ -203,10 +197,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Controllers\PrintController.cs" />
-    <Compile Include="Database\DatabaseService.cs" />
-    <Compile Include="Database\Model\BaseDTO.cs" />
-    <Compile Include="Database\Model\ProductImportedDTO.cs" />
-    <Compile Include="Database\Model\StateDTO.cs" />
     <Compile Include="Helper\SSettings.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="ProjectInstaller.cs">
@@ -273,6 +263,10 @@
     <ProjectReference Include="..\BigCommerceAPI\BigCommerceAPI.csproj">
       <Project>{d706ec18-0383-41e7-84e2-9063f0ae2c02}</Project>
       <Name>BigCommerceAPI</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\FurnitureDatabase\FurnitureDatabase.csproj">
+      <Project>{cbbe16b8-f10a-43e0-bd4a-dc082aa2ca03}</Project>
+      <Name>FurnitureDatabase</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
