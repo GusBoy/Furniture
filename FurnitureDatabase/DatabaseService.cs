@@ -46,7 +46,7 @@ namespace FurnitureDatabase
 
             using (var cn = new SqlConnection(ashleysql))
             {
-                state = cn.ExecuteQuery<StateDTO>("Select top 1 [PageLoadProduct],[PageFilledProduct] from [State]").FirstOrDefault();
+                state = cn.ExecuteQuery<StateDTO>("Select top 1 [PageLoadProductAPI],[PageLoadProductDirect] from [State]").FirstOrDefault();
 
             }
             return state;
@@ -54,30 +54,41 @@ namespace FurnitureDatabase
 
         #region Direct
 
-        public async Task<int> ProductInsertDirect(string sku,string datajson)
-        {
-            string sql = "Insert into ProductImported (Sku, Data, LastUpdate) " +
-                         "values (@Sku, @Data, GETDATE())";
-            int res = 0;
-            using (var cn = new SqlConnection(ashleysql))
-            {
-                res = await cn.ExecuteNonQueryAsync(sql, new { Sku = sku, Data = datajson });
-            }
+        //public async Task<int> ProductInsertDirect(string sku,string datajson)
+        //{
+        //    string sql = "Insert into ProductImported (Sku, Data, LastUpdate) " +
+        //                 "values (@Sku, @Data, GETDATE())";
+        //    int res = 0;
+        //    using (var cn = new SqlConnection(ashleysql))
+        //    {
+        //        res = await cn.ExecuteNonQueryAsync(sql, new { Sku = sku, Data = datajson });
+        //    }
            
-            return res;
-        }
-        public  async Task<int> ProductUpdateOrInsertDirect(string sku, string datajson,int page)
+        //    return res;
+        //}
+        public  async Task<int> ProductUpdateOrInsertDirect(ProductAvailable product, string datajson,int page)
         {
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
-                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET Data =@Data, LastUpdate =GETDATE() where Sku=@Sku; UPDATE [STATE] SET PageLoadProductDirect=@PageLoadProductDirect;", new { Sku = sku, Data = datajson, PageLoadProductDirect = page });
+                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET Data =@Data, LastUpdate =GETDATE() where Sku=@Sku; UPDATE [STATE] SET PageLoadProductDirect=@PageLoadProductDirect;", new { Sku = product.Sku, Data = datajson, PageLoadProductDirect = page });
 
                 if (res <= 1)
                 {
                     res = await cn.ExecuteNonQueryAsync("Insert into ProductImported (Sku, Data, LastUpdate) " +
-                              "values (@Sku, @Data, GETDATE()) ; UPDATE [STATE] SET PageLoadProductDirect=@PageLoadProductDirect;", new { Sku = sku, Data = datajson, PageLoadProductDirect = page });
+                              "values (@Sku, @Data, GETDATE()) ; UPDATE [STATE] SET PageLoadProductDirect=@PageLoadProductDirect;", new { Sku = product.Sku, Data = datajson, PageLoadProductDirect = page });
                 }
+
+                
+                await cn.ExecuteNonQueryAsync("BEGIN \r\n" +
+                    "IF NOT EXISTS(SELECT * FROM ProductAvailable WHERE Sku = @Sku AND Price = @Price AND Quantity = @Quantity AND IsOutOfStock=@IsOutOfStock AND Unavailable=@Unavailable AND Warehouse=@Warehouse ) " +
+                    "BEGIN \r\n" +
+                    "INSERT INTO ProductAvailable(Sku, Quantity, Price, LastUpdate,IsOutOfStock,Unavailable,Warehouse) " +
+                    " VALUES(@Sku, @Quantity, @Price, GETDATE(),@IsOutOfStock,@Unavailable,@Warehouse)" +
+                    " \r\nEND " +
+                    "\r\nEND", 
+                    new { Sku = product.Sku,Quantity= product.Quantity,Price=product.Price, IsOutOfStock=product.IsOutOfStock, Unavailable = product.Unavailable, Warehouse=product.Warehouse});
+
             }
 
             return res;
@@ -102,13 +113,25 @@ namespace FurnitureDatabase
 
             return res;
         }
-        public  async Task<int> ProductUpdateFullDirect(string sku, string dataFulljson,string category,string status, string seriesId)
+        public  async Task<int> ProductUpdateFullDirect(ProductAvailable product, string dataFulljson,string category,string status, string seriesId)
         {
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
-                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET FullData =@Data, seriesId=@SeriesId, LastUpdateFull=GETDATE(), Category=@Category, Status=@Status where Sku=@Sku;", new { Sku = sku, Data = dataFulljson, SeriesId=seriesId, Category=category,Status=status });
+                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET FullData =@Data, seriesId=@SeriesId, LastUpdateFull=GETDATE(), Category=@Category, Status=@Status where Sku=@Sku;", new { Sku = product.Sku, Data = dataFulljson, SeriesId=seriesId, Category=category,Status=status });
+
+                await cn.ExecuteNonQueryAsync("BEGIN \r\n" +
+                "IF NOT EXISTS(SELECT * FROM ProductAvailable WHERE Sku = @Sku AND Price = @Price AND Quantity = @Quantity AND IsOutOfStock=@IsOutOfStock AND Unavailable=@Unavailable AND Warehouse=@Warehouse ) " +
+                "BEGIN \r\n" +
+                "INSERT INTO ProductAvailable(Sku, Quantity, Price, LastUpdate,IsOutOfStock,Unavailable,Warehouse) " +
+                " VALUES(@Sku, @Quantity, @Price, GETDATE(),@IsOutOfStock,@Unavailable,@Warehouse)" +
+                " \r\nEND " +
+                "\r\nEND",
+                new { Sku = product.Sku, Quantity = product.Quantity, Price = product.Price, IsOutOfStock = product.IsOutOfStock, Unavailable = product.Unavailable, Warehouse = product.Warehouse });
+
             }
+
+
 
             return res;
         }

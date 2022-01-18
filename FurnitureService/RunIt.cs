@@ -58,6 +58,7 @@ namespace FurnitureService
                 return;
             }
 
+       
             #region FillByDirect
             // Ashley Direct Search
             FSTask taskAshleyDirect = FSTask.Create(SSettings.AshleyUpdateTime);
@@ -69,7 +70,7 @@ namespace FurnitureService
                 {
                     AshleyApi.ProductDirectSearchResult result = null;
                     var StateDTO = db.GetState();
-                    int i = StateDTO.PageLoadProduct, sum = i * SSettings.AshleyGetItems;
+                    int i = StateDTO.PageLoadProductDirect, sum = i * SSettings.AshleyGetItems;
                     DateTime start = DateTime.Now;
                     do
                     {
@@ -81,12 +82,30 @@ namespace FurnitureService
                             Program.LogIt(Program.LogType.Info, "Loaded page:" + i + " seconds:" + (DateTime.Now - startUrl).Seconds);
                             if (result != null && result.productDetails != null)
                             {
-
                                 for (var j=0;j<result.productDetails.Length;j++)
                                 {
-                                    sum += await db.ProductUpdateOrInsertDirect(result.productDetails[j].sku,result.Json[j], i);
-                                }
+                                    var availProd = new FurnitureDatabase.Model.ProductAvailable();
 
+                                    var prodT = result.productDetails[j];
+                                    
+                                    availProd.Sku = prodT.sku; 
+                                    
+                                    if ( prodT.priceInfo !=null)
+                                    {
+                                        availProd.Price = prodT.priceInfo.FirstOrDefault().itemPrice;
+                                    }
+
+                                    if(prodT.productAvailabilityInfo!=null)
+                                    {
+                                        var avail = prodT.productAvailabilityInfo.FirstOrDefault();
+                                        availProd.Quantity = avail.firstDateQty;
+                                        availProd.IsOutOfStock = avail.isOutOfStock;
+                                        availProd.Unavailable = avail.unavailable;
+                                        availProd.Warehouse = api.Warehouse;
+                                    }
+
+                                    sum += await db.ProductUpdateOrInsertDirect(availProd, result.Json[j], i);
+                                }
                             }
 
                             Program.LogIt(Program.LogType.Info, "p:" + i + " " + sum + " of " + result.totalSearchCount);
@@ -142,9 +161,24 @@ namespace FurnitureService
                             Program.LogIt(Program.LogType.Info, "Loaded sku:" + sku + " seconds:" + (DateTime.Now - startUrl).Seconds);
                             if (result != null)
                             {
-                                
+                                var availProd = new FurnitureDatabase.Model.ProductAvailable();
+                                availProd.Sku = result.Product.sku;
+                                if (result.Product.priceInfo != null)
+                                {
+                                    availProd.Price = result.Product.priceInfo.FirstOrDefault().itemPrice;
+                                }
 
-                                await db.ProductUpdateFullDirect(result.Product.sku, result.Json, result.Product.defaultNavigableCategory,result.Product.statusCode, result.Product.seriesID);
+                                if (result.Product.productAvailabilityInfo != null)
+                                {
+                                    var avail = result.Product.productAvailabilityInfo.FirstOrDefault();
+
+                                    availProd.Quantity = avail.firstDateQty;
+                                    availProd.IsOutOfStock = avail.isOutOfStock;
+                                    availProd.Unavailable = avail.unavailable;
+                                    availProd.Warehouse = api.Warehouse;
+                                }
+
+                                await db.ProductUpdateFullDirect(availProd, result.Json, result.Product.defaultNavigableCategory,result.Product.statusCode, result.Product.seriesID);
 
                             }
 
@@ -192,7 +226,7 @@ namespace FurnitureService
 
                     AshleyApi.EntityList result = null;
                     var StateDTO = db.GetState();
-                    int i = StateDTO.PageLoadProduct, sum = i * SSettings.AshleyGetItems;
+                    int i = StateDTO.PageLoadProductAPI, sum = i * SSettings.AshleyGetItems;
                     DateTime start = DateTime.Now;
                     do
                     {
@@ -309,11 +343,13 @@ namespace FurnitureService
 
             if (SSettings.RunActionOnStart)
             {
+               //taskAshleyDirect.Execute(null, null);
+               taskAshleyFillProductDirect.Execute(null, null);
+
+
                 // taskAshleyApiSkus.Execute(null, null);
                 // taskAshleyApi.Execute(null,null);
-              //   taskAshleyDirect.Execute(null, null);
 
-                taskAshleyFillProductDirect.Execute(null, null);
             }
 
            // taskAshleyDirect.StartTimer();

@@ -8,8 +8,8 @@ namespace FurnitureDatabase.Model
 {
     public class StateDTO : BaseDTO
     {
-       public int PageLoadProduct { get; set; }
-       public int PageFilledProduct { get; set; }
+       public int PageLoadProductAPI { get; set; }
+       public int PageLoadProductDirect { get; set; }
 
 }
 }
