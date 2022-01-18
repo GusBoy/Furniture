@@ -6,6 +6,7 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 
     var m = new Furniture5.Models.Entity();
+    int cnt = 0;
 }
 @if (ViewBag.id == "itemClass")
 {
@@ -14,6 +15,7 @@
 else
 {
     <text><h1>View by serialid</h1></text>
+
 }
 
 <p>
@@ -98,9 +100,8 @@ else
                             <th>ItemClass</th>
                             <th>Status</th>
                             <th>Color/<br />colorSwatch</th>
-                            <th>&nbsp; bedSize &nbsp;</th>
-                            <th>&nbsp; lampHeight &nbsp; </th>
-                            <th>dimension<br />Swatch</th>
+                           
+                           
                             <th>SKU</th>
                         </tr>
                         @foreach (var it in item.Entities)
@@ -128,25 +129,7 @@ else
                                     <td alt="itemClass">@it.itemClass</td>
                                     <td alt="status">@it.status</td>
                                     <td alt="Color">@it.color <img width="15" height="15" src="@it.colorSwatch" /></td>
-                                    <td alt="bedSize">@it.bedSize</td>
-                                    <td alt="lampHeight">@it.lampHeight</td>
-                                    <td alt="dimensionSwatch">
-                                        @if ((it.dimensionSketch + "") != string.Empty)
-                                        {
-                                            if (it.dimensionSketch.Contains("-66-17-"))
-                                            {
-                                                <text>Right</text>
-                                            }
-
-                                            if (it.dimensionSketch.Contains("-16-67-"))
-                                            {
-                                                <text>Left</text>
-                                            }
-                                            <text><a href="@it.dimensionSketch" target="_blank">URL</a></text>
-                                        }
-                                    </td>
-
-                                    <td>@Html.ActionLink(it.sku, "EntityListDetailsSerial", "Home", new { id = it.sku }, new { target = "_blank" })</td>
+                                    <td>@Html.ActionLink(it.sku, "EntityListDetailsSerial", "Home", new { id = cnt++ }, new { target = "_blank" })</td>
                                 </tr>
 
 

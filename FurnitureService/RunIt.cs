@@ -10,6 +10,7 @@ using System.Net.Mail;
 using System.IO;
 using System.Web.Http.SelfHost;
 using System.Web.Http;
+using Newtonsoft.Json;
 
 namespace FurnitureService
 {
@@ -57,7 +58,8 @@ namespace FurnitureService
                 return;
             }
 
-
+            #region FillByDirect
+            // Ashley Direct Search
             FSTask taskAshleyDirect = FSTask.Create(SSettings.AshleyUpdateTime);
             taskAshleyDirect.action = new Action(async () =>
             {
@@ -75,14 +77,14 @@ namespace FurnitureService
                         {
                             Program.LogIt(Program.LogType.Info, "Try Load page:" + i);
                             DateTime startUrl = DateTime.Now;
-                            result = api.GetAllProductDirect(i, SSettings.AshleyGetItems, SSettings.AshleyCustomer, "ECR");
+                            result = api.GetAllProductDirect(i, SSettings.AshleyGetItems, SSettings.AshleyCustomer, api.Warehouse);
                             Program.LogIt(Program.LogType.Info, "Loaded page:" + i + " seconds:" + (DateTime.Now - startUrl).Seconds);
                             if (result != null && result.productDetails != null)
                             {
 
-                                foreach (var insert in result.productDetails)
+                                for (var j=0;j<result.productDetails.Length;j++)
                                 {
-                                    sum += await db.ProductUpdateOrInsert(insert.sku, api.Serialize(insert), i);
+                                    sum += await db.ProductUpdateOrInsertDirect(result.productDetails[j].sku,result.Json[j], i);
                                 }
 
                             }
@@ -100,10 +102,11 @@ namespace FurnitureService
                             continue;
                         }
 
+                        if (result.productDetails.Count() < SSettings.AshleyGetItems) break;
 
-                    } while (result.productDetails.Count() <= SSettings.AshleyGetItems);
+                    } while (result.productDetails.Count() <= SSettings.AshleyGetItems );
 
-                    _ = await db.StateLoadPageUpdate(1);
+                    _ = await db.StateLoadPageAPIUpdate(1);
 
                     Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes");
 
@@ -113,6 +116,70 @@ namespace FurnitureService
 
             });
 
+            //Fill products by Direct.
+            FSTask taskAshleyFillProductDirect = FSTask.Create(SSettings.AshleyUpdateTime);
+            taskAshleyFillProductDirect.action = new Action(async () =>
+            {
+                using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
+                    SSettings.AshleyClientId, SSettings.AshleyUserPassword,
+                    SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey))
+                {
+                   
+                    DateTime start = DateTime.Now;
+                    var skus = new List<string>(db.GetProductAllSkusDirect(false));
+                    int i = 1, sum = skus.Count();
+
+                    for (int j = 0; j < sum;)
+                    {
+                        try
+                        {
+                            string sku = skus[j];
+                            Program.LogIt(Program.LogType.Info, "Try Load sku:" + sku);
+                            DateTime startUrl = DateTime.Now;
+
+                            var result = api.GetProductDetailsDirectWithJson(sku);
+
+                            Program.LogIt(Program.LogType.Info, "Loaded sku:" + sku + " seconds:" + (DateTime.Now - startUrl).Seconds);
+                            if (result != null)
+                            {
+                                
+
+                                await db.ProductUpdateFullDirect(result.Product.sku, result.Json, result.Product.defaultNavigableCategory,result.Product.statusCode, result.Product.seriesID);
+
+                            }
+
+                            Program.LogIt(Program.LogType.Info, "p:" + i + " " + sum + " of ");
+
+
+
+                            i++;
+                            j++;
+                        }
+                        catch (Exception ex)
+                        {
+                            Program.LogIt(Program.LogType.Error, ex);
+                            taskAshleyFillProductDirect.Sleep(1);
+                            continue;
+                        }
+                    }
+
+                    _ = await db.StateLoadPageDirectUpdate(1);
+
+                    Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes");
+
+                }
+
+
+
+
+
+            });
+            #endregion
+
+
+            #region FillByApi
+
+            // search by list api.
             FSTask taskAshleyApi = FSTask.Create(SSettings.AshleyUpdateTime);
             taskAshleyApi.action = new Action(async () =>
             {
@@ -133,14 +200,16 @@ namespace FurnitureService
                         {
                             Program.LogIt(Program.LogType.Info, "Try Load page:" + i);
                             DateTime startUrl = DateTime.Now;
-                            result = api.GetProductAllApi(i, SSettings.AshleyGetItems);
+                            string  resultJson = api.GetProductAllApiJson(i, SSettings.AshleyGetItems);
+                             result = JsonConvert.DeserializeObject<AshleyApi.EntityList>(resultJson);
+
                             Program.LogIt(Program.LogType.Info, "Loaded page:" + i + " seconds:" + (DateTime.Now - startUrl).Seconds);
                             if (result != null && result.entities != null)
                             {
 
                                 foreach (var insert in result.entities)
                                 {
-                                    sum += await db.ProductUpdateOrInsertApi(insert.sku, api.Serialize(insert), i);
+                                    sum += await db.ProductUpdateOrInsertApi(insert.sku, resultJson, i);
                                 }
 
                             }
@@ -158,11 +227,12 @@ namespace FurnitureService
                             taskAshleyApi.Sleep(1);
                             continue;
                         }
-
+                    
+                        if (result.entities.Count() < SSettings.AshleyGetItems) break;
 
                     } while (result.entities.Count() <= SSettings.AshleyGetItems);
 
-                    _ = await db.StateLoadPageUpdate(1);
+                    _ = await db.StateLoadPageAPIUpdate(1);
 
                     Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes");
 
@@ -172,24 +242,17 @@ namespace FurnitureService
 
             });
 
-
-            FSTask taskAshleyApiSkus = FSTask.Create(SSettings.AshleyUpdateTime);
-            taskAshleyApiSkus.action = new Action(async () =>
+            //Fill search by API.
+            FSTask taskAshleyApiFillProducts = FSTask.Create(SSettings.AshleyUpdateTime);
+            taskAshleyApiFillProducts.action = new Action(async () =>
             {
                 using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
                     SSettings.AshleyClientId, SSettings.AshleyUserPassword,
                     SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey))
                 {
-
-                    //
-
-                    var result11 = api.GetProductBySkuApi("U6340477");
-
-
+ 
                     var StateDTO = db.GetState();
-                   
-                   // var result1 = api.GetProductBySkuApi("P791-854");
-
+                 
                     DateTime start = DateTime.Now;
                     var skus = new List<string>(db.GetProductAllSkus(false));
                     int i = 1, sum = skus.Count();
@@ -227,13 +290,11 @@ namespace FurnitureService
                         catch (Exception ex)
                         {
                             Program.LogIt(Program.LogType.Error, ex);
-                            taskAshleyApiSkus.Sleep(1);
+                            taskAshleyApiFillProducts.Sleep(1);
                             continue;
                         }
                     }
-                
-                    _ = await db.StateLoadPageUpdate(1);
-
+                 
                     Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes");
 
                 }
@@ -243,16 +304,19 @@ namespace FurnitureService
 
 
             });
-
+            
+            #endregion
 
             if (SSettings.RunActionOnStart)
             {
-                taskAshleyApiSkus.Execute(null, null);
-              //  taskAshleyApi.Execute(null,null);
-              //  taskAshleyDirect.Execute(null, null);
+                // taskAshleyApiSkus.Execute(null, null);
+                // taskAshleyApi.Execute(null,null);
+              //   taskAshleyDirect.Execute(null, null);
+
+                taskAshleyFillProductDirect.Execute(null, null);
             }
 
-            taskAshleyDirect.StartTimer();
+           // taskAshleyDirect.StartTimer();
 
              
         }

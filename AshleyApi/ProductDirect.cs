@@ -6,6 +6,12 @@ using System.Threading.Tasks;
 
 namespace AshleyApi
 {
+    public class ProductDirectWithJson
+    {
+        public ProductDirect Product { get; set; }
+        public string Json { get; set; }
+    }
+
     public class ProductDirect
     {
         public string sku { get; set; }

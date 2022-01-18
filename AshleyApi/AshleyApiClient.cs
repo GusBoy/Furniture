@@ -10,6 +10,7 @@ using System.Net;
 using Newtonsoft.Json;
 using System.Net.Http;
 using Newtonsoft.Json.Converters;
+using Newtonsoft.Json.Linq;
 
 namespace AshleyApi
 {
@@ -54,7 +55,8 @@ namespace AshleyApi
         private string UserPassword = "AD_3753000:Greenh!lls50";
         private string directApiKey = "2503838c02de4480979988aa635a096e";
         private string directApiClientId= "8baab116aed24d008865a31b8df5b679";
-        private string warehouse = "ECR";
+        public string Warehouse  { get;set; } ="ECR";
+
         public AshleyApiClient(string baseurl,string customer,string ashleyClientId,string ashleyPwd,
          string directApiClientId,string directApiKey  )
         {
@@ -213,21 +215,59 @@ namespace AshleyApi
            
 
             ResultJson data = GetRequestDirect("ashley-direct-catalog-experience/Catalog/product-search", jsonData, "POST");
-
             ProductDirectSearchResult prods = null;
+            List<string> list = new List<string>();
+            JObject items = JObject.Parse(data.Result);
+            if (items != null)
+            {
+                IList<JToken> results = items["productDetails"].Children().ToList();
+                
+                foreach (var r in results)
+                {
+                    list.Add(r.ToString());
+                }
+            }
 
             if (data.Status == HttpStatusCode.OK)
             {
                 prods = JsonConvert.DeserializeObject<ProductDirectSearchResult>(data.Result);
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            }
+            if (list.Count>0)
+            {
+                prods.Json = list.ToArray();
+            }
+            
+            return prods;
 
-                
+        }
+        
+        public ProductDirectWithJson GetProductDetailsDirectWithJson(string sku)
+        {
+            string jsonData = "{  \"customerDetails\": {     " +
+                "\"customerNumber\": \""+Customer+"\",    \"shipTo\": \"\",    \"allShipTo\": true,    \"environment\": \"AFI\",    " +
+                "\"warehouse\": [ \"ECR\" ],    \"checkWarehouseOverrides\": true,    \"noShowPricing\": false,    \"securityAccesses\": {      \"customerEdiAuthorization\": true,      \"customerServiceAuthorization\": false,      \"marketingSpecialistAuthorization\": false,      \"homeStoreAuthorization\": false,      \"aTPAuthorization\": true,      \"mSEdiAuthorization\": false,      \"hasPricingAuthorization\": true,      \"isITAdmin\": false,      \"wishListAuthorization\": false,      \"isMasterUser\": false    }  },  \"includePrice\": true,  \"includeATP\": true,  \"includeTags\": true,  \"includeVideo\": false}";
+
+            ResultJson data = GetRequestDirect("ashley-direct-catalog-experience/Catalog/product-detail/" + sku, jsonData, "POST");
+
+            ProductDirectWithJson prod = new ProductDirectWithJson();
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                    prod.Json = data.Result;
+                  prod.Product = JsonConvert.DeserializeObject<ProductDirect>(data.Result);
+
+
             }
             else
             {
                 throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
             }
 
-            return prods;
+            return prod;
 
         }
         public ProductDirect GetProductDetailsDirect(string sku)
@@ -317,12 +357,55 @@ namespace AshleyApi
 
                     }
                 }
-
-
-
+                 
                 return elist;
+                 
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
 
+        }
 
+        public string GetProductAllApiJson(int page = 0, int limit = 100)
+        {
+
+            WebRequest req = WebRequest.Create(BaseUrl + "productinformation/Products?Warehouse=ECR&Customer=" + Customer// + "&StartUtcLastModifiedDateTime=2010-08-24T14%3A15%3A22Z&EndUtcLastModifiedDateTime=2010-08-24T14%3A15%3A22Z"
+
+          +
+                "&Page=" + page +
+                "&Limit=" + limit
+
+           );
+
+            req.Method = "GET";
+            req.Headers["Client_id"] = ClientId;
+            req.Headers["Authorization"] = "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword));
+            req.Headers["Language"] = "en-US";
+            req.ContentType = "application/x-www-form-urlencoded";
+            req.Headers.Add(HttpRequestHeader.AcceptEncoding, "gzip, deflate");
+
+            try
+            {
+
+                EntityList elist = null;
+
+                using (var resp = req.GetResponse())
+                {
+                    using (var str = resp.GetResponseStream())
+                    using (var gsr = new GZipStream(str, CompressionMode.Decompress))
+                    using (var sr = new StreamReader(gsr))
+
+                    {
+                        string responseText = sr.ReadToEnd();
+
+                        return responseText;
+
+                    }
+                }
+
+ 
             }
             catch (Exception ex)
             {
@@ -334,7 +417,7 @@ namespace AshleyApi
         public EntityList GetProductAllApi(int page = 0, int limit = 100)
         {
 
-            WebRequest req = WebRequest.Create(BaseUrl + "productinformation/Products?Warehouse=ECR&Customer=" + Customer// + "&StartUtcLastModifiedDateTime=2010-08-24T14%3A15%3A22Z&EndUtcLastModifiedDateTime=2010-08-24T14%3A15%3A22Z"
+            WebRequest req = WebRequest.Create(BaseUrl + "productinformation/Products?Warehouse="+Warehouse+"&Customer=" + Customer// + "&StartUtcLastModifiedDateTime=2010-08-24T14%3A15%3A22Z&EndUtcLastModifiedDateTime=2010-08-24T14%3A15%3A22Z"
 
           +
                 "&Page=" + page +

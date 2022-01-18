@@ -15,6 +15,8 @@ namespace AshleyApi
         public string searchResultId { get; set; }
         public string filterOptionsId { get; set; }
         public Productfilteroptions productFilterOptions { get; set; }
+
+        public string [] Json { get; set; }
     }
 
     public class Productfilteroptions

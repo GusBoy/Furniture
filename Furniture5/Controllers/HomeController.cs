@@ -249,13 +249,14 @@ namespace Furniture5.Controllers
         public ActionResult EntityBySerial(string id ="")
         {
             ViewBag.id = id;
-            List<Entity> listEntity = LoadItems();
+
+            List<AshleyApi.ProductAPI> listEntity = LoadItemsProductAPI();
 
             listEntity = listEntity.OrderBy(x => x.seriesId).ThenBy(x=>x.itemClass).ToList();
 
             List<MainEntity> mains = new List<MainEntity>();
 
-            Entity prev = null;
+            AshleyApi.ProductAPI prev = null;
             foreach (var ent in listEntity)
             {
                 
@@ -275,10 +276,10 @@ namespace Furniture5.Controllers
                 }
 
                 bool conditionCheck = prev.seriesId.ToLower() == ent.seriesId.ToLower();
-              
-                if(id=="itemClass")
+
+                if (id == "itemClass")
                 {
-                    conditionCheck = prev.seriesId.ToLower() == ent.seriesId.ToLower() && prev.itemClass==ent.itemClass;
+                    conditionCheck = prev.seriesId.ToLower() == ent.seriesId.ToLower() && prev.itemClass == ent.itemClass;
                 }
 
                 if (conditionCheck )
@@ -318,63 +319,104 @@ namespace Furniture5.Controllers
         public ActionResult EntityList(int id = 0)
         {
 
-            List<Entity> listEntity = LoadItems();
-             
-            var sortEntites = listEntity.OrderBy(x => x.itemName).ThenBy(b => b.brandName).ToList();
+            //List<Entity> listEntity = LoadItems();
+
+            //var sortEntites = listEntity.OrderBy(x => x.itemName).ThenBy(b => b.brandName).ToList();
 
 
-            List<MainEntity> mains = new List<MainEntity>();
+            //List<MainEntity> mains = new List<MainEntity>();
 
-            Entity prev = null;
-            foreach (var ent in sortEntites)
-            {
-                //if (ent.status.Contains("Discontinued")) continue;
-                if (ent.brandName == null) { ent.brandName = ""; }
+            //Entity prev = null;
+            //foreach (var ent in sortEntites)
+            //{
+            //    //if (ent.status.Contains("Discontinued")) continue;
+            //    if (ent.brandName == null) { ent.brandName = ""; }
 
-                if (prev == null)
-                {
-                    var m = new MainEntity();
-                    m.Info = ent;
-                    m.Entities.Add(ent);
-                    mains.Add(m);
-                    prev = ent;
+            //    if (prev == null)
+            //    {
+            //        var m = new MainEntity();
+            //        m.Info = ent;
+            //        m.Entities.Add(ent);
+            //        mains.Add(m);
+            //        prev = ent;
 
-                    continue;
-                }
-                //
-                if (prev.itemName.ToLower() == ent.itemName.ToLower() && prev.brandName.ToLower() == ent.brandName.ToLower())
-                {
-                    var last = mains.Last();
-                    if (last.Entities.FirstOrDefault(s => s.sku == ent.sku) == null)
-                    {
-                        last.Entities.Add(ent);
-                    }
+            //        continue;
+            //    }
+            //    //
+            //    if (prev.itemName.ToLower() == ent.itemName.ToLower() && prev.brandName.ToLower() == ent.brandName.ToLower())
+            //    {
+            //        var last = mains.Last();
+            //        if (last.Entities.FirstOrDefault(s => s.sku == ent.sku) == null)
+            //        {
+            //            last.Entities.Add(ent);
+            //        }
 
-                }
-                else
-                {
-                    var m = new MainEntity();
-                    m.Info = ent;
-                    m.Entities.Add(ent);
-                    mains.Add(m);
-                    prev = ent;
-                }
-            }
-             
-            var pv = new PageViewModel(mains.Count, id, 99999);
-             
-            var model = new EntityListViewModel
-            {
-                EntityList = mains,
-                PageViewModel = pv
-            };
+            //    }
+            //    else
+            //    {
+            //        var m = new MainEntity();
+            //        m.Info = ent;
+            //        m.Entities.Add(ent);
+            //        mains.Add(m);
+            //        prev = ent;
+            //    }
+            //}
 
-            Session["prods"] = sortEntites;
+            //var pv = new PageViewModel(mains.Count, id, 99999);
+
+            //var model = new EntityListViewModel
+            //{
+            //    EntityList = mains,
+            //    PageViewModel = pv
+            //};
+
+            //Session["prods"] = sortEntites;
 
 
-            return View(model);
+            //return View(model);
+            return View();
         }
 
+        private List<AshleyApi.ProductAPI> LoadItemsProductAPI()
+        {
+
+            
+            string path = SSettings.Path;
+
+            List<AshleyApi.ProductAPI> listSaved = null;
+            object olistSaved = MemoryCache.Default.Get("LoadItemsProductAPI");
+            if (olistSaved == null)
+            {
+                List<AshleyApi.ProductAPI> prodDetailList = new List<AshleyApi.ProductAPI>();
+
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+
+                var prodsDTO = db.GetProductAllApi();
+
+                foreach (var prod in prodsDTO)
+                {
+                    if (prod.FullData != null)
+                    {
+                        var prodFull = AshleyApi.AshleyApiClient.Deserialize<AshleyApi.ProductAPI>(prod.FullData);
+                        if (prodFull.status == "New" || prodFull.status == "Current")
+                        {
+                            prodDetailList.Add(prodFull);
+                        }
+
+                    }
+                }
+
+                MemoryCache.Default.AddOrGetExisting("LoadItemsProductAPI", prodDetailList, DateTime.Now.AddMinutes(60));
+                listSaved = prodDetailList;
+            }
+            else
+            {
+                listSaved = olistSaved as List<AshleyApi.ProductAPI>;
+            }
+
+
+            return listSaved;
+        }
         private  List<Entity> LoadItems()
         {
        
@@ -400,22 +442,12 @@ namespace Furniture5.Controllers
             return listEntity;
         }
 
-        public ActionResult EntityListDetailsSerial(string id)
+        public ActionResult EntityListDetailsSerial(int id)
         {
-            object ob = Session["prodsSerial"];
+            var prods = LoadItemsProductAPI();
 
-            if (ob == null)
-            {
-                ob = LoadItems();
-                Session["prodsSerial"] = ob;
-            }
-
-            var prods = ob as List<Entity>;
-
-            var prod = prods.FirstOrDefault(c => c.sku == id);
-
-
-            return View("~/Views/HOME/EntityListDetails.cshtml", prod);
+            
+            return View("~/Views/HOME/EntityProductsApiDetails.cshtml", prods[id]);
         }
 
         public ActionResult EntityListDetails(string id )
@@ -439,7 +471,7 @@ namespace Furniture5.Controllers
         public async Task<ActionResult> EntitySeriesAsync(string id = "")
         {
             List<AshleyApi.SeriesEntity> listSaved = null;
-            object olistSaved = MemoryCache.Default.Get("EntityDirectSeriesAsync");
+            object olistSaved = MemoryCache.Default.Get("EntitySeriesAsync");
             if (olistSaved == null)
             {
                 List<AshleyApi.SeriesEntity> seriesList = new List<AshleyApi.SeriesEntity>();
@@ -458,7 +490,7 @@ namespace Furniture5.Controllers
                         }
                     }
                 }
-                MemoryCache.Default.AddOrGetExisting("EntityDirectSeriesAsync", seriesList, DateTime.Now.AddMinutes(60));
+                MemoryCache.Default.AddOrGetExisting("EntitySeriesAsync", seriesList, DateTime.Now.AddMinutes(60));
                 listSaved = seriesList;
             }
             else
@@ -467,19 +499,7 @@ namespace Furniture5.Controllers
             }
 
              
-            
              
-            //var pv = new PageViewModel(listSaved.Count, 0, 99999);
-
-            //var model = new SeriesListViewModel
-            //{
-            //    EntityList = listSaved,
-            //    PageViewModel = pv
-            //};
-
- 
-
-
             return View(listSaved);
         }
 
@@ -508,8 +528,14 @@ namespace Furniture5.Controllers
                 {
                     AshleyApi.ProductDirectSearchResult result = null;
                     int i = 1;
+
+                    //FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+                    //var prods=db.GetProductAllApi()
+                    //foreach(var pDto )
+
                     do
                     {
+                        
                         result = api.GetAllProductDirect(i++, 75, SSettings.Customer, "ECR");
 
                         if (result != null && result.productDetails != null)
@@ -538,36 +564,7 @@ namespace Furniture5.Controllers
 
         public ActionResult EntityProductsApi(string id = "")
         {
-            List<AshleyApi.ProductAPI> listSaved = null;
-            object olistSaved = MemoryCache.Default.Get("EntityProductsApi");
-            if (olistSaved == null)
-            {
-                List<AshleyApi.ProductAPI> prodDetailList = new List<AshleyApi.ProductAPI>();
-
-                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-
-                        var prodsDTO = db.GetProductAllApi();
-
-                foreach (var prod in prodsDTO)
-                {
-                    if (prod.FullData != null)
-                    {
-                        var prodFull = AshleyApi.AshleyApiClient.Deserialize<AshleyApi.ProductAPI>(prod.FullData);
-                        if (prodFull.status == "New" || prodFull.status == "Current")
-                        {
-                            prodDetailList.Add(prodFull);
-                        }
-
-                    }
-                }
-
-                MemoryCache.Default.AddOrGetExisting("EntityProductsApi", prodDetailList, DateTime.Now.AddMinutes(60));
-                listSaved = prodDetailList;
-            }
-            else
-            {
-                listSaved = olistSaved as List<AshleyApi.ProductAPI>;
-            }
+            List<AshleyApi.ProductAPI> listSaved = LoadItemsProductAPI();
 
 
             return View(listSaved);
@@ -575,10 +572,9 @@ namespace Furniture5.Controllers
 
         public ActionResult EntityProductsApiDetails(int id )
         {
-            List<AshleyApi.ProductAPI> listSaved = null;
-            object olistSaved = MemoryCache.Default.Get("EntityProductsApi");
+            
              
-            listSaved = olistSaved as List<AshleyApi.ProductAPI>;
+            var listSaved = LoadItemsProductAPI();
 
             return View(listSaved[id]);
         }

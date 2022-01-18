@@ -54,7 +54,7 @@ namespace FurnitureDatabase
 
         #region Direct
 
-        public async Task<int> ProductInsert(string sku,string datajson)
+        public async Task<int> ProductInsertDirect(string sku,string datajson)
         {
             string sql = "Insert into ProductImported (Sku, Data, LastUpdate) " +
                          "values (@Sku, @Data, GETDATE())";
@@ -66,48 +66,48 @@ namespace FurnitureDatabase
            
             return res;
         }
-        public  async Task<int> ProductUpdateOrInsert(string sku, string datajson,int page)
+        public  async Task<int> ProductUpdateOrInsertDirect(string sku, string datajson,int page)
         {
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
-                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET Data =@Data, LastUpdate =GETDATE() where Sku=@Sku; UPDATE [STATE] SET PageLoadProduct=@PageLoadProduct;", new { Sku = sku, Data = datajson, PageLoadProduct = page });
+                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET Data =@Data, LastUpdate =GETDATE() where Sku=@Sku; UPDATE [STATE] SET PageLoadProductDirect=@PageLoadProductDirect;", new { Sku = sku, Data = datajson, PageLoadProductDirect = page });
 
                 if (res <= 1)
                 {
                     res = await cn.ExecuteNonQueryAsync("Insert into ProductImported (Sku, Data, LastUpdate) " +
-                              "values (@Sku, @Data, GETDATE())", new { Sku = sku, Data = datajson });
+                              "values (@Sku, @Data, GETDATE()) ; UPDATE [STATE] SET PageLoadProductDirect=@PageLoadProductDirect;", new { Sku = sku, Data = datajson, PageLoadProductDirect = page });
                 }
             }
 
             return res;
         }
-        public  async Task<int> StateLoadPageUpdate(int page)
+        public  async Task<int> StateLoadPageAPIUpdate(int page)
         {
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
-                res = await cn.ExecuteNonQueryAsync("UPDATE [STATE] SET PageLoadProduct=@PageLoadProduct;", new { PageLoadProduct = page });
+                res = await cn.ExecuteNonQueryAsync("UPDATE [STATE] SET PageLoadProductAPI=@PageLoadProductAPI;", new { PageLoadProductAPI = page });
             }
 
             return res;
         }
-        public  async Task<int> StateFilledPageUpdate(int page)
+        public  async Task<int> StateLoadPageDirectUpdate(int page)
         {
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
-                res = await cn.ExecuteNonQueryAsync("UPDATE [STATE] SET PageFilledProduct=@PageFilledProduct;", new { PageFilledProduct = page });
+                res = await cn.ExecuteNonQueryAsync("UPDATE [STATE] SET PageLoadProductDirect=@PageLoadProductDirect;", new { PageLoadProductDirect = page });
             }
 
             return res;
         }
-        public  async Task<int> ProductUpdateFull(string sku, string dataFulljson, string seriesId,int page)
+        public  async Task<int> ProductUpdateFullDirect(string sku, string dataFulljson,string category,string status, string seriesId)
         {
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
-                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET FullData =@Data, seriesId=@SeriesId LastUpdateFull=GETDATE() where Sku=@Sku;UPDATE [STATE] SET PageFilledProduct=@PageFilledProduct;", new { Sku = sku, Data = dataFulljson, SeriesId=seriesId, PageFilledProduct=page });
+                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET FullData =@Data, seriesId=@SeriesId, LastUpdateFull=GETDATE(), Category=@Category, Status=@Status where Sku=@Sku;", new { Sku = sku, Data = dataFulljson, SeriesId=seriesId, Category=category,Status=status });
             }
 
             return res;
@@ -120,7 +120,7 @@ namespace FurnitureDatabase
             using (var cn = new SqlConnection(ashleysql))
             {
                 
-               var res = cn.ExecuteQuery<ProductImportedDTO>("Select top 1 [Data],[LastUpdate],FullData],[LastUpdateFull],[SeriesId] from ProductImported where sku=@Sku", new { Sku=sku });
+               var res = cn.ExecuteQuery<ProductImportedDTO>("Select top 1 sku,[Data],[LastUpdate],FullData],[LastUpdateFull],[SeriesId] from ProductImported where sku=@Sku", new { Sku=sku });
                 if(res!=null)
                 {
                     product = res.FirstOrDefault();
@@ -149,6 +149,31 @@ namespace FurnitureDatabase
 
         }
 
+        public IEnumerable<ProductImportedDTO> GetProductDataAllDirect()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+
+                var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
+                    "[Sku],[Data],[LastUpdate], " +
+                    " [SeriesId],[Category] from ProductImported");
+                return res;
+            }
+        }
+
+        public IEnumerable<ProductImportedDTO> GetProductFullDataAllDirect()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+
+                var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
+                    "[Sku],[FullData],[LastUpdateFull], " +
+                    " [SeriesId],[Category] from ProductImported");
+                return res;
+            }
+        }
+
+
         #endregion
 
 
@@ -170,12 +195,12 @@ namespace FurnitureDatabase
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
-                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImportedAPI SET Data =@Data, LastUpdate =GETDATE() where Sku=@Sku; UPDATE [STATE] SET PageLoadProduct=@PageLoadProduct;", new { Sku = sku, Data = datajson, PageLoadProduct = page });
+                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImportedAPI SET Data =@Data, LastUpdate =GETDATE() where Sku=@Sku; UPDATE [STATE] SET PageLoadProductAPI=@PageLoadProductAPI;", new { Sku = sku, Data = datajson, PageLoadProductAPI = page });
 
                 if (res <= 1)
                 {
                     res = await cn.ExecuteNonQueryAsync("Insert into ProductImportedAPI (Sku, Data, LastUpdate) " +
-                              "values (@Sku, @Data, GETDATE())", new { Sku = sku, Data = datajson });
+                              "values (@Sku, @Data, GETDATE()); UPDATE [STATE] SET PageLoadProductAPI=@PageLoadProductAPI;", new { Sku = sku, Data = datajson, PageLoadProductAPI = page });
                 }
             }
 
