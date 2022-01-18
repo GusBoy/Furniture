@@ -1,0 +1,90 @@
+﻿@model Furniture5.Models.ProductDirectListViewModel
+
+@{
+    ViewData["Title"] = "View";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var m = new AshleyApi.ProductDirect();
+    int cnt = 0;
+}
+
+<text><h1>ProductDirect  by Serialid </h1></text>
+
+<p>
+    Products qty: @Model.EntityList.Count
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+
+            <th>
+                @Html.DisplayNameFor(model => m.friendlyDescription)
+            </th>
+        
+            <th>
+                @Html.DisplayNameFor(model => m.sku)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.seriesID)
+            </th>
+
+            <th>
+                @Html.DisplayNameFor(model => m.image)
+            </th>
+
+
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.EntityList)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Info.friendlyDescription)
+                </td>
+               
+                <td>
+                    @Html.DisplayFor(modelItem => item.Info.sku)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Info.seriesID)
+                </td>
+                <td nowrap>
+                    <table class="intdetail">
+                        <tr>
+                            <th>ItemName</th>
+                            <th>ItemClass</th>
+                            <th>Color</th>
+
+                            <th>SKU</th>
+                        </tr>
+                        @foreach (var it in item.Entities)
+                        {
+                            <text>
+                                <tr>
+                                    <td alt="itemName">
+                                        @it.friendlyDescription<br />
+
+                                        <img width="200" height="100" src="@it.image" />
+
+                                    </td>
+                                    <td alt="productType">@it.itemClass</td>
+
+                                    <td alt="Color">@it.color </td>
+                                    <td>@Html.ActionLink(it.sku, "EntityProductDirectDetails", "Home", new { id = it.Cnt }, new { target = "_blank" })</td>
+                                </tr>
+                         
+                            </text>
+                        }
+                    </table>
+
+                </td>
+
+
+
+            </tr>
+        }
+    </tbody>
+</table>
+

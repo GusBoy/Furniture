@@ -179,7 +179,7 @@ namespace FurnitureDatabase
 
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "[Sku],[Data],[LastUpdate], " +
-                    " [SeriesId],[Category] from ProductImported");
+                    " [SeriesId],[Category] from ProductImported order by SeriesId");
                 return res;
             }
         }
@@ -191,7 +191,7 @@ namespace FurnitureDatabase
 
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "[Sku],[FullData],[LastUpdateFull], " +
-                    " [SeriesId],[Category] from ProductImported");
+                    " [SeriesId],[Category] from ProductImported order by SeriesId");
                 return res;
             }
         }

@@ -50,7 +50,7 @@ namespace Load
                     PrepareHeaderForMatch = args => args.Header.ToLower(),
                 };
 
-                List<WondersignData> wList = new List<WondersignData>();
+                List<ProductDirect> wList = new List<ProductDirect>();
 
                 using (var reader = new StreamReader("wondersignProductData.csv"))
                 using (var csv = new CsvReader(reader, configCSV))
@@ -68,7 +68,7 @@ namespace Load
                     //}
                     #endregion
 
-                    var records = csv.GetRecords<WondersignData>();
+                    var records = csv.GetRecords<ProductDirect>();
                     int i = 0;
                    foreach(var r in records)
                    {

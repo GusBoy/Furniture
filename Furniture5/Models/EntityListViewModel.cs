@@ -45,8 +45,6 @@ namespace Furniture5.Models
 
     public class Entity
     {
-
-
         public Additionaldimension[] additionalDimensions { get; set; }
         public string brandName { get; set; }
         public float cartonDepthInches { get; set; }
@@ -81,7 +79,7 @@ namespace Furniture5.Models
         public string knockout { get; set; }
         public string largeImageUrl { get; set; }
         public string[] lifestyle { get; set; }
-        public Link1[] links { get; set; }
+        public Link[] links { get; set; }
         public int manufacturerWarrantyDays { get; set; }
         public string[] material { get; set; }
         public string mediumImageUrl { get; set; }
@@ -162,12 +160,6 @@ namespace Furniture5.Models
     {
         public string contentTypeDescription { get; set; }
         public string percentage { get; set; }
-    }
-
-    public class Link1
-    {
-        public string rel { get; set; }
-        public string href { get; set; }
     }
 
     public class Imageset

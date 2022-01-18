@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -14,6 +15,10 @@ namespace AshleyApi
 
     public class ProductDirect
     {
+        [JsonIgnore]
+        public int Cnt { get; set; }
+
+
         public string sku { get; set; }
         public string seriesID { get; set; }
         public bool isDead { get; set; }

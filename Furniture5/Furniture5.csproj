@@ -249,6 +249,7 @@
     <Compile Include="Code\SSettings.cs" />
     <Compile Include="Code\Utils.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Models\ProductDirectListViewModel.cs" />
     <Compile Include="Models\EntityListViewModel.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
@@ -314,9 +315,10 @@
     <Content Include="Views\Home\EntityWondersignBySerialId.cshtml" />
     <Content Include="Views\Home\EntityDirect.cshtml" />
     <Content Include="Views\Home\EntitySeriesAsync.cshtml" />
-    <Content Include="Views\Home\EntityProductSearchAsync.cshtml" />
     <Content Include="Views\Home\EntityProductsApi.cshtml" />
     <Content Include="Views\Home\EntityProductsApiDetails.cshtml" />
+    <Content Include="Views\Home\EntityProductDirect.cshtml" />
+    <Content Include="Views\Home\EntityProductDirectDetails.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,6 +11,7 @@ namespace AshleyApi
 
     public class ProductAPI
     {
+       
         public Additionaldimension[] additionalDimensions { get; set; }
         public string assemblyInstructionsUrl { get; set; }
         public string brandName { get; set; }
