@@ -1,5 +1,6 @@
 ﻿using FurnitureDatabase.Model;
 using Microsoft.Data.SqlClient;
+using Newtonsoft.Json;
 using RepoDb;
 using System;
 using System.Collections.Generic;
@@ -9,6 +10,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using FurnitureCommon;
 
 namespace FurnitureDatabase
 {
@@ -19,6 +21,167 @@ namespace FurnitureDatabase
         public FDatabase()
         {
              RepoDb.SqlServerBootstrap.Initialize();
+        }
+
+
+        private List<FurnitureCommon.ProductDirect> LoadItemsProductDirect()
+        {
+                List<FurnitureCommon.ProductDirect> prodDetailList = new List<FurnitureCommon.ProductDirect>();
+
+                var prodsDTO = GetProductFullDataAllDirect();
+                int cnt = 0;
+                foreach (var prod in prodsDTO)
+                {
+                    if (prod.FullData != null)
+                    {
+                        var prodFull = JsonConvert.DeserializeObject<FurnitureCommon.ProductDirect>(prod.FullData);
+
+                        if (prodFull.statusCode == "N" || prodFull.statusCode == "C")
+                        {
+                            prodFull.Cnt = cnt;
+                            prodDetailList.Add(prodFull);
+                            cnt++;
+                        }
+                    }
+                }
+            
+            return prodDetailList;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="variant">by3outstock - only with current status;by3- group by series 3 symbols; Else return All </param>
+        /// <param name="ent"></param>
+        /// <param name="prev"></param>
+        /// <returns></returns>
+        private bool? ConditionCheck(string variant, FurnitureCommon.ProductDirect ent, FurnitureCommon.ProductDirect prev)
+        {
+            bool conditionCheck = false;
+            if (variant == "by3outstock")  //sdelati parameter bez Outstock
+            {
+                if (ent.productAvailabilityInfo != null)
+                {
+                    var Avai = ent.productAvailabilityInfo.FirstOrDefault();
+                    if (Avai.isOutOfStock == true)
+                    {
+                        return null;
+                    }
+                    if (Avai.unavailable == true)
+                    {
+                        return null;
+                    }
+                }
+
+                if (ent.statusCode != "C")
+                {
+                    return null;
+                }
+
+                if (prev == null) return true;
+
+                var shortPrevSeriaId = prev.seriesID.ToLower().Substring(0, 3);
+                var shorSeriaId = ent.seriesID.ToLower().Substring(0, 3);
+                conditionCheck = shortPrevSeriaId == shorSeriaId; //&& prev.itemClass == ent.itemClass;
+            }
+            else
+                if (variant == "by3")  //sdelati parameter bez Outstock
+            {
+                if (prev == null) return true;
+
+                var shortPrevSeriaId = prev.seriesID.ToLower().Substring(0, 3);
+                var shorSeriaId = ent.seriesID.ToLower().Substring(0, 3);
+
+                conditionCheck = shortPrevSeriaId == shorSeriaId; //&& prev.itemClass == ent.itemClass;
+            }
+            else
+            {
+                if (prev == null) return true;
+
+                conditionCheck = true;// prev.seriesID.ToLower() == ent.seriesID.ToLower() && prev.itemClass == ent.itemClass;
+            }
+
+            return conditionCheck;
+        }
+
+        public List<MainProductDirect> GetGroupedProductsDirect(string variant)
+        {
+            List<ProductDirect> listSaved = LoadItemsProductDirect();
+
+            foreach (var m in listSaved)
+            {
+                if (String.IsNullOrEmpty(m.image))
+                {
+                    if (m.imageSet != null)
+                    {
+                        if (m.imageSet.Count() > 0)
+                        {
+                            m.image = m.imageSet.First();
+                        }
+                        else
+                        {
+                            m.image = "https://catalog.ashleydirect.com/assets/images/image-not-found.png";
+                        }
+                    }
+                }
+                else
+                {
+                    if (m.image.Contains("NOIMAGEAVAILABLE"))
+                    {
+                        m.image = "https://catalog.ashleydirect.com/assets/images/image-not-found.png";
+                    }
+                }
+            }
+
+
+            List<MainProductDirect> mains = new List<MainProductDirect>();
+            FurnitureCommon.ProductDirect prev = null;
+            foreach (var ent in listSaved)
+            {
+
+                bool? conditionCheck = ConditionCheck(variant, ent, prev);
+
+                if (conditionCheck == null) continue;
+
+                if (prev == null)
+                {
+
+                    var m = new MainProductDirect();
+                    m.Info = ent;
+                    m.Entities.Add(ent);
+                    mains.Add(m);
+                    prev = ent;
+
+                    continue;
+                }
+
+
+
+
+                if (conditionCheck == true)
+                {
+                    var last = mains.Last();
+                    if (last.Entities.FirstOrDefault(s => s.sku == ent.sku) == null)
+                    {
+                        last.Entities.Add(ent);
+                    }
+
+                }
+                else
+                {
+                    var m = new MainProductDirect();
+                    m.Info = ent;
+                    m.Entities.Add(ent);
+                    mains.Add(m);
+                    prev = ent;
+                }
+            }
+
+          
+
+
+
+            return mains;
         }
 
         public string ConnectionCheckDatabase()
@@ -198,7 +361,6 @@ namespace FurnitureDatabase
 
 
         #endregion
-
 
         #region API
 

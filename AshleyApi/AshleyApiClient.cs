@@ -11,6 +11,7 @@ using Newtonsoft.Json;
 using System.Net.Http;
 using Newtonsoft.Json.Converters;
 using Newtonsoft.Json.Linq;
+using FurnitureCommon;
 
 namespace AshleyApi
 {
@@ -389,7 +390,7 @@ namespace AshleyApi
             try
             {
 
-                EntityList elist = null;
+      
 
                 using (var resp = req.GetResponse())
                 {

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using FurnitureCommon;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -12,15 +13,7 @@ namespace Furniture5.Models
         public PageViewModel PageViewModel { get; set; }
     }
 
-    public class MainProductDirect
-    {
-        public MainProductDirect()
-        {
-            Entities = new List<AshleyApi.ProductDirect>();
-        }
-      public AshleyApi.ProductDirect Info { get; set; }
-      public  List<AshleyApi.ProductDirect> Entities { get; set; }
-    }
+   
 
     //public class EntityList
     //{

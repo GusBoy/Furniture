@@ -284,6 +284,8 @@
     <None Include="NLog.xsd">
       <SubType>Designer</SubType>
     </None>
+    <None Include="Properties\PublishProfiles\FolderProfile.pubxml" />
+    <None Include="Properties\PublishProfiles\IISProfile.pubxml" />
     <None Include="Scripts\jquery-3.4.1.intellisense.js" />
     <Content Include="Scripts\jquery-3.4.1.js" />
     <Content Include="Scripts\jquery-3.4.1.min.js" />
@@ -337,6 +339,10 @@
     <ProjectReference Include="..\AshleyApi\AshleyApi.csproj">
       <Project>{90d30689-f999-4218-bba5-7b44a87c74ce}</Project>
       <Name>AshleyApi</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\FurnitureCommon\FurnitureCommon.csproj">
+      <Project>{f565ecce-f1b3-4d88-9d76-f02a7c1b8320}</Project>
+      <Name>FurnitureCommon</Name>
     </ProjectReference>
     <ProjectReference Include="..\FurnitureDatabase\FurnitureDatabase.csproj">
       <Project>{cbbe16b8-f10a-43e0-bd4a-dc082aa2ca03}</Project>

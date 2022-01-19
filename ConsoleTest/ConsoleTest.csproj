@@ -192,6 +192,10 @@
       <Project>{0AC5EF83-1F11-4D49-B2FB-71D1328AAF88}</Project>
       <Name>Furniture5</Name>
     </ProjectReference>
+    <ProjectReference Include="..\FurnitureCommon\FurnitureCommon.csproj">
+      <Project>{f565ecce-f1b3-4d88-9d76-f02a7c1b8320}</Project>
+      <Name>FurnitureCommon</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="..\packages\Microsoft.Data.SqlClient.SNI.3.0.0\build\net46\Microsoft.Data.SqlClient.SNI.targets" Condition="Exists('..\packages\Microsoft.Data.SqlClient.SNI.3.0.0\build\net46\Microsoft.Data.SqlClient.SNI.targets')" />

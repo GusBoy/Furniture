@@ -15,6 +15,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FurnitureService", "Furnitu
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FurnitureDatabase", "FurnitureDatabase\FurnitureDatabase.csproj", "{CBBE16B8-F10A-43E0-BD4A-DC082AA2CA03}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FurnitureCommon", "FurnitureCommon\FurnitureCommon.csproj", "{F565ECCE-F1B3-4D88-9D76-F02A7C1B8320}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -69,6 +71,14 @@ Global
 		{CBBE16B8-F10A-43E0-BD4A-DC082AA2CA03}.Release|Any CPU.Build.0 = Release|Any CPU
 		{CBBE16B8-F10A-43E0-BD4A-DC082AA2CA03}.Release|x86.ActiveCfg = Release|Any CPU
 		{CBBE16B8-F10A-43E0-BD4A-DC082AA2CA03}.Release|x86.Build.0 = Release|Any CPU
+		{F565ECCE-F1B3-4D88-9D76-F02A7C1B8320}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F565ECCE-F1B3-4D88-9D76-F02A7C1B8320}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F565ECCE-F1B3-4D88-9D76-F02A7C1B8320}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{F565ECCE-F1B3-4D88-9D76-F02A7C1B8320}.Debug|x86.Build.0 = Debug|Any CPU
+		{F565ECCE-F1B3-4D88-9D76-F02A7C1B8320}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F565ECCE-F1B3-4D88-9D76-F02A7C1B8320}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F565ECCE-F1B3-4D88-9D76-F02A7C1B8320}.Release|x86.ActiveCfg = Release|Any CPU
+		{F565ECCE-F1B3-4D88-9D76-F02A7C1B8320}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

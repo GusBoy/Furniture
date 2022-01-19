@@ -3,7 +3,7 @@ using System;
 using System.Linq;
 
 using System.IO;
- 
+using FurnitureCommon;
 using System.Text;
 using BigCommerceAPI.Data;
 using System.Configuration;
@@ -142,7 +142,7 @@ namespace Load
              //List<AshleyApi.Productdetail> prodDetailList = new List<AshleyApi.Productdetail>();
             using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(BaseUrl, customer, ClientId, UserPassword, directApiClientId, directApiKey))
             {
-                AshleyApi.ProductDirectSearchResult result = null;
+                FurnitureCommon.ProductDirectSearchResult result = null;
                 int i = 1, sum = 0 ;
                 DateTime start = DateTime.Now;
                 do

@@ -7,7 +7,7 @@ namespace Furniture5.Models
 {
     public class SeriesListViewModel
     {
-            public List<AshleyApi.SeriesEntity> EntityList { get; set; }
+            public List<FurnitureCommon.SeriesEntity> EntityList { get; set; }
             public PageViewModel PageViewModel { get; set; }
     }
 }

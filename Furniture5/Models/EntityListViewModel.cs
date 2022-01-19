@@ -15,10 +15,10 @@ namespace Furniture5.Models
     {
         public MainEntity()
         {
-            Entities = new List<AshleyApi.ProductAPI>();
+            Entities = new List<FurnitureCommon.ProductAPI>();
         }
-      public AshleyApi.ProductAPI Info { get; set; }
-      public  List<AshleyApi.ProductAPI> Entities { get; set; }
+      public FurnitureCommon.ProductAPI Info { get; set; }
+      public  List<FurnitureCommon.ProductAPI> Entities { get; set; }
     }
 
     public class EntityList

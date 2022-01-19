@@ -68,7 +68,7 @@ namespace FurnitureService
                     SSettings.AshleyClientId, SSettings.AshleyUserPassword,
                     SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey))
                 {
-                    AshleyApi.ProductDirectSearchResult result = null;
+                    FurnitureCommon.ProductDirectSearchResult result = null;
                     var StateDTO = db.GetState();
                     int i = StateDTO.PageLoadProductDirect, sum = i * SSettings.AshleyGetItems;
                     DateTime start = DateTime.Now;
@@ -224,7 +224,7 @@ namespace FurnitureService
 
 
 
-                    AshleyApi.EntityList result = null;
+                    FurnitureCommon.EntityList result = null;
                     var StateDTO = db.GetState();
                     int i = StateDTO.PageLoadProductAPI, sum = i * SSettings.AshleyGetItems;
                     DateTime start = DateTime.Now;
@@ -235,7 +235,7 @@ namespace FurnitureService
                             Program.LogIt(Program.LogType.Info, "Try Load page:" + i);
                             DateTime startUrl = DateTime.Now;
                             string  resultJson = api.GetProductAllApiJson(i, SSettings.AshleyGetItems);
-                             result = JsonConvert.DeserializeObject<AshleyApi.EntityList>(resultJson);
+                             result = JsonConvert.DeserializeObject<FurnitureCommon.EntityList>(resultJson);
 
                             Program.LogIt(Program.LogType.Info, "Loaded page:" + i + " seconds:" + (DateTime.Now - startUrl).Seconds);
                             if (result != null && result.entities != null)
