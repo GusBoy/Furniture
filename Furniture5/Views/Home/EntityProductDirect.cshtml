@@ -56,24 +56,33 @@
                             <th>ItemName</th>
                             <th>ItemClass</th>
                             <th>Color</th>
-
+                            <th>Status</th>
+                            
                             <th>SKU</th>
                         </tr>
                         @foreach (var it in item.Entities)
                         {
                             <text>
-                                <tr>
-                                    <td alt="itemName">
-                                        @it.friendlyDescription<br />
+                                                    <tr>
+                                                                                    <td alt="itemName">
+                                                                                        @it.friendlyDescription  <br/>images(
+                                                                                        @if (it.imageSet != null)
+                                                                                        {
+                                                                                            <strong>@it.imageSet.Count()</strong>
+                                                                                        }
+                                                                                        ) <br />
 
-                                        <img width="200" height="100" src="@it.image" />
+                                                                                        <img width="200" height="100" src="@it.image" />
 
-                                    </td>
-                                    <td alt="productType">@it.itemClass</td>
+                                                                                    </td>
+                                                        <td alt="productType">@it.itemClass</td>
 
-                                    <td alt="Color">@it.color </td>
-                                    <td>@Html.ActionLink(it.sku, "EntityProductDirectDetails", "Home", new { id = it.Cnt }, new { target = "_blank" })</td>
-                                </tr>
+                                                        <td alt="Color">@it.color </td>
+                                                        <td alt="Status">@it.statusDescription</td>
+                                                         
+
+                                                        <td>@Html.ActionLink(it.sku, "EntityProductDirectDetails", "Home", new { id = it.Cnt }, new { target = "_blank" })</td>
+                                                    </tr>
                          
                             </text>
                         }

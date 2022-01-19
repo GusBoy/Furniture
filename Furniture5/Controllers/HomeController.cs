@@ -564,7 +564,10 @@ namespace Furniture5.Controllers
 
             return View(listSaved[id]);
         }
-        public  ActionResult EntityProductDirect(string id = "by3")
+
+
+
+        public  ActionResult EntityProductDirect(string id  )
         {
             
             List<AshleyApi.ProductDirect> listSaved = LoadItemsProductDirect();
@@ -576,6 +579,7 @@ namespace Furniture5.Controllers
             {
                 if (prev == null)
                 {
+                   
                     var m = new MainProductDirect();
                     m.Info = ent;
                     m.Entities.Add(ent);
@@ -586,7 +590,34 @@ namespace Furniture5.Controllers
                 }
 
                 bool conditionCheck = false;
-                if (id == "by3")  //sdelati parameter bez Outstock
+                if (id == "by3outstock")  //sdelati parameter bez Outstock
+                {
+                    if( ent.productAvailabilityInfo!=null )
+                    {
+                        var Avai = ent.productAvailabilityInfo.FirstOrDefault();
+                        if(Avai.isOutOfStock==true )
+                        {
+                            continue;
+                        }
+                        if (Avai.unavailable == true)
+                        {
+                            continue;
+                        }
+                    }
+
+                    if(ent.statusCode!="C")
+                    {
+                        continue;
+                    }
+
+                    var shortPrevSeriaId = prev.seriesID.ToLower().Substring(0, 3);
+                    var shorSeriaId = ent.seriesID.ToLower().Substring(0, 3);
+                    conditionCheck = shortPrevSeriaId == shorSeriaId; //&& prev.itemClass == ent.itemClass;
+
+
+                }
+                else
+                    if (id == "by3")  //sdelati parameter bez Outstock
                 {
                     var shortPrevSeriaId = prev.seriesID.ToLower().Substring(0, 3);
                     var shorSeriaId = ent.seriesID.ToLower().Substring(0, 3);
