@@ -685,7 +685,17 @@ namespace Furniture5.Controllers
 
  
 
-       
+          public ActionResult CategoryHierarchy( )
+        {
+
+
+            var listCats = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
+
+
+
+            return View(listCats);
+        }
+
 
 
     }

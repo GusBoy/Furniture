@@ -226,58 +226,45 @@ namespace FurnitureDatabase
             return categoryDTOs;
         }
 
-        private CategoryDTO  SearchCategory(List<CategoryDTO> catsDTOs,string name)
-        {
-            if(catsDTOs ==null)
-            {
-                return null;
-            }
-
-            foreach(var c in catsDTOs)
-            {
-                if(c.CategoryName==name)
-                {
-                    return c;
-                }else
-                {
-                   var result =  SearchCategory(c.Childs, name);
-                   if (result != null) return result;
-                }
-            }
-
-            return null;
-        }
-
-
-        public List<CategoryDTO> GetHierarchyCategoriesDirect()
+        
+        public List<CategoryDTO> GetHierarchyCategoriesDirectVer1()
         {
             List<CategoryDTO> catsDTOs = GetListCategoriesDirect();
 
             List<CategoryDTO> cats = new List<CategoryDTO>();
 
-            foreach(var cat in catsDTOs)
+            foreach(var s in catsDTOs)
             {
-                var catArray = cat.CategoryName.Split('-');
+                var catArray = s.CategoryName.Split('-');
 
-                foreach(var ca in catArray)
+                var r = cats.FirstOrDefault(cc => cc.CategoryName == catArray[0].Trim());
+                if (r == null)
                 {
-                    CategoryDTO c = new CategoryDTO();
-                    c.CategoryName = ca.Trim();
+                    r = new CategoryDTO() { CategoryName = catArray[0].Trim(),Childs=new List<CategoryDTO>() };
+                    cats.Add(r);
+                }
 
-                    var result = SearchCategory(cats, c.CategoryName);
-                    if(result == null)
+                if (catArray.Length > 1) {
+                    var r1 = r.Childs.FirstOrDefault(c1 => c1.CategoryName == catArray[1].Trim());
+                    if( r1 ==null)
                     {
-                        cats.Add(c);
+                        r1 = new CategoryDTO() { CategoryName = catArray[1].Trim(), Childs = new List<CategoryDTO>() };
+                        r.Childs.Add(r1);
                     }
-                    else
+
+                    if (catArray.Length > 2)
                     {
-                        if (result.Childs == null) result.Childs = new List<CategoryDTO>();
-                        
-                        result.Childs.Add(c);
+                        var r2 = r1.Childs.FirstOrDefault(c2 => c2.CategoryName == catArray[2].Trim());
+                        if(r2== null)
+                        {
+                            r2= new CategoryDTO() { CategoryName = catArray[2].Trim() };
+                            r1.Childs.Add(r2);
+                        }
                     }
                 }
             }
-            return catsDTOs;
+
+            return cats;
         }
 
 

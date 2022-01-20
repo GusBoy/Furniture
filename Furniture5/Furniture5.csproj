@@ -324,6 +324,7 @@
     <Content Include="Views\Home\EntityProductsApiDetails.cshtml" />
     <Content Include="Views\Home\EntityProductDirect.cshtml" />
     <Content Include="Views\Home\EntityProductDirectDetails.cshtml" />
+    <Content Include="Views\Home\CategoryHierarchy.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />
