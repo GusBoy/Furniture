@@ -22,6 +22,21 @@ namespace FurnitureService
             }
         }
 
+
+
+        private static TimeSpan? exportBigCommerceTime;
+        public static TimeSpan  ExportBigCommerceTime
+        {
+            get
+            {
+                if (exportBigCommerceTime == null)
+                {
+                    exportBigCommerceTime = TimeSpan.Parse(ConfigurationManager.AppSettings["ExportBigCommerceTime"] + "");
+                }
+
+                return exportBigCommerceTime.Value;
+            }
+        }
         
         private static int? ashleyGetItems;
         public static int AshleyGetItems
@@ -36,19 +51,59 @@ namespace FurnitureService
                 return ashleyGetItems.Value;
             }
         }
-
-
-        private static TimeSpan? ashleyUpdateTime;
-        public static TimeSpan AshleyUpdateTime
+        private static TimeSpan? ashleyDirectUpdateByPageTime;
+        public static TimeSpan AshleyDirectUpdateByPageTime
         {
             get
             {
-                if (ashleyUpdateTime == null)
+                if (ashleyDirectUpdateByPageTime == null)
                 {
-                    ashleyUpdateTime = TimeSpan.Parse(ConfigurationManager.AppSettings["AshleyUpdateTime"]+"");
+                    ashleyDirectUpdateByPageTime = TimeSpan.Parse(ConfigurationManager.AppSettings["AshleyDirectUpdateByPageTime"] + "");
                 }
 
-                return ashleyUpdateTime.Value;
+                return ashleyDirectUpdateByPageTime.Value;
+            }
+        }
+
+        private static TimeSpan? ashleyDirectUpdateByItemTime;
+        public static TimeSpan AshleyDirectUpdateByItemTime
+        {
+            get
+            {
+                if (ashleyDirectUpdateByItemTime == null)
+                {
+                    ashleyDirectUpdateByItemTime = TimeSpan.Parse(ConfigurationManager.AppSettings["AshleyDirectUpdateByItemTime"] + "");
+                }
+
+                return ashleyDirectUpdateByItemTime.Value;
+            }
+        }
+
+        private static TimeSpan? ahleyUpdateByPageTime;
+        public static TimeSpan AshleyUpdateByPageTime
+        {
+            get
+            {
+                if (ahleyUpdateByPageTime == null)
+                {
+                    ahleyUpdateByPageTime = TimeSpan.Parse(ConfigurationManager.AppSettings["AshleyUpdateByPageTime"] +"");
+                }
+
+                return ahleyUpdateByPageTime.Value;
+            }
+        }
+
+        private static TimeSpan? ashleyUpdateByItemTime;
+        public static TimeSpan AshleyUpdateByItemTime
+        {
+            get
+            {
+                if (ashleyUpdateByItemTime == null)
+                {
+                    ashleyUpdateByItemTime = TimeSpan.Parse(ConfigurationManager.AppSettings["AshleyUpdateByItemTime"] +"");
+                }
+
+                return ashleyUpdateByItemTime.Value;
             }
         }
 

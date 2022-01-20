@@ -176,11 +176,7 @@ namespace FurnitureDatabase
                     prev = ent;
                 }
             }
-
-          
-
-
-
+             
             return mains;
         }
 
@@ -215,6 +211,77 @@ namespace FurnitureDatabase
             return state;
         }
 
+        public List<CategoryDTO> GetListCategoriesDirect()
+        {
+            List<CategoryDTO> categoryDTOs = new List<CategoryDTO>();
+
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [Category] As CategoryName from ProductImported order by 1");
+                if (categories != null)
+                {
+                    categoryDTOs.AddRange(categories);
+                }
+            }
+            return categoryDTOs;
+        }
+
+        private CategoryDTO  SearchCategory(List<CategoryDTO> catsDTOs,string name)
+        {
+            if(catsDTOs ==null)
+            {
+                return null;
+            }
+
+            foreach(var c in catsDTOs)
+            {
+                if(c.CategoryName==name)
+                {
+                    return c;
+                }else
+                {
+                   var result =  SearchCategory(c.Childs, name);
+                   if (result != null) return result;
+                }
+            }
+
+            return null;
+        }
+
+
+        public List<CategoryDTO> GetHierarchyCategoriesDirect()
+        {
+            List<CategoryDTO> catsDTOs = GetListCategoriesDirect();
+
+            List<CategoryDTO> cats = new List<CategoryDTO>();
+
+            foreach(var cat in catsDTOs)
+            {
+                var catArray = cat.CategoryName.Split('-');
+
+                foreach(var ca in catArray)
+                {
+                    CategoryDTO c = new CategoryDTO();
+                    c.CategoryName = ca.Trim();
+
+                    var result = SearchCategory(cats, c.CategoryName);
+                    if(result == null)
+                    {
+                        cats.Add(c);
+                    }
+                    else
+                    {
+                        if (result.Childs == null) result.Childs = new List<CategoryDTO>();
+                        
+                        result.Childs.Add(c);
+                    }
+                }
+            }
+            return catsDTOs;
+        }
+
+
+
         #region Direct
 
         //public async Task<int> ProductInsertDirect(string sku,string datajson)
@@ -226,10 +293,10 @@ namespace FurnitureDatabase
         //    {
         //        res = await cn.ExecuteNonQueryAsync(sql, new { Sku = sku, Data = datajson });
         //    }
-           
+
         //    return res;
         //}
-        public  async Task<int> ProductUpdateOrInsertDirect(ProductAvailable product, string datajson,int page)
+        public  async Task<int> ProductUpdateOrInsertDirect(ProductAvailableDTO product, string datajson,int page)
         {
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
@@ -276,7 +343,7 @@ namespace FurnitureDatabase
 
             return res;
         }
-        public  async Task<int> ProductUpdateFullDirect(ProductAvailable product, string dataFulljson,string category,string status, string seriesId)
+        public  async Task<int> ProductUpdateFullDirect(ProductAvailableDTO product, string dataFulljson,string category,string status, string seriesId)
         {
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))

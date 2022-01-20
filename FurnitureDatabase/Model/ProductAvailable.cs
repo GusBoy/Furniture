@@ -3,7 +3,7 @@
 namespace FurnitureDatabase.Model
 {
    
-    public class ProductAvailable : BaseDTO
+    public class ProductAvailableDTO : BaseDTO
     {
         public long ProductAvalaibleId { get; set; }
         public string Sku { get; set; }

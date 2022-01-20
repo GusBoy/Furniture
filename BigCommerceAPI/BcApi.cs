@@ -55,15 +55,6 @@ namespace BigCommerceAPI
         }
     }
 
-
-
-    //public class ResultJson
-    //{
-    //    public string Result = "";
-    //    public string Error = "";
-    //    public HttpStatusCode Status;
-    //}
-
     public class ResultJson
     {
         public int status { get; set; }
