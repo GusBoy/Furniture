@@ -107,6 +107,37 @@ namespace FurnitureService
             }
         }
 
+        private static List<string> ignoreSKUs;
+        public static List<string> IgnoreSKUs
+        {
+            get
+            {
+                if (ignoreSKUs == null)
+                {
+                    var sData = ConfigurationManager.AppSettings["IgnoreSKUs"] + "";
+
+                    ignoreSKUs = new List<string>(sData.Split(','));
+                }
+
+                return ignoreSKUs;
+            }
+        }
+
+        private static List<string>  ignoreCategories;
+        public static List<string> IgnoreCategories
+        {
+            get
+            {
+                if (ignoreCategories == null)
+                {
+                    var sData= ConfigurationManager.AppSettings["IgnoreCategories"] + "";
+
+                    ignoreCategories = new List<string>(sData.Split(','));
+                }
+
+                return ignoreCategories;
+            }
+        }
         private static string bigCommmerceAccessToken;
         public static string BigCommmerceAccessToken
         {

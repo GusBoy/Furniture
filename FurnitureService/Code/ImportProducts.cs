@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using FurnitureDatabase.Model;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,6 +16,10 @@ namespace FurnitureService
             db = new FurnitureDatabase.FDatabase();
         }
 
+        /// <summary>
+        /// api
+        /// </summary>
+        /// <returns></returns>
         public async Task FillAshleyProductsByPage( )
         {
            
@@ -42,8 +47,27 @@ namespace FurnitureService
                             if (result != null && result.entities != null)
                             {
 
+
                                 foreach (var insert in result.entities)
                                 {
+                                    if(insert.navigableCategories!=null)
+                                    {
+                                        foreach(var c in insert.navigableCategories)
+                                        {
+                                            if(c.Trim().StartsWith("Component SKUs")|| c.Trim().StartsWith("Uncategorized"))
+                                            {
+                                              continue;
+                                            }
+                                        }
+                                    }
+                                    foreach (var sIgnore in SSettings.IgnoreSKUs)
+                                    {
+                                       if (insert.sku.StartsWith(sIgnore))
+                                       {
+                                        continue;
+                                       }
+                                    }
+
                                     sum += await db.ProductUpdateOrInsertApi(insert.sku, resultJson, i);
                                 }
 
@@ -74,6 +98,10 @@ namespace FurnitureService
       
         }
 
+        /// <summary>
+        /// api
+        /// </summary>
+        /// <returns></returns>
         public async Task FillAshleyProductsByItem()
         {
 
@@ -85,14 +113,33 @@ namespace FurnitureService
                 var StateDTO = db.GetState();
 
                 DateTime start = DateTime.Now;
-                var skus = new List<string>(db.GetProductAllSkus(false));
-                int i = 1, sum = skus.Count();
+                var skusCats = new List<SkuCategory>(db.GetProductAllSkus(false));
+                int i = 1, sum = skusCats.Count();
 
                 for (int j = 0; j < sum;)
                 {
                     try
                     {
-                        string sku = skus[j];
+                        string sku = skusCats[j].Sku;
+                        string category = skusCats[j].Category;
+
+                        foreach(var sIgnore in SSettings.IgnoreSKUs)
+                        {
+                            if(sku.StartsWith(sIgnore))
+                            {
+                                continue;
+                            }
+                        }
+
+                        foreach (var sIgnore in SSettings.IgnoreCategories)
+                        {
+                            if (category.StartsWith(sIgnore))
+                            {
+                                continue;
+                            }
+                        }
+
+
                         Program.LogIt(Program.LogType.Info, "Try Load sku:" + sku);
                         DateTime startUrl = DateTime.Now;
 
@@ -141,16 +188,38 @@ namespace FurnitureService
             {
 
                 DateTime start = DateTime.Now;
-                var skus = new List<string>(db.GetProductAllSkusDirect(false));
-                int i = 1, sum = skus.Count();
+                var skusCats = new List<SkuCategory>(db.GetProductAllSkusDirect(false));
+                int i = 1, sum = skusCats.Count();
 
                 for (int j = 0; j < sum;)
                 {
                     try
                     {
-                        string sku = skus[j];
+                        string sku = skusCats[j].Sku;
+                        string category = skusCats[j].Category;
+
+                        foreach (var sIgnore in SSettings.IgnoreSKUs)
+                        {
+                            if (sku.StartsWith(sIgnore))
+                            {
+                                Program.LogIt(Program.LogType.Info, "Ignore sku:" + sku);
+                                continue;
+                            }
+                        }
+
+                        foreach (var sIgnore in SSettings.IgnoreCategories)
+                        {
+                            if (category.StartsWith(sIgnore))
+                            {
+                                Program.LogIt(Program.LogType.Info, "Ignore category:" + category);
+                                continue;
+                            }
+                        }
+
                         Program.LogIt(Program.LogType.Info, "Try Load sku:" + sku);
                         DateTime startUrl = DateTime.Now;
+
+                         
 
                         var result = api.GetProductDetailsDirectWithJson(sku);
 
@@ -173,6 +242,18 @@ namespace FurnitureService
                                 availProd.Unavailable = avail.unavailable;
                                 availProd.Warehouse = api.Warehouse;
                             }
+
+
+
+                            foreach (var sIgnore in SSettings.IgnoreCategories)
+                            {
+                                if (result.Product.defaultNavigableCategory.StartsWith(sIgnore))
+                                {
+                                    Program.LogIt(Program.LogType.Info, "Ignore category:" + category);
+                                    continue;
+                                }
+                            }
+
 
                             await db.ProductUpdateFullDirect(availProd, result.Json, result.Product.defaultNavigableCategory, result.Product.statusCode, result.Product.seriesID);
 
@@ -226,6 +307,14 @@ namespace FurnitureService
                                 var availProd = new FurnitureDatabase.Model.ProductAvailableDTO();
 
                                 var prodT = result.productDetails[j];
+
+                                foreach (var sIgnore in SSettings.IgnoreSKUs)
+                                {
+                                    if (prodT.sku.StartsWith(sIgnore))
+                                    {
+                                        continue;
+                                    }
+                                }
 
                                 availProd.Sku = prodT.sku;
 
