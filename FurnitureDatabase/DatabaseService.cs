@@ -293,7 +293,7 @@ namespace FurnitureDatabase
                     
                     if (!categoriesNamed.ContainsKey(catNameLeveled))
                     {
-                        categoriesNamed.Add(catNameLeveled, new CategoryDTO() { CategoryId = categoryId, CategoryName = currrentCategoryName, ParentId = parentId });
+                        categoriesNamed.Add(catNameLeveled, new CategoryDTO() { CategoryId = categoryId, CategoryName = currrentCategoryName, CategoryLeveledName= catNameLeveled, ParentId = parentId });
                         categoryId++;
                     }
                     parentId = categoriesNamed[catNameLeveled].CategoryId;

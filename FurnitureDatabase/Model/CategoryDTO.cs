@@ -8,7 +8,9 @@ namespace FurnitureDatabase.Model
     {
         public int CategoryId { get; set; }
        public string CategoryName { get; set; }
-       public int? ParentId { get; set; }
+
+        public string CategoryLeveledName { get; set; }
+        public int? ParentId { get; set; }
 
     }
 }
