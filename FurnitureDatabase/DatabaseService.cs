@@ -405,24 +405,22 @@ namespace FurnitureDatabase
             return product;
         }
 
-        public IEnumerable<string> GetProductAllSkusDirect(bool selectAllnull = false)
-        {
 
+        public IEnumerable<SkuCategory> GetProductAllSkusDirect(bool selectAllnull = false)
+        {
             using (var cn = new SqlConnection(ashleysql))
             {
                 if (selectAllnull)
                 {
-                    var res = cn.ExecuteQuery<string>("Select sku from ProductImported where [LastUpdateFull] is null;");
+                    var res = cn.ExecuteQuery<SkuCategory>("Select Sku,Category from ProductImported where ([LastUpdateFull] is null) ");
                     return res;
                 }
                 else
                 {
-                    var res = cn.ExecuteQuery<string>("Select sku from ProductImported;");
+                    var res = cn.ExecuteQuery<SkuCategory>("Select Sku,Category from ProductImported");
                     return res;
                 }
             }
-
-
         }
 
         public IEnumerable<ProductImportedDTO> GetProductDataAllDirect()
@@ -482,19 +480,19 @@ namespace FurnitureDatabase
             return res;
         }
 
-        public  IEnumerable<string> GetProductAllSkus(bool selectAllnull=false)
+        public  IEnumerable<SkuCategory> GetProductAllSkus(bool selectAllnull=false)
         {
 
             using (var cn = new SqlConnection(ashleysql))
             {
                 if (selectAllnull)
                 {
-                    var res = cn.ExecuteQuery<string>("Select sku from ProductImportedApi where [LastUpdateFull] is null;");
+                    var res = cn.ExecuteQuery<SkuCategory>("Select Sku,Category from ProductImportedApi where [LastUpdateFull] is null;");
                     return res;
                 }
                 else
                 {
-                    var res = cn.ExecuteQuery<string>("Select sku from ProductImportedApi ");
+                    var res = cn.ExecuteQuery<SkuCategory>("Select Sku,Category from ProductImportedApi ");
                     return res;
                 }
             }

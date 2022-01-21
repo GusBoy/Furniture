@@ -164,6 +164,7 @@
   <ItemGroup>
     <Compile Include="DatabaseService.cs" />
     <Compile Include="Model\BaseDTO.cs" />
+    <Compile Include="Model\SkuCategory.cs" />
     <Compile Include="Model\CategoryDTO.cs" />
     <Compile Include="Model\ProductAvailable.cs" />
     <Compile Include="Model\ProductImportedDTO.cs" />

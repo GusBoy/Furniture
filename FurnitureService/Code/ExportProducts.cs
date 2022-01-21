@@ -18,9 +18,10 @@ namespace FurnitureService
             {
                 if(categories==null)
                 {
-                  //var bcapi=new BcApi(SSettings.BigCommmerceClientId,SSettings.BigCommmerceStoreId,SSettings.BigCommmerceAccessToken))
-                  // CategoryResponse catResponse = bcapi.CategoryGetAll();
-                    
+                   var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
+                   CategoryResponse catResponse = bcapi.CategoryGetAll();
+
+
 
 
                 }
@@ -33,7 +34,7 @@ namespace FurnitureService
         public async Task ExportToBigCommerce()
         {
 
-
+            //var cats = Cate
 
             
 

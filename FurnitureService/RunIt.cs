@@ -115,12 +115,12 @@ namespace FurnitureService
             if (SSettings.RunActionOnStart)
             {
 
-                var cats = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
+               // var cats = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
 
 
 
-               //taskAshleyDirect.Execute(null, null);
-                taskAshleyFillProductDirect.Execute(null, null);
+                taskAshleyDirect.Execute(null, null);
+                //taskAshleyFillProductDirect.Execute(null, null);
 
 
                 // taskAshleyApiSkus.Execute(null, null);
