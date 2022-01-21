@@ -226,7 +226,7 @@ namespace FurnitureDatabase
             return categoryDTOs;
         }
 
-        
+        /*
         public List<CategoryDTO> GetHierarchyCategoriesDirectVer1()
         {
             List<CategoryDTO> catsDTOs = GetListCategoriesDirect();
@@ -266,7 +266,43 @@ namespace FurnitureDatabase
 
             return cats;
         }
+        */
 
+        public List<CategoryDTO> GetHierarchyCategoriesDirectVer1()
+        {
+            List<CategoryDTO> catsDTOs = GetListCategoriesDirect();
+
+            Dictionary<string, CategoryDTO> categoriesNamed = new Dictionary<string, CategoryDTO>();
+            int categoryId = 1;
+            foreach (var s in catsDTOs)
+            {
+                var catArray = s.CategoryName.Split('-');
+                string catNameLeveled = "";
+                int? parentId = null;
+                foreach (var catName in catArray)
+                {
+                    string currrentCategoryName = catName.Trim();
+                    if (!string.IsNullOrEmpty(catNameLeveled))
+                    {
+                        catNameLeveled += " - " + currrentCategoryName;
+                    }
+                    else
+                    {
+                        catNameLeveled = currrentCategoryName;
+                    }
+                    
+                    if (!categoriesNamed.ContainsKey(catNameLeveled))
+                    {
+                        categoriesNamed.Add(catNameLeveled, new CategoryDTO() { CategoryId = categoryId, CategoryName = currrentCategoryName, ParentId = parentId });
+                        categoryId++;
+                    }
+                    parentId = categoriesNamed[catNameLeveled].CategoryId;
+                }
+            }
+            List<CategoryDTO> cats = categoriesNamed.Values.ToList<CategoryDTO>();
+
+            return cats;
+        }
 
 
         #region Direct
