@@ -1,18 +1,17 @@
-﻿@model IEnumerable<FurnitureDatabase.Model.CategoryDTO>
- 
-
+﻿@using Furniture5.Models
+@model CategoryWithChildrenViewModel
 @{
     ViewBag.Title = "CategoryHierarchy";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-@helper DisplayHierarchy(FurnitureDatabase.Model.CategoryDTO start)
+@helper DisplayHierarchy(Furniture5.Models.CategoryWithChildren start)
 {
     <ul>
         <li>
-            <strong>@start.CategoryName (c:@start.CategoryId p:@start.ParentId)</strong>
+            <strong>@start.category.CategoryName</strong>
 
 
-            @if (start.Childs !=null && start.Childs.Count > 0)
+            @if (start.Childs != null && start.Childs.Count > 0)
             {
                 <ul>
                     @foreach (var child in start.Childs)
@@ -28,16 +27,11 @@
 
 <h2>CategoryHierarchy</h2>
 
- 
-<table class="table">
-    <tr>
-        <th>
-            @Html.DisplayNameFor(model => model.CategoryName)
-        </th>
-        <th></th>
-    </tr>
 
-    @foreach (var item in Model)
+<table class="table">
+
+
+    @foreach (var item in Model.Categories)
     {
         <tr>
             <td>

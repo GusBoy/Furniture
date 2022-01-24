@@ -685,7 +685,7 @@ namespace Furniture5.Controllers
 
  
 
-          public ActionResult CategoryHierarchy( )
+          public ActionResult CategoryHierarchyV2( )
         {
 
 
@@ -696,6 +696,15 @@ namespace Furniture5.Controllers
             return View(listCats);
         }
 
+
+        public ActionResult CategoryHierarchy()
+        {
+            var model = new Furniture5.Models.CategoryWithChildrenViewModel();
+            var listCats = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
+            model.FillData(listCats);
+
+            return View(model);
+        }
 
 
     }

@@ -252,6 +252,7 @@
     <Compile Include="Code\SSettings.cs" />
     <Compile Include="Code\Utils.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Models\CategoryWithChildrenViewModel.cs" />
     <Compile Include="Models\ProductDirectListViewModel.cs" />
     <Compile Include="Models\EntityListViewModel.cs" />
     <Compile Include="Global.asax.cs">
@@ -325,6 +326,7 @@
     <Content Include="Views\Home\EntityProductDirect.cshtml" />
     <Content Include="Views\Home\EntityProductDirectDetails.cshtml" />
     <Content Include="Views\Home\CategoryHierarchy.cshtml" />
+    <Content Include="Views\Home\CategoryHierarchyV2.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />
