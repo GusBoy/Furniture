@@ -106,7 +106,9 @@ namespace FurnitureService
             FSTask taskExportBigCommerce = FSTask.Create(SSettings.ExportBigCommerceTime);
             taskExportBigCommerce.action = new Action(async () =>
             {
-                await new ImportProducts().FillAshleyProductsByItem();
+                await new ExportProducts().SyncCategoryBigCommerce();
+
+
             });
 
             #endregion
@@ -115,11 +117,12 @@ namespace FurnitureService
             if (SSettings.RunActionOnStart)
             {
 
-               // var cats = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
+                // var cats = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
 
 
+                taskExportBigCommerce.Execute(null,null);
 
-                taskAshleyDirect.Execute(null, null);
+              //  taskAshleyDirect.Execute(null, null);
                 //taskAshleyFillProductDirect.Execute(null, null);
 
 

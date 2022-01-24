@@ -123,13 +123,14 @@ namespace BigCommerceAPI
             ResultJson result = new ResultJson();
             try
             {
-                WebRequest req = WebRequest.Create(baseUrl + url);
+                HttpWebRequest req = (HttpWebRequest)WebRequest.Create(baseUrl + url);
                 req.Credentials = new NetworkCredential(ClientId, AccessToken);
                 req.Method = method;
-                req.Headers["Accept"] = "application/json";
+                req.Accept = "application/json";
+                req.ContentType = "application/json";
                 req.Headers["X-Auth-Token"] = AccessToken;
                 req.Headers["Language"] = "en-US";
-                req.ContentType = "application/json";
+            
 
                 req.Headers.Add(HttpRequestHeader.AcceptEncoding, "gzip, deflate");
 
@@ -308,7 +309,7 @@ namespace BigCommerceAPI
         {
             BrandResponse breturn = null;
 
-            ResultJson data = GetRequest("v3/catalog/brands", null, "GET");
+            ResultJson data = GetRequest("v3/catalog/brands?limit=99999", null, "GET");
             if (data.Status == HttpStatusCode.OK)
             {
                 breturn = JsonConvert.DeserializeObject<BrandResponse>(data.Result);
@@ -358,12 +359,15 @@ namespace BigCommerceAPI
 
         }
 
-
+        /// <summary>
+        /// limit 9999
+        /// </summary>
+        /// <returns></returns>
         public CategoryResponse CategoryGetAll()
         {
             CategoryResponse returnObj = null;
 
-            ResultJson data = GetRequest("v3/catalog/categories", null, "GET");
+            ResultJson data = GetRequest("v3/catalog/categories?limit=9999", null, "GET");
             if (data.Status == HttpStatusCode.OK)
             {
                 returnObj = JsonConvert.DeserializeObject<CategoryResponse>(data.Result);

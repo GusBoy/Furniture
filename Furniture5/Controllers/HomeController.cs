@@ -689,7 +689,7 @@ namespace Furniture5.Controllers
         {
 
 
-            var listCats = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
+            var listCats = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer2();
 
 
 

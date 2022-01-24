@@ -12,5 +12,9 @@ namespace FurnitureDatabase.Model
         public string CategoryLeveledName { get; set; }
         public int? ParentId { get; set; }
 
+        /// <summary>
+        /// temp member
+        /// </summary>
+        public List<CategoryDTO> Childs { get; set; }
     }
 }

@@ -220,57 +220,97 @@ namespace FurnitureDatabase
                 var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [Category] As CategoryName from ProductImported order by 1");
                 if (categories != null)
                 {
+
                     categoryDTOs.AddRange(categories);
                 }
             }
             return categoryDTOs;
         }
 
-        /*
-        public List<CategoryDTO> GetHierarchyCategoriesDirectVer1()
+
+        public List<CategoryDTO> GetHierarchyCategoriesDirectVer2Plan(List<CategoryDTO> list, CategoryDTO hc)
         {
-            List<CategoryDTO> catsDTOs = GetListCategoriesDirect();
 
+           
+            if (hc.Childs == null) return list;
+
+
+           
+            foreach(var c in hc.Childs)
+            {
+                if(list.FirstOrDefault(cc=>cc.CategoryId==c.CategoryId)==null)
+                {
+                    list.Add(new CategoryDTO() { CategoryName=c.CategoryName,CategoryLeveledName=c.CategoryLeveledName,  ParentId=c.ParentId,CategoryId=c.CategoryId });
+                }
+
+                list = GetHierarchyCategoriesDirectVer2Plan(list, c);
+            }
+
+            return list;            
+
+        }
+
+        public List<CategoryDTO> GetHierarchyCategoriesDirectVer2()
+        {
+            var catsDTOs = GetListCategoriesDirect();
+            
             List<CategoryDTO> cats = new List<CategoryDTO>();
-
-            foreach(var s in catsDTOs)
+            int i = 0;
+            foreach (var s in catsDTOs)
             {
                 var catArray = s.CategoryName.Split('-');
 
                 var r = cats.FirstOrDefault(cc => cc.CategoryName == catArray[0].Trim());
                 if (r == null)
                 {
-                    r = new CategoryDTO() { CategoryName = catArray[0].Trim(),Childs=new List<CategoryDTO>() };
+                    r = new CategoryDTO() { CategoryName = catArray[0].Trim(), CategoryId=i++, CategoryLeveledName= catArray[0].Trim(), Childs = new List<CategoryDTO>() };
                     cats.Add(r);
                 }
 
-                if (catArray.Length > 1) {
+                if (catArray.Length > 1)
+                {
+   
                     var r1 = r.Childs.FirstOrDefault(c1 => c1.CategoryName == catArray[1].Trim());
-                    if( r1 ==null)
+                    if (r1 == null)
                     {
-                        r1 = new CategoryDTO() { CategoryName = catArray[1].Trim(), Childs = new List<CategoryDTO>() };
+                        r1 = new CategoryDTO() { CategoryName = catArray[1].Trim(),CategoryId=i++,CategoryLeveledName= r.CategoryLeveledName+" - "+catArray[1].Trim(), ParentId =r.CategoryId, Childs = new List<CategoryDTO>() };
                         r.Childs.Add(r1);
                     }
 
                     if (catArray.Length > 2)
                     {
                         var r2 = r1.Childs.FirstOrDefault(c2 => c2.CategoryName == catArray[2].Trim());
-                        if(r2== null)
+                        if (r2 == null)
                         {
-                            r2= new CategoryDTO() { CategoryName = catArray[2].Trim() };
+                            r2 = new CategoryDTO() { CategoryName = catArray[2].Trim(),CategoryId=i++, CategoryLeveledName = r1.CategoryLeveledName + " - " + catArray[2].Trim(), ParentId =r1.CategoryId, Childs = new List<CategoryDTO>() };
                             r1.Childs.Add(r2);
                         }
+
+                        if (catArray.Length > 3)
+                        {
+                            var r3 = r2.Childs.FirstOrDefault(c3 => c3.CategoryName == catArray[3].Trim());
+                            if (r3 == null)
+                            {
+                                r3 = new CategoryDTO() { CategoryName = catArray[3].Trim(), CategoryId=i++, CategoryLeveledName = r2.CategoryLeveledName + " - " + catArray[3].Trim(), ParentId = r2.CategoryId };
+                                r2.Childs.Add(r2);
+                            }
+                        }
                     }
+
+                   
                 }
             }
 
             return cats;
         }
-        */
+        
 
         public List<CategoryDTO> GetHierarchyCategoriesDirectVer1()
         {
+            
             List<CategoryDTO> catsDTOs = GetListCategoriesDirect();
+
+
 
             Dictionary<string, CategoryDTO> categoriesNamed = new Dictionary<string, CategoryDTO>();
             int categoryId = 1;

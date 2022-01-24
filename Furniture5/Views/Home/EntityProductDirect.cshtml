@@ -31,78 +31,83 @@
             <th>
                 @Html.DisplayNameFor(model => m.friendlyDescription)
             </th>
-        
+
             <th>
                 @Html.DisplayNameFor(model => m.sku)
             </th>
             <th>
                 @Html.DisplayNameFor(model => m.seriesID)
             </th>
+           
 
             <th>
-                @Html.DisplayNameFor(model => m.image)
+               Items
             </th>
-
 
         </tr>
     </thead>
     <tbody>
         @foreach (var item in Model.EntityList)
         {
-            <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Info.friendlyDescription)
-                </td>
-               
-                <td>
-                    @Html.DisplayFor(modelItem => item.Info.sku)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Info.seriesID)
-                </td>
-                <td nowrap>
-                    <table class="intdetail">
-                        <tr>
-                            <th>ItemName</th>
-                            <th>ItemClass</th>
-                            <th>Color</th>
-                            <th>Status</th>
-                            
-                            <th>SKU</th>
-                        </tr>
-                        @foreach (var it in item.Entities)
-                        {
-                            <text>
-                                                    <tr>
-                                                                                    <td alt="itemName">
-                                                                                        @it.friendlyDescription  <br/>images(
-                                                                                        @if (it.imageSet != null)
-                                                                                        {
-                                                                                            <strong>@it.imageSet.Count()</strong>
-                                                                                        }
-                                                                                        ) <br />
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Info.friendlyDescription)
+            </td>
 
-                                                                                        <img width="200" height="100" src="@it.image" />
+            <td>
+                @Html.DisplayFor(modelItem => item.Info.sku)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Info.seriesID)
+            </td>
+            
 
-                                                                                    </td>
-                                                        <td alt="productType">@it.itemClass</td>
+            <td nowrap>
+                Category:<b>@item.Info.defaultNavigableCategory</b>  <br/><br />
+                <table class="intdetail">
+                    <tr>
+                        <th>ItemName</th>
+                        <th>ItemClass</th>
 
-                                                        <td alt="Color">@it.color </td>
-                                                        <td alt="Status">@it.statusDescription</td>
-                                                         
+                        <th>Color</th>
+                        <th>Status</th>
 
-                                                        <td>@Html.ActionLink(it.sku, "EntityProductDirectDetails", "Home", new { id = it.sku }, new { target = "_blank" })</td>
-                                                    </tr>
-                         
-                            </text>
-                        }
-                    </table>
+                        <th>SKU</th>
+                    </tr>
 
-                </td>
+                    @foreach (var it in item.Entities)
+                    {
+                        <text>
+                            <tr>
+                                <td alt="itemName">
+                                    @it.friendlyDescription  <br />images(
+                                    @if (it.imageSet != null)
+                                    {
+                                        <strong>@it.imageSet.Count()</strong>
+                                    }
+                                    ) <br />
+
+                                    <img width="200" height="100" src="@it.image" />
+
+                                </td>
+                                <td alt="productType">@it.itemClass</td>
+
+                                <td alt="Color">@it.color </td>
+                                <td alt="Status">@it.statusDescription</td>
 
 
+                                <td>@Html.ActionLink(it.sku, "EntityProductDirectDetails", "Home", new { id = it.sku }, new { target = "_blank" })</td>
+                            </tr>
 
-            </tr>
+                        </text>
+                    }
+                </table>
+
+            </td>
+
+
+
+        </tr>
         }
     </tbody>
 </table>
