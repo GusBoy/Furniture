@@ -190,7 +190,25 @@ namespace BigCommerceAPI
 
             return result;
         }
+        public ProductReturn ProductUpdate(Product product)
+        {
+            ProductReturn prod = null;
 
+            string jsonData = Serialize(product);
+
+            ResultJson data = GetRequest("v3/catalog/products/"+ product.id, jsonData, "PUT");
+            if (data.Status == HttpStatusCode.OK)
+            {
+                prod = JsonConvert.DeserializeObject<ProductReturn>(data.Result);
+
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            }
+
+            return prod;
+        }
         public ProductReturn ProductCreate(Product product)
         {
             ProductReturn prod = null;
@@ -238,7 +256,7 @@ namespace BigCommerceAPI
         {
             ProductReturn result = null;
 
-            ResultJson data = GetRequest("v3/catalog/products/" + id + "?include=variants", null, "GET");
+            ResultJson data = GetRequest("v3/catalog/products/" + id + "?include=variants,options", null, "GET");
 
             if (data.Status == HttpStatusCode.OK)
             {
@@ -252,12 +270,68 @@ namespace BigCommerceAPI
 
             return result;
         }
+        public Product ProductGetByName(string name)
+        {
+            ProductResponse result = null;
+
+            ResultJson data = GetRequest("v3/catalog/products?include=variants,options&name:in=" + name, null, "GET");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<ProductResponse>(data.Result);
+
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            }
+
+            Product productReturn = null;
+            foreach (var p in result.data)
+            {
+                if (p.name.ToLower() == name.ToLower())
+                {
+                    productReturn = p;
+                    break;
+                }
+            }
+
+            return productReturn;
+        }
+        public Product ProductGetSku(string sku)
+        {
+            ProductResponse result = null;
+
+            ResultJson data = GetRequest("v3/catalog/products?include=variants,options&sku:in=" + sku, null, "GET");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<ProductResponse>(data.Result);
+
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            }
+
+            Product productReturn = null;
+           foreach (var p in  result.data)
+            {
+                if(p.sku.ToLower()==sku.ToLower())
+                {
+                    productReturn = p;
+                    break;
+                }
+            }
+
+            return productReturn;
+        }
 
         public ProductResponse ProductGetAll(int page, int limit)
         {
             ProductResponse result = null;
 
-            ResultJson data = GetRequest("v3/catalog/products?include=variants&page=" + page + "&limit=" + limit, null, "GET");
+            ResultJson data = GetRequest("v3/catalog/products?include=variants,options&page=" + page + "&limit=" + limit, null, "GET");
 
             if (data.Status == HttpStatusCode.OK)
             {
@@ -271,6 +345,7 @@ namespace BigCommerceAPI
 
             return result;
         }
+      
 
         public void ProductDelete(int id)
         {
@@ -283,6 +358,203 @@ namespace BigCommerceAPI
             {
                 throw new Exception("HttpStatus:" + (int)data.Status + " " +  String.Join(",", data.errors));
             }
+        }
+
+        public void OptionsDeleteById(int productid, Options options)
+        {
+            ResultJson data = GetRequest("v3/catalog/products/" + productid + "/options/" + options.id, null, "DELETE");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+             
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            }
+
+          
+        }
+
+        public OptionsResponse OptionsUpdateById(int productid, Options options)
+        {
+            OptionsResponse result = null;
+
+            string jsonData = Serialize(options);
+
+            ResultJson data = GetRequest("v3/catalog/products/" + productid + "/options/"+ options.id, jsonData, "PUT");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<OptionsResponse>(data.Result);
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            }
+
+            return result;
+        }      
+        
+        public OptionValue OptionValuesCreateByProduct(int productid,Options options)
+        {
+            OptionValue result = null;
+            
+            string jsonData = Serialize(options);
+
+            ResultJson data = GetRequest("v3/catalog/products/"+ productid + "/options/"+ options.id + "/values", jsonData, "POST");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<OptionValue>(data.Result);
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// not working
+        /// </summary>
+        /// <param name="productid"></param>
+        /// <param name="options"></param>
+        /// <returns></returns>
+        public OptionValue OptionValuesGetByProduct(int productid, Options options)
+        {
+            OptionValue result = null;
+
+            string jsonData = Serialize(options);
+
+            ResultJson data = GetRequest("v3/catalog/products/" + productid + "/options/" + options.id + "/values", jsonData, "GET");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<OptionValue>(data.Result);
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            }
+
+            return result;
+        }
+
+
+        public OptionReturn OptionsCreateByProduct(int productid,Options options)
+        {
+            OptionReturn result = null;
+            
+            string jsonData = Serialize(options);
+
+            ResultJson data = GetRequest("v3/catalog/products/" + productid + "/options", jsonData, "POST");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<OptionReturn>(data.Result);
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            }
+
+            return result;
+        }
+
+        public OptionsResponse OptionsGetByProduct(int productId)
+        {
+            OptionsResponse result = null;
+
+            ResultJson data = GetRequest("v3/catalog/products/"+ productId + "/options?limit=9999", null, "GET");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<OptionsResponse>(data.Result);
+
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            }
+
+            return result;
+        }
+
+
+        public VariantResponse VariantsGetAll(int productId)
+        {
+            VariantResponse result = null;
+
+            ResultJson data = GetRequest("v3/catalog/products/"+ productId + "/variants?limit=9999", null, "GET");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<VariantResponse>(data.Result);
+
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            }
+
+            return result;
+        }
+
+        public ProductVariant VariantsUpdate(ProductVariant variant)
+        {
+            ProductVariant result = null;
+            string jsonData = Serialize(variant);
+
+            ResultJson data = GetRequest("v3/catalog/products/"+variant.product_id+"/variants/"+variant.id,jsonData, "PUT");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<ProductVariant>(data.Result);
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            }
+
+            return result;
+        }
+        public ProductVariant VariantsCreate(ProductVariant variant)
+        {
+            ProductVariant result = null;
+            string jsonData = Serialize(variant);
+
+            ResultJson data = GetRequest("v3/catalog/products/" + variant.product_id + "/variants", jsonData, "POST");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<ProductVariant>(data.Result);
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            }
+
+            return result;
+        }
+        public void VariantsDelete(ProductVariant variant)
+        {
+           
+
+            ResultJson data = GetRequest("v3/catalog/products/"+ variant.product_id + "/variants/" + variant.id, null, "DELETE");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                
+
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            }
+
+            
         }
 
         public VariantResponse VariantsGet(string sku)

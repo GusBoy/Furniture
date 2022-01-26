@@ -106,7 +106,7 @@ namespace FurnitureService
             FSTask taskExportBigCommerce = FSTask.Create(SSettings.ExportBigCommerceTime);
             taskExportBigCommerce.action = new Action(async () =>
             {
-                await new ExportProducts().SyncCategoryBigCommerce();
+                await new ExportProducts().ExportToBigCommerce();
 
 
             });

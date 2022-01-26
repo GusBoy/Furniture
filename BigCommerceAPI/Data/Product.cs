@@ -145,6 +145,7 @@ namespace BigCommerceAPI.Data
 
         public ProductVariant[] variants { get; set; }
 
+
         public ProductImage primary_image { get; set; }
         public object[] videos { get; set; }
         public object[] custom_fields { get; set; }

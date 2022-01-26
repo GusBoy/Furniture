@@ -29,7 +29,7 @@
         <tr>
 
             <th>
-                @Html.DisplayNameFor(model => m.friendlyDescription)
+                @Html.DisplayNameFor(model => m.alternateDescription3)
             </th>
 
             <th>
@@ -51,7 +51,7 @@
         {
         <tr>
             <td>
-                @Html.DisplayFor(modelItem => item.Info.friendlyDescription)
+                @Html.DisplayFor(modelItem => item.Info.alternateDescription3)
             </td>
 
             <td>
@@ -63,7 +63,7 @@
             
 
             <td nowrap>
-                Category:<b>@item.Info.defaultNavigableCategory</b>  <br/><br />
+                Category:<b>@item.Info.defaultNavigableCategory</b>  &nbsp;  Collection:<b>@item.Info.seriesName</b><br/><br />
                 <table class="intdetail">
                     <tr>
                         <th>ItemName</th>
@@ -80,7 +80,7 @@
                         <text>
                             <tr>
                                 <td alt="itemName">
-                                    @it.friendlyDescription  <br />images(
+                                    @it.alternateDescription3  <br />images(
                                     @if (it.imageSet != null)
                                     {
                                         <strong>@it.imageSet.Count()</strong>

@@ -694,7 +694,7 @@ namespace Furniture5.Controllers
 
 
 
-            return View(model);
+            return View(listCats);
         }
 
 

@@ -4,12 +4,12 @@ using System;
 
 namespace BigCommerceAPI.Data
 {
-   
+
     public class VariantResponse
     {
         public ProductVariant[] data { get; set; }
         public Meta meta { get; set; }
-    } 
+    }
     public class ProductVariant
     {
         public int id { get; set; }
@@ -19,19 +19,19 @@ namespace BigCommerceAPI.Data
 
         //public float price { get; set; }
 
-        public Single? price { get; set; }
+        public double? price { get; set; }
 
-       // public float calculated_price { get; set; }
+        // public float calculated_price { get; set; }
 
         public Single? calculated_price { get; set; }
 
-       // public int sale_price { get; set; }
+        // public int sale_price { get; set; }
 
         public Single? sale_price { get; set; }
         //public int retail_price { get; set; }
 
         public Single? retail_price { get; set; }
-       // public int map_price { get; set; }
+        // public int map_price { get; set; }
         public Single? map_price { get; set; }
 
 
@@ -52,7 +52,13 @@ namespace BigCommerceAPI.Data
         public int? inventory_level { get; set; }
         public int? inventory_warning_level { get; set; }
         public string bin_picking_number { get; set; }
-        public OptionValue [] option_values { get; set; }
+        public OptionValue[] option_values { get; set; }
+    }
+
+    public class OptionsResponse
+    {
+        public Options[] data { get; set; }
+        public Meta meta { get; set; }
     }
 
 
@@ -73,11 +79,42 @@ namespace BigCommerceAPI.Data
     {
         public string option_display_name { get; set; }
         public string label { get; set; }
+        public bool is_default { get; set; }
 
         public int id { get; set; }
         public int option_id { get; set; }
+
+        public object value_data { get; set; }
     }
 
+
+
+
+    public class OptionReturn
+    {
+        public Options data { get; set; }
+        public Meta meta { get; set; }
+    }
+
+
+
+    //public class Rootobject
+    //{
+    //    public Datum[] data { get; set; }
+    //    public Meta meta { get; set; }
+    //}
+
     
+    //public class Datum
+    //{
+    //    public int id { get; set; }
+    //    public string label { get; set; }
+    //    public int sort_order { get; set; }
+    //    public Value_Data value_data { get; set; }
+    //    public bool is_default { get; set; }
+    //}
+ 
+
+
 
 }
