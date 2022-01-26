@@ -242,7 +242,7 @@ namespace FurnitureService
                                     };
                                     foreach (var pri in gVar.priceInfo)
                                     {
-                                        v.price = Math.Ceiling((pri.itemPrice * 1.55));
+                                        v.price = Math.Ceiling((pri.itemPrice * SSettings.ExportPriceMultiplier));
                                     }
                                     vars.Add(v);
                                 }
@@ -322,8 +322,10 @@ namespace FurnitureService
             prod.name = p.alternateDescription3;
             prod.sku = p.sku;
             prod.weight = Convert.ToInt32(p.standardShippingWeight);
-            prod.description = p.itemDescription;
-            
+            prod.description = p.itemDescription + "<br/>" +
+                "Depth:" + p.standardDepth + "\"<br/>" +
+                "Width:" + p.standardWidth + "\"<br/>" +
+                "Heigth:" + p.standardHeight + "\"<br/>";
 
             //prod.primary_image = new ProductImage() { image_url = p.image };
              List<ProductImage> pimages = new List<ProductImage>();
@@ -370,7 +372,7 @@ namespace FurnitureService
 
             foreach (var pri in p.priceInfo)
             {
-                prod.price = "" + Math.Ceiling(pri.itemPrice * 1.55);
+                prod.price = "" + Math.Ceiling(pri.itemPrice * SSettings.ExportPriceMultiplier);
             }
 
             int? perentid1 = 0;

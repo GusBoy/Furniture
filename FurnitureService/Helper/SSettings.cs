@@ -37,7 +37,19 @@ namespace FurnitureService
                 return exportBigCommerceTime.Value;
             }
         }
-        
+         private static double? exportPriceMultiplier;
+        public static double ExportPriceMultiplier
+        {
+            get
+            {
+                if (exportPriceMultiplier == null)
+                {
+                    exportPriceMultiplier = Convert.ToDouble(ConfigurationManager.AppSettings["ExportPriceMultiplier"] +"");
+                }
+
+                return exportPriceMultiplier.Value;
+            }
+        }
         private static int? ashleyGetItems;
         public static int AshleyGetItems
         {
