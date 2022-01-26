@@ -553,7 +553,30 @@ namespace FurnitureDatabase
 
             }
 
+        }
 
+        public IEnumerable<ProductImportedDTO> GetProductAll()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+
+                var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
+                    "[Sku],[Data],[LastUpdate],[FullData]," +
+                    "[LastUpdateFull],[SeriesId],[Category],[Status] from ProductImported where [Status]='C' Or [Status]='N'");
+                return res;
+            }
+        }
+
+        public IEnumerable<ProductAvailableDTO> GetProductsAvailable()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var res = cn.ExecuteQuery<ProductAvailableDTO>("Select " +
+                    "[ProductAvailableId],[Sku],[Quantity],[Price],[LastUpdate]," +
+                    "[IsOutOfStock],[Unavailable],[Warehouse] from [ProductAvailable]");
+                return res;
+
+            }
         }
 
         #endregion

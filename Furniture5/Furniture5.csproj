@@ -252,7 +252,9 @@
     <Compile Include="Code\SSettings.cs" />
     <Compile Include="Code\Utils.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Models\AvalableModel.cs" />
     <Compile Include="Models\CategoryWithChildrenViewModel.cs" />
+    <Compile Include="Models\InventoryModel.cs" />
     <Compile Include="Models\ProductDirectListViewModel.cs" />
     <Compile Include="Models\EntityListViewModel.cs" />
     <Compile Include="Global.asax.cs">
@@ -268,6 +270,7 @@
     <Content Include="Content\bootstrap-theme.min.css" />
     <Content Include="Content\bootstrap.css" />
     <Content Include="Content\bootstrap.min.css" />
+    <Content Include="Content\flexmasonry.css" />
     <Content Include="Content\image-not-found.png" />
     <Content Include="Content\noimage.jpg" />
     <Content Include="favicon.ico" />
@@ -279,6 +282,7 @@
     </Content>
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
+    <Content Include="Scripts\flexmasonry.js" />
     <Content Include="Scripts\site.js" />
     <Content Include="Views\Home\EntityList.cshtml" />
     <Content Include="Views\Home\EntityListDetails.cshtml" />
@@ -327,6 +331,8 @@
     <Content Include="Views\Home\EntityProductDirectDetails.cshtml" />
     <Content Include="Views\Home\CategoryHierarchy.cshtml" />
     <Content Include="Views\Home\CategoryHierarchyV2.cshtml" />
+    <Content Include="Views\Home\EntityInventory.cshtml" />
+    <Content Include="Views\Home\EntityProducts.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />

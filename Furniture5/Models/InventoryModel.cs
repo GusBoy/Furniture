@@ -1,0 +1,28 @@
+﻿using FurnitureDatabase.Model;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+
+namespace Furniture5.Models
+{
+    public class InventoryModel
+    {
+        public string Sku { get; set; }
+        public string Data { get; set; }
+        public string Name { get; set; }
+        public string Image { get; set; }
+
+        public DateTime? LastUpdate { get; set; }
+
+        public string FullData { get; set; }
+
+        public DateTime? LastUpdateFull { get; set; }
+
+        public string SeriesId { get; set; }
+        public string Category { get; set; }
+        public int? Avalable { get; set; }
+
+
+    }
+}
