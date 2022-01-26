@@ -1,0 +1,100 @@
+﻿@model IEnumerable<Furniture5.Models.InventoryModel>
+
+@{
+    ViewBag.Title = "EntityInventory";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int varNumber = -1;
+}
+
+<h2>Product Inventory  count=@Model.Count()</h2>
+
+
+<style type="text/css">
+    body {
+        padding: 0;
+        margin: 0;
+    }
+
+    img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+    }
+
+    .inner {
+        padding: 2px;
+        background: #C8CFCD;
+    }
+</style>
+
+
+
+<div class="demo">
+    <div class="grid">
+
+        @foreach (var item in Model)
+        {
+            <div style="padding:1px;">
+                <div class="inner">
+                    <img src="@item.Image" alt="">
+
+                    <div style="padding:1px;">
+                        Avalable - <label>@Html.DisplayFor(modelItem => item.Avalable)</label><br>
+                        <label style="display:inline-block;">Name - @Html.DisplayFor(modelItem => item.Name)</label>
+                    </div>
+                </div>
+            </div>
+            <!--    <a href="https://unsplash.com/">
+               <img src="@item.Image" />
+
+               <label>sssss</label>
+           </a>
+
+           varNumber++;
+
+
+               <tr>
+                 <td>
+                     @Html.DisplayFor(modelItem => item.Sku)
+                 </td>
+                 <td>
+                     @Html.DisplayFor(modelItem => item.Name)
+                 </td>
+                 <td>
+                     @Html.DisplayFor(modelItem => item.Avalable)
+                 </td>
+                 <td>
+
+
+                 </td>
+             </tr>
+           -->
+        }
+    </div>
+</div>
+
+
+    @section Scripts
+{
+        <link href="~/Content/flexmasonry.css" rel="stylesheet" />
+        <script type="text/javascript" src="~/Scripts/jquery-3.4.1.min.js"></script>
+
+        <script type="text/javascript">
+            $(document).ready(function () {
+                setWidthOfContainer();
+                $(window).resize(setWidthOfContainer);
+            });
+
+            function setWidthOfContainer() {
+                console.log("Setting width of container to 100%.");
+                $('div.container').css('width', '100%');
+            }
+        </script>
+
+        <script src="~/Scripts/flexmasonry.js"></script>
+        <script>
+            FlexMasonry.init('.grid');
+        </script>
+    }
+
+

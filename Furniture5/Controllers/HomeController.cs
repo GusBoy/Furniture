@@ -15,6 +15,7 @@ using CsvHelper;
 using Furniture5.Code;
 using System.Threading.Tasks;
 using FurnitureDatabase.Model;
+using FurnitureCommon;
 
 namespace Furniture5.Controllers
 {
@@ -472,7 +473,7 @@ namespace Furniture5.Controllers
                 {
                     string jsdata = fs.ReadToEnd();
 
-                    EntityList elist = JsonConvert.DeserializeObject<EntityList>(jsdata);
+                    Models.EntityList elist = JsonConvert.DeserializeObject<Models.EntityList>(jsdata);
 
                     listEntity.AddRange(elist.entities);
                 }
@@ -707,6 +708,43 @@ namespace Furniture5.Controllers
             return View(model);
         }
 
+        public ActionResult EntityInventory()
+        {
+            FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+            List<InventoryModel> InventoryModel = new List<InventoryModel>();
+
+            var avalableList = new FurnitureDatabase.FDatabase().GetProductsAvailable();
+            var prodsDTO = db.GetProductAll();
+
+            foreach (var prod in prodsDTO)
+            {
+                var prodFull = AshleyApi.AshleyApiClient.Deserialize<ProductDirect>(prod.FullData);
+                var avalableItem = avalableList.Where(x => x.Sku == prod.Sku).First();
+
+
+                InventoryModel.Add(
+                    new Models.InventoryModel
+                    {
+                        Name = prodFull.alternateDescription3,
+                        Sku = prod.Sku,
+                        Image = prodFull.image,
+                        Avalable = avalableItem.Quantity
+                    });
+
+            }
+
+
+            List<InventoryModel> sortedList = InventoryModel.OrderByDescending(o => o.Avalable).ToList();
+
+            foreach (var item in sortedList)
+            {
+                if (String.IsNullOrEmpty(item.Image))
+                {
+                    item.Image = @"/Content/noimage.jpg";
+                }
+            }
+            return View(sortedList);
+        }
 
     }
 }
