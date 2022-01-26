@@ -5,11 +5,18 @@ using System;
 namespace BigCommerceAPI.Data
 {
 
-    public class VariantResponse
+    public class VariantArrayResponse
     {
         public ProductVariant[] data { get; set; }
         public Meta meta { get; set; }
     }
+
+    public class VariantResponse
+    {
+        public ProductVariant data { get; set; }
+        public Meta meta { get; set; }
+    }
+
     public class ProductVariant
     {
         public int id { get; set; }
