@@ -62,7 +62,8 @@ namespace FurnitureService
             }
 
             // to delete just for testing
-            var cats1 = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
+            new FurnitureDatabase.FDatabase().UpdateBrandNamesForProductsImported();
+            //var cats1 = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
 
             #region FillByDirect
             // Ashley Direct Search

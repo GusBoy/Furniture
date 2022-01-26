@@ -562,8 +562,52 @@ namespace FurnitureDatabase
 
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "[Sku],[Data],[LastUpdate],[FullData]," +
-                    "[LastUpdateFull],[SeriesId],[Category],[Status] from ProductImported where [Status]='C' Or [Status]='N'");
+                    "[LastUpdateFull],[SeriesId],[Category],[Status], BrandName from ProductImported where [Status]='C' Or [Status]='N'");
                 return res;
+            }
+        }
+
+        public void UpdateBrandNamesForProductsImported()
+        {
+            var productsAPI = GetProductAllApi();
+            Dictionary<string, string> skuBrand = new Dictionary<string, string>();
+            foreach (var product in productsAPI)
+            {
+                var dataObject = Newtonsoft.Json.Linq.JObject.Parse(product.Data);
+                if (dataObject["brandName"] != null)
+                {
+                    skuBrand.Add(product.Sku, dataObject["brandName"].ToString());
+                }
+            }
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                foreach (var sku in skuBrand.Keys)
+                {
+                    cn.ExecuteNonQuery("UPDATE ProductImported SET BrandName='" + skuBrand[sku] + "' WHERE sku='" + sku + "';");
+                }
+                var productsImported = GetProductAll();
+                foreach (var prodWithNoBrand in productsImported.Where(x => string.IsNullOrEmpty(x.BrandName)).ToArray<ProductImportedDTO>())
+                {
+                    string seria = prodWithNoBrand.Sku.Substring(0, 3);
+                    var prodWithBrand = productsImported.FirstOrDefault(x => x.Sku.StartsWith(seria) && !string.IsNullOrEmpty(x.BrandName));
+                    if (prodWithBrand != null)
+                    {
+                        cn.ExecuteNonQuery("UPDATE ProductImported SET BrandName='" + prodWithBrand.BrandName + "' WHERE sku='" + prodWithNoBrand.Sku + "';");
+                    }
+                    else
+                    {
+                        string brandKey = skuBrand.Keys.FirstOrDefault(x => x.StartsWith(seria));
+                        if (!string.IsNullOrEmpty(brandKey))
+                        {
+
+                            cn.ExecuteNonQuery("UPDATE ProductImported SET BrandName='" + skuBrand[brandKey] + "' WHERE sku='" + prodWithNoBrand.Sku + "';");
+                        }
+                        else
+                        {
+                            cn.ExecuteNonQuery("UPDATE ProductImported SET BrandName='" + skuBrand[skuBrand.Keys.FirstOrDefault()] + "' WHERE sku='" + prodWithNoBrand.Sku + "';");
+                        }
+                    }
+                }
             }
         }
 
