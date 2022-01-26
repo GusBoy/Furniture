@@ -323,9 +323,9 @@ namespace FurnitureService
             prod.sku = p.sku;
             prod.weight = Convert.ToInt32(p.standardShippingWeight);
             prod.description = p.itemDescription + "<br/>" +
-                "Depth:" + p.standardDepth + "\"<br/>" +
-                "Width:" + p.standardWidth + "\"<br/>" +
-                "Heigth:" + p.standardHeight + "\"<br/>";
+                "Depth:" + p.standardDepth + "\" " +
+                "Width:" + p.standardWidth + "\" " +
+                "Heigth:" + p.standardHeight + "\" ";
 
             //prod.primary_image = new ProductImage() { image_url = p.image };
              List<ProductImage> pimages = new List<ProductImage>();
