@@ -154,26 +154,36 @@ namespace FurnitureService
 
                 if (main.Entities.Count > 1)
                 {
-                    var GroupsByName = main.Entities.GroupBy(e => e.alternateDescription3).ToList();
+                    var GroupsWithDiffName = main.Entities.GroupBy(e => e.alternateDescription3).ToList();
 
-                    foreach (var group in GroupsByName)
+                    foreach (var groupWithEqualName in GroupsWithDiffName)
                     {
-                        if (group.Count() > 1)
+                        if (groupWithEqualName.Count() > 1)
                         {
                             try
                             {
                                 //create prod with variants
-                                var prodG = group.FirstOrDefault();
+                                var prodG = groupWithEqualName.FirstOrDefault();
+
+                                List<string> imList = new List<string>();
+                                foreach (var groupProd in groupWithEqualName)
+                                {
+                                        if (groupProd.imageSet != null && groupProd.imageSet.Count() > 0)
+                                        {
+                                            imList.AddRange(groupProd.imageSet);
+                                        }
+                                }
+                                prodG.imageSet = imList.ToArray();
 
                                 var ProductReturn = AddProductOrUpdate(bcapi, bigCategories, prodG);
 
-                                var variants = bcapi.VariantsGetAll(ProductReturn.data.id);
+                                var variants = bcapi.VariantsGetAll(ProductReturn.id);
                               
                                 #region OptionValues
                                 List<OptionValue> optionsValues = new List<OptionValue>();
 
                                 bool isDefault = true;
-                                foreach (var gVar in group)
+                                foreach (var gVar in groupWithEqualName)
                                 {
                                     optionsValues.Add(new OptionValue()
                                     {
@@ -191,27 +201,32 @@ namespace FurnitureService
                                 {
                                     display_name = "Color",
                                     name = "SelectColor"+Guid.NewGuid().ToString(),
-                                    product_id = ProductReturn.data.id,
+                                    product_id = ProductReturn.id,
                                     type = "swatch",
                                     option_values = optionsValues.ToArray()
                                 };
 
-                                var OptionsResult = bcapi.OptionsGetByProduct(ProductReturn.data.id);
+                                var OptionsResult = bcapi.OptionsGetByProduct(ProductReturn.id);
 
                                 var OptionReturn = OptionsResult.data.FirstOrDefault(nn => nn.display_name == "Color");
 
                                 if (OptionReturn == null)
                                 {
-                                    OptionReturn = bcapi.OptionsCreateByProduct(ProductReturn.data.id, opt).data;
+                                    OptionReturn = bcapi.OptionsCreateByProduct(ProductReturn.id, opt).data;
                                 }
                                 #endregion
 
                                 List<ProductVariant> vars = new List<ProductVariant>();
-                                foreach (var gVar in group)
+                                foreach (var gVar in groupWithEqualName)
                                 {
+                                    if( ProductReturn.sku == gVar.sku)
+                                    {
+                                        continue;
+                                    }
+
                                     ProductVariant v = new ProductVariant()
                                     {
-                                        product_id = ProductReturn.data.id,
+                                        product_id = ProductReturn.id,
                                         sku = gVar.sku,
                                         image_url = gVar.image
                                         ,
@@ -236,16 +251,22 @@ namespace FurnitureService
                                 foreach (var v in vars)
                                 {
                                     var found = variants.data.FirstOrDefault(vv => vv.sku == v.sku);
+
                                     if ( found== null)
                                     {
-
+                                        
                                         bcapi.VariantsCreate(v);
                                         Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Variant Create=" + v.sku);
                                     }
                                     else
                                     {
-                                        v.id = found.id;
-                                        bcapi.VariantsUpdate(v);
+                                        found.price = v.price;
+                                        found.sku = v.sku;
+                                        found.upc = v.upc;
+                                        found.option_values = v.option_values;
+                                        //image update need
+
+                                        bcapi.VariantsUpdate(found);
                                         Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Variant Update=" + v.sku);
                                     }
                                     var item = list4Delete.FirstOrDefault(vv => vv.sku == v.sku);
@@ -271,7 +292,7 @@ namespace FurnitureService
                         else
                         {
                             //one product
-                            var productOne = group.FirstOrDefault();
+                            var productOne = groupWithEqualName.FirstOrDefault();
                             AddProductOrUpdate(bcapi, bigCategories, productOne);
                             Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Product CreateOrUpdate=" + productOne.sku);
                         }
@@ -295,27 +316,55 @@ namespace FurnitureService
             var ProdExist = bcapi.ProductGetSku(p.sku);
             if(ProdExist!=null)
             {
-                prod = ProdExist;
+               prod.id=ProdExist.id;
             }
             
             prod.name = p.alternateDescription3;
             prod.sku = p.sku;
             prod.weight = Convert.ToInt32(p.standardShippingWeight);
-            prod.primary_image = new ProductImage() { image_url = p.image };
-            List<ProductImage> pimages = new List<ProductImage>();
-            pimages.Add(new ProductImage()
-            {
-                image_url = p.image
-            });
+            prod.description = p.itemDescription;
+            
+
+            //prod.primary_image = new ProductImage() { image_url = p.image };
+             List<ProductImage> pimages = new List<ProductImage>();
+            
             bool isThumbnail = true;
             foreach (var im in p.imageSet)
             {
-                pimages.Add(new ProductImage()
+                if (ProdExist == null)
                 {
-                    is_thumbnail = isThumbnail,
-                    image_url = im
-                });
-                isThumbnail = false; 
+                    pimages.Add(new ProductImage()
+                    {
+                        is_thumbnail = isThumbnail,
+                        image_url = im
+                    });
+                    isThumbnail = false;
+                }else
+                {
+                    string sFileName = im.Substring(im.LastIndexOf('/'));
+                    string[] remove = { ".JPG", ".JPEG", ".jpg", ".jpeg",".png",".PNG" };
+                    foreach (string item in remove)
+                    {
+                        if (sFileName.EndsWith(item))
+                        {
+                            sFileName = sFileName.Substring(0, sFileName.LastIndexOf(item));
+                        }
+                    }
+                    sFileName +="__";
+
+                    if ( ProdExist.images.FirstOrDefault(mm=>mm.image_file.Contains(sFileName))!=null )
+                    {
+                        continue;
+                    }else
+                    {
+                        pimages.Add(new ProductImage()
+                        {
+                            is_thumbnail = isThumbnail,
+                            image_url = im
+                        });
+                        isThumbnail = false;
+                    }
+                }
             }
             prod.images = pimages.ToArray();
 
@@ -333,7 +382,7 @@ namespace FurnitureService
                 return bcapi.ProductUpdate(prod);
             }
 
-            return bcapi.ProductCreate(prod);
+            return bcapi.ProductCreate(prod).data;
         }
     }
 }
