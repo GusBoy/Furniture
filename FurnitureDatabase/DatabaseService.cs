@@ -139,6 +139,16 @@ namespace FurnitureDatabase
             foreach (var ent in listSaved)
             {
 
+                var availInfo = ent.productAvailabilityInfo.FirstOrDefault();
+                if(availInfo != null)
+                {
+                    if(availInfo.firstDate>DateTime.Now.AddDays(1))
+                    {
+                        continue;
+                    }
+                }
+
+
                 bool? conditionCheck = ConditionCheck(variant, ent, prev);
 
                 if (conditionCheck == null) continue;
@@ -553,7 +563,9 @@ namespace FurnitureDatabase
 
             }
 
+
         }
+
 
         public IEnumerable<ProductImportedDTO> GetProductAll()
         {

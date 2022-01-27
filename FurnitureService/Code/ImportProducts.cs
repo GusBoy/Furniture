@@ -356,7 +356,7 @@ namespace FurnitureService
                 _ = await db.StateLoadPageAPIUpdate(1);
 
                 Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes");
-
+                //new FurnitureDatabase.FDatabase().UpdateBrandNamesForProductsImported();
             }
 
         }
