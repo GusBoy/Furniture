@@ -566,8 +566,19 @@ namespace FurnitureDatabase
                 return res;
             }
         }
-
-        public void UpdateBrandNamesForProductsImported()
+        public void ClearProductsImportedFromOutOfStockItems()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var sql = @"DELETE FROM ProductImported 
+                            where 
+                            (select top 1 pra.IsOutOfStock from ProductAvailable as pra where pra.sku = ProductImported.Sku order by LastUpdate desc) = 1
+                            and (ProductImported.Status='C' Or ProductImported.Status='N')";
+                cn.ExecuteNonQuery(sql);
+            }
+        }
+            
+            public void UpdateBrandNamesForProductsImported()
         {
             var productsAPI = GetProductAllApi();
             Dictionary<string, string> skuBrand = new Dictionary<string, string>();
