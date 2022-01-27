@@ -67,7 +67,7 @@ namespace BigCommerceAPI.Data
 
         public int[] categories { get; set; }
 
-        public int weight { get; set; }
+        public double weight { get; set; }
 
 
         public string type { get; set; }

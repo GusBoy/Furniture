@@ -62,7 +62,7 @@ namespace FurnitureService
             }
 
             // to delete just for testing
-            new FurnitureDatabase.FDatabase().UpdateBrandNamesForProductsImported();
+            
             //var cats1 = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
 
             #region FillByDirect
@@ -132,11 +132,11 @@ namespace FurnitureService
 
             }
 
-            taskAshleyApi.StartTimer();
-            taskAshleyApiFillProducts.StartTimer();
+            //taskAshleyApi.StartTimer();
+            //taskAshleyApiFillProducts.StartTimer();
 
-            taskAshleyDirect.StartTimer();
-            taskAshleyFillProductDirect.StartTimer();
+            //taskAshleyDirect.StartTimer();
+            //taskAshleyFillProductDirect.StartTimer();
 
   
 
