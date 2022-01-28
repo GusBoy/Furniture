@@ -95,7 +95,17 @@ namespace FurnitureService
 
                     Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes");
                 }
-      
+
+            try
+            {
+                new FurnitureDatabase.FDatabase().UpdateBrandNamesForProductsImported();
+                Program.LogIt(Program.LogType.Info, "Update Brands");
+            }
+            catch (Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, "Update Brands " + ex.ToString());
+            }
+
         }
 
         /// <summary>
@@ -176,7 +186,7 @@ namespace FurnitureService
                 Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes");
 
             }
-
+           
 
         }
 
@@ -356,7 +366,7 @@ namespace FurnitureService
                 _ = await db.StateLoadPageAPIUpdate(1);
 
                 Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes");
-
+                //new FurnitureDatabase.FDatabase().UpdateBrandNamesForProductsImported();
             }
 
         }

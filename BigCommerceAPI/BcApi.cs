@@ -457,7 +457,13 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+                string s = string.Empty;
+                if (data.errors != null)
+                {
+                    s = String.Join(",", data.errors);
+                };
+
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + data.title+" "+s );
             }
 
             return result;
@@ -551,7 +557,14 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+                string str = "";
+                if( data.errors!=null)
+                {
+                    str = String.Join(",", data.errors);
+                }
+
+                
+                throw new Exception("HttpStatus:" + (int)data.Status + " " +data.title+str );
             }
 
             

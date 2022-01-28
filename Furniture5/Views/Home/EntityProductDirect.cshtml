@@ -11,17 +11,17 @@
 <h1>
     @if (ViewData["id"] + "" == "by3")
     {
-        <text>Entity Product  Direct Group by Short SerialId(3 symbols)</text>
+        <text>Entity Product  Direct Group by Short SerialId(3 symbols) </text>
     }
     @if (ViewData["id"] + "" == "by3outstock")
     {
-        <text>Entity Product  Direct Group by Short SerialId (3 symbols) except outofstock and unavailable</text>
+        <text>Entity Product  Direct Group by Short SerialId (3 symbols) except outofstock and unavailable  </text>
     }
 
 </h1>
 
 <p>
-    Products qty: @Model.EntityList.Count
+    Products qty: @Model.EntityList.Count   qty all: @Model.EntityList.Sum(c=>c.Entities.Count)
 </p>
 
 <table class="table">

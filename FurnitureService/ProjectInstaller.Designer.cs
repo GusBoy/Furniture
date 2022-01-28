@@ -38,7 +38,9 @@
             // 
             // serviceInstaller1
             // 
-            this.serviceInstaller1.ServiceName = "AliveOrNot";
+            this.serviceInstaller1.Description = "Orange5";
+            this.serviceInstaller1.DisplayName = "FurnitureService";
+            this.serviceInstaller1.ServiceName = "FurnitureService";
             // 
             // ProjectInstaller
             // 
