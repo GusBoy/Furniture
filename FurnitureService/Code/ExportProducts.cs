@@ -154,16 +154,16 @@ namespace FurnitureService
             {
                 cnt++;
 
-                if (main.Info.sku != "A8000035" && Skip == true)
-                {
-                    Program.LogIt(Program.LogType.Info, ".");
+                //if (main.Info.sku != "A8000035" && Skip == true)
+                //{
+                //    Program.LogIt(Program.LogType.Info, ".");
                   
-                    continue;
-                }
-                if (main.Info.sku == "A8000035")
-                {
-                    Skip = false;
-                }
+                //    continue;
+                //}
+                //if (main.Info.sku == "A8000035")
+                //{
+                //    Skip = false;
+                //}
                 
                 Program.LogIt(Program.LogType.Info,"\t\t\t\t"+cnt+" of "+ mains.Count);
 

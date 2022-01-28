@@ -117,10 +117,7 @@ namespace FurnitureService
             
             if (SSettings.RunActionOnStart)
             {
-
-                // var cats = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
-
-
+                 
                 taskExportBigCommerce.Execute(null,null);
 
               //  taskAshleyDirect.Execute(null, null);
@@ -132,11 +129,11 @@ namespace FurnitureService
 
             }
 
-            //taskAshleyApi.StartTimer();
-            //taskAshleyApiFillProducts.StartTimer();
+           taskAshleyApi.StartTimer();
+           taskAshleyApiFillProducts.StartTimer();
 
-            //taskAshleyDirect.StartTimer();
-            //taskAshleyFillProductDirect.StartTimer();
+           taskAshleyDirect.StartTimer();
+           taskAshleyFillProductDirect.StartTimer();
 
   
 

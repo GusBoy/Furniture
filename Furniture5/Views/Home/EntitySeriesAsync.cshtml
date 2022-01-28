@@ -1,11 +1,11 @@
-﻿@model IEnumerable<AshleyApi.SeriesEntity>
+﻿@model IEnumerable<FurnitureCommon.SeriesEntity>
 
 @{
     ViewBag.Title = "EntitySeriesAsync";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h2>EntityDirect Series </h2>
+<h2>EntityDirect Series  @Model.Count()</h2>
 
  
 <table class="table sortable">
