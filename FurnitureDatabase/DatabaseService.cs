@@ -577,8 +577,21 @@ namespace FurnitureDatabase
                 cn.ExecuteNonQuery(sql);
             }
         }
-            
-            public void UpdateBrandNamesForProductsImported()
+
+        public void SetBrandNameForSku(string sku, string brandName)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                cn.Open();
+                SqlCommand comm = new SqlCommand() { Connection = cn, CommandText= "UPDATE ProductImported SET BrandName=@BrandName WHERE sku=@sku;" } ;
+                comm.Parameters.AddWithValue("@sku", sku);
+                comm.Parameters.AddWithValue("@BrandName", brandName);
+                comm.ExecuteNonQuery();
+                cn.Close();
+            }
+        }
+
+        public void UpdateBrandNamesForProductsImported()
         {
             var productsAPI = GetProductAllApi();
             Dictionary<string, string> skuBrand = new Dictionary<string, string>();
@@ -590,37 +603,35 @@ namespace FurnitureDatabase
                     skuBrand.Add(product.Sku, dataObject["brandName"].ToString());
                 }
             }
-            using (var cn = new SqlConnection(ashleysql))
+
+            foreach (var sku in skuBrand.Keys)
             {
-                foreach (var sku in skuBrand.Keys)
+                SetBrandNameForSku(sku, skuBrand[sku]);
+            }
+            var productsImported = GetProductAll();
+            foreach (var prodWithNoBrand in productsImported.Where(x => string.IsNullOrEmpty(x.BrandName)).ToArray<ProductImportedDTO>())
+            {
+                string seria = prodWithNoBrand.Sku.Substring(0, 3);
+                var prodWithBrand = productsImported.FirstOrDefault(x => x.Sku.StartsWith(seria) && !string.IsNullOrEmpty(x.BrandName));
+                if (prodWithBrand != null)
                 {
-                    cn.ExecuteNonQuery("UPDATE ProductImported SET BrandName='" + skuBrand[sku] + "' WHERE sku='" + sku + "';");
+                    SetBrandNameForSku(prodWithNoBrand.Sku, prodWithBrand.BrandName);
                 }
-                var productsImported = GetProductAll();
-                foreach (var prodWithNoBrand in productsImported.Where(x => string.IsNullOrEmpty(x.BrandName)).ToArray<ProductImportedDTO>())
+                else
                 {
-                    string seria = prodWithNoBrand.Sku.Substring(0, 3);
-                    var prodWithBrand = productsImported.FirstOrDefault(x => x.Sku.StartsWith(seria) && !string.IsNullOrEmpty(x.BrandName));
-                    if (prodWithBrand != null)
+                    string brandKey = skuBrand.Keys.FirstOrDefault(x => x.StartsWith(seria));
+                    if (!string.IsNullOrEmpty(brandKey))
                     {
-                        cn.ExecuteNonQuery("UPDATE ProductImported SET BrandName='" + prodWithBrand.BrandName + "' WHERE sku='" + prodWithNoBrand.Sku + "';");
+                        SetBrandNameForSku(prodWithNoBrand.Sku, skuBrand[brandKey]);
                     }
                     else
                     {
-                        string brandKey = skuBrand.Keys.FirstOrDefault(x => x.StartsWith(seria));
-                        if (!string.IsNullOrEmpty(brandKey))
-                        {
-
-                            cn.ExecuteNonQuery("UPDATE ProductImported SET BrandName='" + skuBrand[brandKey] + "' WHERE sku='" + prodWithNoBrand.Sku + "';");
-                        }
-                        else
-                        {
-                            cn.ExecuteNonQuery("UPDATE ProductImported SET BrandName='" + skuBrand[skuBrand.Keys.FirstOrDefault()] + "' WHERE sku='" + prodWithNoBrand.Sku + "';");
-                        }
+                        SetBrandNameForSku(prodWithNoBrand.Sku, skuBrand[skuBrand.Keys.FirstOrDefault()]);
                     }
                 }
             }
         }
+        
 
         public IEnumerable<ProductAvailableDTO> GetProductsAvailable()
         {
