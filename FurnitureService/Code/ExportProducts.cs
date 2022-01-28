@@ -149,7 +149,8 @@ namespace FurnitureService
 
             Regex r = new Regex("-(?<side>[LR])\\d-[SI]");
             
-            bool Skip = true; int cnt = -1;
+            //bool Skip = true; 
+            int cnt = -1;
             foreach (var main in mains)
             {
                 cnt++;

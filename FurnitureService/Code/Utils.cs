@@ -324,6 +324,7 @@ namespace FurnitureService
 
             }catch(Exception ex)
             {
+                Program.LogIt(Program.LogType.Error, ex, "Utils.HexColor");
                 return null;
             }
         }
