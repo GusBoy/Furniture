@@ -776,6 +776,9 @@ namespace Furniture5.Controllers
 
         public ActionResult EntityInventory(string id)
         {
+
+            bool isAll = id == "All - All - All";
+
             if (String.IsNullOrEmpty(id)) id = "Bedding - Comforter Sets - All";
             InventoryViewModel inventoryViewModel;
 
@@ -814,27 +817,27 @@ namespace Furniture5.Controllers
 
                 foreach (var category in categories)
                 {
-                    isSelected = k == 0; k++;
+                    isSelected = k == 0 && !isAll ; k++;
                     inventoryViewModel.CategoryList.Add(new SelectListItem { Text = category.CategoryName, Value = category.CategoryId.ToString(), Selected = isSelected });
                 }
 
                 if (inventoryViewModel.CategoryList.Count > 0)
                 {
-                    inventoryViewModel.SubCategoryListLevel1.Add(new SelectListItem { Text = "All", Value = "0" });
+                    inventoryViewModel.SubCategoryListLevel1.Add(new SelectListItem { Text = "All", Value = "0", Selected = isAll });
 
                     for (int i = 0; i < categories[0].Childs.Count; i++)
                     {
-                        isSelected = i == 0;
+                        isSelected = i == 0 && !isAll;
                         var subCategoryLevel1 = categories[0].Childs[i];
                         inventoryViewModel.SubCategoryListLevel1.Add(new SelectListItem { Text = subCategoryLevel1.CategoryName, Value = subCategoryLevel1.CategoryId.ToString(), Selected = isSelected });
 
 
                         if (subCategoryLevel1.Childs.Count > 0 && i == 0)
                         {
-                            inventoryViewModel.SubCategoryListLevel2.Add(new SelectListItem { Text = "All", Value = "0" });
+                            inventoryViewModel.SubCategoryListLevel2.Add(new SelectListItem { Text = "All", Value = "0", Selected = isAll });
                             for (int j = 0; j < subCategoryLevel1.Childs.Count; j++)
                             {
-                                isSelected = j == 0;
+                                isSelected = j == 0 && !isAll;
                                 var subCategoryLevel2 = subCategoryLevel1.Childs[j];
                                 inventoryViewModel.SubCategoryListLevel1.Add(new SelectListItem { Text = subCategoryLevel2.CategoryName, Value = subCategoryLevel2.CategoryId.ToString(), Selected = isSelected });
 
@@ -899,7 +902,7 @@ namespace Furniture5.Controllers
                     inventoryViewModel.CategoryList.Clear();
                     foreach (var category in categories)
                     {
-                        isSelected = category.CategoryId.ToString() == inventoryViewModel.CategoryLivel1Id;
+                        if(!isAll) isSelected = category.CategoryId.ToString() == inventoryViewModel.CategoryLivel1Id;
                         inventoryViewModel.CategoryList.Add(new SelectListItem { Text = category.CategoryName, Value = category.CategoryId.ToString(), Selected = isSelected });
                     }
 
@@ -955,8 +958,18 @@ namespace Furniture5.Controllers
                 }
             }
 
+         
 
-            inventoryViewModel.CategoryList.Insert(0, new SelectListItem { Text = "All", Value = "-1" });
+            inventoryViewModel.CategoryList.Insert(0, new SelectListItem { Text = "All", Value = "-1", Selected = isAll });
+
+            if (isAll)
+            {
+                inventoryViewModel.SubCategoryListLevel2.Clear();
+                inventoryViewModel.SubCategoryListLevel2.Insert(0, new SelectListItem { Text = "All", Value = "0", Selected = isAll });
+
+                inventoryViewModel.SubCategoryListLevel1.Clear();
+                inventoryViewModel.SubCategoryListLevel1.Insert(0, new SelectListItem { Text = "All", Value = "0", Selected = isAll });
+            }
             return View(inventoryViewModel);
         }
 
