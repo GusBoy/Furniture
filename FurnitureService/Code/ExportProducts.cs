@@ -58,7 +58,7 @@ namespace FurnitureService
         {
             try
             {
-                Program.LogIt(Program.LogType.Info, "SyncCategoryBigCommerce Start");
+                Program.LogIt(Program.LogType.Info, "SyncCategoryBigCommerce Start","BigCom");
 
                 FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
                 var hierCats =  db.GetHierarchyCategoriesDirectVer2();
@@ -101,7 +101,7 @@ namespace FurnitureService
                             CategoryReturn catReturn = bcapi.CategoryCreate(catNew);
                             bigCategories.Add(catReturn.data);
                           
-                            Program.LogIt(Program.LogType.Info, "Category added ("+ cat.CategoryLeveledName+")");
+                            Program.LogIt(Program.LogType.Info, "Category added ("+ cat.CategoryLeveledName+")", "BigCom");
 
                         }
                         catch (Exception ex)
@@ -114,13 +114,13 @@ namespace FurnitureService
                     }
                 }
 
-                Program.LogIt(Program.LogType.Info, "SyncCategoryBigCommerce Finished");
+                Program.LogIt(Program.LogType.Info, "SyncCategoryBigCommerce Finished", "BigCom");
 
                 return bigCategories;
             }
             catch (Exception ex)
             {
-                Program.LogIt(Program.LogType.Error, "SyncCategoryBigCommerce " + ex.ToString());
+                Program.LogIt(Program.LogType.Error, "SyncCategoryBigCommerce " + ex.ToString(), "BigCom");
             }
 
             return null;
@@ -135,7 +135,7 @@ namespace FurnitureService
            var bigCats =  SyncCategoryBigCommerce();
             if( bigCats==null)
             {
-                Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Can't find categories");
+                Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Can't find categories", "BigCom");
                 return;
             }
 
@@ -149,7 +149,8 @@ namespace FurnitureService
 
             Regex r = new Regex("-(?<side>[LR])\\d-[SI]");
             
-            bool Skip = true; int cnt = -1;
+            //bool Skip = true; 
+            int cnt = -1;
             foreach (var main in mains)
             {
                 cnt++;
@@ -199,7 +200,7 @@ namespace FurnitureService
                                     }
                                 }
 
-                                Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Working sku:" + prodG.sku);
+                                Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Working sku:" + prodG.sku, "BigCom");
 
                                 List<string> imList = new List<string>();
                                 foreach (var groupProd in groupWithEqualName)
@@ -261,7 +262,7 @@ namespace FurnitureService
                                         }
 
                                         bcapi.VariantsCreate(v);
-                                        Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Variant Create=" + v.sku);
+                                        Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Variant Create=" + v.sku, "BigCom");
                                     }
                                     else
                                     {
@@ -272,7 +273,7 @@ namespace FurnitureService
                                         //image update need
 
                                         bcapi.VariantsUpdate(found);
-                                        Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Variant Update=" + v.sku);
+                                        Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Variant Update=" + v.sku, "BigCom");
                                     }
                                     var item = list4Delete.FirstOrDefault(vv => vv.sku == v.sku);
                                     if (item != null)
@@ -294,7 +295,7 @@ namespace FurnitureService
                             }
                             catch (Exception ex)
                             {
-                                 Program.LogIt(Program.LogType.Error, "ExportToBigCommerce "+ex.ToString() );
+                                 Program.LogIt(Program.LogType.Error, "ExportToBigCommerce "+ex.ToString(), "BigCom");
                             }
                              
                         }
@@ -306,10 +307,10 @@ namespace FurnitureService
                                 //one product
                                  productOne = groupWithEqualName.FirstOrDefault();
                                 AddProductOrUpdate(bcapi, bigCategories, productOne);
-                                Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Product CreateOrUpdate=" + productOne.sku);
+                                Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Product CreateOrUpdate=" + productOne.sku, "BigCom");
                             }catch(Exception ex)
                             {
-                                Program.LogIt(Program.LogType.Error, "ExportToBigCommerce ExportProduct:261 "+ productOne?.sku + "\r\n"+ex.ToString());
+                                Program.LogIt(Program.LogType.Error, "ExportToBigCommerce ExportProduct:261 "+ productOne?.sku + "\r\n"+ex.ToString(), "BigCom");
                             }
                         }
                     }
@@ -318,18 +319,18 @@ namespace FurnitureService
                     try
                     {
                         AddProductOrUpdate(bcapi, bigCategories, main.Info);
-                        Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Product CreateOrUpdate=" + main.Info.sku);
+                        Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Product CreateOrUpdate=" + main.Info.sku, "BigCom");
                     }
                     catch (Exception ex)
                     {
-                        Program.LogIt(Program.LogType.Error, "ExportToBigCommerce ExportProduct:273 sku="+ main.Info.sku + "\r\n "+ ex.ToString());
+                        Program.LogIt(Program.LogType.Error, "ExportToBigCommerce ExportProduct:273 sku="+ main.Info.sku + "\r\n "+ ex.ToString(), "BigCom");
                     }
                 }
                   
                     
             }
 
-            Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Finished.");
+            Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Finished.", "BigCom");
 
         }
 

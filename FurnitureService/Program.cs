@@ -17,16 +17,16 @@ namespace FurnitureService
             Warning,
             Verbose
         }
-        public static void LogIt(LogType logtype, Exception pEx)
+        public static void LogIt(LogType logtype, Exception pEx,string suffix="")
         {
             if (Environment.UserInteractive)
             {
                 Console.WriteLine(pEx.ToString());
             }
 
-            LogIt(logtype, pEx.ToString());
+            LogIt(logtype, pEx.ToString(),suffix);
         }
-        public static void LogIt(LogType logtype,string message)
+        public static void LogIt(LogType logtype,string message,string suffix="")
         {
             try
             {
@@ -34,7 +34,7 @@ namespace FurnitureService
                 {
                     Console.WriteLine(message);
                 }
-                string filePath = @"logs\" + DateTime.Now.ToShortDateString().Replace("/", "-") +"-"+(logtype.ToString()) + ".log";
+                string filePath = @"logs\" + DateTime.Now.ToShortDateString().Replace("/", "-") +"-"+(logtype.ToString())+"-"+suffix + ".log";
 
                 using (System.IO.StreamWriter w = System.IO.File.AppendText(filePath))
                 {

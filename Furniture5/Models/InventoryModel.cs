@@ -24,5 +24,6 @@ namespace Furniture5.Models
         public int? Avalable { get; set; }
 
 
+
     }
 }

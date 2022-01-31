@@ -8,17 +8,17 @@ namespace FurnitureService
 {
     public static class SSettings
     { 
-        private static bool? runActionOnStart;
-        public static bool RunActionOnStart
+        private static string runActionOnStart;
+        public static string RunActionOnStart
         {
             get
             {
                 if (runActionOnStart == null)
                 {
-                    runActionOnStart = Convert.ToBoolean(ConfigurationManager.AppSettings["RunActionOnStart"] +"");
+                    runActionOnStart = (ConfigurationManager.AppSettings["RunActionOnStart"] +"");
                 }
 
-                return runActionOnStart.Value;
+                return runActionOnStart;
             }
         }
 
