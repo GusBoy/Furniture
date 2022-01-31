@@ -209,9 +209,9 @@ namespace FurnitureService
 
                 DateTime start = DateTime.Now;
                 var skusCats = new List<SkuCategory>(db.GetProductAllSkusDirect());
-                int i = 1, sum = skusCats.Count();
+                int i = 1, skusLength = skusCats.Count();
 
-                for (int j = 0; j < sum;)
+                for (int j = 0; j < skusLength;)
                 {
                     try
                     {
@@ -302,7 +302,7 @@ namespace FurnitureService
 
                         }
 
-                        Program.LogIt(Program.LogType.Info, "p:" + i + " " + sum + " of ", "DirByItem");
+                        Program.LogIt(Program.LogType.Info, "prod:" + i + " of " + skusLength , "DirByItem");
 
 
 
