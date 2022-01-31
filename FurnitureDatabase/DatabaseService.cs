@@ -578,15 +578,16 @@ namespace FurnitureDatabase
                 return res;
             }
         }
-        public void ClearProductsImportedFromOutOfStockItems()
+        public async Task<List<string>> GetProductsImportedSKUOutOfStock()
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-                var sql = @"DELETE FROM ProductImported 
+                var sql = @"SELECT ProductImported.Sku FROM ProductImported 
                             where 
                             (select top 1 pra.IsOutOfStock from ProductAvailable as pra where pra.sku = ProductImported.Sku order by LastUpdate desc) = 1
                             and (ProductImported.Status='C' Or ProductImported.Status='N')";
-                cn.ExecuteNonQuery(sql);
+                var result =  await cn.ExecuteQueryAsync<string>(sql);
+                return result.ToList();
             }
         }
 

@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace FurnitureService
 {
-    public class ImportProducts 
+    public class ImportProducts
     {
         private FurnitureDatabase.FDatabase db = null;
         public ImportProducts()
@@ -20,81 +20,77 @@ namespace FurnitureService
         /// api
         /// </summary>
         /// <returns></returns>
-        public async Task FillAshleyProductsByPage( )
+        public async Task FillAshleyProductsByPage()
         {
-           
-                using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
-                    SSettings.AshleyClientId, SSettings.AshleyUserPassword,
-                    SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey))
+            using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
+                SSettings.AshleyClientId, SSettings.AshleyUserPassword,
+                SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey))
+            {
+                FurnitureCommon.EntityList result = null;
+                var StateDTO = db.GetState();
+                int i = StateDTO.PageLoadProductAPI, sum = i * SSettings.AshleyGetItems;
+                DateTime start = DateTime.Now;
+                do
                 {
-
-
-
-                    FurnitureCommon.EntityList result = null;
-                    var StateDTO = db.GetState();
-                    int i = StateDTO.PageLoadProductAPI, sum = i * SSettings.AshleyGetItems;
-                    DateTime start = DateTime.Now;
-                    do
+                    try
                     {
-                        try
+                        Program.LogIt(Program.LogType.Info, "Try Load page:" + i);
+                        DateTime startUrl = DateTime.Now;
+                        string resultJson = api.GetProductAllApiJson(i, SSettings.AshleyGetItems);
+                        result = JsonConvert.DeserializeObject<FurnitureCommon.EntityList>(resultJson);
+
+                        Program.LogIt(Program.LogType.Info, "Loaded page:" + i + " seconds:" + (DateTime.Now - startUrl).Seconds);
+                        if (result != null && result.entities != null)
                         {
-                            Program.LogIt(Program.LogType.Info, "Try Load page:" + i);
-                            DateTime startUrl = DateTime.Now;
-                            string resultJson = api.GetProductAllApiJson(i, SSettings.AshleyGetItems);
-                            result = JsonConvert.DeserializeObject<FurnitureCommon.EntityList>(resultJson);
 
-                            Program.LogIt(Program.LogType.Info, "Loaded page:" + i + " seconds:" + (DateTime.Now - startUrl).Seconds);
-                            if (result != null && result.entities != null)
+
+                            foreach (var insert in result.entities)
                             {
-
-
-                                foreach (var insert in result.entities)
+                                if (insert.navigableCategories != null)
                                 {
-                                    if(insert.navigableCategories!=null)
+                                    foreach (var c in insert.navigableCategories)
                                     {
-                                        foreach(var c in insert.navigableCategories)
+                                        if (c.Trim().StartsWith("Component SKUs") || c.Trim().StartsWith("Uncategorized"))
                                         {
-                                            if(c.Trim().StartsWith("Component SKUs")|| c.Trim().StartsWith("Uncategorized"))
-                                            {
-                                              continue;
-                                            }
+                                            continue;
                                         }
                                     }
-                                    foreach (var sIgnore in SSettings.IgnoreSKUs)
+                                }
+                                foreach (var sIgnore in SSettings.IgnoreSKUs)
+                                {
+                                    if (insert.sku.StartsWith(sIgnore))
                                     {
-                                       if (insert.sku.StartsWith(sIgnore))
-                                       {
                                         continue;
-                                       }
                                     }
-
-                                    sum += await db.ProductUpdateOrInsertApi(insert.sku, resultJson, i);
                                 }
 
+                                sum += await db.ProductUpdateOrInsertApi(insert.sku, resultJson, i);
                             }
 
-                            Program.LogIt(Program.LogType.Info, "p:" + i + " " + sum + " of " + result.metadata.totalRecords);
-
-                            if (result.entities == null) break;
-                            if (result.entities.Count() == 0) break;
-
-                            i++;
-                        }
-                        catch (Exception ex)
-                        {
-                            Program.LogIt(Program.LogType.Error, ex);
-                         
-                            continue;
                         }
 
-                        if (result.entities.Count() < SSettings.AshleyGetItems) break;
+                        Program.LogIt(Program.LogType.Info, "p:" + i + " " + sum + " of " + result.metadata.totalRecords);
 
-                    } while (result.entities.Count() <= SSettings.AshleyGetItems);
+                        if (result.entities == null) break;
+                        if (result.entities.Count() == 0) break;
 
-                    _ = await db.StateLoadPageAPIUpdate(1);
+                        i++;
+                    }
+                    catch (Exception ex)
+                    {
+                        Program.LogIt(Program.LogType.Error, ex);
 
-                    Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes");
-                }
+                        continue;
+                    }
+
+                    if (result.entities.Count() < SSettings.AshleyGetItems) break;
+
+                } while (result.entities.Count() <= SSettings.AshleyGetItems);
+
+                _ = await db.StateLoadPageAPIUpdate(1);
+
+                Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes");
+            }
 
             try
             {
@@ -133,9 +129,9 @@ namespace FurnitureService
                         string sku = skusCats[j].Sku;
                         string category = skusCats[j].Category;
 
-                        foreach(var sIgnore in SSettings.IgnoreSKUs)
+                        foreach (var sIgnore in SSettings.IgnoreSKUs)
                         {
-                            if(sku.StartsWith(sIgnore))
+                            if (sku.StartsWith(sIgnore))
                             {
                                 continue;
                             }
@@ -178,7 +174,7 @@ namespace FurnitureService
                     catch (Exception ex)
                     {
                         Program.LogIt(Program.LogType.Error, ex);
-                      
+
                         continue;
                     }
                 }
@@ -186,7 +182,7 @@ namespace FurnitureService
                 Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes");
 
             }
-           
+
 
         }
 
@@ -229,7 +225,7 @@ namespace FurnitureService
                         Program.LogIt(Program.LogType.Info, "Try Load sku:" + sku);
                         DateTime startUrl = DateTime.Now;
 
-                         
+
 
                         var result = api.GetProductDetailsDirectWithJson(sku);
 
@@ -279,7 +275,7 @@ namespace FurnitureService
                     catch (Exception ex)
                     {
                         Program.LogIt(Program.LogType.Error, ex);
-                       
+
                         continue;
                     }
                 }
@@ -355,7 +351,7 @@ namespace FurnitureService
                     catch (Exception ex)
                     {
                         Program.LogIt(Program.LogType.Error, ex);
-                       
+
                         continue;
                     }
 
@@ -369,6 +365,25 @@ namespace FurnitureService
                 //new FurnitureDatabase.FDatabase().UpdateBrandNamesForProductsImported();
             }
 
+        }
+
+        public async Task ClearOutOfStockProducts()
+        {
+            using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
+                SSettings.AshleyClientId, SSettings.AshleyUserPassword,
+                SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey))
+            {
+                var sku2deleteList = await db.GetProductsImportedSKUOutOfStock();
+                var bcapi = new BigCommerceAPI.BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
+                foreach(var sku in sku2deleteList)
+                {
+                    var bcProduct = bcapi.ProductGetSku(sku);
+                    if (bcProduct != null)
+                    {
+                        bcapi.ProductDelete(bcProduct.id);
+                    }
+                }                
+            }
         }
 
 
