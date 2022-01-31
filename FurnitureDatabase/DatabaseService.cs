@@ -23,7 +23,10 @@ namespace FurnitureDatabase
              RepoDb.SqlServerBootstrap.Initialize();
         }
 
-
+        /// <summary>
+        /// Only Status N,C with image
+        /// </summary>
+        /// <returns></returns>
         private List<FurnitureCommon.ProductDirect> LoadItemsProductDirect()
         {
                 List<FurnitureCommon.ProductDirect> prodDetailList = new List<FurnitureCommon.ProductDirect>();
@@ -121,6 +124,7 @@ namespace FurnitureDatabase
                         else
                         {
                             m.image = "https://catalog.ashleydirect.com/assets/images/image-not-found.png";
+                            m.statusDescription = "NoImage";
                         }
                     }
                 }
@@ -129,6 +133,7 @@ namespace FurnitureDatabase
                     if (m.image.Contains("NOIMAGEAVAILABLE"))
                     {
                         m.image = "https://catalog.ashleydirect.com/assets/images/image-not-found.png";
+                        m.statusDescription = "NoImage";
                     }
                 }
             }
@@ -138,6 +143,7 @@ namespace FurnitureDatabase
             FurnitureCommon.ProductDirect prev = null;
             foreach (var ent in listSaved)
             {
+                if (ent.statusDescription == "NoImage") continue;
 
                 var availInfo = ent.productAvailabilityInfo.FirstOrDefault();
                 if(availInfo != null)
@@ -147,6 +153,8 @@ namespace FurnitureDatabase
                         continue;
                     }
                 }
+
+
 
 
                 bool? conditionCheck = ConditionCheck(variant, ent, prev);
