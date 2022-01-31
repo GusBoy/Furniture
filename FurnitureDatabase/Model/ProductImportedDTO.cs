@@ -13,6 +13,10 @@ namespace FurnitureDatabase.Model
 
         public string FullData { get; set; }
 
+        public string Category { get; set; }
+
+        public string BrandName { get; set; }
+
         public DateTime? LastUpdateFull { get; set; }
 
         public string SeriesId { get; set; }

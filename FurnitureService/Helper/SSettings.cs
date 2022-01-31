@@ -8,17 +8,17 @@ namespace FurnitureService
 {
     public static class SSettings
     { 
-        private static bool? runActionOnStart;
-        public static bool RunActionOnStart
+        private static string runActionOnStart;
+        public static string RunActionOnStart
         {
             get
             {
                 if (runActionOnStart == null)
                 {
-                    runActionOnStart = Convert.ToBoolean(ConfigurationManager.AppSettings["RunActionOnStart"] +"");
+                    runActionOnStart = (ConfigurationManager.AppSettings["RunActionOnStart"] +"");
                 }
 
-                return runActionOnStart.Value;
+                return runActionOnStart;
             }
         }
 
@@ -37,7 +37,19 @@ namespace FurnitureService
                 return exportBigCommerceTime.Value;
             }
         }
-        
+         private static double? exportPriceMultiplier;
+        public static double ExportPriceMultiplier
+        {
+            get
+            {
+                if (exportPriceMultiplier == null)
+                {
+                    exportPriceMultiplier = Convert.ToDouble(ConfigurationManager.AppSettings["ExportPriceMultiplier"] +"");
+                }
+
+                return exportPriceMultiplier.Value;
+            }
+        }
         private static int? ashleyGetItems;
         public static int AshleyGetItems
         {

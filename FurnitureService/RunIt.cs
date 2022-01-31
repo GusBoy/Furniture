@@ -62,7 +62,8 @@ namespace FurnitureService
             }
 
             // to delete just for testing
-            var cats1 = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
+            
+            //var cats1 = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
 
             #region FillByDirect
             // Ashley Direct Search
@@ -94,50 +95,66 @@ namespace FurnitureService
 
             //Fill search by API.
             FSTask taskAshleyApiFillProducts = FSTask.Create(SSettings.AshleyUpdateByItemTime);
-            taskAshleyApiFillProducts.action = new Action(async () =>
+            taskAshleyApiFillProducts.action = new Action( () =>
             {
-                await new ImportProducts().FillAshleyProductsByItem();
+                 new ImportProducts().FillAshleyProductsByItem();
             });
 
             #endregion
 
-            #region exportBigCommerce
+            #region ExportBigCommerce
             
             FSTask taskExportBigCommerce = FSTask.Create(SSettings.ExportBigCommerceTime);
             taskExportBigCommerce.action = new Action(async () =>
             {
                 await new ExportProducts().ExportToBigCommerce();
 
-
+            
             });
 
             #endregion
 
 
-            if (SSettings.RunActionOnStart)
+            if (!String.IsNullOrEmpty(SSettings.RunActionOnStart))
             {
+                string[] arrayRunTask = SSettings.RunActionOnStart.Split(',');
+                //DirectPage,DirectDetails,ApiPage,ApiDetails,ExportBigCommerce
+                foreach (var run in arrayRunTask)
+                {
 
-                // var cats = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
+                    switch (run)
+                    {
+                        case "DirectPage":
+                            taskAshleyDirect.Execute(null, null);
+                            break;
+                        case "DirectDetails":
+                            taskAshleyFillProductDirect.Execute(null, null);
+                            break;
+                        case "ApiPage":
+                            taskAshleyApi.Execute(null, null);
+                            break;
+                        case "ApiDetails":
+                            taskAshleyApiFillProducts.Execute(null, null);
+                            break;
+                        case "ExportBigCommerce":
+                            taskExportBigCommerce.Execute(null, null);
+                            break;
+                    }
 
-
-                taskExportBigCommerce.Execute(null,null);
-
-              //  taskAshleyDirect.Execute(null, null);
-                //taskAshleyFillProductDirect.Execute(null, null);
-
-
-                // taskAshleyApiSkus.Execute(null, null);
-                // taskAshleyApi.Execute(null,null);
+                }
 
             }
+            else
+            {
+                taskAshleyApi.StartTimer();
+                taskAshleyApiFillProducts.StartTimer();
 
-            taskAshleyApi.StartTimer();
-            taskAshleyApiFillProducts.StartTimer();
+                taskAshleyDirect.StartTimer();
+                taskAshleyFillProductDirect.StartTimer();
 
-            taskAshleyDirect.StartTimer();
-            taskAshleyFillProductDirect.StartTimer();
+                taskExportBigCommerce.StartTimer();
+            }
 
-  
 
         }
 

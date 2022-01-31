@@ -139,6 +139,16 @@ namespace FurnitureDatabase
             foreach (var ent in listSaved)
             {
 
+                var availInfo = ent.productAvailabilityInfo.FirstOrDefault();
+                if(availInfo != null)
+                {
+                    if(availInfo.firstDate>DateTime.Now.AddDays(1))
+                    {
+                        continue;
+                    }
+                }
+
+
                 bool? conditionCheck = ConditionCheck(variant, ent, prev);
 
                 if (conditionCheck == null) continue;
@@ -441,20 +451,14 @@ namespace FurnitureDatabase
         }
 
 
-        public IEnumerable<SkuCategory> GetProductAllSkusDirect(bool selectAllnull = false)
+        public IEnumerable<SkuCategory> GetProductAllSkusDirect()
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-                if (selectAllnull)
-                {
-                    var res = cn.ExecuteQuery<SkuCategory>("Select Sku,Category from ProductImported where ([LastUpdateFull] is null) ");
+               
+                    var res = cn.ExecuteQuery<SkuCategory>("Select Sku,Category,* from ProductImported order by LastUpdateFull asc");
                     return res;
-                }
-                else
-                {
-                    var res = cn.ExecuteQuery<SkuCategory>("Select Sku,Category from ProductImported");
-                    return res;
-                }
+               
             }
         }
 
@@ -498,24 +502,30 @@ namespace FurnitureDatabase
             return res;
         }
 
-        public async Task<int> ProductUpdateOrInsertApi(string sku, string datajson, int page)
+        public async Task<int> ProductUpdateOrInsertApi(ProductAPI prod, string datajson, int page)
         {
+            string cat = prod.navigableCategories.LastOrDefault();
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
-                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImportedAPI SET Data =@Data, LastUpdate =GETDATE() where Sku=@Sku; UPDATE [STATE] SET PageLoadProductAPI=@PageLoadProductAPI;", new { Sku = sku, Data = datajson, PageLoadProductAPI = page });
+                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImportedAPI SET Data =@Data, LastUpdate =GETDATE(),[Status]=@Status, Category=@Category where Sku=@Sku; UPDATE [STATE] SET PageLoadProductAPI=@PageLoadProductAPI;", new { Sku = prod.sku, Data = datajson,Status=prod.status,PageLoadProductAPI = page,Category=cat });
 
                 if (res <= 1)
                 {
-                    res = await cn.ExecuteNonQueryAsync("Insert into ProductImportedAPI (Sku, Data, LastUpdate) " +
-                              "values (@Sku, @Data, GETDATE()); UPDATE [STATE] SET PageLoadProductAPI=@PageLoadProductAPI;", new { Sku = sku, Data = datajson, PageLoadProductAPI = page });
+                    res = await cn.ExecuteNonQueryAsync("Insert into ProductImportedAPI (Sku, Data, LastUpdate,[Status],Category) " +
+                              "values (@Sku, @Data, GETDATE(),@Status,@Category); UPDATE [STATE] SET PageLoadProductAPI=@PageLoadProductAPI;", new { Sku = prod.sku, Data = datajson,Status=prod.status,PageLoadProductAPI = page,Category=cat });
                 }
             }
 
             return res;
         }
 
-        public  IEnumerable<SkuCategory> GetProductAllSkus(bool selectAllnull=false)
+        /// <summary>
+        /// API
+        /// </summary>
+        /// <param name="selectAllnull"></param>
+        /// <returns></returns>
+        public  IEnumerable<SkuCategory> GetProductAllSkus(bool selectAllnull=false,string status= "where [status] in ('Current','New','Tentative')")
         {
 
             using (var cn = new SqlConnection(ashleysql))
@@ -527,7 +537,7 @@ namespace FurnitureDatabase
                 }
                 else
                 {
-                    var res = cn.ExecuteQuery<SkuCategory>("Select Sku,Category from ProductImportedApi ");
+                    var res = cn.ExecuteQuery<SkuCategory>("Select Sku,Category from ProductImportedApi  "+ status);
                     return res;
                 }
             }
@@ -548,7 +558,9 @@ namespace FurnitureDatabase
 
             }
 
+
         }
+
 
         public IEnumerable<ProductImportedDTO> GetProductAll()
         {
@@ -557,10 +569,76 @@ namespace FurnitureDatabase
 
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "[Sku],[Data],[LastUpdate],[FullData]," +
-                    "[LastUpdateFull],[SeriesId],[Category],[Status] from ProductImported where [Status]='C' Or [Status]='N'");
+                    "[LastUpdateFull],[SeriesId],[Category],[Status], BrandName from ProductImported where [Status]='C' Or [Status]='N'");
                 return res;
             }
         }
+        public void ClearProductsImportedFromOutOfStockItems()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var sql = @"DELETE FROM ProductImported 
+                            where 
+                            (select top 1 pra.IsOutOfStock from ProductAvailable as pra where pra.sku = ProductImported.Sku order by LastUpdate desc) = 1
+                            and (ProductImported.Status='C' Or ProductImported.Status='N')";
+                cn.ExecuteNonQuery(sql);
+            }
+        }
+
+        public void SetBrandNameForSku(string sku, string brandName)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                cn.Open();
+                SqlCommand comm = new SqlCommand() { Connection = cn, CommandText= "UPDATE ProductImported SET BrandName=@BrandName WHERE sku=@sku;" } ;
+                comm.Parameters.AddWithValue("@sku", sku);
+                comm.Parameters.AddWithValue("@BrandName", brandName);
+                comm.ExecuteNonQuery();
+                cn.Close();
+            }
+        }
+
+        public void UpdateBrandNamesForProductsImported()
+        {
+            var productsAPI = GetProductAllApi();
+            Dictionary<string, string> skuBrand = new Dictionary<string, string>();
+            foreach (var product in productsAPI)
+            {
+                var dataObject = Newtonsoft.Json.Linq.JObject.Parse(product.Data);
+                if (dataObject["brandName"] != null)
+                {
+                    skuBrand.Add(product.Sku, dataObject["brandName"].ToString());
+                }
+            }
+
+            foreach (var sku in skuBrand.Keys)
+            {
+                SetBrandNameForSku(sku, skuBrand[sku]);
+            }
+            var productsImported = GetProductAll();
+            foreach (var prodWithNoBrand in productsImported.Where(x => string.IsNullOrEmpty(x.BrandName)).ToArray<ProductImportedDTO>())
+            {
+                string seria = prodWithNoBrand.Sku.Substring(0, 3);
+                var prodWithBrand = productsImported.FirstOrDefault(x => x.Sku.StartsWith(seria) && !string.IsNullOrEmpty(x.BrandName));
+                if (prodWithBrand != null)
+                {
+                    SetBrandNameForSku(prodWithNoBrand.Sku, prodWithBrand.BrandName);
+                }
+                else
+                {
+                    string brandKey = skuBrand.Keys.FirstOrDefault(x => x.StartsWith(seria));
+                    if (!string.IsNullOrEmpty(brandKey))
+                    {
+                        SetBrandNameForSku(prodWithNoBrand.Sku, skuBrand[brandKey]);
+                    }
+                    else
+                    {
+                        SetBrandNameForSku(prodWithNoBrand.Sku, skuBrand[skuBrand.Keys.FirstOrDefault()]);
+                    }
+                }
+            }
+        }
+        
 
         public IEnumerable<ProductAvailableDTO> GetProductsAvailable()
         {

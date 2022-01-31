@@ -12,11 +12,7 @@ namespace BigCommerceAPI.Data
             base.DateTimeFormat = "yyyy-MM-ddTHH:mm:ss";
         }
     }
-    public class ProductResponse
-    {
-        public Product[] data { get; set; }
-        public Meta meta { get; set; }
-    }
+   
 
     public class Meta
     {
@@ -42,6 +38,7 @@ namespace BigCommerceAPI.Data
     {
         public string image_url { get; set; }
         public bool is_thumbnail { get; set; }
+
     }
 
     public class ProductImageFile
@@ -70,7 +67,7 @@ namespace BigCommerceAPI.Data
 
         public int[] categories { get; set; }
 
-        public int weight { get; set; }
+        public double weight { get; set; }
 
 
         public string type { get; set; }
@@ -146,7 +143,7 @@ namespace BigCommerceAPI.Data
         public ProductVariant[] variants { get; set; }
 
 
-        public ProductImage primary_image { get; set; }
+        //public ProductImage primary_image { get; set; }
         public object[] videos { get; set; }
         public object[] custom_fields { get; set; }
         public object[] bulk_pricing_rules { get; set; }
@@ -157,9 +154,8 @@ namespace BigCommerceAPI.Data
 
     }
 
-    
 
-    
+
 
 
     public class Custom_Url

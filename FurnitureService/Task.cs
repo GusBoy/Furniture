@@ -60,8 +60,11 @@ namespace FurnitureService
 
         public void StopTimer()
         {
-            timer.Stop();
-            timer.Elapsed -= new ElapsedEventHandler(Execute);
+            if (timer != null)
+            {
+                timer?.Stop();
+                timer.Elapsed -= new ElapsedEventHandler(Execute);
+            }
         }
 
         public static FSTask Create(TimeSpan everyTime)
