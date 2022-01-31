@@ -265,7 +265,13 @@ namespace AshleyApi
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+                if (data.errors != null)
+                {
+                    throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors) + " sku:" + sku);
+                }else
+                {
+                    throw new Exception("HttpStatus:" + (int)data.Status + " " +data.title+" sku:"+sku);
+                }
             }
 
             return prod;
@@ -288,7 +294,14 @@ namespace AshleyApi
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+                if (data.errors != null)
+                {
+                    throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors) + " sku:" + sku);
+                }
+                else
+                {
+                    throw new Exception("HttpStatus:" + (int)data.Status + " " + data.title + " sku:" + sku);
+                }
             }
 
             return prod;

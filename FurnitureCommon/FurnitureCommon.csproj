@@ -44,6 +44,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="CategoryDirect.cs" />
     <Compile Include="EntityList.cs" />
     <Compile Include="MainProductDirect.cs" />
     <Compile Include="ProductAPI.cs" />

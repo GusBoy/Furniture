@@ -208,7 +208,7 @@ namespace FurnitureService
             {
 
                 DateTime start = DateTime.Now;
-                var skusCats = new List<SkuCategory>(db.GetProductAllSkusDirect(false));
+                var skusCats = new List<SkuCategory>(db.GetProductAllSkusDirect());
                 int i = 1, sum = skusCats.Count();
 
                 for (int j = 0; j < sum;)
@@ -217,21 +217,37 @@ namespace FurnitureService
                     {
                         string sku = skusCats[j].Sku;
                         string category = skusCats[j].Category;
-
+                        bool bIgnore = false;
                         foreach (var sIgnore in SSettings.IgnoreSKUs)
                         {
                             if (sku.StartsWith(sIgnore))
                             {
                                 Program.LogIt(Program.LogType.Info, "Ignore sku:" + sku, "DirByItem");
-                                continue;
+                                bIgnore = true;
+                                break;
                             }
                         }
-
-                        foreach (var sIgnore in SSettings.IgnoreCategories)
+                        if (bIgnore)
                         {
-                            if (category.StartsWith(sIgnore))
+                            i++;
+                            j++;
+                            continue;
+                        }
+                        if (category != null)
+                        {
+                            foreach (var sIgnore in SSettings.IgnoreCategories)
                             {
-                                Program.LogIt(Program.LogType.Info, "Ignore category:" + category, "DirByItem");
+                                if (category.StartsWith(sIgnore))
+                                {
+                                    bIgnore = true;
+                                    Program.LogIt(Program.LogType.Info, "Ignore category:" + category, "DirByItem");
+                                    break;
+                                }
+                            }
+                            if (bIgnore)
+                            {
+                                i++;
+                                j++;
                                 continue;
                             }
                         }
@@ -263,17 +279,24 @@ namespace FurnitureService
                                 availProd.Warehouse = api.Warehouse;
                             }
 
-
-
-                            foreach (var sIgnore in SSettings.IgnoreCategories)
+                            if (category != null)
                             {
-                                if (result.Product.defaultNavigableCategory.StartsWith(sIgnore))
+                                foreach (var sIgnore in SSettings.IgnoreCategories)
                                 {
-                                    Program.LogIt(Program.LogType.Info, "Ignore category:" + category, "DirByItem");
+                                    if (result.Product.defaultNavigableCategory.StartsWith(sIgnore))
+                                    {
+                                        Program.LogIt(Program.LogType.Info, "Ignore category:" + category, "DirByItem");
+                                        bIgnore = true;
+                                        break;
+                                    }
+                                }
+                                if (bIgnore)
+                                {
+                                    i++;
+                                    j++;
                                     continue;
                                 }
                             }
-
 
                             await db.ProductUpdateFullDirect(availProd, result.Json, result.Product.defaultNavigableCategory, result.Product.statusCode, result.Product.seriesID);
 
@@ -289,7 +312,12 @@ namespace FurnitureService
                     catch (Exception ex)
                     {
                         Program.LogIt(Program.LogType.Error, ex, "DirByItem");
-                       
+                        if (ex.Message.Contains("HttpStatus:404"))
+                        {
+                            i++;
+                            j++;
+
+                        }
                         continue;
                     }
                 }
@@ -342,14 +370,17 @@ namespace FurnitureService
                                 var availProd = new FurnitureDatabase.Model.ProductAvailableDTO();
 
                                 var prodT = result.productDetails[j];
-
+                                bool bSkip = false;
                                 foreach (var sIgnore in SSettings.IgnoreSKUs)
                                 {
                                     if (prodT.sku.StartsWith(sIgnore))
                                     {
-                                        continue;
+                                        bSkip = true;
+                                        break;
                                     }
                                 }
+
+                                if (bSkip) continue;
 
                                 availProd.Sku = prodT.sku;
 

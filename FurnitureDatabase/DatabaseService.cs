@@ -456,20 +456,14 @@ namespace FurnitureDatabase
         }
 
 
-        public IEnumerable<SkuCategory> GetProductAllSkusDirect(bool selectAllnull = false)
+        public IEnumerable<SkuCategory> GetProductAllSkusDirect()
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-                if (selectAllnull)
-                {
-                    var res = cn.ExecuteQuery<SkuCategory>("Select Sku,Category from ProductImported where ([LastUpdateFull] is null) ");
+               
+                    var res = cn.ExecuteQuery<SkuCategory>("Select Sku,Category,* from ProductImported order by LastUpdateFull asc");
                     return res;
-                }
-                else
-                {
-                    var res = cn.ExecuteQuery<SkuCategory>("Select Sku,Category from ProductImported");
-                    return res;
-                }
+               
             }
         }
 
