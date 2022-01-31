@@ -296,8 +296,6 @@ namespace FurnitureDatabase
                             }
                         }
                     }
-
-                   
                 }
             }
 
@@ -307,10 +305,7 @@ namespace FurnitureDatabase
 
         public List<CategoryDTO> GetHierarchyCategoriesDirectVer1()
         {
-            
             List<CategoryDTO> catsDTOs = GetListCategoriesDirect();
-
-
 
             Dictionary<string, CategoryDTO> categoriesNamed = new Dictionary<string, CategoryDTO>();
             int categoryId = 1;

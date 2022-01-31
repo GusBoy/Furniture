@@ -1,13 +1,10 @@
-﻿@model IEnumerable<Furniture5.Models.InventoryModel>
+﻿@model Furniture5.Models.InventoryViewModel
 
 @{
     ViewBag.Title = "EntityInventory";
     Layout = "~/Views/Shared/_Layout.cshtml";
     int varNumber = -1;
 }
-
-<h2>Product Inventory  count=@Model.Count()</h2>
-
 
 <style type="text/css">
     body {
@@ -25,14 +22,46 @@
         padding: 2px;
         background: #C8CFCD;
     }
+
+    .tt {
+        padding-top: 52px;
+    }
 </style>
 
+<div class="tt">
+    <table>
+        <tr>
+            <td>
+                Category :
+            </td>
+            <td>
+                @Html.DropDownListFor(model => model.CategoryLivel1Id, Model.CategoryList, new { style = "width:250px" })
+            </td>
 
+            <td style="padding:10px;">
+                Sub Category Level 1:
+            </td>
+            <td>
+                @Html.DropDownListFor(model => model.SubCategoryListLevel1Id, Model.SubCategoryListLevel1, new { style = "width:250px" })
+            </td>
+
+            <td style="padding:10px;">
+                Sub Category Level 2:
+            </td>
+            <td>
+                @Html.DropDownListFor(model => model.SubCategoryListLevel2Id, Model.SubCategoryListLevel2, new { style = "width:250px" })
+            </td>
+            <td  style="padding:10px;">
+                <button type="submit" id="searchBtn" name="search">Search</button>
+            </td>
+        </tr>
+    </table>
+    
+</div>
 
 <div class="demo">
     <div class="grid">
-
-        @foreach (var item in Model)
+        @foreach (var item in Model.ProductInventoryList)
         {
             <div style="padding:1px;">
                 <div class="inner">
@@ -44,57 +73,90 @@
                     </div>
                 </div>
             </div>
-            <!--    <a href="https://unsplash.com/">
-               <img src="@item.Image" />
-
-               <label>sssss</label>
-           </a>
-
-           varNumber++;
-
-
-               <tr>
-                 <td>
-                     @Html.DisplayFor(modelItem => item.Sku)
-                 </td>
-                 <td>
-                     @Html.DisplayFor(modelItem => item.Name)
-                 </td>
-                 <td>
-                     @Html.DisplayFor(modelItem => item.Avalable)
-                 </td>
-                 <td>
-
-
-                 </td>
-             </tr>
-           -->
         }
     </div>
 </div>
 
-
-    @section Scripts
+@section Scripts
 {
-        <link href="~/Content/flexmasonry.css" rel="stylesheet" />
-        <script type="text/javascript" src="~/Scripts/jquery-3.4.1.min.js"></script>
+    <link href="~/Content/flexmasonry.css" rel="stylesheet" />
+    <script type="text/javascript" src="~/Scripts/jquery-3.4.1.min.js"></script>
 
-        <script type="text/javascript">
+    <script type="text/javascript">
             $(document).ready(function () {
                 setWidthOfContainer();
                 $(window).resize(setWidthOfContainer);
+
+                $("#CategoryLivel1Id").change(function () {
+                    $("#SubCategoryListLevel1Id").empty();
+            $.ajax({
+
+                type: 'POST',
+
+                url: '@Url.Action("SubCategoryLivel1")',
+                dataType: 'json',
+                data: { id: $("#CategoryLivel1Id").val() },
+                success: function (subcategories) {
+
+                    $.each(subcategories, function (i, subcategory) {
+
+                        $("#SubCategoryListLevel1Id").append('<option value="'
+                            + subcategory.Value + '">' +
+                            subcategory.Text + '</option>');
+                    });
+                },
+                error: function (ex) {
+                    alert('Failed to retrieve Sub Categories : ' + ex);
+                }
             });
+            return false;
+                })
+
+
+                $("#SubCategoryListLevel1Id").change(function () {
+                    $("#SubCategoryListLevel2Id").empty();
+            $.ajax({
+
+                type: 'POST',
+
+                url: '@Url.Action("SubCategoryLivel2")',
+                dataType: 'json',
+                data: { id: $("#SubCategoryListLevel1Id").val() },
+                success: function (subcategories) {
+
+                    $.each(subcategories, function (i, subcategory) {
+
+                        $("#SubCategoryListLevel2Id").append('<option value="'
+                            + subcategory.Value + '">' +
+                            subcategory.Text + '</option>');
+                    });
+                },
+                error: function (ex) {
+                    alert('Failed to retrieve Sub Categories : ' + ex);
+                }
+            });
+            return false;
+                })
+
+                $("#searchBtn").click(function () {
+                    var searchvalue = $("#CategoryLivel1Id option:selected").text() + " - " + $("#SubCategoryListLevel1Id option:selected").text() + " - " + $("#SubCategoryListLevel2Id option:selected").text();
+                    window.location.href = "/HOME/EntityInventory/" + searchvalue;
+                       // alert(searchvalue);
+//debugger;
+                   
+                });
+          });
 
             function setWidthOfContainer() {
                 console.log("Setting width of container to 100%.");
                 $('div.container').css('width', '100%');
             }
-        </script>
+    </script>
 
-        <script src="~/Scripts/flexmasonry.js"></script>
-        <script>
-            FlexMasonry.init('.grid');
-        </script>
-    }
+    <script src="~/Scripts/flexmasonry.js"></script>
+    <script>
+        FlexMasonry.init('.grid');
+    </script>
+}
 
 

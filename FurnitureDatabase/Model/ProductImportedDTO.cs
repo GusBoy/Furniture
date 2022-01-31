@@ -16,5 +16,6 @@ namespace FurnitureDatabase.Model
         public DateTime? LastUpdateFull { get; set; }
 
         public string SeriesId { get; set; }
+        public string Category { get; set; }
     }
 }
