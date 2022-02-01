@@ -63,18 +63,18 @@ namespace FurnitureDatabase
             bool conditionCheck = false;
             if (variant == "by3outstock")  //sdelati parameter bez Outstock
             {
-                if (ent.productAvailabilityInfo != null)
-                {
-                    var Avai = ent.productAvailabilityInfo.FirstOrDefault();
-                    if (Avai.isOutOfStock == true)
-                    {
-                        return null;
-                    }
-                    if (Avai.unavailable == true)
-                    {
-                        return null;
-                    }
-                }
+                //if (ent.productAvailabilityInfo != null)
+                //{
+                //    var Avai = ent.productAvailabilityInfo.FirstOrDefault();
+                //    if (Avai.isOutOfStock == true)
+                //    {
+                //        return null;
+                //    }
+                //    if (Avai.unavailable == true)
+                //    {
+                //        return null;
+                //    }
+                //}
 
                 if (ent.statusCode != "C" && ent.statusCode != "N")
                 {

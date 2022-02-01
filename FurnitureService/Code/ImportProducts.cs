@@ -427,24 +427,7 @@ namespace FurnitureService
 
         }
 
-        public async Task ClearOutOfStockProducts()
-        {
-            using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
-                SSettings.AshleyClientId, SSettings.AshleyUserPassword,
-                SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey))
-            {
-                var sku2deleteList = await db.GetProductsImportedSKUOutOfStock();
-                var bcapi = new BigCommerceAPI.BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
-                foreach (var sku in sku2deleteList)
-                {
-                    var bcProduct = bcapi.ProductGetSku(sku);
-                    if (bcProduct != null)
-                    {
-                        bcapi.ProductDelete(bcProduct.id);
-                    }
-                }
-            }
-        }
+       
 
     }
 }

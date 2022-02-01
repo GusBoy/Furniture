@@ -126,13 +126,58 @@ namespace FurnitureService
             return null;
         }
 
+        public async Task ClearOutOfStockProducts()
+        {
+            using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
+                SSettings.AshleyClientId, SSettings.AshleyUserPassword,
+                SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey))
+            {
+                var db = new FurnitureDatabase.FDatabase();
 
+                var sku2deleteList = await db.GetProductsImportedSKUOutOfStock();
+                var bcapi = new BigCommerceAPI.BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
+                int i = 0;
+
+                // foreach (var sku in sku2deleteList)
+                Parallel.ForEach(sku2deleteList, new ParallelOptions() { MaxDegreeOfParallelism = 5 }, sku => {
+                    try
+                    {
+                        i++;
+                        var bcProduct = bcapi.ProductGetSku(sku);
+                        if (bcProduct != null)
+                        {
+                            bcapi.ProductDelete(bcProduct.id);
+                            Program.LogIt(Program.LogType.Info, i + " of " + sku2deleteList.Count + " sku=" + sku + " deleted.", "BigCom");
+                        } else
+                        {
+                            Program.LogIt(Program.LogType.Info, i + " of " + sku2deleteList.Count + " sku=" + sku + " doesn't exist.", "BigCom");
+                        }
+                    } catch (Exception ex)
+                    {
+                        Program.LogIt(Program.LogType.Error, "ClearOutOfStockProducts sku=" + sku + "\r\n" + ex.ToString(), "BigCom");
+                    }
+                });
+
+            }
+        }
 
 
         public async Task ExportToBigCommerce()
         {
+            Program.LogIt(Program.LogType.Info, "Start ClearOutOfStockProducts.", "BigCom");
+            try
+            {
+                await ClearOutOfStockProducts();
+            }
+            catch (Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, "ExportToBigCommerce ClearOutOfStockProducts:361 " + ex.ToString(), "BigCom");
+            }
 
-           var bigCats =  SyncCategoryBigCommerce();
+            Program.LogIt(Program.LogType.Info, "ExportClearOutOfStockProducts Finished.", "BigCom");
+
+
+            var bigCats =  SyncCategoryBigCommerce();
             if( bigCats==null)
             {
                 Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Can't find categories", "BigCom");
@@ -331,6 +376,8 @@ namespace FurnitureService
             }
 
             Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Finished.", "BigCom");
+
+            
 
         }
 

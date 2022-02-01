@@ -163,34 +163,50 @@ namespace Furniture5.Controllers
         public ActionResult EntityWondersignBySerialId(string id = "")
         {
             ViewBag.id = id;
+            List<MainWondersignOriginal> mains = null;
+            object omains = MemoryCache.Default.Get("EntityWondersignBySerialId" + id);
 
-            var configCSV = new CsvConfiguration(CultureInfo.InvariantCulture)
+            if (omains == null)
+            { 
+             var configCSV = new CsvConfiguration(CultureInfo.InvariantCulture)
             {
                 PrepareHeaderForMatch = args => args.Header.ToLower(),
             };
 
-            List<WondersignData> wList = new List<WondersignData>();
+            List<WondersignDataOriginal> wList = new List<WondersignDataOriginal>();
             #region LoadData
             string appdatafolder = Path.Combine(HttpContext.Request.PhysicalApplicationPath, "App_Data");
 
-            using (var reader = new StreamReader(appdatafolder + @"\OutputSerialId.csv"))
+            using (var reader = new StreamReader(appdatafolder + @"\WonderProd.csv"))
             using (var csv = new CsvReader(reader, configCSV))
             {
-                csv.Context.RegisterClassMap<WondersignDataMap>();
+                csv.Context.RegisterClassMap<WondersignDataMapOriginal>();
 
-                var records = csv.GetRecords<WondersignData>();
+                var records = csv.GetRecords<WondersignDataOriginal>();
                 int i = 0;
                 foreach (var r in records)
                 {
                     r.cnt = i++;
 
+                    int j = 0;
+                    for (;j<r.sku.Length;j++)
+                    {
+                        if( Char.IsNumber(r.sku[j]) )
+                        {
+                            break;
+                        }
+                    }
+                    
+                    r.SerialId = r.sku.Substring(0, 3+j);
+
                     wList.Add(r);
                 }
             }
+            wList = wList.OrderBy(c => c.SerialId).ToList();
             #endregion
 
-            List<MainWondersign> mains = new List<MainWondersign>();
-            WondersignData prev = null;
+            mains = new List<MainWondersignOriginal>();
+            WondersignDataOriginal prev = null;
             foreach (var ent in wList)
             {
                 // 
@@ -199,7 +215,7 @@ namespace Furniture5.Controllers
 
                 if (prev == null)
                 {
-                    var m = new MainWondersign();
+                    var m = new MainWondersignOriginal();
                     m.Info = ent;
                     m.Entities.Add(ent);
                     mains.Add(m);
@@ -226,7 +242,7 @@ namespace Furniture5.Controllers
                 }
                 else
                 {
-                    var m = new MainWondersign();
+                    var m = new MainWondersignOriginal();
                     m.Info = ent;
                     m.Entities.Add(ent);
                     mains.Add(m);
@@ -234,15 +250,22 @@ namespace Furniture5.Controllers
                 }
             }
 
+                MemoryCache.Default.AddOrGetExisting("EntityWondersignBySerialId" + id, mains, DateTime.Now.AddMinutes(60));
+            }
+            else
+            {
+                mains = omains as List<MainWondersignOriginal>;
+            }
+
             var pv = new PageViewModel(mains.Count, 0, 99999);
 
-            var model = new EntityListWondersignViewModel
+            var model = new EntityListWondersignViewModelOriginal
             {
                 EntityList = mains,
                 PageViewModel = pv
             };
 
-            Session["prodswondersignserial"] = wList;
+            Session["prodswondersignserial"] = mains;
 
             return View(model);
         }
@@ -692,7 +715,7 @@ namespace Furniture5.Controllers
             var inventoryViewModel = new InventoryViewModel();
 
             var categories = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer2();
-            int i = 0;
+         
 
             List<SelectListItem> items = new List<SelectListItem>();
 
@@ -898,7 +921,7 @@ namespace Furniture5.Controllers
                 {
                     inventoryViewModel.CategoryLivel1Id = categories.Where(x => x.CategoryName == cat[0].Trim()).First().CategoryId.ToString();
                     inventoryViewModel.CategoryList.Add(new SelectListItem { Text = "All", Value = "0" });
-                    int k = 0;
+                 
                     inventoryViewModel.CategoryList.Clear();
                     foreach (var category in categories)
                     {

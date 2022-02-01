@@ -290,6 +290,7 @@
     <Content Include="App_Data\Output.csv" />
     <Content Include="App_Data\OutputSerialId.csv" />
     <Content Include="NLog.config" />
+    <Content Include="App_Data\WonderProd.csv" />
     <None Include="NLog.xsd">
       <SubType>Designer</SubType>
     </None>
