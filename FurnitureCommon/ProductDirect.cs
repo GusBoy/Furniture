@@ -18,6 +18,44 @@ namespace FurnitureCommon
         [JsonIgnore]
         public int Cnt { get; set; }
 
+        [JsonIgnore]
+        public string DateAvail
+        {
+            get
+            {
+                if (this.productAvailabilityInfo != null)
+                {
+                    var availInfo = this.productAvailabilityInfo.FirstOrDefault();
+                    if (availInfo != null)
+                    {
+                        if (availInfo.firstDate != null)
+                        {
+                            return availInfo.firstDate?.ToShortDateString();
+                        }
+                    }
+                }
+
+                return "";
+            }
+        }
+
+        [JsonIgnore]
+        public int ProductAvail
+        {
+            get
+            {
+                if (this.productAvailabilityInfo != null)
+                {
+                    var availInfo = this.productAvailabilityInfo.FirstOrDefault();
+                    if (availInfo != null)
+                    {
+                        return availInfo.firstDateQty;
+                    }
+                }
+
+                return 0;
+            }
+        }
 
         public string sku { get; set; }
         public string seriesID { get; set; }

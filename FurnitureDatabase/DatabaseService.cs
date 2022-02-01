@@ -76,7 +76,7 @@ namespace FurnitureDatabase
                     }
                 }
 
-                if (ent.statusCode != "C")
+                if (ent.statusCode != "C" && ent.statusCode != "N")
                 {
                     return null;
                 }
@@ -107,10 +107,12 @@ namespace FurnitureDatabase
             return conditionCheck;
         }
 
-        public List<MainProductDirect> GetGroupedProductsDirect(string variant)
-        {
+        public List<MainProductDirect> GetGroupedProductsDirect(string variant, List<string> IgnoreSkus=null, List<string> ignoreCategories =null)
+        { 
+            DateTime now = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day).AddDays(1);
             List<ProductDirect> listSaved = LoadItemsProductDirect();
-
+          
+            #region filter
             foreach (var m in listSaved)
             {
                 if (String.IsNullOrEmpty(m.image))
@@ -123,8 +125,8 @@ namespace FurnitureDatabase
                         }
                         else
                         {
-                            m.image = "https://catalog.ashleydirect.com/assets/images/image-not-found.png";
-                            m.statusDescription = "NoImage";
+                           // m.image = "https://catalog.ashleydirect.com/assets/images/image-not-found.png";
+                            m.statusDescription = "Ignore";
                         }
                     }
                 }
@@ -132,31 +134,74 @@ namespace FurnitureDatabase
                 {
                     if (m.image.Contains("NOIMAGEAVAILABLE"))
                     {
-                        m.image = "https://catalog.ashleydirect.com/assets/images/image-not-found.png";
-                        m.statusDescription = "NoImage";
+                      //  m.image = "https://catalog.ashleydirect.com/assets/images/image-not-found.png";
+                        m.statusDescription = "Ignore";
+                    }
+
+                    if (m.image.Contains("noimage.jpg"))
+                    {
+                     //   m.image = "https://catalog.ashleydirect.com/assets/images/image-not-found.png";
+                        m.statusDescription = "Ignore";
                     }
                 }
+
+                if(!String.IsNullOrEmpty( m.defaultNavigableCategory))
+                {
+                    if (ignoreCategories != null)
+                    {
+                        foreach (var sIgnore in ignoreCategories)
+                        {
+                            if (m.defaultNavigableCategory.StartsWith(sIgnore))
+                            {
+                                m.statusDescription = "Ignore";
+                            }
+                        }
+                    }
+
+                }
+
+                if(IgnoreSkus!=null)
+                {
+                    foreach (var sIgnore in IgnoreSkus)
+                    {
+                        if (m.sku.StartsWith(sIgnore))
+                        {
+                            m.statusDescription = "Ignore";
+                        }
+                    }
+                }
+           
+
+                if (m.productAvailabilityInfo != null)
+                {
+                    var availInfo = m.productAvailabilityInfo.FirstOrDefault();
+                    if (availInfo != null)
+                    {
+                        if (availInfo.firstDate != null)
+                        {
+                            if (availInfo.firstDate > now)
+                            {
+                            m.statusDescription = "Ignore";
+                        }
+                        }
+                    }
+                }
+
             }
+            #endregion
+
 
 
             List<MainProductDirect> mains = new List<MainProductDirect>();
             FurnitureCommon.ProductDirect prev = null;
             foreach (var ent in listSaved)
             {
-                if (ent.statusDescription == "NoImage") continue;
-
-                var availInfo = ent.productAvailabilityInfo.FirstOrDefault();
-                if(availInfo != null)
+                if (ent.statusDescription=="Ignore")
                 {
-                    if(availInfo.firstDate>DateTime.Now.AddDays(1))
-                    {
-                        continue;
-                    }
+
+                    continue;
                 }
-
-
-
-
+               
                 bool? conditionCheck = ConditionCheck(variant, ent, prev);
 
                 if (conditionCheck == null) continue;

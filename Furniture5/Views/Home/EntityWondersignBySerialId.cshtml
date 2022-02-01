@@ -12,7 +12,7 @@
  
 <p>
     @*<a asp-action="Create">Create New</a>*@
-    Products qty: @Model.EntityList.Count
+    Products qty: @Model.EntityList.Count  allqty: @Model.EntityList.Sum(c=>c.Entities.Count)
 </p>
  
 <table class="table">

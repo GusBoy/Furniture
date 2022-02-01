@@ -568,7 +568,7 @@ namespace Furniture5.Controllers
 
             if (omains == null)
             {
-                mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id);
+                mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, SSettings.IgnoreCategories);
             }
             else
             {
@@ -588,54 +588,54 @@ namespace Furniture5.Controllers
         }
 
 
-        private bool? ConditionCheck(string id, FurnitureCommon.ProductDirect ent, FurnitureCommon.ProductDirect prev)
-        {
-            bool conditionCheck = false;
-            if (id == "by3outstock")  //sdelati parameter bez Outstock
-            {
-                if (ent.productAvailabilityInfo != null)
-                {
-                    var Avai = ent.productAvailabilityInfo.FirstOrDefault();
-                    if (Avai.isOutOfStock == true)
-                    {
-                        return null;
-                    }
-                    if (Avai.unavailable == true)
-                    {
-                        return null;
-                    }
-                }
+        //private bool? ConditionCheck(string id, FurnitureCommon.ProductDirect ent, FurnitureCommon.ProductDirect prev)
+        //{
+        //    bool conditionCheck = false;
+        //    if (id == "by3outstock")  //sdelati parameter bez Outstock
+        //    {
+        //        if (ent.productAvailabilityInfo != null)
+        //        {
+        //            var Avai = ent.productAvailabilityInfo.FirstOrDefault();
+        //            if (Avai.isOutOfStock == true)
+        //            {
+        //                return null;
+        //            }
+        //            if (Avai.unavailable == true)
+        //            {
+        //                return null;
+        //            }
+        //        }
 
-                if (ent.statusCode != "C")
-                {
-                    return null;
-                }
+        //        if (ent.statusCode != "C")
+        //        {
+        //            return null;
+        //        }
 
-                if (prev == null) return true;
+        //        if (prev == null) return true;
 
-                var shortPrevSeriaId = prev.seriesID.ToLower().Substring(0, 3);
-                var shorSeriaId = ent.seriesID.ToLower().Substring(0, 3);
-                conditionCheck = shortPrevSeriaId == shorSeriaId; //&& prev.itemClass == ent.itemClass;
-            }
-            else
-                if (id == "by3")  //sdelati parameter bez Outstock
-            {
-                if (prev == null) return true;
+        //        var shortPrevSeriaId = prev.seriesID.ToLower().Substring(0, 3);
+        //        var shorSeriaId = ent.seriesID.ToLower().Substring(0, 3);
+        //        conditionCheck = shortPrevSeriaId == shorSeriaId; //&& prev.itemClass == ent.itemClass;
+        //    }
+        //    else
+        //        if (id == "by3")  //sdelati parameter bez Outstock
+        //    {
+        //        if (prev == null) return true;
 
-                var shortPrevSeriaId = prev.seriesID.ToLower().Substring(0, 3);
-                var shorSeriaId = ent.seriesID.ToLower().Substring(0, 3);
+        //        var shortPrevSeriaId = prev.seriesID.ToLower().Substring(0, 3);
+        //        var shorSeriaId = ent.seriesID.ToLower().Substring(0, 3);
 
-                conditionCheck = shortPrevSeriaId == shorSeriaId; //&& prev.itemClass == ent.itemClass;
-            }
-            else
-            {
-                if (prev == null) return true;
+        //        conditionCheck = shortPrevSeriaId == shorSeriaId; //&& prev.itemClass == ent.itemClass;
+        //    }
+        //    else
+        //    {
+        //        if (prev == null) return true;
 
-                conditionCheck = prev.seriesID.ToLower() == ent.seriesID.ToLower() && prev.itemClass == ent.itemClass;
-            }
+        //        conditionCheck = prev.seriesID.ToLower() == ent.seriesID.ToLower() && prev.itemClass == ent.itemClass;
+        //    }
 
-            return conditionCheck;
-        }
+        //    return conditionCheck;
+        //}
 
         public ActionResult EntityProductDirect(string id)
         {
@@ -646,7 +646,7 @@ namespace Furniture5.Controllers
 
             if (omains == null)
             {
-                mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id);
+                mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, SSettings.IgnoreCategories);
 
                 MemoryCache.Default.AddOrGetExisting("EntityProductDirect" + id, mains, DateTime.Now.AddMinutes(60));
             }

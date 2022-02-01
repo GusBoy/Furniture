@@ -141,7 +141,7 @@ namespace FurnitureService
 
 
 
-            var mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect("by3outstock");//.FindAll(mm=>mm.Info.seriesID== "19202" || mm.Info.seriesID== "24401");
+            var mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect("by3outstock",SSettings.IgnoreSKUs,SSettings.IgnoreCategories);//.FindAll(mm=>mm.Info.seriesID== "19202" || mm.Info.seriesID== "24401");
             var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
 
             var bigCategories = bcapi.CategoryGetAll().data.ToList();
