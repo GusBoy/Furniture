@@ -61,8 +61,14 @@ namespace FurnitureService
                 return;
             }
 
+            FSTask taskClearOutOfStockProductsDirect = FSTask.Create(SSettings.AshleyDirectUpdateByPageTime);
+            taskClearOutOfStockProductsDirect.action = new Action(async () =>
+            {
+                await new ImportProducts().ClearOutOfStockProducts();
+            });
+            taskClearOutOfStockProductsDirect.Execute("", null);
             // to delete just for testing
-            
+
             //var cats1 = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
 
             #region FillByDirect
