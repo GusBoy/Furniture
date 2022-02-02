@@ -107,7 +107,7 @@ namespace FurnitureDatabase
             return conditionCheck;
         }
 
-        public List<MainProductDirect> GetGroupedProductsDirect(string variant, List<string> IgnoreSkus=null, List<string> ignoreCategories =null)
+        public List<MainProductDirect> GetGroupedProductsDirect(string variant, List<string> IgnoreSkus=null, List<string> ignoreCategories =null,bool checkDateAvail=true)
         { 
             DateTime now = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day).AddDays(1);
             List<ProductDirect> listSaved = LoadItemsProductDirect();
@@ -170,19 +170,21 @@ namespace FurnitureDatabase
                         }
                     }
                 }
-           
 
-                if (m.productAvailabilityInfo != null)
+                if (checkDateAvail)
                 {
-                    var availInfo = m.productAvailabilityInfo.FirstOrDefault();
-                    if (availInfo != null)
+                    if (m.productAvailabilityInfo != null)
                     {
-                        if (availInfo.firstDate != null)
+                        var availInfo = m.productAvailabilityInfo.FirstOrDefault();
+                        if (availInfo != null)
                         {
-                            if (availInfo.firstDate > now)
+                            if (availInfo.firstDate != null)
                             {
-                            m.statusDescription = "Ignore";
-                        }
+                                if (availInfo.firstDate > now)
+                                {
+                                    m.statusDescription = "Ignore";
+                                }
+                            }
                         }
                     }
                 }

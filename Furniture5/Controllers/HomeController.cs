@@ -40,177 +40,90 @@ namespace Furniture5.Controllers
 
             return View();
         }
-        public ActionResult EntityListDetailsWondersignSerialId(int id)
+       
+        public ActionResult EntityWondersignDetails(int id)
         {
-            object ob = Session["prodswondersignserial"];
-
-            if (ob == null)
-            {
-                EntityWondersignBySerialId();
-                Session["prodswondersignserial"] = ob;
-            }
-
-            var prods = ob as List<WondersignData>;
+            List<WondersignDataOriginal> wList = LoadWondersignData();
 
 
-            var prod = prods.FirstOrDefault(c => c.cnt == id);
-
-
-            return View("~/Views/HOME/EntityListDetailsWondersign.cshtml", prod);
+            return View( wList[id]);
         }
-        public ActionResult EntityListDetailsWondersign(string id)
+        
+
+             public List<WondersignDataOriginal> LoadWondersignData()
         {
-            object ob = Session["prodswondersign"];
+            List<WondersignDataOriginal> wList = null;
+            object oList = MemoryCache.Default.Get("EntityWondersignBySerialId");
 
-            if (ob == null)
+            if (oList == null)
             {
-                EntityWondersignBySerialIdAndTypeProduct();
-                Session["prodswondersign"] = ob;
-            }
-
-            var prods = ob as List<WondersignData>;
-            id = id.Replace("-", "/");
-
-            var prod = prods.FirstOrDefault(c => c.sku == id);
-
-
-            return View("~/Views/HOME/EntityListDetailsWondersign.cshtml", prod);
-        }
-        public ActionResult EntityWondersignBySerialIdAndTypeProduct(string id = "")
-        {
-            ViewBag.id = id;
-
-            var configCSV = new CsvConfiguration(CultureInfo.InvariantCulture)
-            {
-                PrepareHeaderForMatch = args => args.Header.ToLower(),
-            };
-
-            List<WondersignData> wList = new List<WondersignData>();
-            #region LoadData
-            string appdatafolder = Path.Combine(HttpContext.Request.PhysicalApplicationPath, "App_Data");
-
-            using (var reader = new StreamReader(appdatafolder + @"\Output.csv"))
-            using (var csv = new CsvReader(reader, configCSV))
-            {
-                csv.Context.RegisterClassMap<WondersignDataMap>();
-
-                var records = csv.GetRecords<WondersignData>();
-
-                foreach (var r in records)
+                var configCSV = new CsvConfiguration(CultureInfo.InvariantCulture)
                 {
-                    wList.Add(r);
-                }
-            }
-            #endregion
+                    PrepareHeaderForMatch = args => args.Header.ToLower(),
+                };
 
-            List<MainWondersign> mains = new List<MainWondersign>();
-            WondersignData prev = null;
-            foreach (var ent in wList)
-            {
-                // 
-                //if (ent.status.Contains("Discontinued")) continue;
-                if (ent.brand == null) { ent.brand = ""; }
+                 wList = new List<WondersignDataOriginal>();
+                #region LoadData
+                string appdatafolder = Path.Combine(HttpContext.Request.PhysicalApplicationPath, "App_Data");
 
-                if (prev == null)
+                using (var reader = new StreamReader(appdatafolder + @"\WonderProd.csv"))
+                using (var csv = new CsvReader(reader, configCSV))
                 {
-                    var m = new MainWondersign();
-                    m.Info = ent;
-                    m.Entities.Add(ent);
-                    mains.Add(m);
-                    prev = ent;
+                    csv.Context.RegisterClassMap<WondersignDataMapOriginal>();
 
-                    continue;
-                }
-
-                bool conditionCheck = false;
-
-
-                conditionCheck = prev.SerialId.ToLower() == ent.SerialId.ToLower() && prev.productType == ent.productType;
-
-
-
-                if (conditionCheck)
-                {
-                    var last = mains.Last();
-                    if (last.Entities.FirstOrDefault(s => s.sku == ent.sku) == null)
+                    var records = csv.GetRecords<WondersignDataOriginal>();
+                   
+                    foreach (var r in records)
                     {
-                        last.Entities.Add(ent);
-                    }
+                       
 
-                }
-                else
-                {
-                    var m = new MainWondersign();
-                    m.Info = ent;
-                    m.Entities.Add(ent);
-                    mains.Add(m);
-                    prev = ent;
-                }
-            }
-
-            var pv = new PageViewModel(mains.Count, 0, 99999);
-
-            var model = new EntityListWondersignViewModel
-            {
-                EntityList = mains,
-                PageViewModel = pv
-            };
-
-            Session["prodswondersign"] = wList;
-
-            return View(model);
-        }
-        public ActionResult EntityWondersignBySerialId(string id = "")
-        {
-            ViewBag.id = id;
-            List<MainWondersignOriginal> mains = null;
-            object omains = MemoryCache.Default.Get("EntityWondersignBySerialId" + id);
-
-            if (omains == null)
-            { 
-             var configCSV = new CsvConfiguration(CultureInfo.InvariantCulture)
-            {
-                PrepareHeaderForMatch = args => args.Header.ToLower(),
-            };
-
-            List<WondersignDataOriginal> wList = new List<WondersignDataOriginal>();
-            #region LoadData
-            string appdatafolder = Path.Combine(HttpContext.Request.PhysicalApplicationPath, "App_Data");
-
-            using (var reader = new StreamReader(appdatafolder + @"\WonderProd.csv"))
-            using (var csv = new CsvReader(reader, configCSV))
-            {
-                csv.Context.RegisterClassMap<WondersignDataMapOriginal>();
-
-                var records = csv.GetRecords<WondersignDataOriginal>();
-                int i = 0;
-                foreach (var r in records)
-                {
-                    r.cnt = i++;
-
-                    int j = 0;
-                    for (;j<r.sku.Length;j++)
-                    {
-                        if( Char.IsNumber(r.sku[j]) )
+                        int j = 0;
+                        for (; j < r.sku.Length; j++)
                         {
-                            break;
+                            if (Char.IsNumber(r.sku[j]))
+                            {
+                                break;
+                            }
                         }
+
+                        r.SerialId = r.sku.Substring(0, 3 + j);
+
+                        wList.Add(r);
                     }
-                    
-                    r.SerialId = r.sku.Substring(0, 3+j);
-
-                    wList.Add(r);
                 }
-            }
-            wList = wList.OrderBy(c => c.SerialId).ToList();
-            #endregion
+                wList = wList.OrderBy(c => c.SerialId).ToList();
 
-            mains = new List<MainWondersignOriginal>();
+                for(int i=0;i<wList.Count;i++)
+                {
+                    wList[i].cnt = i;
+                }
+
+                #endregion
+
+                MemoryCache.Default.AddOrGetExisting("EntityWondersignBySerialId", wList, DateTime.Now.AddMinutes(60));
+
+            }else
+            {
+                wList = oList as List<WondersignDataOriginal>;
+            }
+
+            return wList;
+        }
+
+            public ActionResult EntityWondersign(string id = "")
+            {
+          
+            ViewBag.id = id;
+
+             
+            List<WondersignDataOriginal> wList = LoadWondersignData();
+
+            List<MainWondersignOriginal> mains = new List<MainWondersignOriginal>();
             WondersignDataOriginal prev = null;
+      
             foreach (var ent in wList)
             {
-                // 
-                //if (ent.status.Contains("Discontinued")) continue;
+
                 if (ent.brand == null) { ent.brand = ""; }
 
                 if (prev == null)
@@ -224,10 +137,10 @@ namespace Furniture5.Controllers
                     continue;
                 }
 
-                bool conditionCheck = false;// prev.SerialId.ToLower() == ent.SerialId.ToLower();
+                bool conditionCheck = false; 
 
 
-                //conditionCheck = prev.SerialId.ToLower() == ent.SerialId.ToLower() && prev.productType == ent.productType;
+               
                 conditionCheck = prev.SerialId.ToLower() == ent.SerialId.ToLower();
 
 
@@ -249,14 +162,7 @@ namespace Furniture5.Controllers
                     prev = ent;
                 }
             }
-
-                MemoryCache.Default.AddOrGetExisting("EntityWondersignBySerialId" + id, mains, DateTime.Now.AddMinutes(60));
-            }
-            else
-            {
-                mains = omains as List<MainWondersignOriginal>;
-            }
-
+    
             var pv = new PageViewModel(mains.Count, 0, 99999);
 
             var model = new EntityListWondersignViewModelOriginal
@@ -265,7 +171,6 @@ namespace Furniture5.Controllers
                 PageViewModel = pv
             };
 
-            Session["prodswondersignserial"] = mains;
 
             return View(model);
         }
@@ -480,30 +385,7 @@ namespace Furniture5.Controllers
 
             return listSaved;
         }
-        private List<Entity> LoadItems()
-        {
-
-
-            List<Entity> listEntity = new List<Entity>();
-            string path = SSettings.Path;
-
-
-            string[] filePaths = Directory.GetFiles(path, "*.json").OrderBy(c => c).ToArray();
-
-            foreach (var file in filePaths)
-            {
-                using (StreamReader fs = System.IO.File.OpenText(file))
-                {
-                    string jsdata = fs.ReadToEnd();
-
-                    Models.EntityList elist = JsonConvert.DeserializeObject<Models.EntityList>(jsdata);
-
-                    listEntity.AddRange(elist.entities);
-                }
-            }
-
-            return listEntity;
-        }
+       
 
         public ActionResult EntityListDetailsSerial(int id)
         {
@@ -515,20 +397,20 @@ namespace Furniture5.Controllers
 
         public ActionResult EntityListDetails(string id)
         {
-            object ob = Session["prods"];
+            //object ob = Session["prods"];
 
-            if (ob == null)
-            {
-                ob = LoadItems();
-                Session["prods"] = ob;
-            }
+            //if (ob == null)
+            //{
+            //    ob = LoadItems();
+            //    Session["prods"] = ob;
+            //}
 
-            var prods = ob as List<Entity>;
+            //var prods = ob as List<Entity>;
 
-            var prod = prods.FirstOrDefault(c => c.sku == id);
+            //var prod = prods.FirstOrDefault(c => c.sku == id);
 
 
-            return View(prod);
+            return View("");//prod
         }
 
         public async Task<ActionResult> EntitySeriesAsync(string id = "")
@@ -591,7 +473,7 @@ namespace Furniture5.Controllers
 
             if (omains == null)
             {
-                mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, SSettings.IgnoreCategories);
+                mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, SSettings.IgnoreCategories,false);
             }
             else
             {
