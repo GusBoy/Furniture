@@ -53,7 +53,7 @@ namespace Furniture5.Controllers
              public List<WondersignDataOriginal> LoadWondersignData()
         {
             List<WondersignDataOriginal> wList = null;
-            object oList = MemoryCache.Default.Get("EntityWondersignBySerialId");
+            object oList = MemoryCache.Default.Get("EntityWondersign");
 
             if (oList == null)
             {
@@ -100,7 +100,7 @@ namespace Furniture5.Controllers
 
                 #endregion
 
-                MemoryCache.Default.AddOrGetExisting("EntityWondersignBySerialId", wList, DateTime.Now.AddMinutes(60));
+                MemoryCache.Default.AddOrGetExisting("EntityWondersign", wList, DateTime.Now.AddMinutes(60));
 
             }else
             {
