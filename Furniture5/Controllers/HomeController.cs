@@ -40,7 +40,9 @@ namespace Furniture5.Controllers
 
             return View();
         }
-       
+
+
+        #region wondersign
         public ActionResult EntityWondersignDetails(int id)
         {
             List<WondersignDataOriginal> wList = LoadWondersignData();
@@ -49,8 +51,7 @@ namespace Furniture5.Controllers
             return View( wList[id]);
         }
         
-
-             public List<WondersignDataOriginal> LoadWondersignData()
+        public List<WondersignDataOriginal> LoadWondersignData()
         {
             List<WondersignDataOriginal> wList = null;
             object oList = MemoryCache.Default.Get("EntityWondersign");
@@ -110,7 +111,7 @@ namespace Furniture5.Controllers
             return wList;
         }
 
-            public ActionResult EntityWondersign(string id = "")
+        public ActionResult EntityWondersign(string id = "")
             {
           
             ViewBag.id = id;
@@ -175,8 +176,67 @@ namespace Furniture5.Controllers
             return View(model);
         }
 
+        #endregion
 
-        public ActionResult EntityBySerial(string id = "")
+        #region API
+        private List<FurnitureCommon.ProductAPI> LoadItemsProductAPI()
+        {
+
+            List<FurnitureCommon.ProductAPI> listSaved = null;
+            object olistSaved = MemoryCache.Default.Get("LoadItemsProductAPI");
+            if (olistSaved == null)
+            {
+                List<FurnitureCommon.ProductAPI> prodDetailList = new List<FurnitureCommon.ProductAPI>();
+
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+
+                var prodsDTO = db.GetProductAllApi();
+
+                foreach (var prod in prodsDTO)
+                {
+                    if (prod.FullData != null)
+                    {
+                        var prodFull = AshleyApi.AshleyApiClient.Deserialize<FurnitureCommon.ProductAPI>(prod.FullData);
+                        if (prodFull.status == "New" || prodFull.status == "Current" )
+                        {
+                            if(! String.IsNullOrEmpty( prodFull.itemRoomImage))
+                            {
+                                prodDetailList.Add(prodFull);
+                            }
+
+                            
+                        }
+
+                    }
+                }
+
+                MemoryCache.Default.AddOrGetExisting("LoadItemsProductAPI", prodDetailList, DateTime.Now.AddMinutes(60));
+                listSaved = prodDetailList;
+            }
+            else
+            {
+                listSaved = olistSaved as List<FurnitureCommon.ProductAPI>;
+            }
+
+
+            return listSaved;
+        }
+
+        public ActionResult EntityProductsApi(string id = "")
+        {
+            List<FurnitureCommon.ProductAPI> listSaved = LoadItemsProductAPI();
+
+
+            return View(listSaved);
+        }
+
+        public ActionResult EntityProductsApiDetails(int id)
+        {
+            var listSaved = LoadItemsProductAPI();
+            return View(listSaved[id]);
+        }
+        
+        public ActionResult EntityProductsApiBySerial(string id = "")
         {
             ViewBag.id = id;
 
@@ -239,74 +299,50 @@ namespace Furniture5.Controllers
                 PageViewModel = pv
             };
 
-            Session["prodsSerial"] = listEntity;
+            
 
 
             return View(model);
         }
-
-
-        public ActionResult EntityList(int id = 0)
+      
+        public async Task<ActionResult> EntitySeriesAsync(string id = "")
         {
+            List<FurnitureCommon.SeriesEntity> listSaved = null;
+            object olistSaved = MemoryCache.Default.Get("EntitySeriesAsync");
+            if (olistSaved == null)
+            {
+                List<FurnitureCommon.SeriesEntity> seriesList = new List<FurnitureCommon.SeriesEntity>();
+                using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.BaseUrl, SSettings.Customer, SSettings.ClientId, SSettings.UserPassword, SSettings.DirectApiClientId, SSettings.DirectApiKey))
+                {
+                    FurnitureCommon.SeriesList series = await api.GetSeriesAllAsync(1, 100);
+                    if (series != null && series.entities != null)
+                    {
+                        seriesList.AddRange(series.entities);
+                        int pageCount = Convert.ToInt32(Math.Ceiling(series.metadata.totalRecords / 100.0));
 
-            //List<Entity> listEntity = LoadItems();
-
-            //var sortEntites = listEntity.OrderBy(x => x.itemName).ThenBy(b => b.brandName).ToList();
-
-
-            //List<MainEntity> mains = new List<MainEntity>();
-
-            //Entity prev = null;
-            //foreach (var ent in sortEntites)
-            //{
-            //    //if (ent.status.Contains("Discontinued")) continue;
-            //    if (ent.brandName == null) { ent.brandName = ""; }
-
-            //    if (prev == null)
-            //    {
-            //        var m = new MainEntity();
-            //        m.Info = ent;
-            //        m.Entities.Add(ent);
-            //        mains.Add(m);
-            //        prev = ent;
-
-            //        continue;
-            //    }
-            //    //
-            //    if (prev.itemName.ToLower() == ent.itemName.ToLower() && prev.brandName.ToLower() == ent.brandName.ToLower())
-            //    {
-            //        var last = mains.Last();
-            //        if (last.Entities.FirstOrDefault(s => s.sku == ent.sku) == null)
-            //        {
-            //            last.Entities.Add(ent);
-            //        }
-
-            //    }
-            //    else
-            //    {
-            //        var m = new MainEntity();
-            //        m.Info = ent;
-            //        m.Entities.Add(ent);
-            //        mains.Add(m);
-            //        prev = ent;
-            //    }
-            //}
-
-            //var pv = new PageViewModel(mains.Count, id, 99999);
-
-            //var model = new EntityListViewModel
-            //{
-            //    EntityList = mains,
-            //    PageViewModel = pv
-            //};
-
-            //Session["prods"] = sortEntites;
+                        for (int i = 2; i <= pageCount; i++)
+                        {
+                            series = await api.GetSeriesAllAsync(i, 100);
+                            seriesList.AddRange(series.entities);
+                        }
+                    }
+                }
+                MemoryCache.Default.AddOrGetExisting("EntitySeriesAsync", seriesList, DateTime.Now.AddMinutes(60));
+                listSaved = seriesList;
+            }
+            else
+            {
+                listSaved = olistSaved as List<FurnitureCommon.SeriesEntity>;
+            }
 
 
-            //return View(model);
-            return View();
+
+            return View(listSaved);
         }
-
+       
+        #endregion
+         
+      
         private List<FurnitureCommon.ProductDirect> LoadItemsProductDirect()
         {
 
@@ -347,121 +383,7 @@ namespace Furniture5.Controllers
 
             return listSaved;
         }
-
-        private List<FurnitureCommon.ProductAPI> LoadItemsProductAPI()
-        {
-
-            List<FurnitureCommon.ProductAPI> listSaved = null;
-            object olistSaved = MemoryCache.Default.Get("LoadItemsProductAPI");
-            if (olistSaved == null)
-            {
-                List<FurnitureCommon.ProductAPI> prodDetailList = new List<FurnitureCommon.ProductAPI>();
-
-                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-
-                var prodsDTO = db.GetProductAllApi();
-
-                foreach (var prod in prodsDTO)
-                {
-                    if (prod.FullData != null)
-                    {
-                        var prodFull = AshleyApi.AshleyApiClient.Deserialize<FurnitureCommon.ProductAPI>(prod.FullData);
-                        if (prodFull.status == "New" || prodFull.status == "Current")
-                        {
-                            prodDetailList.Add(prodFull);
-                        }
-
-                    }
-                }
-
-                MemoryCache.Default.AddOrGetExisting("LoadItemsProductAPI", prodDetailList, DateTime.Now.AddMinutes(60));
-                listSaved = prodDetailList;
-            }
-            else
-            {
-                listSaved = olistSaved as List<FurnitureCommon.ProductAPI>;
-            }
-
-
-            return listSaved;
-        }
-       
-
-        public ActionResult EntityListDetailsSerial(int id)
-        {
-            var prods = LoadItemsProductAPI();
-
-
-            return View("~/Views/HOME/EntityProductsApiDetails.cshtml", prods[id]);
-        }
-
-        public ActionResult EntityListDetails(string id)
-        {
-            //object ob = Session["prods"];
-
-            //if (ob == null)
-            //{
-            //    ob = LoadItems();
-            //    Session["prods"] = ob;
-            //}
-
-            //var prods = ob as List<Entity>;
-
-            //var prod = prods.FirstOrDefault(c => c.sku == id);
-
-
-            return View("");//prod
-        }
-
-        public async Task<ActionResult> EntitySeriesAsync(string id = "")
-        {
-            List<FurnitureCommon.SeriesEntity> listSaved = null;
-            object olistSaved = MemoryCache.Default.Get("EntitySeriesAsync");
-            if (olistSaved == null)
-            {
-                List<FurnitureCommon.SeriesEntity> seriesList = new List<FurnitureCommon.SeriesEntity>();
-                using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.BaseUrl, SSettings.Customer, SSettings.ClientId, SSettings.UserPassword, SSettings.DirectApiClientId, SSettings.DirectApiKey))
-                {
-                    FurnitureCommon.SeriesList series = await api.GetSeriesAllAsync(1, 100);
-                    if (series != null && series.entities != null)
-                    {
-                        seriesList.AddRange(series.entities);
-                        int pageCount = Convert.ToInt32(Math.Ceiling(series.metadata.totalRecords / 100.0));
-
-                        for (int i = 2; i <= pageCount; i++)
-                        {
-                            series = await api.GetSeriesAllAsync(i, 100);
-                            seriesList.AddRange(series.entities);
-                        }
-                    }
-                }
-                MemoryCache.Default.AddOrGetExisting("EntitySeriesAsync", seriesList, DateTime.Now.AddMinutes(60));
-                listSaved = seriesList;
-            }
-            else
-            {
-                listSaved = olistSaved as List<FurnitureCommon.SeriesEntity>;
-            }
-
-
-
-            return View(listSaved);
-        }
-
-        public ActionResult EntityDirect(string id)
-        {
-            FurnitureCommon.ProductDirect prod = null;
-            using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.BaseUrl, SSettings.Customer, SSettings.ClientId, SSettings.UserPassword, SSettings.DirectApiClientId, SSettings.DirectApiKey))
-            {
-
-                prod = api.GetProductDetailsDirect(id);
-
-
-            }
-
-            return View(prod);
-        }
-
+         
         public ActionResult EntityProductDirectDetails(string id)
         {
             List<FurnitureCommon.MainProductDirect> mains = null;
@@ -571,22 +493,7 @@ namespace Furniture5.Controllers
 
             return View(model);
         }
-
-
-        public ActionResult EntityProductsApi(string id = "")
-        {
-            List<FurnitureCommon.ProductAPI> listSaved = LoadItemsProductAPI();
-
-
-            return View(listSaved);
-        }
-
-        public ActionResult EntityProductsApiDetails(int id)
-        {
-            var listSaved = LoadItemsProductAPI();
-            return View(listSaved[id]);
-        }
-
+         
 
         #region Category
 

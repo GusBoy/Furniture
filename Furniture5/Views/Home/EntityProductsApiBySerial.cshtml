@@ -10,29 +10,29 @@
 }
 @if (ViewBag.id == "itemClass")
 {
-    <text><h1>View by serialid and itemclass</h1></text>
+    <text><h1>View by  Serialid and Itemclass, Status:New, Current, with Images</h1>  </text>
 }
 else
 {
-    <text><h1>View by serialid</h1></text>
+    <text><h1>View by serialid , Status:New, Current, with Images</h1> </text>
 
 }
 
 <p>
     @*<a asp-action="Create">Create New</a>*@
-    Products qty: @Model.EntityList.Count
+    Products qty: @Model.EntityList.Count  qty all: @Model.EntityList.Sum(c => c.Entities.Count)
 </p>
 
 
 @*@if (Model.PageViewModel.HasPreviousPage)
-{
-    <a class="btn btn-default btn" href="/home/EntityList/@(+Model.PageViewModel.PageNumber - 1)">Back <i class="glyphicon glyphicon-chevron-left"></i></a>
-}
+    {
+        <a class="btn btn-default btn" href="/home/EntityList/@(+Model.PageViewModel.PageNumber - 1)">Back <i class="glyphicon glyphicon-chevron-left"></i></a>
+    }
 
-@if (Model.PageViewModel.HasNextPage)
-{
-    <a class="btn btn-default btn" href="/home/EntityList/@(+Model.PageViewModel.PageNumber + 1)">Forward <i class="glyphicon glyphicon-chevron-right"></i></a>
-}*@
+    @if (Model.PageViewModel.HasNextPage)
+    {
+        <a class="btn btn-default btn" href="/home/EntityList/@(+Model.PageViewModel.PageNumber + 1)">Forward <i class="glyphicon glyphicon-chevron-right"></i></a>
+    }*@
 
 
 <table class="table">
@@ -100,32 +100,32 @@ else
                             <th>ItemClass</th>
                             <th>Status</th>
                             <th>Color/<br />colorSwatch</th>
-                           
-                           
+
+
                             <th>SKU</th>
                         </tr>
                         @foreach (var it in item.Entities)
                         {
                             <text>
                                 <tr>
-                                                                <td alt="itemName">
-                                                                    @it.itemName<br />
-                                                                    @if (String.IsNullOrEmpty(it.mediumImageUrl))
-                                                                    {
-                                                                        <text><img width="200" height="100" src="@it.knockout" /></text>
-                                                                    }
-                                                                    else
-                                                                    {<text>
-                                                                            @if (it.mediumImageUrl.Contains("NOIMAGEAVAILABLE"))
-                                                                            {
-                                                                                <img width="200" height="100" src="~/Content/noimage.jpg" />
-                                                                            }
-                                                                            else
-                                                                            {
-                                                                                <img width="200" height="100" src="@it.mediumImageUrl" />
-                                                                            }
-                                                                    </text>}
-                                                                </td>
+                                    <td alt="itemName">
+                                        @it.itemName<br />
+                                        @if (String.IsNullOrEmpty(it.mediumImageUrl))
+                                        {
+                                            <text><img width="200" height="100" src="@it.knockout" /></text>
+                                        }
+                                        else
+                                        {<text>
+                                                @if (it.mediumImageUrl.Contains("NOIMAGEAVAILABLE"))
+                                                {
+                                                    <img width="200" height="100" src="~/Content/noimage.jpg" />
+                                                }
+                                                else
+                                                {
+                                                    <img width="200" height="100" src="@it.mediumImageUrl" />
+                                                }
+                                        </text>}
+                                    </td>
                                     <td alt="itemClass">@it.itemClass</td>
                                     <td alt="status">@it.status</td>
                                     <td alt="Color">@it.color <img width="15" height="15" src="@it.colorSwatch" /></td>
@@ -157,11 +157,11 @@ else
 </table>
 
 @*@if (Model.PageViewModel.HasPreviousPage)
-{
-    <a class="btn btn-default btn" href="/home/EntityList/@(+Model.PageViewModel.PageNumber - 1)">Back <i class="glyphicon glyphicon-chevron-left"></i></a>
-}
+    {
+        <a class="btn btn-default btn" href="/home/EntityList/@(+Model.PageViewModel.PageNumber - 1)">Back <i class="glyphicon glyphicon-chevron-left"></i></a>
+    }
 
-@if (Model.PageViewModel.HasNextPage)
-{
-    <a class="btn btn-default btn" href="/home/EntityList/@(+Model.PageViewModel.PageNumber + 1)">Forward <i class="glyphicon glyphicon-chevron-right"></i></a>
-}*@
+    @if (Model.PageViewModel.HasNextPage)
+    {
+        <a class="btn btn-default btn" href="/home/EntityList/@(+Model.PageViewModel.PageNumber + 1)">Forward <i class="glyphicon glyphicon-chevron-right"></i></a>
+    }*@
