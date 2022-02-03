@@ -61,10 +61,14 @@ namespace FurnitureService
                 return;
             }
 
-      
+
             // to delete just for testing
 
             //var cats1 = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
+
+           var res = new ImportProducts().GetPrices("10104S1").Result;
+
+
 
             #region FillByDirect
             // Ashley Direct Search

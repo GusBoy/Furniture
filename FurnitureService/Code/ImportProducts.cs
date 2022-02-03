@@ -15,7 +15,17 @@ namespace FurnitureService
         {
             db = new FurnitureDatabase.FDatabase();
         }
+        public async Task<string> GetPrices(string sku)
+        {
+            using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
+                SSettings.AshleyClientId, SSettings.AshleyUserPassword,
+                SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey))
+            {
 
+              return await api.GetPriceBySkuApiJson(sku);
+
+            }
+        }
         /// <summary>
         /// api
         /// </summary>

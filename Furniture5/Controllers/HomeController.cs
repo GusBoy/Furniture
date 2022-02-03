@@ -104,9 +104,13 @@ namespace Furniture5.Controllers
                     {
 
                         string cat = null;
-                        if (prod.Category.StartsWith("Component Sku"))
+                        if (prod.Category!=null)
                         {
-                            cat = prod.Category;
+
+                            if (prod.Category.Contains("Component SKUs"))
+                            {
+                                cat = prod.Category;
+                            }
                         }
 
                         wList[i].AshleyApi = prod.Sku+" <br/>status:"+prod.Status+" <br/>"+ cat;
@@ -116,9 +120,12 @@ namespace Furniture5.Controllers
                     if (prodD != null)
                     {
                         string cat = null;
-                        if (prod.Category.StartsWith("Component Sku"))
+                        if (prodD.Category != null)
                         {
-                            cat = prod.Category;
+                            if (prodD.Category.Contains("Component SKUs"))
+                            {
+                                cat = prodD.Category;
+                            }
                         }
 
                         wList[i].AshleyDirect = prodD.Sku + " <br/>status:" + prodD.Status+" <br/>" + cat;

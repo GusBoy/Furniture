@@ -312,6 +312,10 @@ namespace FurnitureDatabase
             int i = 0;
             foreach (var s in catsDTOs)
             {
+                if( s.CategoryName== null )
+                {
+                    continue;
+                }
                 var catArray = s.CategoryName.Split('-');
 
                 var r = cats.FirstOrDefault(cc => cc.CategoryName == catArray[0].Trim());
@@ -365,6 +369,8 @@ namespace FurnitureDatabase
             int categoryId = 1;
             foreach (var s in catsDTOs)
             {
+                if (s.CategoryName == null) continue;
+
                 var catArray = s.CategoryName.Split('-');
                 string catNameLeveled = "";
                 int? parentId = null;

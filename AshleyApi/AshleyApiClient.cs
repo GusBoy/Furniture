@@ -359,6 +359,25 @@ namespace AshleyApi
         }
 
 
+        public async Task<string> GetPriceBySkuApiJson(string sku)
+        {
+
+            using (var client = new HttpClient())
+            {
+
+                client.DefaultRequestHeaders.Add("Authorization", "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword)));
+                client.DefaultRequestHeaders.Add("Client_Id", ClientId);
+                client.DefaultRequestHeaders.Add("Accept-Language", "en");
+                client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
+
+                var request = await client.GetAsync(BaseUrl + "productinformation/Prices?skus="+sku+ "&Warehouse="+ Warehouse + "&Customer=" + Customer);
+                var responseText = await request.Content.ReadAsStringAsync();
+
+                return responseText;
+            }
+        }
+
+
         public async Task<string> GetProductAllApiJson(int page = 0, int limit = 100)
         {
 
