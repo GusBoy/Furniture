@@ -93,10 +93,37 @@ namespace Furniture5.Controllers
                     }
                 }
                 wList = wList.OrderBy(c => c.SerialId).ToList();
-
-                for(int i=0;i<wList.Count;i++)
+                var ProdsApi = new FurnitureDatabase.FDatabase().GetProductAllApi();
+                var ProdsDirect = new FurnitureDatabase.FDatabase().GetProductDataAllDirect();
+                for (int i=0;i<wList.Count;i++)
                 {
                     wList[i].cnt = i;
+                    var prod = ProdsApi.FirstOrDefault(p => wList[i].sku.Contains(p.Sku));
+                    if (prod != null)
+                    {
+
+                        string cat = null;
+                        if (prod.Category.StartsWith("Component Sku"))
+                        {
+                            cat = prod.Category;
+                        }
+
+                        wList[i].AshleyApi = prod.Sku+" <br/>status:"+prod.Status+" <br/>"+ cat;
+                    }
+
+                    var prodD = ProdsDirect.FirstOrDefault(p => wList[i].sku.Contains(p.Sku));
+                    if (prodD != null)
+                    {
+                        string cat = null;
+                        if (prod.Category.StartsWith("Component Sku"))
+                        {
+                            cat = prod.Category;
+                        }
+
+                        wList[i].AshleyDirect = prodD.Sku + " <br/>status:" + prodD.Status+" <br/>" + cat;
+                    }
+
+
                 }
 
                 #endregion
@@ -112,7 +139,7 @@ namespace Furniture5.Controllers
         }
 
         public ActionResult EntityWondersign(string id = "")
-            {
+        {
           
             ViewBag.id = id;
 
@@ -343,127 +370,47 @@ namespace Furniture5.Controllers
         #endregion
          
       
-        private List<FurnitureCommon.ProductDirect> LoadItemsProductDirect()
-        {
-
-            List<FurnitureCommon.ProductDirect> listSaved = null;
-            object olistSaved = MemoryCache.Default.Get("LoadItemsProductDirect");
-            if (olistSaved == null)
-            {
-                List<FurnitureCommon.ProductDirect> prodDetailList = new List<FurnitureCommon.ProductDirect>();
-
-                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-
-                var prodsDTO = db.GetProductFullDataAllDirect();
-                int cnt = 0;
-                foreach (var prod in prodsDTO)
-                {
-                    if (prod.FullData != null)
-                    {
-                        var prodFull = AshleyApi.AshleyApiClient.Deserialize<FurnitureCommon.ProductDirect>(prod.FullData);
-
-                        if (prodFull.statusCode == "N" || prodFull.statusCode == "C")
-                        {
-                            prodFull.Cnt = cnt;
-                            prodDetailList.Add(prodFull);
-                            cnt++;
-                        }
-
-                    }
-                }
-
-                MemoryCache.Default.AddOrGetExisting("LoadItemsProductDirect", prodDetailList, DateTime.Now.AddMinutes(60));
-                listSaved = prodDetailList;
-            }
-            else
-            {
-                listSaved = olistSaved as List<FurnitureCommon.ProductDirect>;
-            }
-
-
-            return listSaved;
-        }
-         
-        public ActionResult EntityProductDirectDetails(string id)
-        {
-            List<FurnitureCommon.MainProductDirect> mains = null;
-            object omains = MemoryCache.Default.Get("EntityProductDirectby3");
-            if (omains == null)
-            {
-                omains = MemoryCache.Default.Get("EntityProductDirectby3outstock");
-            }
-
-            if (omains == null)
-            {
-                mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, SSettings.IgnoreCategories,false);
-            }
-            else
-            {
-                mains = omains as List<FurnitureCommon.MainProductDirect>;
-            }
-            FurnitureCommon.ProductDirect prod = null;
-            foreach (var m in mains)
-            {
-                prod = m.Entities.FirstOrDefault(p => p.sku == id);
-                if (prod != null)
-                {
-                    break;
-                }
-            }
-
-            return View(prod);
-        }
-
-
-        //private bool? ConditionCheck(string id, FurnitureCommon.ProductDirect ent, FurnitureCommon.ProductDirect prev)
+        //private List<FurnitureCommon.ProductDirect> LoadItemsProductDirect()
         //{
-        //    bool conditionCheck = false;
-        //    if (id == "by3outstock")  //sdelati parameter bez Outstock
+
+        //    List<FurnitureCommon.ProductDirect> listSaved = null;
+        //    object olistSaved = MemoryCache.Default.Get("LoadItemsProductDirect");
+        //    if (olistSaved == null)
         //    {
-        //        if (ent.productAvailabilityInfo != null)
+        //        listSaved = new List<FurnitureCommon.ProductDirect>();
+
+        //        FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+
+        //        var prodsDTO = db.GetProductFullDataAllDirect();
+        //        int cnt = 0;
+        //        foreach (var prod in prodsDTO)
         //        {
-        //            var Avai = ent.productAvailabilityInfo.FirstOrDefault();
-        //            if (Avai.isOutOfStock == true)
+        //            if (prod.FullData != null)
         //            {
-        //                return null;
-        //            }
-        //            if (Avai.unavailable == true)
-        //            {
-        //                return null;
+        //                var prodFull = AshleyApi.AshleyApiClient.Deserialize<FurnitureCommon.ProductDirect>(prod.FullData);
+
+        //                if (prodFull.statusCode == "N" || prodFull.statusCode == "C")
+        //                {
+        //                    prodFull.Cnt = cnt;
+        //                    listSaved.Add(prodFull);
+        //                    cnt++;
+        //                }
+
         //            }
         //        }
 
-        //        if (ent.statusCode != "C")
-        //        {
-        //            return null;
-        //        }
-
-        //        if (prev == null) return true;
-
-        //        var shortPrevSeriaId = prev.seriesID.ToLower().Substring(0, 3);
-        //        var shorSeriaId = ent.seriesID.ToLower().Substring(0, 3);
-        //        conditionCheck = shortPrevSeriaId == shorSeriaId; //&& prev.itemClass == ent.itemClass;
-        //    }
-        //    else
-        //        if (id == "by3")  //sdelati parameter bez Outstock
-        //    {
-        //        if (prev == null) return true;
-
-        //        var shortPrevSeriaId = prev.seriesID.ToLower().Substring(0, 3);
-        //        var shorSeriaId = ent.seriesID.ToLower().Substring(0, 3);
-
-        //        conditionCheck = shortPrevSeriaId == shorSeriaId; //&& prev.itemClass == ent.itemClass;
+        //        MemoryCache.Default.AddOrGetExisting("LoadItemsProductDirect", listSaved, DateTime.Now.AddMinutes(60));
+                
         //    }
         //    else
         //    {
-        //        if (prev == null) return true;
-
-        //        conditionCheck = prev.seriesID.ToLower() == ent.seriesID.ToLower() && prev.itemClass == ent.itemClass;
+        //        listSaved = olistSaved as List<FurnitureCommon.ProductDirect>;
         //    }
 
-        //    return conditionCheck;
+
+        //    return listSaved;
         //}
-
+       
         public ActionResult EntityProductDirect(string id)
         {
             ViewData["id"] = id;
@@ -492,7 +439,40 @@ namespace Furniture5.Controllers
 
 
             return View(model);
+        } 
+        public ActionResult EntityProductDirectDetails(string id)
+        {
+            List<FurnitureCommon.MainProductDirect> mains = null;
+            object omains = MemoryCache.Default.Get("EntityProductDirectby3");
+            if (omains == null)
+            {
+                omains = MemoryCache.Default.Get("EntityProductDirectby3outstock");
+            }
+
+            if (omains == null)
+            {
+                mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, SSettings.IgnoreCategories);
+            }
+            else
+            {
+                mains = omains as List<FurnitureCommon.MainProductDirect>;
+            }
+            FurnitureCommon.ProductDirect prod = null;
+            foreach (var m in mains)
+            {
+                prod = m.Entities.FirstOrDefault(p => p.sku == id);
+                if (prod != null)
+                {
+                    break;
+                }
+            }
+
+            return View(prod);
         }
+
+
+      
+      
          
 
         #region Category
@@ -585,6 +565,8 @@ namespace Furniture5.Controllers
             return View(listCats);
         }
         #endregion
+
+        #region Inventory
 
         public ActionResult EntityInventory(string id)
         {
@@ -865,6 +847,8 @@ namespace Furniture5.Controllers
 
             return View(inventoryViewModel);
         }
+
+        #endregion
 
     }
 }

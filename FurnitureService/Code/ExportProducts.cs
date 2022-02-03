@@ -164,17 +164,17 @@ namespace FurnitureService
 
         public async Task ExportToBigCommerce()
         {
-            Program.LogIt(Program.LogType.Info, "Start ClearOutOfStockProducts.", "BigCom");
-            try
-            {
-                await ClearOutOfStockProducts();
-            }
-            catch (Exception ex)
-            {
-                Program.LogIt(Program.LogType.Error, "ExportToBigCommerce ClearOutOfStockProducts:361 " + ex.ToString(), "BigCom");
-            }
+            //Program.LogIt(Program.LogType.Info, "Start ClearOutOfStockProducts.", "BigCom");
+            //try
+            //{
+            //    await ClearOutOfStockProducts();
+            //}
+            //catch (Exception ex)
+            //{
+            //    Program.LogIt(Program.LogType.Error, "ExportToBigCommerce ClearOutOfStockProducts:361 " + ex.ToString(), "BigCom");
+            //}
 
-            Program.LogIt(Program.LogType.Info, "ExportClearOutOfStockProducts Finished.", "BigCom");
+            //Program.LogIt(Program.LogType.Info, "ExportClearOutOfStockProducts Finished.", "BigCom");
 
 
             var bigCats =  SyncCategoryBigCommerce();
@@ -186,7 +186,7 @@ namespace FurnitureService
 
 
 
-            var mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect("by3outstock",SSettings.IgnoreSKUs,SSettings.IgnoreCategories);//.FindAll(mm=>mm.Info.seriesID== "19202" || mm.Info.seriesID== "24401");
+            var mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect("by3All",SSettings.IgnoreSKUs,SSettings.IgnoreCategories);//.FindAll(mm=>mm.Info.seriesID== "19202" || mm.Info.seriesID== "24401");
             var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
 
             var bigCategories = bcapi.CategoryGetAll().data.ToList();

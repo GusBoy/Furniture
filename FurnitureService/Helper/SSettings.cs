@@ -128,7 +128,14 @@ namespace FurnitureService
                 {
                     var sData = ConfigurationManager.AppSettings["IgnoreSKUs"] + "";
 
-                    ignoreSKUs = new List<string>(sData.Split(','));
+                    if (String.IsNullOrEmpty(sData))
+                    {
+                        ignoreSKUs = new List<string>();
+                    }
+                    else
+                    {
+                        ignoreSKUs = new List<string>(sData.Split(','));
+                    }
                 }
 
                 return ignoreSKUs;
@@ -143,8 +150,14 @@ namespace FurnitureService
                 if (ignoreCategories == null)
                 {
                     var sData= ConfigurationManager.AppSettings["IgnoreCategories"] + "";
-
-                    ignoreCategories = new List<string>(sData.Split(','));
+                    if (String.IsNullOrEmpty(sData))
+                    {
+                        ignoreCategories = new List<string>();
+                    }
+                    else
+                    {
+                        ignoreCategories = new List<string>(sData.Split(','));
+                    }
                 }
 
                 return ignoreCategories;

@@ -274,6 +274,34 @@ namespace FurnitureService
                 libColors.Add("lake", "#4BB6EF ");
                 libColors.Add("whitewash", "#e2d1d0");
                 libColors.Add("darktaupe", "#432c22");
+                libColors.Add("cappuccino", "#C5AB9F");
+                libColors.Add("ink", "#395F83");
+                libColors.Add("cloud", "#C6B8B1");
+                libColors.Add("graphite", "#5C5954");
+                libColors.Add("pebble", "#CBC0BE");
+                libColors.Add("putty", "#9C968A");
+                libColors.Add("espresso", "#60392A");
+                libColors.Add("spa", "#7088AC");
+                libColors.Add("frost", "#E3E2E0");
+                libColors.Add("sterling", "#BAB8B4");
+                libColors.Add("chalk", "#E4DFD2");
+                libColors.Add("warmbrown", "#A57A4C");
+                libColors.Add("two-tonebrown", "#A57A4C");
+                libColors.Add("distressedgray", "#655445");
+                libColors.Add("distressedbrown", "#564640");
+                libColors.Add("metallicgray", "#757471");
+                libColors.Add("natural", "#FAEADF");
+                libColors.Add("vintagewhite", "#E5E5DB");
+                libColors.Add("multi", "#FFFFFF");
+                libColors.Add("oatmeal", "#CAC8C6");
+                libColors.Add("honey", "#D8B381");
+                libColors.Add("chromefinish", "#555146");
+                libColors.Add("almostblack", "#000000");
+                libColors.Add("sable", "#655A54");
+                libColors.Add("mediumbrown", "#663D30");
+                libColors.Add("nutmeg", "#B8906C");
+                libColors.Add("harness", "#59372E");
+                libColors.Add("two-tone", "#ffffff");
 
             }
 

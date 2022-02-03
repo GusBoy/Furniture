@@ -61,20 +61,8 @@ namespace FurnitureDatabase
         private bool? ConditionCheck(string variant, FurnitureCommon.ProductDirect ent, FurnitureCommon.ProductDirect prev)
         {
             bool conditionCheck = false;
-            if (variant == "by3outstock")  //sdelati parameter bez Outstock
+            if (variant == "by3Real")  //sdelati parameter bez Outstock
             {
-                //if (ent.productAvailabilityInfo != null)
-                //{
-                //    var Avai = ent.productAvailabilityInfo.FirstOrDefault();
-                //    if (Avai.isOutOfStock == true)
-                //    {
-                //        return null;
-                //    }
-                //    if (Avai.unavailable == true)
-                //    {
-                //        return null;
-                //    }
-                //}
 
                 if (ent.statusCode != "C" && ent.statusCode != "N")
                 {
@@ -88,7 +76,7 @@ namespace FurnitureDatabase
                 conditionCheck = shortPrevSeriaId == shorSeriaId; //&& prev.itemClass == ent.itemClass;
             }
             else
-                if (variant == "by3")  //sdelati parameter bez Outstock
+                if (variant == "by3All")  //sdelati parameter bez Outstock
             {
                 if (prev == null) return true;
 
@@ -107,11 +95,12 @@ namespace FurnitureDatabase
             return conditionCheck;
         }
 
-        public List<MainProductDirect> GetGroupedProductsDirect(string variant, List<string> IgnoreSkus=null, List<string> ignoreCategories =null,bool checkDateAvail=true)
+        public List<MainProductDirect> GetGroupedProductsDirect(string variant, List<string> IgnoreSkus=null, List<string> ignoreCategories =null)
         { 
             DateTime now = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day).AddDays(1);
             List<ProductDirect> listSaved = LoadItemsProductDirect();
           
+             bool checkDateAvail = variant == "by3Real"?true:false;
             #region filter
             foreach (var m in listSaved)
             {
@@ -524,7 +513,7 @@ namespace FurnitureDatabase
 
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "[Sku],[Data],[LastUpdate], " +
-                    " [SeriesId],[Category] from ProductImported order by SeriesId");
+                    " [SeriesId],[Category],[STATUS] from ProductImported order by SeriesId");
                 return res;
             }
         }
@@ -536,7 +525,7 @@ namespace FurnitureDatabase
 
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "[Sku],[FullData],[LastUpdateFull], " +
-                    " [SeriesId],[Category] from ProductImported order by SeriesId");
+                    " [SeriesId],[Category],[Status] from ProductImported order by SeriesId");
                 return res;
             }
         }
@@ -608,7 +597,7 @@ namespace FurnitureDatabase
                
                     var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                         "[Sku],[Data],[LastUpdate],[FullData]," +
-                        "[LastUpdateFull],[SeriesId],[Category] from ProductImportedApi "  );
+                        "[LastUpdateFull],[SeriesId],[Category],[Status] from ProductImportedApi "  );
                 return res;
 
             }

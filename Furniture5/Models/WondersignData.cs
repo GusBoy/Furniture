@@ -116,7 +116,8 @@ namespace Furniture5.Models
 
         public string SerialId { get; set; }
 
-        public string AshleyExist { get; set; }
+        public string AshleyApi { get; set; }
+        public string AshleyDirect { get; set; }
 
     }
 
@@ -127,8 +128,9 @@ namespace Furniture5.Models
             Map(m => m.SerialId).Ignore();
             Map(m => m.cnt).Ignore();
 
-            Map(m => m.AshleyExist).Ignore();
- 
+            Map(m => m.AshleyApi).Ignore();
+            Map(m => m.AshleyDirect).Ignore();
+
 
             Map(m => m.brand).Name("brand");
             Map(m => m.sku).Name("sku");
