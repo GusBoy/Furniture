@@ -66,7 +66,7 @@ namespace FurnitureService
 
             //var cats1 = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
 
-           var res = new ImportProducts().GetPrices("10104S1").Result;
+         
 
 
 

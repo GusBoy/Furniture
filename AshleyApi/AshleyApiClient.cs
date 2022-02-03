@@ -358,6 +358,17 @@ namespace AshleyApi
             }
         }
 
+        public async Task<object> GetPackages(int page, int pagesize=100)
+        {
+            //productinformation/Packages?PackageIds=string&ExpressShip=true&SupplierDirectShipOnly=true
+            //&Series=string&Status=string&Warehouse=string&Environment=string&Customer=string&ShipTo=string
+            //&FilterByParty=string&Page=0&Limit=0
+            //&StartUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z&EndUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z'  
+
+
+            return null;
+
+        }
 
         public async Task<string> GetPriceBySkuApiJson(string sku)
         {

@@ -99,37 +99,60 @@ namespace Furniture5.Controllers
                 for (int i=0;i<wList.Count;i++)
                 {
                     wList[i].cnt = i;
-                    var prod = ProdsApi.FirstOrDefault(p => wList[i].sku.Contains(p.Sku));
-                    if (prod != null)
+
+                    List<string> arraySku = new List<string>();
+                    if(wList[i].sku.Contains('/'))
                     {
-
-                        string cat = null;
-                        if (prod.Category!=null)
+                        var skus = wList[i].sku.Split('/');
+                        for(int j=1;j<skus.Length;j++)
                         {
-
-                            if (prod.Category.Contains("Component SKUs"))
-                            {
-                                cat = prod.Category;
-                            }
+                            arraySku.Add(skus[0] + skus[j]);
                         }
 
-                        wList[i].AshleyApi = prod.Sku+" <br/>status:"+prod.Status+" <br/>"+ cat;
-                    }
-
-                    var prodD = ProdsDirect.FirstOrDefault(p => wList[i].sku.Contains(p.Sku));
-                    if (prodD != null)
+                    }else
                     {
-                        string cat = null;
-                        if (prodD.Category != null)
-                        {
-                            if (prodD.Category.Contains("Component SKUs"))
-                            {
-                                cat = prodD.Category;
-                            }
-                        }
-
-                        wList[i].AshleyDirect = prodD.Sku + " <br/>status:" + prodD.Status+" <br/>" + cat;
+                        arraySku.Add(wList[i].sku);
                     }
+                    wList[i].AshleyApi = "";
+                    string catProduct = null;
+                    foreach (var skuFound in arraySku)
+                    {
+                        var prod = ProdsApi.FirstOrDefault(p => p.Sku == skuFound);
+                        if (prod != null)
+                        {
+                            catProduct = null;
+                            if (prod.Category != null)
+                            {
+                                if (prod.Category.Contains("Component SKUs"))
+                                {
+                                    catProduct = prod.Category;
+                                }
+                            }
+                            wList[i].AshleyApi+= prod.Sku + "(" + prod.Status + ") <br/>";
+                        }
+                    }
+
+                    wList[i].AshleyApi+=""+catProduct;
+                    catProduct = null;
+                    foreach (var skuFound in arraySku)
+                    { 
+                        var prodD = ProdsDirect.FirstOrDefault(p => p.Sku == skuFound);
+                        if (prodD != null)
+                        {
+                            catProduct = null;
+                            if (prodD.Category != null)
+                            {
+                                if (prodD.Category.Contains("Component SKUs"))
+                                {
+                                    catProduct = prodD.Category;
+                                }
+                            }
+                            wList[i].AshleyDirect = prodD.Sku + "(" + prodD.Status + ") <br/>";
+                        }
+                    }
+
+                    wList[i].AshleyDirect +=""+ catProduct;
+
 
 
                 }
@@ -428,7 +451,7 @@ namespace Furniture5.Controllers
 
             if (omains == null)
             {
-                mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, SSettings.IgnoreCategories);
+                mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, null);
 
                 MemoryCache.Default.AddOrGetExisting("EntityProductDirect" + id, mains, DateTime.Now.AddMinutes(60));
             }
@@ -459,7 +482,7 @@ namespace Furniture5.Controllers
 
             if (omains == null)
             {
-                mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, SSettings.IgnoreCategories);
+                mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, null);
             }
             else
             {

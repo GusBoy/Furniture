@@ -408,10 +408,10 @@ namespace FurnitureService
                                     availProd.Warehouse = api.Warehouse;
                                 }
 
-                                sum += await db.ProductUpdateOrInsertDirect(availProd, result.Json[j], i);
+                                _ = await db.ProductUpdateOrInsertDirect(availProd, result.Json[j], i);
                             }
                         }
-
+                        sum = (i - 1) * SSettings.AshleyGetItems;
                         Program.LogIt(Program.LogType.Info, "p:" + i + " " + sum + " of " + result.totalSearchCount, "DirByPage");
 
                         if (result.productDetails == null) break;
