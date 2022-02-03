@@ -285,11 +285,8 @@
     <Content Include="Scripts\bootstrap.min.js" />
     <Content Include="Scripts\flexmasonry.js" />
     <Content Include="Scripts\site.js" />
-    <Content Include="Views\Home\EntityList.cshtml" />
-    <Content Include="Views\Home\EntityListDetails.cshtml" />
-    <Content Include="App_Data\Output.csv" />
-    <Content Include="App_Data\OutputSerialId.csv" />
     <Content Include="NLog.config" />
+    <Content Include="App_Data\WonderProd.csv" />
     <None Include="NLog.xsd">
       <SubType>Designer</SubType>
     </None>
@@ -320,11 +317,9 @@
     <Content Include="Views\Home\About.cshtml" />
     <Content Include="Views\Home\Contact.cshtml" />
     <Content Include="Views\Home\Index.cshtml" />
-    <Content Include="Views\Home\EntityBySerial.cshtml" />
-    <Content Include="Views\Home\EntityWondersignBySerialIdAndTypeProduct.cshtml" />
-    <Content Include="Views\Home\EntityListDetailsWondersign.cshtml" />
-    <Content Include="Views\Home\EntityWondersignBySerialId.cshtml" />
-    <Content Include="Views\Home\EntityDirect.cshtml" />
+    <Content Include="Views\Home\EntityProductsApiBySerial.cshtml" />
+    <Content Include="Views\Home\EntityWondersignDetails.cshtml" />
+    <Content Include="Views\Home\EntityWondersign.cshtml" />
     <Content Include="Views\Home\EntitySeriesAsync.cshtml" />
     <Content Include="Views\Home\EntityProductsApi.cshtml" />
     <Content Include="Views\Home\EntityProductsApiDetails.cshtml" />

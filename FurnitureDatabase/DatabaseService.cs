@@ -23,7 +23,10 @@ namespace FurnitureDatabase
              RepoDb.SqlServerBootstrap.Initialize();
         }
 
-
+        /// <summary>
+        /// Only Status N,C with image
+        /// </summary>
+        /// <returns></returns>
         private List<FurnitureCommon.ProductDirect> LoadItemsProductDirect()
         {
                 List<FurnitureCommon.ProductDirect> prodDetailList = new List<FurnitureCommon.ProductDirect>();
@@ -60,20 +63,20 @@ namespace FurnitureDatabase
             bool conditionCheck = false;
             if (variant == "by3outstock")  //sdelati parameter bez Outstock
             {
-                if (ent.productAvailabilityInfo != null)
-                {
-                    var Avai = ent.productAvailabilityInfo.FirstOrDefault();
-                    if (Avai.isOutOfStock == true)
-                    {
-                        return null;
-                    }
-                    if (Avai.unavailable == true)
-                    {
-                        return null;
-                    }
-                }
+                //if (ent.productAvailabilityInfo != null)
+                //{
+                //    var Avai = ent.productAvailabilityInfo.FirstOrDefault();
+                //    if (Avai.isOutOfStock == true)
+                //    {
+                //        return null;
+                //    }
+                //    if (Avai.unavailable == true)
+                //    {
+                //        return null;
+                //    }
+                //}
 
-                if (ent.statusCode != "C")
+                if (ent.statusCode != "C" && ent.statusCode != "N")
                 {
                     return null;
                 }
@@ -104,10 +107,12 @@ namespace FurnitureDatabase
             return conditionCheck;
         }
 
-        public List<MainProductDirect> GetGroupedProductsDirect(string variant)
-        {
+        public List<MainProductDirect> GetGroupedProductsDirect(string variant, List<string> IgnoreSkus=null, List<string> ignoreCategories =null,bool checkDateAvail=true)
+        { 
+            DateTime now = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day).AddDays(1);
             List<ProductDirect> listSaved = LoadItemsProductDirect();
-
+          
+            #region filter
             foreach (var m in listSaved)
             {
                 if (String.IsNullOrEmpty(m.image))
@@ -120,7 +125,8 @@ namespace FurnitureDatabase
                         }
                         else
                         {
-                            m.image = "https://catalog.ashleydirect.com/assets/images/image-not-found.png";
+                           // m.image = "https://catalog.ashleydirect.com/assets/images/image-not-found.png";
+                            m.statusDescription = "Ignore";
                         }
                     }
                 }
@@ -128,27 +134,76 @@ namespace FurnitureDatabase
                 {
                     if (m.image.Contains("NOIMAGEAVAILABLE"))
                     {
-                        m.image = "https://catalog.ashleydirect.com/assets/images/image-not-found.png";
+                      //  m.image = "https://catalog.ashleydirect.com/assets/images/image-not-found.png";
+                        m.statusDescription = "Ignore";
+                    }
+
+                    if (m.image.Contains("noimage.jpg"))
+                    {
+                     //   m.image = "https://catalog.ashleydirect.com/assets/images/image-not-found.png";
+                        m.statusDescription = "Ignore";
                     }
                 }
+
+                if(!String.IsNullOrEmpty( m.defaultNavigableCategory))
+                {
+                    if (ignoreCategories != null)
+                    {
+                        foreach (var sIgnore in ignoreCategories)
+                        {
+                            if (m.defaultNavigableCategory.StartsWith(sIgnore))
+                            {
+                                m.statusDescription = "Ignore";
+                            }
+                        }
+                    }
+
+                }
+
+                if(IgnoreSkus!=null)
+                {
+                    foreach (var sIgnore in IgnoreSkus)
+                    {
+                        if (m.sku.StartsWith(sIgnore))
+                        {
+                            m.statusDescription = "Ignore";
+                        }
+                    }
+                }
+
+                if (checkDateAvail)
+                {
+                    if (m.productAvailabilityInfo != null)
+                    {
+                        var availInfo = m.productAvailabilityInfo.FirstOrDefault();
+                        if (availInfo != null)
+                        {
+                            if (availInfo.firstDate != null)
+                            {
+                                if (availInfo.firstDate > now)
+                                {
+                                    m.statusDescription = "Ignore";
+                                }
+                            }
+                        }
+                    }
+                }
+
             }
+            #endregion
+
 
 
             List<MainProductDirect> mains = new List<MainProductDirect>();
             FurnitureCommon.ProductDirect prev = null;
             foreach (var ent in listSaved)
             {
-
-                var availInfo = ent.productAvailabilityInfo.FirstOrDefault();
-                if(availInfo != null)
+                if (ent.statusDescription=="Ignore")
                 {
-                    if(availInfo.firstDate>DateTime.Now.AddDays(1))
-                    {
-                        continue;
-                    }
+
+                    continue;
                 }
-
-
+               
                 bool? conditionCheck = ConditionCheck(variant, ent, prev);
 
                 if (conditionCheck == null) continue;
@@ -573,15 +628,16 @@ namespace FurnitureDatabase
                 return res;
             }
         }
-        public void ClearProductsImportedFromOutOfStockItems()
+        public async Task<List<string>> GetProductsImportedSKUOutOfStock()
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-                var sql = @"DELETE FROM ProductImported 
+                var sql = @"SELECT ProductImported.Sku FROM ProductImported 
                             where 
                             (select top 1 pra.IsOutOfStock from ProductAvailable as pra where pra.sku = ProductImported.Sku order by LastUpdate desc) = 1
                             and (ProductImported.Status='C' Or ProductImported.Status='N')";
-                cn.ExecuteNonQuery(sql);
+                var result =  await cn.ExecuteQueryAsync<string>(sql);
+                return result.ToList();
             }
         }
 

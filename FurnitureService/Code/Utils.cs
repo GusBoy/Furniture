@@ -270,7 +270,10 @@ namespace FurnitureService
                 libColors.Add("stone", "#888c8d");
                 libColors.Add("multigray", "#646c64");
                 libColors.Add("champagne", "#faeec8");
-               
+                libColors.Add("walnut", "#773F1A");
+                libColors.Add("lake", "#4BB6EF ");
+                libColors.Add("whitewash", "#e2d1d0");
+                libColors.Add("darktaupe", "#432c22");
 
             }
 

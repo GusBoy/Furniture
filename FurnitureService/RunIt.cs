@@ -61,8 +61,9 @@ namespace FurnitureService
                 return;
             }
 
+      
             // to delete just for testing
-            
+
             //var cats1 = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
 
             #region FillByDirect

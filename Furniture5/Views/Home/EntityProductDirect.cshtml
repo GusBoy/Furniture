@@ -15,7 +15,7 @@
     }
     @if (ViewData["id"] + "" == "by3outstock")
     {
-        <text>Entity Product  Direct Group by Short SerialId (3 symbols) except outofstock and unavailable  </text>
+        <text>Entity Product  Direct Group by Short SerialId (3 symbols) except available date &lt; Current day  </text>
     }
 
 </h1>
@@ -71,7 +71,7 @@
 
                         <th>Color</th>
                         <th>Status</th>
-
+                        <th>Available</th>
                         <th>SKU</th>
                     </tr>
 
@@ -94,7 +94,8 @@
 
                                 <td alt="Color">@it.color </td>
                                 <td alt="Status">@it.statusDescription</td>
-
+                                
+                                <td>@it.DateAvail (@it.ProductAvail)</td>
 
                                 <td>@Html.ActionLink(it.sku, "EntityProductDirectDetails", "Home", new { id = it.sku }, new { target = "_blank" })</td>
                             </tr>
