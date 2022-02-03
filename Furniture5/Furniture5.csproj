@@ -333,7 +333,7 @@
     <Content Include="Views\Home\CategoryHierarchy.cshtml" />
     <Content Include="Views\Home\CategoryHierarchyV2.cshtml" />
     <Content Include="Views\Home\EntityInventory.cshtml" />
-    <Content Include="Views\Home\EntityProducts.cshtml" />
+    <Content Include="Views\Home\TreemapProductsDiagram.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />

@@ -26,12 +26,84 @@
     .tt {
         padding-top: 52px;
     }
+
+    .center-div {
+        width: 300px;
+        height: 300px;
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        margin-left: -150px;
+        margin-top: -150px;
+    }
+
+    .spinner {
+        position: fixed;
+        z-index: 9999;
+        height: 100%;
+        width: 100%;
+        top: 0;
+        left: 0;
+        background-color: Black;
+        filter: alpha(opacity=60);
+        opacity: 0.6;
+        -moz-opacity: 0.8;
+    }
+
+    .loader {
+        margin: auto;
+        border: 16px solid #f3f3f3;
+        border-radius: 50%;
+        border-top: 16px solid #15a0ec;
+        border-bottom: 16px solid #15a0ec;
+        width: 120px;
+        height: 120px;
+        -webkit-animation: spin 2s linear infinite;
+        animation: spin 2s linear infinite;
+    }
+
+    .inner-div {
+        background-color: white;
+        border-radius: 15px;
+        margin: auto;
+        padding: 2%;
+        width: 150px;
+    }
+
+    @@-webkit-keyframes spin {
+        0% {
+            -webkit-transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+        }
+    }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
 </style>
+
+
+<style>
+</style>
+
+<div id="Loading" style="display:none;width:220px;">
+    @* Here Image is used from Images folder  *@
+    <img class="center" src="~/Content/Images/loader.gif" />
+</div>
 
 <div class="tt">
     <table>
         <tr>
-            <td>
+            <td style="padding-right:10px;">
                 Category :
             </td>
             <td>
@@ -51,12 +123,12 @@
             <td>
                 @Html.DropDownListFor(model => model.SubCategoryListLevel2Id, Model.SubCategoryListLevel2, new { style = "width:250px" })
             </td>
-            <td  style="padding:10px;">
+            <td style="padding:10px;">
                 <button type="submit" id="searchBtn" name="search">Filter</button>
             </td>
         </tr>
     </table>
-    
+
 </div>
 
 <div class="demo">
@@ -77,13 +149,28 @@
     </div>
 </div>
 
+
+<div class="spinner" style="display:none">
+    <div class="center-div">
+        <div class="inner-div">
+            <div class="loader"></div>
+        </div>
+    </div>
+</div>
+
 @section Scripts
 {
     <link href="~/Content/flexmasonry.css" rel="stylesheet" />
     <script type="text/javascript" src="~/Scripts/jquery-3.4.1.min.js"></script>
 
     <script type="text/javascript">
-            $(document).ready(function () {
+        $(document).ready(function () {
+
+            $("form").submit(function (event) {
+
+
+            });
+
                 setWidthOfContainer();
                 $(window).resize(setWidthOfContainer);
 
@@ -104,6 +191,9 @@
                             + subcategory.Value + '">' +
                             subcategory.Text + '</option>');
                     });
+
+                    $("#SubCategoryListLevel2Id").empty();
+                    $("#SubCategoryListLevel2Id").append('<option value="0">All</option>');
                 },
                 error: function (ex) {
                     alert('Failed to retrieve Sub Categories : ' + ex);
@@ -140,11 +230,19 @@
 
                 $("#searchBtn").click(function () {
                     var searchvalue = $("#CategoryLivel1Id option:selected").text() + " - " + $("#SubCategoryListLevel1Id option:selected").text() + " - " + $("#SubCategoryListLevel2Id option:selected").text();
+
+                    $("#searchBtn").prop("disabled", true);
+                    $("#CategoryLivel1Id").prop("disabled", true);
+                    $("#SubCategoryListLevel1Id").prop("disabled", true);
+                    $("#SubCategoryListLevel2Id").prop("disabled", true);
+                  
+                    $('.spinner').css('display', 'block');
+
                     window.location.href = "/HOME/EntityInventory/" + searchvalue;
-                       // alert(searchvalue);
-//debugger;
-                   
+
                 });
+
+           
           });
 
             function setWidthOfContainer() {
@@ -155,7 +253,10 @@
 
     <script src="~/Scripts/flexmasonry.js"></script>
     <script>
-        FlexMasonry.init('.grid');
+
+       FlexMasonry.init('.grid');
+
+       
     </script>
 }
 
