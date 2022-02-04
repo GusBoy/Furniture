@@ -17,7 +17,7 @@
  
 <table class="table">
     <thead>
-        <tr>
+        <tr >
            
             <th>
                 @Html.DisplayNameFor(model => m.name)
@@ -43,56 +43,77 @@
     <tbody>
         @foreach (var item in Model.EntityList)
         {
-            <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Info.name)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Info.brand)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Info.sku)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Info.SerialId)
-                </td>
-                <td nowrap>
-                    <table class="intdetail">
-                        <tr>
-                            <th>ItemName</th>
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Info.name)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Info.brand)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Info.sku)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Info.SerialId)
+            </td>
+            <td nowrap>
+                <table class="intdetail">
+                    <tr>
+                        <th>ItemName</th>
 
-                            <th>Color</th>
-                            <th>&nbsp; size &nbsp;</th>
-                            <th>&nbsp; material &nbsp; </th>
+                        <th>Color</th>
+                        <th>&nbsp; size &nbsp;</th>
+                        <th>&nbsp; material &nbsp; </th>
 
-                            <th>SKU</th>
-                            <th>AshleyAPI</th>
-                            <th>AshleyDirect</th>
-                        </tr>
-                        @foreach (var it in item.Entities)
-                        {
-                            <text>
-                                                    <tr>
-                                                        <td alt="itemName">
-                                                            @it.name<br />
+                        <th>SKU</th>
+                        <th>AshleyAPI</th>
+                        <th>AshleyDirect</th>
+                    </tr>
+                    @foreach (var it in item.Entities)
+                    {
+                        <text>
+                                            <tr>
+                                                <td alt="itemName">
+                                                    @it.name<br />
 
-                                                            <img width="200" height="100" src="@it.image" />
+                                                    <img width="200" height="100" src="@it.image" />
 
-                                                        </td>
+                                                </td>
 
 
-                                                        <td alt="Color">@it.color0 @it.color1 @it.color2  @it.color3  </td>
-                                                        <td alt="bedSize">@it.size0 @it.size1</td>
-                                                        <td alt="material">@it.material0 @it.material1</td>
-                                                        <td>@Html.ActionLink(it.sku, "EntityWondersignDetails", "Home", new { id = it.cnt }, new { target = "_blank" })</td>
+                                                <td alt="Color">@it.color0 @it.color1 @it.color2  @it.color3  </td>
+                                                <td alt="bedSize">@it.size0 @it.size1</td>
+                                                <td alt="material">@it.material0 @it.material1</td>
+                                                <td>@Html.ActionLink(it.sku, "EntityWondersignDetails", "Home", new { id = it.cnt }, new { target = "_blank" })</td>
 
-                                                        <td>@Html.Raw(it.AshleyApi) 
-                                                        
-                                                        </td>
-                                                        <td>@Html.Raw(it.AshleyDirect)
-                                                        
-                                                        </td>
-                                                    </tr>
+
+                                                @if (!string.IsNullOrEmpty(it.AshleyApi))
+                                                {
+                                                    <td>
+
+                                                        @Html.Raw(it.AshleyApi)
+                                                    </td>
+                                                }
+                                                else
+                                                {
+                                                    <td style="background:pink;">
+                                                        -
+                                                    </td>
+                                                }
+
+                                                @if (!string.IsNullOrEmpty(it.AshleyDirect))
+                                                {
+                                                    <td>
+                                                        @Html.Raw(it.AshleyDirect)
+                                                    </td>
+                                                }
+                                                else
+                                                {
+                                                    <td style="background: #ef9a9a; ">
+                                                        -
+                                                    </td>
+                                                }
+                                            </tr>
 
 
 
