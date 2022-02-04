@@ -46,10 +46,7 @@ namespace FurnitureService
                     var StateDTO = db.GetState();
                     int i = StateDTO.PageLoadProductAPI, sum = (i-1) * SSettings.AshleyGetItems;
                     DateTime start = DateTime.Now;
-                    
-
-                    
-                    
+                     
                     do
                     {
                         try
@@ -140,22 +137,38 @@ namespace FurnitureService
                      SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey))
             {
 
+                var stateItem = db.GetState();
+
                 DateTime start = DateTime.Now;
                 var skusCats = new List<SkuCategory>(db.GetProductAllSkus());
                 int sum = skusCats.Count();
                 int i = 1;
                 //For(int j = 0; j < sum;)
-                Parallel.For(0, sum, new ParallelOptions() { MaxDegreeOfParallelism = 5 }, (j, state) =>{
+                Parallel.For(0, sum, new ParallelOptions() { MaxDegreeOfParallelism = 3 }, (j, state) =>{
                     
                     try
                     {
                         var skuCat = skusCats[j];
-                        
+
+                        lock (stateItem)
+                        {
+                            if (stateItem.LastApiImportSku != null)
+                            {
+                                if (skuCat.Sku != stateItem.LastApiImportSku)
+                                {
+                                    return; //continue;
+                                }
+                                else
+                                {
+                                    stateItem.LastApiImportSku = null;
+                                }
+
+                            }
+                        }
 
 
 
-
-                        foreach(var sIgnore in SSettings.IgnoreSKUs)
+                        foreach (var sIgnore in SSettings.IgnoreSKUs)
                         {
                             if(skuCat.Sku.StartsWith(sIgnore))
                             {
@@ -206,6 +219,8 @@ namespace FurnitureService
                     }
                 });//Parallel
 
+                _ = db.StateLastApiImportSkuUpdate(null).Result;
+
                 Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes","apiByItem");
 
             }
@@ -220,6 +235,8 @@ namespace FurnitureService
                   SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey))
             {
 
+                var stateItem = db.GetState();
+
                 DateTime start = DateTime.Now;
                 var skusCats = new List<SkuCategory>(db.GetProductAllSkusDirect());
                 int i = 1, skusLength = skusCats.Count();
@@ -229,6 +246,27 @@ namespace FurnitureService
                     try
                     {
                         string sku = skusCats[j].Sku;
+
+
+                        lock (stateItem)
+                        {
+                            if (stateItem.LastDirectImportSku != null)
+                            {
+                                if (sku != stateItem.LastDirectImportSku)
+                                {
+                                    j++;i++;
+                                    continue;
+                                }
+                                else
+                                {
+                                    stateItem.LastDirectImportSku = null;
+                                }
+
+                            }
+                        }
+
+
+
                         string category = skusCats[j].Category;
                         bool bIgnore = false;
                         foreach (var sIgnore in SSettings.IgnoreSKUs)
@@ -316,9 +354,7 @@ namespace FurnitureService
                         }
 
                         Program.LogIt(Program.LogType.Info, "prod:" + i + " of " + skusLength , "DirByItem");
-
-
-
+                         
                         i++;
                         j++;
                     }
@@ -335,7 +371,8 @@ namespace FurnitureService
                     }
                 }
 
-                _ = await db.StateLoadPageDirectUpdate(1);
+                _ = db.StateLastDirectImportSkuUpdate(null);
+
 
                 Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", "DirByItem");
 
@@ -432,7 +469,7 @@ namespace FurnitureService
 
                 } while (result.productDetails.Count() <= SSettings.AshleyGetItems);
 
-                _ = await db.StateLoadPageAPIUpdate(1);
+                _ = await db.StateLoadPageDirectUpdate(1);
 
                 Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", "DirByPage");
                 //new FurnitureDatabase.FDatabase().UpdateBrandNamesForProductsImported();

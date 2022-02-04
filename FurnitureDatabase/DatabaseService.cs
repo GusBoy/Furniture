@@ -498,7 +498,7 @@ namespace FurnitureDatabase
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
-                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET FullData =@Data, seriesId=@SeriesId, LastUpdateFull=GETDATE(), Category=@Category, Status=@Status where Sku=@Sku;  ", new { Sku = product.Sku, Data = dataFulljson, SeriesId=seriesId, Category=category,Status=status });
+                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET FullData =@Data, seriesId=@SeriesId, LastUpdateFull=GETDATE(), Category=@Category, Status=@Status where Sku=@Sku;  UPDATE STATE SET [LastDirectImportSku]=@Sku", new { Sku = product.Sku, Data = dataFulljson, SeriesId=seriesId, Category=category,Status=status });
 
                 await cn.ExecuteNonQueryAsync("BEGIN \r\n" +
                 "IF NOT EXISTS(SELECT * FROM ProductAvailable WHERE Sku = @Sku AND Price = @Price AND Quantity = @Quantity AND IsOutOfStock=@IsOutOfStock AND Unavailable=@Unavailable AND Warehouse=@Warehouse ) " +
@@ -538,7 +538,7 @@ namespace FurnitureDatabase
             using (var cn = new SqlConnection(ashleysql))
             {
                
-                    var res = cn.ExecuteQuery<SkuCategory>("Select Sku,Category,* from ProductImported order by LastUpdateFull asc");
+                    var res = cn.ExecuteQuery<SkuCategory>("Select Sku,Category  from ProductImported order by sku desc");
                     return res;
                
             }
