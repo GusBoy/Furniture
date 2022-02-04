@@ -602,6 +602,24 @@ namespace FurnitureDatabase
             return res;
         }
 
+        public async Task<int> PackageUpdateOrInsertApi(PackageApiPaged prod, string datajson, string datafullJson)
+        {
+            string cat = prod.navigableCategories.LastOrDefault();
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImportedAPI SET Data =@Data,FullData=@FullData,LastUpdateFull=GETDATE(), LastUpdate =GETDATE(),[Status]=@Status, Category=@Category, SeriesId=@SeriesId  where Sku=@Sku; ", new { Sku = prod.id, Data = datajson,FullData=datafullJson, Status = prod.status,  Category = cat, SeriesId=prod.packageSeries });
+
+                if (res < 1)
+                {
+                    res = await cn.ExecuteNonQueryAsync("Insert into ProductImportedAPI (Sku, Data, LastUpdate,[Status],Category,LastUpdateFull,FullData,SeriesId) " +
+                              "values (@Sku, @Data, GETDATE(),@Status,@Category,GETDATE(),@FullData,@SeriesId );  ", new { Sku = prod.id, Data = datajson, FullData=datafullJson, Status = prod.status,   Category = cat,SeriesId= prod.packageSeries });
+                }
+            }
+
+            return res;
+        }
+
         /// <summary>
         /// API
         /// </summary>
@@ -635,12 +653,25 @@ namespace FurnitureDatabase
                
                     var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                         "[Sku],[Data],[LastUpdate],[FullData]," +
-                        "[LastUpdateFull],[SeriesId],[Category],[Status] from ProductImportedApi "  );
+                        "[LastUpdateFull],[SeriesId],[Category],[Status] from ProductImportedApi where sku not like 'PKG%'"  );
+                
                 return res;
 
             }
+        }
 
+        public IEnumerable<ProductImportedDTO> GetPackageAllApi()
+        {
 
+            using (var cn = new SqlConnection(ashleysql))
+            {
+
+                var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
+                    "[Sku],[Data],[LastUpdate],[FullData]," +
+                    "[LastUpdateFull],[SeriesId],[Category],[Status] from ProductImportedApi where sku  like 'PKG%'");
+
+                return res;
+            }
         }
 
 

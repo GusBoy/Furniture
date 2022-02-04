@@ -45,8 +45,10 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="CategoryDirect.cs" />
+    <Compile Include="PackageApiPaged.cs" />
     <Compile Include="EntityList.cs" />
     <Compile Include="MainProductDirect.cs" />
+    <Compile Include="PackageApi.cs" />
     <Compile Include="ProductAPI.cs" />
     <Compile Include="ProductDirect.cs" />
     <Compile Include="ProductDirectSearch.cs" />

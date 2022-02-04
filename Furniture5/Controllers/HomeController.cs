@@ -106,7 +106,14 @@ namespace Furniture5.Controllers
                         var skus = wList[i].sku.Split('/');
                         for(int j=1;j<skus.Length;j++)
                         {
-                            arraySku.Add(skus[0] + skus[j]);
+                            if (skus[j].Length > 2)
+                            {
+                                arraySku.Add(skus[j]);
+                            }
+                            else
+                            {
+                                arraySku.Add(skus[0] + skus[j]);
+                            }
                         }
 
                     }else
@@ -237,6 +244,51 @@ namespace Furniture5.Controllers
         #endregion
 
         #region API
+
+        private List<FurnitureCommon.PackageApiPaged> LoadItemsPackageAPI()
+        {
+
+            List<FurnitureCommon.PackageApiPaged> listSaved = null;
+            object olistSaved = MemoryCache.Default.Get("LoadItemsPackageAPI");
+            if (olistSaved == null)
+            {
+                List<FurnitureCommon.PackageApiPaged> prodDetailList = new List<FurnitureCommon.PackageApiPaged>();
+
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+
+                var prodsDTO = db.GetPackageAllApi();
+
+                foreach (var prod in prodsDTO)
+                {
+                    if (prod.FullData != null)
+                    {
+                        var prodFull = AshleyApi.AshleyApiClient.Deserialize<FurnitureCommon.PackageApiPaged>(prod.FullData);
+                        if (prodFull.status == "New" || prodFull.status == "Current")
+                        {
+                            if (!String.IsNullOrEmpty(prodFull.packageKnockout))
+                            {
+                                prodDetailList.Add(prodFull);
+                            }
+
+
+                        }
+
+                    }
+                }
+
+                MemoryCache.Default.AddOrGetExisting("LoadItemsPackageAPI", prodDetailList, DateTime.Now.AddMinutes(60));
+                listSaved = prodDetailList;
+            }
+            else
+            {
+                listSaved = olistSaved as List<FurnitureCommon.PackageApiPaged>;
+            }
+
+
+            return listSaved;
+        }
+
+
         private List<FurnitureCommon.ProductAPI> LoadItemsProductAPI()
         {
 
@@ -288,9 +340,29 @@ namespace Furniture5.Controllers
             return View(listSaved);
         }
 
+        public ActionResult EntityPackageApi(string id = "")
+        {
+            List<FurnitureCommon.PackageApiPaged> listSaved = LoadItemsPackageAPI();
+
+
+            return View(listSaved);
+        }
+
+        public ActionResult EntityPackageApiDetails(string id)
+        {
+            List<FurnitureCommon.PackageApiPaged> listSaved = LoadItemsPackageAPI();
+
+
+            return View(listSaved.FirstOrDefault(c=>c.id==id));
+        }
+
+
         public ActionResult EntityProductsApiDetails(int id)
         {
             var listSaved = LoadItemsProductAPI();
+
+
+            
             return View(listSaved[id]);
         }
         

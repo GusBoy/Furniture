@@ -1,0 +1,85 @@
+﻿@model IEnumerable<FurnitureCommon.PackageApiPaged>
+
+@{
+    ViewBag.Title = "EntityPackageApi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>EntityPackageApi</h2>
+ 
+
+<table class="table">
+    <tr>
+        <th>
+            @Html.DisplayNameFor(model => model.id)
+        </th>
+         
+        <th>
+         
+            @Html.DisplayNameFor(model => model.packageKnockout)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.packageCode)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.packageColor)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.packageItemQuantity)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.packageName)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.alternatePackageName)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.packageSeries)
+        </th>
+        
+        <th>
+            @Html.DisplayNameFor(model => model.status)
+        </th>
+       
+
+    </tr>
+
+@foreach (var item in Model) {
+<tr>
+    <td>
+        @Html.ActionLink(item.id, "EntityPackageApiDetails", "Home", new { id = item.id }, new { target = "_blank" })
+    </td>
+
+    
+    <td>
+        <img width="200" height="100" src="@item.packageKnockout" />
+
+    </td>
+    <td>
+        @Html.DisplayFor(modelItem => item.packageCode)
+    </td>
+    <td>
+        @Html.DisplayFor(modelItem => item.packageColor)
+    </td>
+    <td>
+        @Html.DisplayFor(modelItem => item.packageItemQuantity)
+    </td>
+    <td>
+        @Html.DisplayFor(modelItem => item.packageName)
+    </td>
+    <td>
+        @Html.DisplayFor(modelItem => item.alternatePackageName)
+    </td>
+    <td>
+        @Html.DisplayFor(modelItem => item.packageSeries)
+    </td>
+    
+    <td>
+        @Html.DisplayFor(modelItem => item.status)
+    </td>
+     
+
+</tr>
+}
+
+</table>

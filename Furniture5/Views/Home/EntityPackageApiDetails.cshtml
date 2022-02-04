@@ -1,0 +1,168 @@
+﻿@model FurnitureCommon.PackageApiPaged
+
+@{
+    ViewBag.Title = "EntityPackageApiDetails";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>EntityPackageApiDetails</h2>
+
+<div>
+    <h4>PackageApiPaged  SKU @Html.DisplayFor(model => model.id)</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-md-2">
+            @Html.DisplayNameFor(model => model.detailedDescription)
+        </dt>
+
+        <dd class="col-md-10">&nbsp;
+            @Html.DisplayFor(model => model.detailedDescription)
+        </dd>
+
+        <dt class="col-md-2">
+            @Html.DisplayNameFor(model => model.isExpressShip)
+        </dt>
+
+        <dd class="col-md-10">&nbsp;
+            @Html.DisplayFor(model => model.isExpressShip)
+        </dd>
+
+        <dt class="col-md-2">
+            @Html.DisplayNameFor(model => model.packageKnockout)
+        </dt>
+
+        <dd class="col-md-10">&nbsp;
+            <img width="200" height="100" src="@Model.packageKnockout" />
+        </dd>
+
+        <dt class="col-md-2">
+            @Html.DisplayNameFor(model => model.packageCode)
+        </dt>
+
+        <dd class="col-md-10">&nbsp;
+            @Html.DisplayFor(model => model.packageCode)
+        </dd>
+
+        <dt class="col-md-2">
+            @Html.DisplayNameFor(model => model.packageColor)
+        </dt>
+
+        <dd class="col-md-10">&nbsp;
+            @Html.DisplayFor(model => model.packageColor)
+        </dd>
+
+        <dt class="col-md-2">
+            @Html.DisplayNameFor(model => model.packageItemQuantity)
+        </dt>
+
+        <dd class="col-md-10">&nbsp;
+            @Html.DisplayFor(model => model.packageItemQuantity)
+        </dd>
+
+        <dt class="col-md-2">
+            @Html.DisplayNameFor(model => model.packageName)
+        </dt>
+
+        <dd class="col-md-10">&nbsp;
+            @Html.DisplayFor(model => model.packageName)
+        </dd>
+
+        <dt class="col-md-2">
+            @Html.DisplayNameFor(model => model.alternatePackageName)
+        </dt>
+
+        <dd class="col-md-10">&nbsp;
+            @Html.DisplayFor(model => model.alternatePackageName)
+        </dd>
+
+        <dt class="col-md-2">
+            @Html.DisplayNameFor(model => model.packageSeries)
+        </dt>
+
+        <dd class="col-md-10">&nbsp;
+            @Html.DisplayFor(model => model.packageSeries)
+        </dd>
+
+        <dt class="col-md-2">
+            @Html.DisplayNameFor(model => model.packageUOM)
+        </dt>
+
+        <dd class="col-md-10">&nbsp;
+            @Html.DisplayFor(model => model.packageUOM)
+        </dd>
+
+        <dt class="col-md-2">
+            @Html.DisplayNameFor(model => model.retailType)
+        </dt>
+
+        <dd class="col-md-10">&nbsp;
+            @Html.DisplayFor(model => model.retailType)
+        </dd>
+
+        <dt class="col-md-2">
+            @Html.DisplayNameFor(model => model.rolloverImage)
+        </dt>
+
+        <dd class="col-md-10">&nbsp;
+            <img width="200" height="100" src="@Model.rolloverImage" />
+        </dd>
+
+        <dt class="col-md-2">
+            @Html.DisplayNameFor(model => model.salesCategoryCode)
+        </dt>
+
+        <dd class="col-md-10">&nbsp;
+            @Html.DisplayFor(model => model.salesCategoryCode)
+        </dd>
+
+        <dt class="col-md-2">
+            @Html.DisplayNameFor(model => model.status)
+        </dt>
+
+        <dd class="col-md-10">&nbsp;
+            @Html.DisplayFor(model => model.status)
+        </dd>
+
+        <dt class="col-md-2">
+            @Html.DisplayNameFor(model => model.wholesaleId)
+        </dt>
+
+        <dd class="col-md-10">&nbsp;
+            @Html.DisplayFor(model => model.wholesaleId)
+        </dd>
+
+        <dt class="col-md-2">
+            @Html.DisplayNameFor(model => model.lastModifiedDateTime)
+        </dt>
+
+        <dd class="col-md-10">&nbsp;
+            @Html.DisplayFor(model => model.lastModifiedDateTime)
+        </dd>
+
+        <dt class="col-md-2">
+            @Html.DisplayNameFor(model => model.alternateDescription1)
+        </dt>
+
+        <dd class="col-md-10">&nbsp;
+            @Html.DisplayFor(model => model.alternateDescription1)
+        </dd>
+
+        <dt class="col-md-2">
+            @Html.DisplayNameFor(model => model.totalAssemblyTime)
+        </dt>
+
+        <dd class="col-md-10">&nbsp;
+            @Html.DisplayFor(model => model.totalAssemblyTime)
+        </dd>
+
+        <dt class="col-md-2">
+            @Html.DisplayNameFor(model => model.isConsumerChoice)
+        </dt>
+
+        <dd class="col-md-10">&nbsp;
+            @Html.DisplayFor(model => model.isConsumerChoice)
+        </dd>
+
+    </dl>
+</div>
+ 

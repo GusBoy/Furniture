@@ -61,12 +61,13 @@ namespace FurnitureService
                 return;
             }
 
+            _ = new ImportProducts().FillAshleyPackageApiByPage();
 
             // to delete just for testing
 
             //var cats1 = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
 
-         
+
 
 
 
