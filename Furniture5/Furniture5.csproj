@@ -329,6 +329,8 @@
     <Content Include="Views\Home\CategoryHierarchyV2.cshtml" />
     <Content Include="Views\Home\EntityInventory.cshtml" />
     <Content Include="Views\Home\TreemapProductsDiagram.cshtml" />
+    <Content Include="Views\_ViewStart.cshtml" />
+    <Content Include="Views\Home\GetFullProductJSONAshleyDirect.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />

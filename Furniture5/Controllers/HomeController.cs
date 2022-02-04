@@ -502,7 +502,42 @@ namespace Furniture5.Controllers
         }
 
 
-      
+        public ActionResult GetFullProductJSONAshleyDirect()
+        {
+            var db = new FurnitureDatabase.FDatabase();
+            var productList = db.GetProductAll();
+            if (productList.Count() == 0)
+            {
+                return View("");
+            }
+            
+            var jsonOject = Newtonsoft.Json.Linq.JObject.Parse(productList.OrderByDescending(x => x.FullData.Length).FirstOrDefault().FullData);
+
+            var newProperties = new List<Newtonsoft.Json.Linq.JProperty>();
+            var dicProperties = new Dictionary<string, Newtonsoft.Json.Linq.JProperty>();
+            foreach(var property in jsonOject.Properties().ToList())
+            {
+                dicProperties.Add(property.Name, property);
+            }
+            foreach (var product in productList)
+            {
+                var dataObject = Newtonsoft.Json.Linq.JObject.Parse(product.FullData);
+                foreach (var property in dataObject.Properties())
+                {
+                    if (!dicProperties.ContainsKey(property.Name))
+                    {
+                        dicProperties.Add(property.Name, property);
+                        newProperties.Add(property);
+                    }                    
+                }
+            }
+            foreach(var newProperty in newProperties)
+            {
+                jsonOject[newProperty.Name] = newProperty.Value;
+                //jsonOject.Properties().Append(newProperty);
+            }
+            return View(new ProductImportedDTO() { FullData = jsonOject.ToString() });
+        }
       
          
 
