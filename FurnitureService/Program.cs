@@ -45,6 +45,25 @@ namespace FurnitureService
             }
             catch { };
         }
+        public static void LogItRaw(LogType logtype, string message, string suffix = "")
+        {
+            try
+            {
+                if (Environment.UserInteractive)
+                {
+                    Console.Write(message);
+                }
+                string filePath = @"logs\" + DateTime.Now.ToShortDateString().Replace("/", "-") + "-" + (logtype.ToString()) + "-" + suffix + ".log";
+
+                using (System.IO.StreamWriter w = System.IO.File.AppendText(filePath))
+                {
+                    w.Write(message);
+                    w.Flush();
+                    w.Close();
+                }
+            }
+            catch { };
+        }
         #endregion
 
         private static Thread WorkThread=null;

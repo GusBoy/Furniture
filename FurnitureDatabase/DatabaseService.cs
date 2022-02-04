@@ -259,7 +259,7 @@ namespace FurnitureDatabase
 
             using (var cn = new SqlConnection(ashleysql))
             {
-                state = cn.ExecuteQuery<StateDTO>("Select top 1 [PageLoadProductAPI],[PageLoadProductDirect] from [State]").FirstOrDefault();
+                state = cn.ExecuteQuery<StateDTO>("Select top 1 [PageLoadProductAPI],[PageLoadProductDirect],LastBigCommerceUploadSku,LastDirectImportSku,LastApiImportSku    from [State]").FirstOrDefault();
 
             }
             return state;
@@ -451,6 +451,38 @@ namespace FurnitureDatabase
 
             return res;
         }
+        public async Task<int> StateLastBigCommerceUploadUpdate(string sku)
+        {
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = await cn.ExecuteNonQueryAsync("UPDATE [STATE] SET LastBigCommerceUploadSku=@LastBigCommerceUpload;", new { LastBigCommerceUpload = sku });
+            }
+
+            return res;
+        }
+        public async Task<int> StateLastDirectImportSkuUpdate(string sku)
+        {
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = await cn.ExecuteNonQueryAsync("UPDATE [STATE] SET LastDirectImportSku=@LastDirectImportSku;", new { LastDirectImportSku = sku });
+            }
+
+            return res;
+        }
+
+        public async Task<int> StateLastApiImportSkuUpdate(string sku)
+        {
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = await cn.ExecuteNonQueryAsync("UPDATE [STATE] SET LastApiImportSku=@LastApiImportSku;", new { LastApiImportSku = sku });
+            }
+
+            return res;
+        }
+
         public  async Task<int> StateLoadPageDirectUpdate(int page)
         {
             int res = 0;
@@ -466,7 +498,7 @@ namespace FurnitureDatabase
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
-                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET FullData =@Data, seriesId=@SeriesId, LastUpdateFull=GETDATE(), Category=@Category, Status=@Status where Sku=@Sku;", new { Sku = product.Sku, Data = dataFulljson, SeriesId=seriesId, Category=category,Status=status });
+                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET FullData =@Data, seriesId=@SeriesId, LastUpdateFull=GETDATE(), Category=@Category, Status=@Status where Sku=@Sku;  ", new { Sku = product.Sku, Data = dataFulljson, SeriesId=seriesId, Category=category,Status=status });
 
                 await cn.ExecuteNonQueryAsync("BEGIN \r\n" +
                 "IF NOT EXISTS(SELECT * FROM ProductAvailable WHERE Sku = @Sku AND Price = @Price AND Quantity = @Quantity AND IsOutOfStock=@IsOutOfStock AND Unavailable=@Unavailable AND Warehouse=@Warehouse ) " +
@@ -546,7 +578,7 @@ namespace FurnitureDatabase
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
-                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImportedAPI SET [FullData] =@FullData, LastUpdateFull =GETDATE() , Category=@Category, SeriesId=@SeriesId where Sku=@Sku; ", new { Sku = sku, FullData = datajson, Category = category, SeriesId = seriesId });
+                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImportedAPI SET [FullData] =@FullData, LastUpdateFull =GETDATE() , Category=@Category, SeriesId=@SeriesId where Sku=@Sku;  UPDATE [STATE] SET LastApiImportSku=@Sku; ", new { Sku = sku, FullData = datajson, Category = category, SeriesId = seriesId });
             }
 
             return res;

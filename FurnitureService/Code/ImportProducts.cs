@@ -152,6 +152,9 @@ namespace FurnitureService
                         var skuCat = skusCats[j];
                         
 
+
+
+
                         foreach(var sIgnore in SSettings.IgnoreSKUs)
                         {
                             if(skuCat.Sku.StartsWith(sIgnore))
