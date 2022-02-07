@@ -80,7 +80,7 @@ namespace FurnitureService
                                     }
                                 }
 
-                                var packFullInfo =  api.GetPackageBySku(insert.id).Result;
+                                var packFullInfo =  api.GetPackageBySkuJson(insert.id).Result;
 
                                 Program.LogIt(Program.LogType.Info,"s:"+insert.id, "apiPackByPage");
 
@@ -215,7 +215,9 @@ namespace FurnitureService
                     Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes","apiByPage");
                 }
 
-           
+               FillAshleyPackageApiByPage().Wait();
+
+
 
         }
 
@@ -286,15 +288,15 @@ namespace FurnitureService
 
                         Program.LogIt(Program.LogType.Info, "Loaded sku:" + skuCat.Sku + " seconds:" + (DateTime.Now - startUrl).TotalSeconds, "apiByItem");
                         startUrl = DateTime.Now;
-                        if (result != null)
+                        if (result.Product != null)
                         {
                             var cat = string.Empty;
-                            if (result.navigableCategories != null)
+                            if (result.Product.navigableCategories != null)
                             {
-                                cat = result.navigableCategories.LastOrDefault();
+                                cat = result.Product.navigableCategories.LastOrDefault();
                             }
 
-                            db.ProductFullUpdateApi(result.sku, api.Serialize(result), cat, result.seriesId).Wait();
+                            db.ProductFullUpdateApi(result.Product.sku, result.Json, cat, result.Product.seriesId).Wait();
 
                         }
 

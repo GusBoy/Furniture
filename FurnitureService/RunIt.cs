@@ -61,7 +61,7 @@ namespace FurnitureService
                 return;
             }
 
-            _ = new ImportProducts().FillAshleyPackageApiByPage();
+            //_ = new ImportProducts().FillAshleyPackageApiByPage();
 
             // to delete just for testing
 

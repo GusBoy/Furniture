@@ -336,9 +336,9 @@ namespace AshleyApi
             }
         }
 
-        public async Task<ProductAPI> GetProductBySkuApi(string sku)
+        public async Task<ProductAPIWithJson> GetProductBySkuApi(string sku)
         {
-            ProductAPI resultProductAPI = null;
+            ProductAPIWithJson resultProductAPI = new ProductAPIWithJson();
             using (var client = new HttpClient())
             {
 
@@ -352,7 +352,9 @@ namespace AshleyApi
 
                 var responseText = await request.Content.ReadAsStringAsync();
 
-                resultProductAPI  = JsonConvert.DeserializeObject<ProductAPI>(responseText);
+
+                resultProductAPI.Json = responseText;
+                resultProductAPI.Product  = JsonConvert.DeserializeObject<ProductAPI>(responseText);
 
                 return resultProductAPI;
             }
@@ -363,7 +365,7 @@ namespace AshleyApi
         /// </summary>
         /// <param name="id">sku</param>
         /// <returns></returns>
-        public async Task<string> GetPackageBySku(string id)
+        public async Task<string> GetPackageBySkuJson(string id)
         {
             //productinformation/Packages?PackageIds=string&ExpressShip=true&SupplierDirectShipOnly=true
             //&Series=string&Status=string&Warehouse=string&Environment=string&Customer=string&ShipTo=string

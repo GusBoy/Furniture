@@ -7,6 +7,12 @@ using System.Threading.Tasks;
 namespace FurnitureCommon
 {
 
+    public class GroupPackageList
+    {
+        public string SeriesId { get; set; }
+        public PackageApiPaged[] entities { get; set; }
+    }
+
     public class PackageList
     {
         public Link[] links { get; set; }

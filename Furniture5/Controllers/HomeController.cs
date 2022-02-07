@@ -344,15 +344,30 @@ namespace Furniture5.Controllers
         {
             List<FurnitureCommon.PackageApiPaged> listSaved = LoadItemsPackageAPI();
 
+            var grouped = listSaved.GroupBy(c => c.packageSeries).ToList();
 
-            return View(listSaved);
+            List<GroupPackageList> groups = new List<GroupPackageList>();
+
+            foreach (var g in grouped)
+            {
+                GroupPackageList gpl = new GroupPackageList();
+                gpl.SeriesId = g.FirstOrDefault().packageSeries;
+
+                gpl.entities = g.ToArray();
+
+                groups.Add(gpl);
+            }
+
+
+
+
+            return View(groups);
         }
 
         public ActionResult EntityPackageApiDetails(string id)
         {
             List<FurnitureCommon.PackageApiPaged> listSaved = LoadItemsPackageAPI();
-
-
+             
             return View(listSaved.FirstOrDefault(c=>c.id==id));
         }
 
@@ -574,13 +589,28 @@ namespace Furniture5.Controllers
         }
 
 
-        public ActionResult GetFullProductJSONAshleyDirect()
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="id">mode</param>
+        /// <returns></returns>
+        public ActionResult GetFullProductJSONAshleyDirect(string id)
         {
             var db = new FurnitureDatabase.FDatabase();
             var productList = db.GetProductAll();
+
+            if(id=="pkg")
+            {
+                productList = productList.Where(c => c.Sku.StartsWith("PKG")).ToList();
+            }else
+            {
+                productList = productList.Where(c =>! c.Sku.StartsWith("PKG")).ToList();
+            }
+            
+
             if (productList.Count() == 0)
             {
-                return View("");
+                return View(new ProductImportedDTO());
             }
             
             var jsonOject = Newtonsoft.Json.Linq.JObject.Parse(productList.OrderByDescending(x => x.FullData.Length).FirstOrDefault().FullData);

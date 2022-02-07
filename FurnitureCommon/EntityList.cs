@@ -6,6 +6,32 @@ using System.Threading.Tasks;
 
 namespace FurnitureCommon
 {
+
+    public class EntityListStrings
+    {
+        public Link[] links { get; set; }
+        public Metadata metadata { get; set; }
+        public string[] entities { get; set; }
+    }
+
+    
+
+
+    public class ProductString
+    {
+        public string s;
+    }
+
+    public class EntityListStrings1
+    {
+        public Link[] links { get; set; }
+        public Metadata metadata { get; set; }
+
+        public ProductString[] entities { get; set; }
+
+        public string JsonData { get; set; }
+    }
+
     public class EntityList
     {
         public Link[] links { get; set; }
@@ -14,6 +40,7 @@ namespace FurnitureCommon
 
         public string JsonData { get; set; }
     }
+
 
     public class Metadata
     {
