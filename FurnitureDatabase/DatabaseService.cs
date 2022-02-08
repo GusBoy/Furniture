@@ -95,6 +95,8 @@ namespace FurnitureDatabase
             return conditionCheck;
         }
 
+         
+
         public List<MainProductDirect> GetGroupedProductsDirect(string variant, List<string> IgnoreSkus=null, List<string> ignoreCategories =null)
         { 
             DateTime now = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day).AddDays(1);
@@ -645,6 +647,7 @@ namespace FurnitureDatabase
             
         }
 
+  
         public IEnumerable<ProductImportedDTO> GetProductAllApi()
         {
 
@@ -660,7 +663,7 @@ namespace FurnitureDatabase
             }
         }
 
-        public IEnumerable<ProductImportedDTO> GetPackageAllApi()
+        public IEnumerable<ProductImportedDTO> GetPackageAllApi(string statusin="'Current','New','Discontinued'")
         {
 
             using (var cn = new SqlConnection(ashleysql))
@@ -668,7 +671,7 @@ namespace FurnitureDatabase
 
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "[Sku],[Data],[LastUpdate],[FullData]," +
-                    "[LastUpdateFull],[SeriesId],[Category],[Status] from ProductImportedApi where sku  like 'PKG%'");
+                    "[LastUpdateFull],[SeriesId],[Category],[Status] from ProductImportedApi where sku  like 'PKG%' and ([Status] in ("+statusin+"))");
 
                 return res;
             }

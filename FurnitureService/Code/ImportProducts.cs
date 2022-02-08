@@ -44,7 +44,7 @@ namespace FurnitureService
                 {
                     try
                     {
-                        Program.LogIt(Program.LogType.Info, "Try Load page:" + i, "apiPackByPage");
+                        Program.LogIt(Program.LogType.Info, "Try Load Pkg page:" + i, "apiPackByPage");
                         DateTime startUrl = DateTime.Now;
                          result =  api.GetPackages(i, SSettings.AshleyGetItems).Result;
                         
@@ -81,8 +81,14 @@ namespace FurnitureService
                                 }
 
                                 var packFullInfo =  api.GetPackageBySkuJson(insert.id).Result;
+                                
+                                var jsonPrice = api.GetPackagePriceBySkuJson(insert.id).Result;
 
                                 Program.LogIt(Program.LogType.Info,"s:"+insert.id, "apiPackByPage");
+
+                                int indexT = packFullInfo.LastIndexOf('}');
+
+                                packFullInfo = packFullInfo.Insert(indexT, ",\"PricePKG\":" + jsonPrice);
 
                                 db.PackageUpdateOrInsertApi(insert, api.Serialize(insert), packFullInfo).Wait();
 
@@ -214,6 +220,7 @@ namespace FurnitureService
 
                     Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes","apiByPage");
                 }
+
 
                FillAshleyPackageApiByPage().Wait();
 

@@ -396,7 +396,33 @@ namespace AshleyApi
                 return responseText;
             }
         }
+        public async Task<string> GetPackagePriceBySkuJson(string id)
+        {
+            
+            using (var client = new HttpClient())
+            {
 
+                client.DefaultRequestHeaders.Add("Authorization", "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword)));
+                client.DefaultRequestHeaders.Add("Client_Id", ClientId);
+                client.DefaultRequestHeaders.Add("Accept-Language", "en");
+                client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
+
+                var request = await client.GetAsync(BaseUrl + "productinformation/PackagePrices/" + id + "?Customer=" + Customer + "&Warehouse=" + Warehouse
+                    //"SeriesIds=string&Status=string" +
+                    //"&Warehouse=string&Environment=string" +
+                    //"&Customer=string" +
+                    //"&ShipTo=string&FilterByParty=string" +
+                    //+"&StartUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z" +
+                    //"&EndUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z"
+                    );
+
+                var responseText = await request.Content.ReadAsStringAsync();
+
+
+
+                return responseText;
+            }
+        }
         public async Task<PackageList> GetPackages(int page, int limit=100)
         {
             //productinformation/Packages?PackageIds=string&ExpressShip=true&SupplierDirectShipOnly=true

@@ -245,14 +245,14 @@ namespace Furniture5.Controllers
 
         #region API
 
-        private List<FurnitureCommon.PackageApiPaged> LoadItemsPackageAPI()
+        private List<FurnitureCommon.PackageApiFull> LoadItemsPackageAPI()
         {
 
-            List<FurnitureCommon.PackageApiPaged> listSaved = null;
+            List<FurnitureCommon.PackageApiFull> listSaved = null;
             object olistSaved = MemoryCache.Default.Get("LoadItemsPackageAPI");
             if (olistSaved == null)
             {
-                List<FurnitureCommon.PackageApiPaged> prodDetailList = new List<FurnitureCommon.PackageApiPaged>();
+                List<FurnitureCommon.PackageApiFull> prodDetailList = new List<FurnitureCommon.PackageApiFull>();
 
                 FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
 
@@ -262,17 +262,13 @@ namespace Furniture5.Controllers
                 {
                     if (prod.FullData != null)
                     {
-                        var prodFull = AshleyApi.AshleyApiClient.Deserialize<FurnitureCommon.PackageApiPaged>(prod.FullData);
-                        if (prodFull.status == "New" || prodFull.status == "Current")
-                        {
+                        var prodFull = AshleyApi.AshleyApiClient.Deserialize<FurnitureCommon.PackageApiFull>(prod.FullData);
+                        
                             if (!String.IsNullOrEmpty(prodFull.packageKnockout))
                             {
                                 prodDetailList.Add(prodFull);
                             }
-
-
-                        }
-
+ 
                     }
                 }
 
@@ -281,7 +277,7 @@ namespace Furniture5.Controllers
             }
             else
             {
-                listSaved = olistSaved as List<FurnitureCommon.PackageApiPaged>;
+                listSaved = olistSaved as List<FurnitureCommon.PackageApiFull>;
             }
 
 
@@ -342,9 +338,9 @@ namespace Furniture5.Controllers
 
         public ActionResult EntityPackageApi(string id = "")
         {
-            List<FurnitureCommon.PackageApiPaged> listSaved = LoadItemsPackageAPI();
+            List<FurnitureCommon.PackageApiFull> listSaved = LoadItemsPackageAPI();
 
-            var grouped = listSaved.GroupBy(c => c.packageSeries).ToList();
+            var grouped = listSaved.GroupBy(c => new { c.packageSeries, c.packageName } ).ToList();
 
             List<GroupPackageList> groups = new List<GroupPackageList>();
 
@@ -366,7 +362,7 @@ namespace Furniture5.Controllers
 
         public ActionResult EntityPackageApiDetails(string id)
         {
-            List<FurnitureCommon.PackageApiPaged> listSaved = LoadItemsPackageAPI();
+            List<FurnitureCommon.PackageApiFull> listSaved = LoadItemsPackageAPI();
              
             return View(listSaved.FirstOrDefault(c=>c.id==id));
         }

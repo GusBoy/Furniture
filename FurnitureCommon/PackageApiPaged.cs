@@ -10,7 +10,7 @@ namespace FurnitureCommon
     public class GroupPackageList
     {
         public string SeriesId { get; set; }
-        public PackageApiPaged[] entities { get; set; }
+        public PackageApiFull[] entities { get; set; }
     }
 
     public class PackageList
@@ -19,7 +19,7 @@ namespace FurnitureCommon
         public Metadata metadata { get; set; }
         public PackageApiPaged[] entities { get; set; }
     }
-    
+
 
     public class PackageApiPaged
     {
@@ -53,10 +53,14 @@ namespace FurnitureCommon
         public string totalAssemblyTime { get; set; }
         public bool isConsumerChoice { get; set; }
         public string[] unavailableByWarehouse { get; set; }
-    } 
+    }
     public class Scene7imageset
     {
         public string href { get; set; }
     }
+
+
+   
+
 
 }
