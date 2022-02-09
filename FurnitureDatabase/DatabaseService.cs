@@ -31,20 +31,17 @@ namespace FurnitureDatabase
         {
                 List<FurnitureCommon.ProductDirect> prodDetailList = new List<FurnitureCommon.ProductDirect>();
 
-                var prodsDTO = GetProductFullDataAllDirect();
+                var prodsDTO = GetProductFullDataAllDirectWithStatusNC();
                 int cnt = 0;
                 foreach (var prod in prodsDTO)
                 {
                     if (prod.FullData != null)
                     {
-                        var prodFull = JsonConvert.DeserializeObject<FurnitureCommon.ProductDirect>(prod.FullData);
+                          var prodFull = JsonConvert.DeserializeObject<FurnitureCommon.ProductDirect>(prod.FullData);
 
-                        if (prodFull.statusCode == "N" || prodFull.statusCode == "C")
-                        {
                             prodFull.Cnt = cnt;
                             prodDetailList.Add(prodFull);
                             cnt++;
-                        }
                     }
                 }
             
@@ -100,38 +97,47 @@ namespace FurnitureDatabase
         public List<MainProductDirect> GetGroupedProductsDirect(string variant, List<string> IgnoreSkus=null, List<string> ignoreCategories =null)
         { 
             DateTime now = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day).AddDays(1);
+           
             List<ProductDirect> listSaved = LoadItemsProductDirect();
           
              bool checkDateAvail = variant == "by3Real"?true:false;
             #region filter
             foreach (var m in listSaved)
             {
-                if (String.IsNullOrEmpty(m.image))
+                if (String.IsNullOrEmpty(m.image) )
                 {
                     if (m.imageSet != null)
                     {
                         if (m.imageSet.Count() > 0)
                         {
                             m.image = m.imageSet.First();
+                        }else
+                        if (m.itemKnockout != null)
+                        {
+                            m.image = m.itemKnockout;
                         }
                         else
                         {
-                           // m.image = "https://catalog.ashleydirect.com/assets/images/image-not-found.png";
+                          
                             m.statusDescription = "Ignore";
                         }
+                    }else if (m.itemKnockout!=null)
+                    {
+                        m.image = m.itemKnockout;
                     }
+
                 }
                 else
                 {
                     if (m.image.Contains("NOIMAGEAVAILABLE"))
                     {
-                      //  m.image = "https://catalog.ashleydirect.com/assets/images/image-not-found.png";
+                      
                         m.statusDescription = "Ignore";
                     }
 
                     if (m.image.Contains("noimage.jpg"))
                     {
-                     //   m.image = "https://catalog.ashleydirect.com/assets/images/image-not-found.png";
+                   
                         m.statusDescription = "Ignore";
                     }
                 }
@@ -535,12 +541,12 @@ namespace FurnitureDatabase
         }
 
 
-        public IEnumerable<SkuCategory> GetProductAllSkusDirect()
+        public IEnumerable<SkuCategory> GetProductAllSkusDirect(string where="")
         {
             using (var cn = new SqlConnection(ashleysql))
             {
                
-                    var res = cn.ExecuteQuery<SkuCategory>("Select Sku,Category  from ProductImported order by sku desc");
+                    var res = cn.ExecuteQuery<SkuCategory>("Select Sku,Category  from ProductImported "+where+" order by sku desc");
                     return res;
                
             }
@@ -566,6 +572,17 @@ namespace FurnitureDatabase
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "[Sku],[FullData],[LastUpdateFull], " +
                     " [SeriesId],[Category],[Status] from ProductImported order by SeriesId");
+                return res;
+            }
+        }
+        public IEnumerable<ProductImportedDTO> GetProductFullDataAllDirectWithStatusNC()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+
+                var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
+                    "[Sku],[FullData],[LastUpdateFull], " +
+                    " [SeriesId],[Category],[Status] from ProductImported Where Status in ('N','C') order by SeriesId");
                 return res;
             }
         }
