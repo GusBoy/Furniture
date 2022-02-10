@@ -761,6 +761,7 @@ namespace FurnitureDatabase
             var productsImported = GetProductAll();
             foreach (var prodWithNoBrand in productsImported.Where(x => string.IsNullOrEmpty(x.BrandName)).ToArray<ProductImportedDTO>())
             {
+                
                 string seria = prodWithNoBrand.Sku.Substring(0, 3);
                 var prodWithBrand = productsImported.FirstOrDefault(x => x.Sku.StartsWith(seria) && !string.IsNullOrEmpty(x.BrandName));
                 if (prodWithBrand != null)
