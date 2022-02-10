@@ -254,6 +254,7 @@
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Models\AvalableModel.cs" />
     <Compile Include="Models\CategoryWithChildrenViewModel.cs" />
+    <Compile Include="Models\GroupedPackage.cs" />
     <Compile Include="Models\InventoryModel.cs" />
     <Compile Include="Models\InventoryViewModel.cs" />
     <Compile Include="Models\ProductDirectListViewModel.cs" />
@@ -271,6 +272,7 @@
     <Content Include="Content\bootstrap-theme.min.css" />
     <Content Include="Content\bootstrap.css" />
     <Content Include="Content\bootstrap.min.css" />
+    <Content Include="Content\close_icon.png" />
     <Content Include="Content\flexmasonry.css" />
     <Content Include="Content\image-not-found.png" />
     <Content Include="Content\noimage.jpg" />
@@ -331,6 +333,8 @@
     <Content Include="Views\Home\TreemapProductsDiagram.cshtml" />
     <Content Include="Views\_ViewStart.cshtml" />
     <Content Include="Views\Home\GetFullProductJSONAshleyDirect.cshtml" />
+    <Content Include="Views\Home\EntityPackageApi.cshtml" />
+    <Content Include="Views\Home\EntityPackageApiDetails.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />

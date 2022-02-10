@@ -336,9 +336,9 @@ namespace AshleyApi
             }
         }
 
-        public async Task<ProductAPI> GetProductBySkuApi(string sku)
+        public async Task<ProductAPIWithJson> GetProductBySkuApi(string sku)
         {
-            ProductAPI resultProductAPI = null;
+            ProductAPIWithJson resultProductAPI = new ProductAPIWithJson();
             using (var client = new HttpClient())
             {
 
@@ -352,22 +352,109 @@ namespace AshleyApi
 
                 var responseText = await request.Content.ReadAsStringAsync();
 
-                resultProductAPI  = JsonConvert.DeserializeObject<ProductAPI>(responseText);
+
+                resultProductAPI.Json = responseText;
+                resultProductAPI.Product  = JsonConvert.DeserializeObject<ProductAPI>(responseText);
 
                 return resultProductAPI;
             }
         }
 
-        public async Task<object> GetPackages(int page, int pagesize=100)
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="id">sku</param>
+        /// <returns></returns>
+        public async Task<string> GetPackageBySkuJson(string id)
         {
             //productinformation/Packages?PackageIds=string&ExpressShip=true&SupplierDirectShipOnly=true
             //&Series=string&Status=string&Warehouse=string&Environment=string&Customer=string&ShipTo=string
             //&FilterByParty=string&Page=0&Limit=0
             //&StartUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z&EndUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z'  
 
+            using (var client = new HttpClient())
+            {
 
-            return null;
+                client.DefaultRequestHeaders.Add("Authorization", "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword)));
+                client.DefaultRequestHeaders.Add("Client_Id", ClientId);
+                client.DefaultRequestHeaders.Add("Accept-Language", "en");
+                client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
 
+                var request = await client.GetAsync(BaseUrl + "productinformation/Packages/"+id+"?Customer=" + Customer + "&Warehouse=" + Warehouse 
+                    //"SeriesIds=string&Status=string" +
+                    //"&Warehouse=string&Environment=string" +
+                    //"&Customer=string" +
+                    //"&ShipTo=string&FilterByParty=string" +
+                    //+"&StartUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z" +
+                    //"&EndUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z"
+                    );
+
+                var responseText = await request.Content.ReadAsStringAsync();
+
+                
+
+                return responseText;
+            }
+        }
+        public async Task<string> GetPackagePriceBySkuJson(string id)
+        {
+            
+            using (var client = new HttpClient())
+            {
+
+                client.DefaultRequestHeaders.Add("Authorization", "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword)));
+                client.DefaultRequestHeaders.Add("Client_Id", ClientId);
+                client.DefaultRequestHeaders.Add("Accept-Language", "en");
+                client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
+
+                var request = await client.GetAsync(BaseUrl + "productinformation/PackagePrices/" + id + "?Customer=" + Customer + "&Warehouse=" + Warehouse
+                    //"SeriesIds=string&Status=string" +
+                    //"&Warehouse=string&Environment=string" +
+                    //"&Customer=string" +
+                    //"&ShipTo=string&FilterByParty=string" +
+                    //+"&StartUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z" +
+                    //"&EndUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z"
+                    );
+
+                var responseText = await request.Content.ReadAsStringAsync();
+
+
+
+                return responseText;
+            }
+        }
+        public async Task<PackageList> GetPackages(int page, int limit=100)
+        {
+            //productinformation/Packages?PackageIds=string&ExpressShip=true&SupplierDirectShipOnly=true
+            //&Series=string&Status=string&Warehouse=string&Environment=string&Customer=string&ShipTo=string
+            //&FilterByParty=string&Page=0&Limit=0
+            //&StartUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z&EndUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z'  
+             
+            using (var client = new HttpClient())
+            {
+
+                client.DefaultRequestHeaders.Add("Authorization", "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword)));
+                client.DefaultRequestHeaders.Add("Client_Id", ClientId);
+                client.DefaultRequestHeaders.Add("Accept-Language", "en");
+                client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
+
+                var request = await client.GetAsync(BaseUrl + "productinformation/Packages?Customer=" + Customer +"&Warehouse="+Warehouse+
+                    //"SeriesIds=string&Status=string" +
+                    //"&Warehouse=string&Environment=string" +
+                    //"&Customer=string" +
+                    //"&ShipTo=string&FilterByParty=string" +
+                    "&Page=" + page +
+                    "&Limit=" + limit
+                    //+"&StartUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z" +
+                    //"&EndUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z"
+                    );
+
+                var responseText = await request.Content.ReadAsStringAsync();
+
+              var  resultPackageList = JsonConvert.DeserializeObject<PackageList>(responseText);
+
+                return resultPackageList;
+            }
         }
 
         public async Task<string> GetPriceBySkuApiJson(string sku)
@@ -412,114 +499,7 @@ namespace AshleyApi
             }
         }
 
-        //public EntityList GetProductAllApi(int page = 0, int limit = 100)
-        //{
-
-        //    WebRequest req = WebRequest.Create(BaseUrl + "productinformation/Products?Warehouse="+Warehouse+"&Customer=" + Customer// + "&StartUtcLastModifiedDateTime=2010-08-24T14%3A15%3A22Z&EndUtcLastModifiedDateTime=2010-08-24T14%3A15%3A22Z"
-
-        //  +
-        //        "&Page=" + page +
-        //        "&Limit=" + limit
-
-        //   );
-
-        //    req.Method = "GET";
-        //    req.Headers["Client_id"] = ClientId;
-        //    req.Headers["Authorization"] = "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword));
-        //    req.Headers["Language"] = "en-US";
-        //    req.ContentType = "application/x-www-form-urlencoded";
-        //    req.Headers.Add(HttpRequestHeader.AcceptEncoding, "gzip, deflate");
-
-        //    try
-        //    {
-
-        //        EntityList elist = null;
-
-        //        using (var resp = req.GetResponse())
-        //        {
-        //            using (var str = resp.GetResponseStream())
-        //            using (var gsr = new GZipStream(str, CompressionMode.Decompress))
-        //            using (var sr = new StreamReader(gsr))
-
-        //            {
-        //                string responseText = sr.ReadToEnd();
-
-                       
-
-        //                elist = JsonConvert.DeserializeObject<EntityList>(responseText);
-
-                       
-
-        //            }
-        //        }
-
-
-
-        //        return elist;
-
-
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        throw ex;
-        //    }
-
-        //}
-
-        //public EntityList  GetProductAll(int page=0,int limit=100)
-        //{
-
-        //    WebRequest req = WebRequest.Create(BaseUrl+ "productinformation/Products?Warehouse=ECR&Customer="+Customer+"StartUtcLastModifiedDateTime=2010-08-24T14%3A15%3A22Z&EndUtcLastModifiedDateTime=2010-08-24T14%3A15%3A22Z"
-                
-        //  +   
-        //        "&Page="+page +
-        //        "&Limit="+limit
-                
-        //   );
-
-        //    req.Method = "GET";
-        //    req.Headers["client_id"] = ClientId;
-        //    req.Headers["Authorization"] = "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword));
-        //    req.Headers["Language"] = "en-US";
-        //    req.ContentType = "application/x-www-form-urlencoded";
-        //    req.Headers.Add(HttpRequestHeader.AcceptEncoding, "gzip, deflate");
-
-        //    try
-        //    {
-                 
-        //        EntityList elist = null;
-
-        //        using (var resp = req.GetResponse())
-        //        {
-        //            using (var str = resp.GetResponseStream())
-        //            using (var gsr = new GZipStream(str, CompressionMode.Decompress))
-        //            using (var sr = new StreamReader(gsr))
-
-        //            {
-        //                string responseText = sr.ReadToEnd();
-                        
-                       
-
-        //                elist = JsonConvert.DeserializeObject<EntityList>(responseText);
-
-        //                elist.JsonData = responseText;
-
-        //            }
-        //        }
-
-
-
-        //        return elist;
-
-
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        throw ex;
-        //    }
-
-        //}
-
+       
         public void Dispose()
         {
             

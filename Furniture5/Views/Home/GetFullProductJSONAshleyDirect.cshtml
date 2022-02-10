@@ -4,7 +4,11 @@
 }
 
 <h2>Full Product JSON AshleyDirect</h2>
-<textarea  rows="30" style="width: 100% !important; max-width:1500px !important;">
+@Html.ActionLink("Only Packages", "GetFullProductJSONAshleyDirect", "Home", new { id = "pkg" },null)
+|
+@Html.ActionLink("Without Packages", "GetFullProductJSONAshleyDirect", "Home", new { id = "" },null)
+
+<textarea rows="30" style="width: 100% !important; max-width:1500px !important;">
 @Html.Raw( Model.FullData )
 </textarea>
 

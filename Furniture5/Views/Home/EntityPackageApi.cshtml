@@ -1,0 +1,98 @@
+﻿@model List<FurnitureCommon.GroupPackageList>
+
+@{
+    ViewBag.Title = "EntityPackageApi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@Html.ActionLink("Show with Current,New", "EntityPackageApi", "Home", new { id = "real" }, null) |
+@Html.ActionLink("Show with All", "EntityPackageApi", "Home", new { id = "" }, null)
+
+<h2>EntityPackageApi   &nbsp; &nbsp;  Qty Groups=@Model.Count   &nbsp; &nbsp; Qty Pkg=@Model.Sum(c => c.entities.Count()) </h2>
+
+Found errors in skus:
+@foreach (var err in ViewBag.Errors)
+{
+    <text>@err,</text>
+}
+
+@foreach (var mains in Model)
+{
+    <div style="background:wheat;width:100%;">@mains.SeriesId </div>
+    <br />
+
+    <table class="table">
+        <tr>
+            <th>
+                id
+            </th>
+            <th>
+                packageKnockout
+            </th>
+            <th>
+                packageCode
+            </th>
+            <th>
+                packageColor
+            </th>
+            <th>
+                packageItemQuantity
+            </th>
+            <th>
+                packageName
+            </th>
+            <th>
+                alternatePackageName
+            </th>
+            <th>
+                packageSeries
+            </th>
+
+            <th>
+                status
+            </th>
+
+
+        </tr>
+
+        @foreach (var item in mains.entities)
+        {
+            <tr>
+                <td>
+                    @Html.ActionLink(item.id, "EntityPackageApiDetails", "Home", new { id = item.id }, new { target = "_blank" })
+                </td>
+
+
+                <td>
+                    <img width="200" height="100" src="@item.packageKnockout" />
+
+                </td>
+                <td>
+                    @item.packageCode
+                </td>
+                <td>
+                    @item.packageColor
+                </td>
+                <td>
+                    @item.packageItemQuantity
+                </td>
+                <td>
+                    @item.packageName
+                </td>
+                <td>
+                    @item.alternatePackageName
+                </td>
+                <td>
+                    @item.packageSeries
+                </td>
+
+                <td>
+                    @item.status
+                </td>
+
+
+            </tr>
+        }
+
+    </table>
+}

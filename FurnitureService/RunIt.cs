@@ -1,16 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Diagnostics;
-using System.Linq;
-using System.Text;
-using System.Xml;
-using System.Net;
-using System.Net.Mail;
-using System.IO;
 using System.Web.Http.SelfHost;
-using System.Web.Http;
-using Newtonsoft.Json;
 
 namespace FurnitureService
 {
@@ -37,16 +27,16 @@ namespace FurnitureService
         public static void Start()
         {
             RunIt runit = new RunIt();
-            var config = new HttpSelfHostConfiguration("http://localhost:8090");
+            //var config = new HttpSelfHostConfiguration("http://localhost:8090");
 
-            config.Routes.MapHttpRoute(
-                        name: "ControllersApi",
-                        routeTemplate: "api/{controller}/{action}/{barcodes}",
-                        defaults: new { barcodes = RouteParameter.Optional }
-            );
+            //config.Routes.MapHttpRoute(
+            //            name: "ControllersApi",
+            //            routeTemplate: "api/{controller}/{action}/{barcodes}",
+            //            defaults: new { barcodes = RouteParameter.Optional }
+            //);
 
-            hostServer = new HttpSelfHostServer(config);
-            hostServer.OpenAsync().Wait();
+            //hostServer = new HttpSelfHostServer(config);
+            //hostServer.OpenAsync().Wait();
 
 
 
@@ -61,6 +51,7 @@ namespace FurnitureService
                 return;
             }
 
+         
 
             // to delete just for testing
             new ImportProducts().AddAllMissingInDirectProducts();
@@ -81,9 +72,9 @@ namespace FurnitureService
 
             //Fill products by Direct.
             FSTask taskAshleyFillProductDirect = FSTask.Create(SSettings.AshleyDirectUpdateByItemTime);
-            taskAshleyFillProductDirect.action = new Action(async () =>
+            taskAshleyFillProductDirect.action = new Action( () =>
             {
-                await new ImportProducts().FillAshleyDirectUpdateProductsByItem();
+                 new ImportProducts().FillAshleyDirectUpdateProductsByItem();
             });
             #endregion
 

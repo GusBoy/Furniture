@@ -7,7 +7,11 @@ using System.Threading.Tasks;
 
 namespace FurnitureCommon
 {
-
+    public class ProductAPIWithJson
+    {
+        public ProductAPI Product { get; set; }
+        public string Json { get; set; }
+    }
 
     public class ProductAPI
     {

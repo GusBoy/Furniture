@@ -12,7 +12,12 @@
  
     <p>
         @*<a asp-action="Create">Create New</a>*@
-        Products qty: @Model.EntityList.Count  allqty: @Model.EntityList.Sum(c => c.Entities.Count)   Ashley API: @Model.EntityList.Sum(c => c.Entities.Count(p => !String.IsNullOrEmpty(p.AshleyApi))) Ashley Direct: @Model.EntityList.Sum(c => c.Entities.Count(p => !String.IsNullOrEmpty(p.AshleyDirect)))
+        Products qty: @Model.EntityList.Count  allqty: @Model.EntityList.Sum(c => c.Entities.Count)   <br />
+        Ashley API: @Model.EntityList.Sum(c => c.Entities.Count(p => !String.IsNullOrEmpty(p.AshleyApi))) <br />
+        Ashley Direct: @Model.EntityList.Sum(c => c.Entities.Count(p => !String.IsNullOrEmpty(p.AshleyDirect)))<br />
+        Ashley API Not Exist: @Model.EntityList.Sum(c => c.Entities.Count(p => String.IsNullOrEmpty(p.AshleyApi)))<br />
+        Ashley Direct Not Exist: @Model.EntityList.Sum(c => c.Entities.Count(p => String.IsNullOrEmpty(p.AshleyDirect)))<br />
+
     </p>
  
 <table class="table">

@@ -6,6 +6,32 @@ using System.Threading.Tasks;
 
 namespace FurnitureCommon
 {
+
+    public class EntityListStrings
+    {
+        public Link[] links { get; set; }
+        public Metadata metadata { get; set; }
+        public string[] entities { get; set; }
+    }
+
+    
+
+
+    public class ProductString
+    {
+        public string s;
+    }
+
+    public class EntityListStrings1
+    {
+        public Link[] links { get; set; }
+        public Metadata metadata { get; set; }
+
+        public ProductString[] entities { get; set; }
+
+        public string JsonData { get; set; }
+    }
+
     public class EntityList
     {
         public Link[] links { get; set; }
@@ -14,6 +40,7 @@ namespace FurnitureCommon
 
         public string JsonData { get; set; }
     }
+
 
     public class Metadata
     {
@@ -40,16 +67,7 @@ namespace FurnitureCommon
         public float depthInches { get; set; }
     }
 
-    public class Cover
-    {
-        public string itemNumber { get; set; }
-        public string cleaningCode { get; set; }
-        public string cleaningCodeDescription { get; set; }
-        public Content[] contents { get; set; }
-        public string location { get; set; }
-        public string name { get; set; }
-        public string percentageMakeup { get; set; }
-    }
+    
 
     public class Content
     {
