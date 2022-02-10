@@ -821,6 +821,8 @@ namespace FurnitureService
                 var res = await this.AddDirectProductFromAshleyDirect(sku.Sku, sku.Category, (productAPIJSON["brandName"]!=null) ? productAPIJSON["brandName"].ToString():"");
 
                 newProdCount += res;
+
+                    Program.LogIt(Program.LogType.Info, "sku:" + sku.Sku + " added " + newProdCount, "DirByItem");
                 }
                 catch (Exception ex)
                 {
