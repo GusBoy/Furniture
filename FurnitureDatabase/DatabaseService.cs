@@ -414,7 +414,17 @@ namespace FurnitureDatabase
 
         //    return res;
         //}
-        public  async Task<int> ProductUpdateOrInsertDirect(ProductAvailableDTO product, string datajson,int page)
+        public async Task UpdateProductDirectCategoryBrandSeria(string sku, string fullData, string category, string seria, string brand, string status)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET FullData=@FullData, status='"+ status + "', Category=@Category, SeriesId=@SeriesId, BrandName=@BrandName, " +
+                    " LastUpdate =GETDATE() where Sku=@Sku; ", new { Sku = sku, FullData = fullData, Category = category, SeriesId = seria, BrandName=brand });
+
+            }
+        }
+
+            public  async Task<int> ProductUpdateOrInsertDirect(ProductAvailableDTO product, string datajson,int page)
         {
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
@@ -639,10 +649,15 @@ namespace FurnitureDatabase
                 return res;
 
             }
-
-
         }
-
+        public List<ProductImportedDTO> GetSKUsWhichAreInApiOnly()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var res = cn.ExecuteQuery<ProductImportedDTO>("SELECT piapi.Sku, piapi.Category, piapi.Data FROM ProductImportedAPI as piapi where (select count(*) from ProductImported as pi where pi.sku=piapi.Sku)=0 and (piapi.Status='Current' OR piapi.Status='New') ");
+                return res.ToList();
+            }
+        }
 
         public IEnumerable<ProductImportedDTO> GetProductAll()
         {
