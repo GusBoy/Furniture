@@ -645,6 +645,16 @@ namespace FurnitureService
                 Program.LogIt(Program.LogType.Error, "Update Brands " + ex.ToString(), "DirByItem");
             }
 
+            try
+            {
+                Program.LogIt(Program.LogType.Info, "AddAllMissingInDirectProducts started", "DirByItem");
+                new ImportProducts().AddAllMissingInDirectProducts().Wait();
+                Program.LogIt(Program.LogType.Info, "AddAllMissingInDirectProducts finished", "DirByItem");
+            }
+            catch (Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, "Update AddAllMissingInDirectProducts " + ex.ToString(), "DirByItem");
+            }
 
         }
 
@@ -798,11 +808,18 @@ namespace FurnitureService
             var prodsNotExisted = db.GetSKUsWhichAreInApiOnly();
             foreach (var sku in prodsNotExisted)
             {
-                var productAPIJSON = Newtonsoft.Json.Linq.JObject.Parse(sku.Data);
+                try
+                {
+                    var productAPIJSON = Newtonsoft.Json.Linq.JObject.Parse(sku.Data);
 
                 var res = await this.AddDirectProductFromAshleyDirect(sku.Sku, sku.Category, productAPIJSON["brandName"].ToString());
 
                 newProdCount += res;
+                }
+                catch (Exception ex)
+                {
+                    Program.LogIt(Program.LogType.Error, "sku:" + sku.Sku + " " + ex.ToString(), "DirByItem");
+                }
             }
 
             return newProdCount;
