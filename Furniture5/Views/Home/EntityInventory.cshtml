@@ -443,6 +443,7 @@
                             $("#dimensionsName").css('display', 'none');
                         }
                         else {
+                            $("#dimensionsName").css('display', 'block');
                             if (dimensions[0] == ' ') {
                                 dimensions = dimensions.slice(1);
                             }
@@ -458,8 +459,6 @@
 
 
                         $("#dimensionsId").text(dimensions)
-                        $("#widthId").text(subcategories.standardWidth)
-                        $("#heightId").text(subcategories.standardHeight)
 
 
                         if (subcategories.itemDescription == null) {
@@ -467,16 +466,21 @@
                         }
                         else
                         {
-                            $("#descriptionId").text(subcategories.itemDescription)
+                            $("#descriptionName").css('display', 'block');
                         }
-                       
+
+                        $("#descriptionId").text(subcategories.itemDescription)
 
                         if (subcategories.features == null) {
                             $("#featuresName").css('display', 'none');
+                         
                         }
                         else {
-                            $("#featuresId").text(subcategories.features)
+                            $("#featuresName").css('display', 'block');
                         }
+
+                        $("#featuresId").text(subcategories.features)
+
                         $('#imgDetailsId').attr('src', subcategories.image);
 
                         $("#imadesDetaisl").empty();

@@ -745,7 +745,7 @@ namespace Furniture5.Controllers
 
         public ActionResult EntityInventory(string id)
         {
-
+            List<ProductDirect> mains = GetAllProductsDirect();
             bool isAll = id == "All - All - All";
 
             if (String.IsNullOrEmpty(id)) id = "Bedding - Comforter Sets - All";
