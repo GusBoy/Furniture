@@ -349,20 +349,40 @@ namespace Furniture5.Controllers
 
             ViewBag.Errors = errors;
 
-            var grouped = listSaved.GroupBy(c => new { c.packageSeries, c.packageName } ).ToList();
-
-
             List<GroupPackageList> groups = new List<GroupPackageList>();
 
-            foreach (var g in grouped)
+            if (id == "real")
             {
-                GroupPackageList gpl = new GroupPackageList();
-                gpl.SeriesId = g.FirstOrDefault().packageSeries;
+              var  grouped= listSaved.Where(c=>c.status=="Current" || c.status=="New" ).GroupBy(c => new{ PackageSeries = c.packageSeries, PackageName = c.packageName }).ToList();
+                foreach (var g in grouped)
+                {
+                    GroupPackageList gpl = new GroupPackageList();
+                    gpl.SeriesId = g.FirstOrDefault().packageSeries;
 
-                gpl.entities = g.ToArray();
+                    gpl.entities = g.ToArray();
 
-                groups.Add(gpl);
+                    groups.Add(gpl);
+                }
+
             }
+            else
+            {
+              var  grouped= listSaved.GroupBy(c => new { PackageSeries = c.packageSeries, PackageName = c.packageName }).ToList();
+                foreach (var g in grouped)
+                {
+                    GroupPackageList gpl = new GroupPackageList();
+                    gpl.SeriesId = g.FirstOrDefault().packageSeries;
+
+                    gpl.entities = g.ToArray();
+
+                    groups.Add(gpl);
+                }
+            }
+
+
+         
+
+           
 
 
 
@@ -545,7 +565,7 @@ namespace Furniture5.Controllers
 
             if (omains == null)
             {
-                mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, null);
+                mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, SSettings.IgnoreCategories);
 
                 MemoryCache.Default.AddOrGetExisting("EntityProductDirect" + id, mains, DateTime.Now.AddMinutes(60));
             }
