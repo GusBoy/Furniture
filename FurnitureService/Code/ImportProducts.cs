@@ -635,6 +635,20 @@ namespace FurnitureService
           
 
 
+            
+
+            try
+            {
+                Program.LogIt(Program.LogType.Info, "AddAllMissingInDirectProducts started", "DirByItem");
+                new ImportProducts().AddAllMissingInDirectProducts().Wait();
+                Program.LogIt(Program.LogType.Info, "AddAllMissingInDirectProducts finished", "DirByItem");
+            }
+            catch (Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, "Update AddAllMissingInDirectProducts " + ex.ToString(), "DirByItem");
+            }
+
+
             try
             {
                 Program.LogIt(Program.LogType.Info, "Update Brands started", "DirByItem");
@@ -646,17 +660,6 @@ namespace FurnitureService
             catch (Exception ex)
             {
                 Program.LogIt(Program.LogType.Error, "Update Brands " + ex.ToString(), "DirByItem");
-            }
-
-            try
-            {
-                Program.LogIt(Program.LogType.Info, "AddAllMissingInDirectProducts started", "DirByItem");
-                new ImportProducts().AddAllMissingInDirectProducts().Wait();
-                Program.LogIt(Program.LogType.Info, "AddAllMissingInDirectProducts finished", "DirByItem");
-            }
-            catch (Exception ex)
-            {
-                Program.LogIt(Program.LogType.Error, "Update AddAllMissingInDirectProducts " + ex.ToString(), "DirByItem");
             }
 
         }
@@ -801,7 +804,10 @@ namespace FurnitureService
 
                         var productAPIJSON = Newtonsoft.Json.Linq.JObject.Parse(sku.Data);
 
-                        await this.AddDirectProductFromAshleyDirect(sku.Sku, sku.Category, productAPIJSON["brandName"].ToString());
+
+                        var brand = productAPIJSON["brandName"];
+
+                        await this.AddDirectProductFromAshleyDirect(sku.Sku, sku.Category, (brand!=null)?(brand.ToString()):("") );
 
                         Program.LogIt(Program.LogType.Info, "Sku Added:" + sku.Sku+" "+ newProdCount, "DirByItem");
                         newProdCount++;
