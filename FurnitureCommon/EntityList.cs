@@ -67,16 +67,7 @@ namespace FurnitureCommon
         public float depthInches { get; set; }
     }
 
-    public class Cover
-    {
-        public string itemNumber { get; set; }
-        public string cleaningCode { get; set; }
-        public string cleaningCodeDescription { get; set; }
-        public Content[] contents { get; set; }
-        public string location { get; set; }
-        public string name { get; set; }
-        public string percentageMakeup { get; set; }
-    }
+    
 
     public class Content
     {

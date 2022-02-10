@@ -3,11 +3,15 @@
 @{
     ViewBag.Title = "EntityPackageApi";
     Layout = "~/Views/Shared/_Layout.cshtml";
- 
-
 }
 
 <h2>EntityPackageApi   &nbsp; &nbsp;  Qty Groups=@Model.Count   &nbsp; &nbsp; Qty Pkg=@Model.Sum(c => c.entities.Count()) </h2>
+
+Found errors in skus:
+@foreach(var err in ViewBag.Errors)
+{
+   <text>@err,</text>
+}
 
 @foreach (var mains in Model)
 {
