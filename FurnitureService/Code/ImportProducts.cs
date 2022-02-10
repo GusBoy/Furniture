@@ -795,8 +795,12 @@ namespace FurnitureService
                     Unavailable = unavailable,
                     Warehouse = warehouse
                 }, productFromDirect.Json, 1);
-                await db.UpdateProductDirectCategoryBrandSeria(sku, productFromDirect.Json, category,
-                    productJSON["seriesID"].ToString(), brandName, productJSON["statusCode"].ToString());
+                await db.UpdateProductDirectCategoryBrandSeria(sku, 
+                    productFromDirect.Json, 
+                    category,
+                    productJSON["seriesID"].ToString()!=null ? productJSON["seriesID"].ToString():"", 
+                    brandName, 
+                    productJSON["statusCode"]!=null ? productJSON["statusCode"].ToString():"");
 
                 return 1;
             }
