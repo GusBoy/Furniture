@@ -1042,200 +1042,230 @@ namespace Furniture5.Controllers
             return View(inventoryViewModel);
         }
 
-
-   /*   public ActionResult EntityProducts(string id = "")
+        public JsonResult EntityProductDirectDetailsJson(string id)
         {
-            var avalableModel = new AvalableModel.Rootobject();
+            List<ProductDirect> mains = GetAllProductsDirect();
 
-            List<AshleyApi.ProductAPI> listSaved = null;
-            object olistSaved = MemoryCache.Default.Get("EntityProducts");
-            if (olistSaved == null)
+            var prod = mains.FirstOrDefault(p => p.sku == id);
+            if (prod != null)
             {
-                List<AshleyApi.ProductAPI> prodDetailList = new List<AshleyApi.ProductAPI>();
+                return Json(prod);
+            }
 
-                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+            return Json("");
+        }
 
-                var prodsDTO = db.GetProductAll();
+        public List<ProductDirect> GetAllProductsDirect()
+        {
+            var db = new FurnitureDatabase.FDatabase();
 
-                foreach (var prod in prodsDTO)
-                {
-                    if (prod.Data != null)
-                    {
-                        var prodFull = AshleyApi.AshleyApiClient.Deserialize<AshleyApi.Productdetail>(prod.Data);
+            if (MemoryCache.Default.Get("AllProductsDirect") == null)
+            {
+                List<ProductDirect> prodsDTO = db.LoadItemsProductDirect();
+                MemoryCache.Default.AddOrGetExisting("AllProductsDirect", prodsDTO, DateTime.Now.AddMinutes(60));
 
-                        var people = new Child[] { new Child()
-                            {
-                                colname = "colTest",
-                                name = "test5"
-                            }
-                        };
-
-                        people[0].children = new Child1[] { new Child1()
-                                {
-                                   colname = "colTest",
-                                   name = "test5"
-                                } };
-
-
-
-
-
-                        var people1 = new string[] { "Tom", "Sam", "Bob", "Kate", "Tom", "Alice" };
-
-
-                        avalableModel.name = "test";
-                        avalableModel.children = people;
-
-                    }
-                }
-
-                MemoryCache.Default.AddOrGetExisting("EntityProductsApi", prodDetailList, DateTime.Now.AddMinutes(60));
-                listSaved = prodDetailList;
+                return prodsDTO;
             }
             else
             {
-                listSaved = olistSaved as List<AshleyApi.ProductAPI>;
+                return (List<ProductDirect>)MemoryCache.Default.Get("AllProductsDirect");
             }
-
-
-            return View(listSaved);
         }
 
 
-        public JsonResult EntityProductsJson(string id = "")
-        {
-            var children = new AvalableModel.Rootobject();
+        /*   public ActionResult EntityProducts(string id = "")
+             {
+                 var avalableModel = new AvalableModel.Rootobject();
 
-            List<AshleyApi.ProductAPI> listSaved = null;
-            object olistSaved = MemoryCache.Default.Get("EntityProducts");
-            if (olistSaved == null)
-            {
-                List<AshleyApi.ProductAPI> prodDetailList = new List<AshleyApi.ProductAPI>();
+                 List<AshleyApi.ProductAPI> listSaved = null;
+                 object olistSaved = MemoryCache.Default.Get("EntityProducts");
+                 if (olistSaved == null)
+                 {
+                     List<AshleyApi.ProductAPI> prodDetailList = new List<AshleyApi.ProductAPI>();
 
-                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+                     FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
 
-                var prodsDTO = db.GetProductAll();
+                     var prodsDTO = db.GetProductAll();
 
-                foreach (var prod in prodsDTO)
-                {
-                    if (prod.Data != null)
-                    {
-                        var prodFull = AshleyApi.AshleyApiClient.Deserialize<AshleyApi.Productdetail>(prod.Data);
+                     foreach (var prod in prodsDTO)
+                     {
+                         if (prod.Data != null)
+                         {
+                             var prodFull = AshleyApi.AshleyApiClient.Deserialize<AshleyApi.Productdetail>(prod.Data);
 
-                        var people = new Child[] { new Child()
-                            {
-                                colname = "colTest",
-                                name = "category1"
-                            },
-                            new Child()
-                            {
-                                colname = "colTest2",
-                                name = "category2"
-                            },
-                            new Child()
-                            {
-                                colname = "colTest2",
-                                name = "category3"
-                            }
-                        };
+                             var people = new Child[] { new Child()
+                                 {
+                                     colname = "colTest",
+                                     name = "test5"
+                                 }
+                             };
 
-                        people[0].children = new Child1[] { new Child1()
-                                {
-                                   colname = "colTest",
-                                   name = "test355",
-                                   group = "A",
-                                   value = 100
-                                },
-                                new Child1()
-                                {
-                                   colname = "colTest",
-                                   name = "test444",
-                                   group = "B",
-                                   value = 10
-                                },
-                                new Child1()
-                                {
-                                   colname = "colTest",
-                                   name = "test3",
-                                   group = "B",
-                                   value = 50
-                                },
-                                new Child1()
-                                {
-                                   colname = "colTest",
-                                   name = "test4",
-                                   group = "B",
-                                   value = 10
-                                },
-                        };
-
-                        people[1].children = new Child1[] { new Child1()
-                                {
-                                   colname = "colTest",
-                                   name = "test1",
-                                   group = "A",
-                                   value = 100
-                                },
-                                new Child1()
-                                {
-                                   colname = "colTest",
-                                   name = "test2",
-                                   group = "B",
-                                   value = 80
-                                }
-
-                        };
-
-                        people[2].children = new Child1[] { new Child1()
-                                {
-                                   colname = "colTest",
-                                   name = "test1",
-                                   group = "A",
-                                   value = 100
-                                },
-                                new Child1()
-                                {
-                                   colname = "colTest",
-                                   name = "test2",
-                                   group = "B",
-                                   value = 80
-                                },
-                                 new Child1()
-                                {
-                                   colname = "colTest",
-                                   name = "test2",
-                                   group = "B",
-                                   value = 80
-                                }
-
-                        };
+                             people[0].children = new Child1[] { new Child1()
+                                     {
+                                        colname = "colTest",
+                                        name = "test5"
+                                     } };
 
 
 
 
 
-                        var people1 = new string[] { "Tom", "Sam", "Bob", "Kate", "Tom", "Alice" };
+                             var people1 = new string[] { "Tom", "Sam", "Bob", "Kate", "Tom", "Alice" };
 
 
-                        children.name = "test";
-                        children.children = people;
+                             avalableModel.name = "test";
+                             avalableModel.children = people;
 
-                     
-                    }
-                }
+                         }
+                     }
 
-                MemoryCache.Default.AddOrGetExisting("EntityProductsApi", prodDetailList, DateTime.Now.AddMinutes(60));
-                listSaved = prodDetailList;
-            }
-            else
-            {
-                listSaved = olistSaved as List<AshleyApi.ProductAPI>;
-            }
+                     MemoryCache.Default.AddOrGetExisting("EntityProductsApi", prodDetailList, DateTime.Now.AddMinutes(60));
+                     listSaved = prodDetailList;
+                 }
+                 else
+                 {
+                     listSaved = olistSaved as List<AshleyApi.ProductAPI>;
+                 }
 
 
-            return Json(children, JsonRequestBehavior.AllowGet);
+                 return View(listSaved);
+             }
 
-        }*/
+
+             public JsonResult EntityProductsJson(string id = "")
+             {
+                 var children = new AvalableModel.Rootobject();
+
+                 List<AshleyApi.ProductAPI> listSaved = null;
+                 object olistSaved = MemoryCache.Default.Get("EntityProducts");
+                 if (olistSaved == null)
+                 {
+                     List<AshleyApi.ProductAPI> prodDetailList = new List<AshleyApi.ProductAPI>();
+
+                     FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+
+                     var prodsDTO = db.GetProductAll();
+
+                     foreach (var prod in prodsDTO)
+                     {
+                         if (prod.Data != null)
+                         {
+                             var prodFull = AshleyApi.AshleyApiClient.Deserialize<AshleyApi.Productdetail>(prod.Data);
+
+                             var people = new Child[] { new Child()
+                                 {
+                                     colname = "colTest",
+                                     name = "category1"
+                                 },
+                                 new Child()
+                                 {
+                                     colname = "colTest2",
+                                     name = "category2"
+                                 },
+                                 new Child()
+                                 {
+                                     colname = "colTest2",
+                                     name = "category3"
+                                 }
+                             };
+
+                             people[0].children = new Child1[] { new Child1()
+                                     {
+                                        colname = "colTest",
+                                        name = "test355",
+                                        group = "A",
+                                        value = 100
+                                     },
+                                     new Child1()
+                                     {
+                                        colname = "colTest",
+                                        name = "test444",
+                                        group = "B",
+                                        value = 10
+                                     },
+                                     new Child1()
+                                     {
+                                        colname = "colTest",
+                                        name = "test3",
+                                        group = "B",
+                                        value = 50
+                                     },
+                                     new Child1()
+                                     {
+                                        colname = "colTest",
+                                        name = "test4",
+                                        group = "B",
+                                        value = 10
+                                     },
+                             };
+
+                             people[1].children = new Child1[] { new Child1()
+                                     {
+                                        colname = "colTest",
+                                        name = "test1",
+                                        group = "A",
+                                        value = 100
+                                     },
+                                     new Child1()
+                                     {
+                                        colname = "colTest",
+                                        name = "test2",
+                                        group = "B",
+                                        value = 80
+                                     }
+
+                             };
+
+                             people[2].children = new Child1[] { new Child1()
+                                     {
+                                        colname = "colTest",
+                                        name = "test1",
+                                        group = "A",
+                                        value = 100
+                                     },
+                                     new Child1()
+                                     {
+                                        colname = "colTest",
+                                        name = "test2",
+                                        group = "B",
+                                        value = 80
+                                     },
+                                      new Child1()
+                                     {
+                                        colname = "colTest",
+                                        name = "test2",
+                                        group = "B",
+                                        value = 80
+                                     }
+
+                             };
+
+
+
+
+
+                             var people1 = new string[] { "Tom", "Sam", "Bob", "Kate", "Tom", "Alice" };
+
+
+                             children.name = "test";
+                             children.children = people;
+
+
+                         }
+                     }
+
+                     MemoryCache.Default.AddOrGetExisting("EntityProductsApi", prodDetailList, DateTime.Now.AddMinutes(60));
+                     listSaved = prodDetailList;
+                 }
+                 else
+                 {
+                     listSaved = olistSaved as List<AshleyApi.ProductAPI>;
+                 }
+
+
+                 return Json(children, JsonRequestBehavior.AllowGet);
+
+             }*/
 
         #endregion
 

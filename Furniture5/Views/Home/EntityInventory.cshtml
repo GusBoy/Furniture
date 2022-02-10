@@ -70,6 +70,31 @@
         width: 150px;
     }
 
+    .parent {
+        text-align: center;
+        overflow-x: auto;
+        white-space: nowrap;
+        width: 400px;
+        // center the content of the container
+    }
+
+    .child:hover {
+        outline: 2px solid #7F8183;
+    }
+
+    .child {
+        width: 55px;
+        margin: 2px;
+        height: 55px;
+        display: inline-block;
+    }
+
+    ​ .childImg {
+        width: 50px;
+        height: 50px;
+    }
+
+
     @@-webkit-keyframes spin {
         0% {
             -webkit-transform: rotate(0deg);
@@ -89,6 +114,93 @@
             transform: rotate(360deg);
         }
     }
+
+    .modal-login {
+        display: none;
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 15px 15px;
+        background: rgba(0, 0, 0, 0.6);
+        opacity: 0;
+        -webkit-transition: opacity 0.15s linear;
+        transition: opacity 0.15s linear;
+        z-index: 1041;
+        /*     padding:400px; */
+        width: 100%;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+    }
+
+    th, td {
+        padding: 15px;
+    }
+
+    .modal-box {
+        position: relative;
+        box-sizing: border-box;
+        margin: 0 auto;
+        width: 600px;
+        max-width: 100%;
+        border-radius: 5px;
+        background: #fff;
+        opacity: 0;
+        -webkit-transform: scale(0.8);
+        transform: scale(0.8);
+        -webkit-transition: 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        transition: 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        -webkit-transition-property: opacity, transform;
+        transition-property: opacity, transform;
+        width: 800px;
+        height: 800px;
+        background: #fff;
+        -webkit-border-radius: 5px;
+        -moz-border-radius: 5px;
+        border-radius: 5px;
+        /*-webkit-transform: scale(0.8);*/
+        /*transform: scale(0.8);*/
+        /*margin-top: auto !important;*/
+        /*margin-bottom: auto !important;*/
+        /*position: relative;*/
+        /*box-sizing: border-box;*/
+        /*margin: 0 auto;*/
+        /*max-width: 100%;*/
+        /*opacity: 1;*/
+        /*-webkit-transition-property: opacity, transform;*/
+        /*transition-property: opacity, transform;*/
+        /*-webkit-transition: 0.3s all;*/
+        /*transition: 0.3s all;*/
+    }
+
+    .modal-login.open {
+        /*display: -ms-flexbox;*/
+        /*display: -webkit-flex;*/
+        /*display: flex;*/
+        opacity: 1;
+    }
+
+        .modal-login.open .modal-box {
+            opacity: 1;
+            -webkit-transform: translateY(0);
+            transform: translateY(0);
+        }
+
+    .modal-body {
+        padding: 30px
+    }
+
+    .modal-close {
+        width: 20px
+    }
+
+    .inner2:hover {
+        outline: 4px solid #7F8183;
+    }
 </style>
 
 
@@ -98,6 +210,50 @@
 <div id="Loading" style="display:none;width:220px;">
     @* Here Image is used from Images folder  *@
     <img class="center" src="~/Content/Images/loader.gif" />
+</div>
+
+<div class="modal-login">
+    <div class="modal-box">
+        <div class="modal-body">
+            <div style="display:flex; justify-content:flex-end; width:100%; padding:0;">
+                <img class="modal-close" src="~/Content/close_icon.png">
+            </div>
+
+            <table style="vertical-align: text-top; border-color: coral;" border="0">
+                <tr>
+                    <td width="50%" align="center">
+                        <img id="imgDetailsId" />
+                    </td>
+                    <td style="vertical-align: top; padding:10px;">
+                        <h1><label id="nameId"></label></h1> </br></br>
+                        Sku: </br> <label id="skuDetailsId"></label>
+                        </br>Color: </br> <label id="colorId"></label>
+                        </br>Style: </br> <label id="styleId"></label>
+                        </br>Avalable: </br> <label id="avalableDetailsId"></label>
+                        </br> <div id="dimensionsName">Dimensions: </div> <label id="dimensionsId"></label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="parent" id="imadesDetaisl"></div>
+                    </td>
+                    <td style="padding:10px;">
+                        <div>
+                            <div id="descriptionName">Description:</div><label id="descriptionId"></label>
+                        </div>
+                        <div>
+                            <div id="featuresName">Features:</div>
+                            <label id="featuresId"></label>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <div style="padding:1px;">
+                <label style="display:inline-block;"</label>
+            </div>
+        </div>
+    </div>
 </div>
 
 <div class="tt">
@@ -128,7 +284,6 @@
             </td>
         </tr>
     </table>
-
 </div>
 
 <div class="demo">
@@ -136,12 +291,17 @@
         @foreach (var item in Model.ProductInventoryList)
         {
             <div style="padding:1px;">
-                <div class="inner">
-                    <img src="@item.Image" alt="">
+                <div class="inner ico-spr profile">
+                    <div class="inner2">
+                        <input type="hidden" id="skuId" name="skuId" value="@item.Sku">
+                        <input type="hidden" id="avalableId" name="avalableId" value="@item.Avalable">
 
-                    <div style="padding:1px;">
-                        Avalable - <label>@Html.DisplayFor(modelItem => item.Avalable)</label><br>
-                        <label style="display:inline-block;">Name - @Html.DisplayFor(modelItem => item.Name)</label>
+                        <img src="@item.Image" alt="">
+
+                        <div style="padding:1px;">
+                            Avalable - <label>@Html.DisplayFor(modelItem => item.Avalable)</label><br>
+                            <label style="display:inline-block;">Name - @Html.DisplayFor(modelItem => item.Name)</label>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -202,7 +362,6 @@
             return false;
                 })
 
-
                 $("#SubCategoryListLevel1Id").change(function () {
                     $("#SubCategoryListLevel2Id").empty();
             $.ajax({
@@ -235,14 +394,130 @@
                     $("#CategoryLivel1Id").prop("disabled", true);
                     $("#SubCategoryListLevel1Id").prop("disabled", true);
                     $("#SubCategoryListLevel2Id").prop("disabled", true);
-                  
+
                     $('.spinner').css('display', 'block');
 
                     window.location.href = "/HOME/EntityInventory/" + searchvalue;
 
                 });
 
-           
+            $('.childImg').click(function () {
+                console.log('Clicked');
+                alert("dd");
+                $(this).data('clicked', true);
+            });
+            //modal-login
+            $(".ico-spr.profile").on("click", function () {
+
+             //   $('.spinner').css('display', 'block');
+                 $("#avalableDetailsId").text($(this).find("#avalableId").val())
+                $.ajax({
+                type: 'POST',
+                url: '@Url.Action("EntityProductDirectDetailsJson")',
+                dataType: 'json',
+                data: { id: $(this).find("#skuId").val() },
+                    success: function (subcategories) {
+
+                        $('.spinner').css('display', 'none');
+
+                        $("#nameId").text(subcategories.alternateDescription3)
+                        $("#skuDetailsId").text(subcategories.Cnt)
+                        $("#colorId").text(subcategories.color)
+                        $("#styleId").text(subcategories.style)
+
+                        var dimensions = ''
+                        //26.5W x 4.5H x 14.25D
+
+                        if (subcategories.standardWidth != 0)
+                        {
+                            dimensions += subcategories.standardWidth + 'W x '
+                        }
+                        if (subcategories.standardHeight != 0) {
+                            dimensions += subcategories.standardHeight + 'H x '
+                        }
+                        if (subcategories.standardDepth != 0) {
+                            dimensions += subcategories.standardDepth + 'D x '
+                        }
+
+                        if (dimensions == '') {
+                            $("#dimensionsName").css('display', 'none');
+                        }
+                        else {
+                            if (dimensions[0] == ' ') {
+                                dimensions = dimensions.slice(1);
+                            }
+
+                            if (dimensions[dimensions.length - 1] == ' ') {
+                                dimensions = dimensions.slice(0, -1);
+                            }
+
+                            if (dimensions[dimensions.length - 1] == 'x') {
+                                dimensions = dimensions.slice(0, -1);
+                            }
+                        }
+
+
+                        $("#dimensionsId").text(dimensions)
+                        $("#widthId").text(subcategories.standardWidth)
+                        $("#heightId").text(subcategories.standardHeight)
+
+
+                        if (subcategories.itemDescription == null) {
+                            $("#descriptionName").css('display', 'none');
+                        }
+                        else
+                        {
+                            $("#descriptionId").text(subcategories.itemDescription)
+                        }
+                       
+
+                        if (subcategories.features == null) {
+                            $("#featuresName").css('display', 'none');
+                        }
+                        else {
+                            $("#featuresId").text(subcategories.features)
+                        }
+                        $('#imgDetailsId').attr('src', subcategories.image);
+
+                        $("#imadesDetaisl").empty();
+                        $.each(subcategories.imageSet, function (i, img) {
+
+                            $("#imadesDetaisl").append('<div class="child"><img loading=lazy style="width: 50px; height: 50px;" onclick="image(this)" src="' + img + '" /></div>');
+                        });
+
+                        $(".modal-login").css('display', 'flex');
+                             setTimeout(function () {
+                                    $(".modal-login").addClass('open');
+                        }, 10)
+                },
+                error: function (ex) {
+                    alert('Failed to retrieve Sub Categories : ' + ex);
+                }
+            });
+             //   $('#imgDetails').attr('src', 'newImage.jpg');
+                var selected = $(this).children("a")[0];
+
+            });
+            //modal-close-area
+            $("body").click(function (e) {
+                if ($(".modal-login").hasClass("open")) { // site 라는 특정영역이 열려있을 경우
+                    if (!$(".modal-login").has(e.target).length) { // site에 클릭 이벤트가 발생되어 있는게 없다면 아래 내용을 실행.
+                        $('.modal-login').removeClass('open');
+                        setTimeout(function () {
+                            $(".modal-login").css('display', 'none');
+                        }, 50)
+                    }
+                }
+            })
+            //modal-close-btn
+            $(".modal-close").on("click", function () {
+                $('.modal-login').removeClass('open');
+                setTimeout(function () {
+                    $(".modal-login").css('display', 'none');
+                }, 50)
+            });
+
+
           });
 
             function setWidthOfContainer() {
@@ -254,9 +529,12 @@
     <script src="~/Scripts/flexmasonry.js"></script>
     <script>
 
-       FlexMasonry.init('.grid');
+        FlexMasonry.init('.grid');
 
-       
+        function image(img) {
+            $('#imgDetailsId').attr('src', img.src);
+        }
+
     </script>
 }
 
