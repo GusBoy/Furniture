@@ -27,7 +27,7 @@ namespace FurnitureDatabase
         /// Only Status N,C with image
         /// </summary>
         /// <returns></returns>
-        private List<FurnitureCommon.ProductDirect> LoadItemsProductDirect()
+        public List<FurnitureCommon.ProductDirect> LoadItemsProductDirect()
         {
                 List<FurnitureCommon.ProductDirect> prodDetailList = new List<FurnitureCommon.ProductDirect>();
 
