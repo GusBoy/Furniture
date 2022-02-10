@@ -54,7 +54,7 @@ namespace FurnitureService
          
 
             // to delete just for testing
-            new ImportProducts().AddAllMissingInDirectProducts();
+            new ImportProducts().AddAllMissingInDirectProducts().Wait();
             //var cats1 = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
 
 
