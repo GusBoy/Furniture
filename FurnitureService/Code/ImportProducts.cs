@@ -812,7 +812,7 @@ namespace FurnitureService
                 {
                     var productAPIJSON = Newtonsoft.Json.Linq.JObject.Parse(sku.Data);
 
-                var res = await this.AddDirectProductFromAshleyDirect(sku.Sku, sku.Category, productAPIJSON["brandName"].ToString());
+                var res = await this.AddDirectProductFromAshleyDirect(sku.Sku, sku.Category, (productAPIJSON["brandName"]!=null) ? productAPIJSON["brandName"].ToString():"");
 
                 newProdCount += res;
                 }
