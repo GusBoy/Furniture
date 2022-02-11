@@ -289,6 +289,16 @@ namespace FurnitureDatabase
             return categoryDTOs;
         }
 
+        public List<string> GetBrandsListDirect()
+        {
+            List<string> brands = new List<string>();
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                brands = cn.ExecuteQuery<string>("Select Distinct BrandName from ProductImported ").ToList<string>();                
+            }
+            return brands;
+        }
+
 
         public List<CategoryDTO> GetHierarchyCategoriesDirectVer2Plan(List<CategoryDTO> list, CategoryDTO hc)
         {

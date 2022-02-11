@@ -53,7 +53,61 @@ namespace FurnitureService
             
         }
 
-       
+        public List<Brand> SyncBrandsBigCommerce()
+        {
+            try
+            {
+                Program.LogIt(Program.LogType.Info, "SyncBrandsBigCommerce Start", "BigCom");
+
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+                var brands = db.GetBrandsListDirect();
+
+                var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
+                var bigBrands = bcapi.BrandGetAll().data.ToList();
+
+
+                foreach (var brand in brands)
+                {                                       
+                    var ifExist = bigBrands.FirstOrDefault(x=> x.name == brand);
+                    if (ifExist == null)
+                    {
+                        var brandNew = new Brand()
+                        {
+                            meta_keywords = new string[] { brand },
+                            name = brand,
+                            custom_url = new Custom_Url() { url = "/" + CleanString(brand) + "/", is_customized = false }                            
+                        };
+
+                        try
+                        {
+                            BrandReturn brandReturn = bcapi.BrandCreate(brandNew);
+                            bigBrands.Add(brandReturn.data);
+
+                            Program.LogIt(Program.LogType.Info, "Brand added (" + brand + ")", "BigCom");
+                        }
+                        catch (Exception ex)
+                        {
+                            Program.LogIt(Program.LogType.Error, "SyncBrandsBigCommerce " + ex.ToString());
+                        }
+                    }
+                    else
+                    {
+                        Program.LogIt(Program.LogType.Info, "Brand skip " + brand);
+                    }
+                }
+
+                Program.LogIt(Program.LogType.Info, "SyncBrandsBigCommerce Finished", "BigCom");
+
+                return bigBrands;
+            }
+            catch (Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, "SyncBrandsBigCommerce " + ex.ToString(), "BigCom");
+            }
+
+            return null;
+        }
+
         public List<Category> SyncCategoryBigCommerce()
         {
             try
