@@ -289,12 +289,12 @@ namespace FurnitureDatabase
             return categoryDTOs;
         }
 
-        public List<string> GetBrandsListDirect()
+        public List<BrandDTO> GetBrandsListDirect()
         {
-            List<string> brands = new List<string>();
+            List<BrandDTO> brands = new List<BrandDTO>();
             using (var cn = new SqlConnection(ashleysql))
             {
-                brands = cn.ExecuteQuery<string>("Select Distinct BrandName from ProductImported ").ToList<string>();                
+                brands = cn.ExecuteQuery<BrandDTO>("Select Distinct BrandName from ProductImported ").ToList<BrandDTO>();                
             }
             return brands;
         }

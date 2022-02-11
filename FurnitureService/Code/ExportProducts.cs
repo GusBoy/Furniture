@@ -60,22 +60,21 @@ namespace FurnitureService
                 Program.LogIt(Program.LogType.Info, "SyncBrandsBigCommerce Start", "BigCom");
 
                 FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-                var brands = db.GetBrandsListDirect();
+                List<FurnitureDatabase.Model.BrandDTO> brands = db.GetBrandsListDirect();
 
                 var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
                 var bigBrands = bcapi.BrandGetAll().data.ToList();
 
-
-                foreach (var brand in brands)
-                {                                       
-                    var ifExist = bigBrands.FirstOrDefault(x=> x.name == brand);
+                Parallel.ForEach(brands, new ParallelOptions() { MaxDegreeOfParallelism = 3 }, brand =>
+                {
+                    var ifExist = bigBrands.FirstOrDefault(x => x.name == brand.BrandName);
                     if (ifExist == null)
                     {
                         var brandNew = new Brand()
                         {
-                            meta_keywords = new string[] { brand },
-                            name = brand,
-                            custom_url = new Custom_Url() { url = "/" + CleanString(brand) + "/", is_customized = false }                            
+                            meta_keywords = new string[] { brand.BrandName },
+                            name = brand.BrandName,
+                            custom_url = new Custom_Url() { url = "/" + CleanString(brand.BrandName) + "/", is_customized = false }
                         };
 
                         try
@@ -83,7 +82,7 @@ namespace FurnitureService
                             BrandReturn brandReturn = bcapi.BrandCreate(brandNew);
                             bigBrands.Add(brandReturn.data);
 
-                            Program.LogIt(Program.LogType.Info, "Brand added (" + brand + ")", "BigCom");
+                            Program.LogIt(Program.LogType.Info, "Brand added (" + brand.BrandName + ")", "BigCom");
                         }
                         catch (Exception ex)
                         {
@@ -94,7 +93,7 @@ namespace FurnitureService
                     {
                         Program.LogIt(Program.LogType.Info, "Brand skip " + brand);
                     }
-                }
+                });                
 
                 Program.LogIt(Program.LogType.Info, "SyncBrandsBigCommerce Finished", "BigCom");
 
