@@ -5,8 +5,8 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-@Html.ActionLink("Show with Current,New", "EntityPackageApi", "Home", new { id = "real" }, null) |
-@Html.ActionLink("Show with All", "EntityPackageApi", "Home", new { id = "" }, null)
+@Html.ActionLink("Show  Current,New", "EntityPackageApi", "Home", new { id = "real" }, null) |
+@Html.ActionLink("Show  All", "EntityPackageApi", "Home", new { id = "" }, null)
 
 <h2>EntityPackageApi   &nbsp; &nbsp;  Qty Groups=@Model.Count   &nbsp; &nbsp; Qty Pkg=@Model.Sum(c => c.entities.Count()) </h2>
 

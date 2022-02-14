@@ -632,6 +632,23 @@ namespace FurnitureService
 
             }
 
+          
+
+
+            
+
+            try
+            {
+                Program.LogIt(Program.LogType.Info, "AddAllMissingInDirectProducts started", "DirByItem");
+                new ImportProducts().AddAllMissingInDirectProducts().Wait();
+                Program.LogIt(Program.LogType.Info, "AddAllMissingInDirectProducts finished", "DirByItem");
+            }
+            catch (Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, "Update AddAllMissingInDirectProducts " + ex.ToString(), "DirByItem");
+            }
+
+
             try
             {
                 Program.LogIt(Program.LogType.Info, "Update Brands started", "DirByItem");
@@ -644,7 +661,6 @@ namespace FurnitureService
             {
                 Program.LogIt(Program.LogType.Error, "Update Brands " + ex.ToString(), "DirByItem");
             }
-
 
         }
 
@@ -735,7 +751,97 @@ namespace FurnitureService
 
         }
 
-       
+        public async Task<int> AddDirectProductFromAshleyDirect(string sku, string category, string brandName)
+        {
+            using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
+                SSettings.AshleyClientId, SSettings.AshleyUserPassword,
+                SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey))
+            {
+                var productFromDirect = api.GetProductDetailsDirectWithJson(sku);
+                if (string.IsNullOrEmpty(productFromDirect.Json)) return 0;
+
+                var productJSON = Newtonsoft.Json.Linq.JObject.Parse(productFromDirect.Json);
+                int qnty = 0;
+                bool isOutOfStock = false, unavailable = false;
+                float price = 0;
+                string warehouse = "";
+                if (productJSON["productAvailabilityInfo"] != null && productJSON["productAvailabilityInfo"].FirstOrDefault() != null)
+                {
+                    var prodAvailInfo = productJSON["productAvailabilityInfo"].FirstOrDefault();
+                    if (prodAvailInfo["firstDateQty"] != null)
+                    {
+                        qnty = Int32.Parse(prodAvailInfo["firstDateQty"].ToString());
+                    }
+                    if (prodAvailInfo["isOutOfStock"] != null)
+                    {
+                        isOutOfStock = Boolean.Parse(prodAvailInfo["isOutOfStock"].ToString());
+                    }
+                    if (prodAvailInfo["warehouse"] != null)
+                    {
+                        warehouse = prodAvailInfo["warehouse"].ToString();
+                    }
+                    if (prodAvailInfo["unavailable"] != null)
+                    {
+                        unavailable = Boolean.Parse(prodAvailInfo["unavailable"].ToString());
+                    }
+                }
+                if (productJSON["priceInfo"] != null && productJSON["priceInfo"].FirstOrDefault() != null
+                    && productJSON["priceInfo"].FirstOrDefault()["itemPrice"]!=null)
+                {                    
+                    price = float.Parse(productJSON["priceInfo"].FirstOrDefault()["itemPrice"].ToString());
+                }
+
+                //var firstDateQty=productJSON["productAvailabilityInfo"].FirstOrDefault()["firstDateQty"];
+                await db.ProductUpdateOrInsertDirect(new ProductAvailableDTO()
+                {
+                    Sku = sku,
+                    IsOutOfStock = isOutOfStock,
+                    Quantity = qnty,
+                    Price = price,
+                    Unavailable = unavailable,
+                    Warehouse = warehouse
+                }, productFromDirect.Json, 1);
+                await db.UpdateProductDirectCategoryBrandSeria(sku, 
+                    productFromDirect.Json, 
+                    category,
+                    productJSON["seriesID"].ToString()!=null ? productJSON["seriesID"].ToString():"", 
+                    brandName, 
+                    productJSON["statusCode"]!=null ? productJSON["statusCode"].ToString():"");
+
+                return 1;
+            }
+        }
+        public async Task<int> AddAllMissingInDirectProducts()
+        {
+            int newProdCount = 0;
+
+            var prodsNotExisted = db.GetSKUsWhichAreInApiOnly();
+
+            Program.LogIt(Program.LogType.Info, "ImportProducts AddAllMissingInDirectProducts Start", "DirByItem");
+
+            //foreach (var sku in prodsNotExisted)
+            Parallel.ForEach(prodsNotExisted, new ParallelOptions() { MaxDegreeOfParallelism = 3 }, sku =>
+            {
+                try
+                {
+                    var productAPIJSON = Newtonsoft.Json.Linq.JObject.Parse(sku.Data);
+
+                    var res =  this.AddDirectProductFromAshleyDirect(sku.Sku, sku.Category, (productAPIJSON["brandName"] != null) ? productAPIJSON["brandName"].ToString() : "").Result;
+
+                    newProdCount += res;
+
+                    Program.LogIt(Program.LogType.Info, "sku:" + sku.Sku + " added " + newProdCount, "DirByItem");
+                }
+                catch (Exception ex)
+                {
+                    Program.LogIt(Program.LogType.Error, "sku:" + sku.Sku + " " + ex.ToString(), "DirByItem");
+                }
+            });
+
+            Program.LogIt(Program.LogType.Info, "ImportProducts AddAllMissingInDirectProducts Finish", "DirByItem");
+            return newProdCount;
+        }
+
 
     }
 }

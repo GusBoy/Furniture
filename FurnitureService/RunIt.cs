@@ -53,10 +53,7 @@ namespace FurnitureService
 
          
 
-            // to delete just for testing
-
-            //var cats1 = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
-
+           
 
 
 

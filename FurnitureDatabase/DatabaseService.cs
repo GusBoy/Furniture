@@ -289,6 +289,16 @@ namespace FurnitureDatabase
             return categoryDTOs;
         }
 
+        public List<BrandDTO> GetBrandsListDirect()
+        {
+            List<BrandDTO> brands = new List<BrandDTO>();
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                brands = cn.ExecuteQuery<BrandDTO>("Select Distinct BrandName from ProductImported ").ToList<BrandDTO>();                
+            }
+            return brands;
+        }
+
 
         public List<CategoryDTO> GetHierarchyCategoriesDirectVer2Plan(List<CategoryDTO> list, CategoryDTO hc)
         {
@@ -422,7 +432,17 @@ namespace FurnitureDatabase
 
         //    return res;
         //}
-        public  async Task<int> ProductUpdateOrInsertDirect(ProductAvailableDTO product, string datajson,int page)
+        public async Task UpdateProductDirectCategoryBrandSeria(string sku, string fullData, string category, string seria, string brand, string status)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET FullData=@FullData, status='"+ status + "', Category=@Category, SeriesId=@SeriesId, BrandName=@BrandName, " +
+                    " LastUpdate =GETDATE() where Sku=@Sku; ", new { Sku = sku, FullData = fullData, Category = category, SeriesId = seria, BrandName=brand });
+
+            }
+        }
+
+            public  async Task<int> ProductUpdateOrInsertDirect(ProductAvailableDTO product, string datajson,int page)
         {
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
@@ -694,7 +714,6 @@ namespace FurnitureDatabase
             }
         }
 
-
         public IEnumerable<ProductImportedDTO> GetProductAll()
         {
             using (var cn = new SqlConnection(ashleysql))
@@ -752,6 +771,7 @@ namespace FurnitureDatabase
             var productsImported = GetProductAll();
             foreach (var prodWithNoBrand in productsImported.Where(x => string.IsNullOrEmpty(x.BrandName)).ToArray<ProductImportedDTO>())
             {
+                
                 string seria = prodWithNoBrand.Sku.Substring(0, 3);
                 var prodWithBrand = productsImported.FirstOrDefault(x => x.Sku.StartsWith(seria) && !string.IsNullOrEmpty(x.BrandName));
                 if (prodWithBrand != null)
@@ -787,5 +807,14 @@ namespace FurnitureDatabase
         }
 
         #endregion
+
+        public List<ProductImportedDTO> GetSKUsWhichAreInApiOnly()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var res = cn.ExecuteQuery<ProductImportedDTO>("SELECT piapi.Sku, piapi.Category, piapi.Data FROM ProductImportedAPI as piapi where (select count(*) from ProductImported as pi where pi.sku=piapi.Sku)=0 and (piapi.Status='Current' OR piapi.Status='New') ");
+                return res.ToList();
+            }
+        }
     }
 }

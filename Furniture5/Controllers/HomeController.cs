@@ -293,6 +293,7 @@ namespace Furniture5.Controllers
 
         private List<FurnitureCommon.ProductAPI> LoadItemsProductAPI()
         {
+            var ignoreCategories = SSettings.IgnoreCategories;
 
             List<FurnitureCommon.ProductAPI> listSaved = null;
             object olistSaved = MemoryCache.Default.Get("LoadItemsProductAPI");
@@ -306,6 +307,23 @@ namespace Furniture5.Controllers
 
                 foreach (var prod in prodsDTO)
                 {
+
+                    if (!String.IsNullOrEmpty(prod.Category))
+                    {
+                        if (ignoreCategories != null)
+                        {
+                            foreach (var sIgnore in ignoreCategories)
+                            {
+                                if (prod.Category.StartsWith(sIgnore))
+                                {
+                                    continue;
+                                }
+                            }
+                        }
+
+                    }
+
+
                     if (prod.FullData != null)
                     {
                         var prodFull = AshleyApi.AshleyApiClient.Deserialize<FurnitureCommon.ProductAPI>(prod.FullData);
@@ -623,24 +641,27 @@ namespace Furniture5.Controllers
         /// <returns></returns>
         public ActionResult GetFullProductJSONAshleyDirect(string id)
         {
-            var db = new FurnitureDatabase.FDatabase();
-            var productList = db.GetProductAll();
+            ViewBag.id = id;
 
-            //if(id=="pkg")
-            //{
-            //    productList = productList.Where(c => c.Sku.StartsWith("PKG")).ToList();
-            //}else
-            //{
-            //    productList = productList.Where(c =>! c.Sku.StartsWith("PKG")).ToList();
-            //}
-            
+            var db = new FurnitureDatabase.FDatabase();
+
+            IEnumerable<ProductImportedDTO> productList = null;
+            if (id == "api")
+            {
+                productList= db.GetProductAllApi();
+            }
+            else
+            {
+                productList = db.GetProductAll();
+            }
+
 
             if (productList.Count() == 0)
             {
                 return View(new ProductImportedDTO());
             }
             
-            var jsonOject = Newtonsoft.Json.Linq.JObject.Parse(productList.OrderByDescending(x => x.FullData.Length).FirstOrDefault().FullData);
+            var jsonOject = Newtonsoft.Json.Linq.JObject.Parse(productList.OrderByDescending(x => x.FullData?.Length).FirstOrDefault().FullData);
 
             var newProperties = new List<Newtonsoft.Json.Linq.JProperty>();
             var dicProperties = new Dictionary<string, Newtonsoft.Json.Linq.JProperty>();
@@ -650,6 +671,8 @@ namespace Furniture5.Controllers
             }
             foreach (var product in productList)
             {
+              if (product.FullData == null) continue;
+
                 var dataObject = Newtonsoft.Json.Linq.JObject.Parse(product.FullData);
                 foreach (var property in dataObject.Properties())
                 {
