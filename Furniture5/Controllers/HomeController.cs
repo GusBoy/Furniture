@@ -707,8 +707,6 @@ namespace Furniture5.Controllers
 
             }
 
-
-
             var pv = new PageViewModel(Product2Show.Count, 0, 99999);
 
             var model = new ProductDirectListViewModel
@@ -716,7 +714,6 @@ namespace Furniture5.Controllers
                 EntityList = null,// Product2Show,
                 PageViewModel = pv
             };
-
              
             return View(model);
         }
@@ -751,6 +748,7 @@ namespace Furniture5.Controllers
 
             return View(model);
         } 
+
         public ActionResult EntityProductDirectDetails(string id)
         {
             List<FurnitureCommon.MainProductDirect> mains = null;
@@ -840,8 +838,6 @@ namespace Furniture5.Controllers
         }
 
         #region Category
-
-       
 
         public ActionResult CategoryLevel1()
         {
@@ -938,7 +934,7 @@ namespace Furniture5.Controllers
 
             string[] categories = filter.Split('-');
 
-            foreach(var category in categories)
+            foreach (var category in categories)
             {
                 var readcrumb = new Readcrumb();
                 readcrumb.Name = category.Trim();
@@ -966,6 +962,12 @@ namespace Furniture5.Controllers
 
                 readcrumbList.Add(readcrumb);
             }
+
+            var readcrumbAll = new Readcrumb();
+            readcrumbAll.Name = "All";
+            readcrumbAll.Link += "/All - All - All";
+
+            readcrumbList.Insert(0, readcrumbAll);
 
             return readcrumbList;
         }
@@ -1210,7 +1212,7 @@ namespace Furniture5.Controllers
                 inventoryViewModel.SubCategoryListLevel1.Insert(0, new SelectListItem { Text = "All", Value = "0", Selected = isAll });
             }
 
-            inventoryViewModel.ReadcrumbList = GetReadcrumb(id);
+            inventoryViewModel.ReadcrumbList = GetReadcrumb(isAll ? "" : id);
             inventoryViewModel.ProductInventoryList = inventoryViewModel.ProductInventoryList.Where(l => l.Avalable > 0 && !String.IsNullOrEmpty(l.Image)).ToList();
 
 
