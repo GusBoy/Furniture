@@ -872,9 +872,36 @@ namespace Furniture5.Controllers
             if (MemoryCache.Default.Get("categories") == null)
             {
                 categories = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer2();
+
+
+                var categoriesWithOutgnores = new List<CategoryDTO>();
+
+                if (SSettings.IgnoreCategories != null)
+                {
+                    foreach (var category in categories)
+                    {
+                        int k = 0;
+                        foreach (var sIgnore in SSettings.IgnoreCategories)
+                        {
+                            if (category.CategoryName != sIgnore)
+                            {
+                                k++;
+                            }
+                        }
+
+                        if (k == SSettings.IgnoreCategories.Count)
+                        {
+                            categoriesWithOutgnores.Add(category);
+                        }
+                    }
+                }
+
+                categories = categoriesWithOutgnores;
+
                 MemoryCache.Default.AddOrGetExisting("categories", categories, DateTime.Now.AddMinutes(60));
+
             }
-            else 
+            else
             {
                 categories = (List<CategoryDTO>)MemoryCache.Default.Get("categories");
             }
@@ -952,8 +979,7 @@ namespace Furniture5.Controllers
 
             inventoryViewModel.ProductInventoryList 
                 = inventoryViewModel.ProductInventoryList.OrderByDescending(o => o.Avalable).ToList();
-           
-            var categories5 = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
+
             List<SelectListItem> items = new List<SelectListItem>();
             ViewBag.CategoryType = inventoryViewModel;
 
