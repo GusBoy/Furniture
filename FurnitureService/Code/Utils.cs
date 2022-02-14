@@ -295,7 +295,8 @@ namespace FurnitureService
                 libColors.Add("multi", "#FFFFFF");
                 libColors.Add("oatmeal", "#CAC8C6");
                 libColors.Add("honey", "#D8B381");
-                libColors.Add("chromefinish", "#555146");
+                libColors.Add("chrome", "#555146");
+                libColors.Add("chromefinish", "#555146"); 
                 libColors.Add("almostblack", "#000000");
                 libColors.Add("sable", "#655A54");
                 libColors.Add("mediumbrown", "#663D30");

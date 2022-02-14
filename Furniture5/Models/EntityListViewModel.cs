@@ -17,8 +17,8 @@ namespace Furniture5.Models
         {
             Entities = new List<FurnitureCommon.ProductAPI>();
         }
-      public FurnitureCommon.ProductAPI Info { get; set; }
-      public  List<FurnitureCommon.ProductAPI> Entities { get; set; }
+      public virtual FurnitureCommon.ProductAPI Info { get; set; }
+      public  virtual List<FurnitureCommon.ProductAPI> Entities { get; set; }
     }
 
     public class EntityList

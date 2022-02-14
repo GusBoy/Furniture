@@ -1,0 +1,116 @@
+﻿@model Furniture5.Models.ProductDirectListViewModel
+
+@{
+    ViewData["Title"] = "View";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var m = new FurnitureCommon.ProductDirect();
+    int cnt = 0;
+}
+
+<h1>
+    @if (ViewData["id"] + "" == "by3All")
+    {
+        <text>Entity Product  Direct Group by Short SerialId(3 symbols) - All </text>
+    }
+
+    @if (ViewData["id"] + "" == "by3Real")
+    {
+        <text>Entity Product  Direct Group by Short SerialId - Available now </text>
+    }
+
+</h1>
+
+<p>
+    Products qty: @Model.EntityList.Count   qty all: @Model.EntityList.Sum(c=>c.Entities.Count)
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+
+            <th>
+                @Html.DisplayNameFor(model => m.alternateDescription3)
+            </th>
+
+            <th>
+                @Html.DisplayNameFor(model => m.sku)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.seriesID)
+            </th>
+           
+
+            <th>
+               Items
+            </th>
+
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.EntityList)
+        {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Info.alternateDescription3)
+            </td>
+
+            <td>
+                @Html.DisplayFor(modelItem => item.Info.sku)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Info.seriesID)
+            </td>
+            
+
+            <td nowrap>
+                Category:<b>@item.Info.defaultNavigableCategory</b>  &nbsp;  Collection:<b>@item.Info.seriesName</b><br/><br />
+                <table class="intdetail">
+                    <tr>
+                        <th>ItemName</th>
+                        <th>ItemClass</th>
+
+                        <th>Color</th>
+                        <th>Status</th>
+                        <th>Available</th>
+                        <th>SKU</th>
+                    </tr>
+
+                    @foreach (var it in item.Entities)
+                    {
+                        <text>
+                            <tr>
+                                <td alt="itemName">
+                                    @it.alternateDescription3  <br />images(
+                                    @if (it.imageSet != null)
+                                    {
+                                        <strong>@it.imageSet.Count()</strong>
+                                    }
+                                    ) <br />
+
+                                    <img width="200" height="100" src="@it.image" />
+
+                                </td>
+                                <td alt="productType">@it.itemClass</td>
+
+                                <td alt="Color">@it.color </td>
+                                <td alt="Status">@it.statusDescription</td>
+                                
+                                <td>@it.DateAvail (@it.ProductAvail)</td>
+
+                                <td>@Html.ActionLink(it.sku, "EntityProductDirectDetails", "Home", new { id = it.sku }, new { target = "_blank" })</td>
+                            </tr>
+
+                        </text>
+                    }
+                </table>
+
+            </td>
+
+
+
+        </tr>
+        }
+    </tbody>
+</table>
+
