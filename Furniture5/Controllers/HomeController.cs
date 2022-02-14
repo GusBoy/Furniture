@@ -838,8 +838,6 @@ namespace Furniture5.Controllers
             }
             return View(new ProductImportedDTO() { FullData = jsonOject.ToString() });
         }
-      
-         
 
         #region Category
 
@@ -934,12 +932,50 @@ namespace Furniture5.Controllers
 
         #region Inventory
 
+        private List<Readcrumb> GetReadcrumb(string filter)
+        {
+            var readcrumbList = new List<Readcrumb>();
+
+            string[] categories = filter.Split('-');
+
+            foreach(var category in categories)
+            {
+                var readcrumb = new Readcrumb();
+                readcrumb.Name = category.Trim();
+
+                if (readcrumbList.Count == 0)
+                {
+                    readcrumb.Link += "/" + category.Trim();
+                }
+                else
+                {
+                    for(int i = 0; i < readcrumbList.Count; i++)
+                    {
+                        if (i == 0)
+                        {
+                            readcrumb.Link += "/" + readcrumbList[i].Name;
+                        }
+                        else
+                        {
+                            readcrumb.Link += " - " + readcrumbList[i].Name;
+                        }
+                    }
+
+                    readcrumb.Link += " - " + category.Trim();
+                }
+
+                readcrumbList.Add(readcrumb);
+            }
+
+            return readcrumbList;
+        }
+
         public ActionResult EntityInventory(string id)
         {
             List<ProductDirect> mains = GetAllProductsDirect();
             bool isAll = id == "All - All - All";
 
-            if (String.IsNullOrEmpty(id)) id = "Bedding - Comforter Sets - All";
+            if (String.IsNullOrEmpty(id)) id = "Bedding - Comforter Sets";
             InventoryViewModel inventoryViewModel;
 
             if (ViewBag.CategoryType != null)
@@ -958,6 +994,8 @@ namespace Furniture5.Controllers
             if (MemoryCache.Default.Get("avalableList") == null)
             {
                 avalableList = (List<ProductAvailableDTO>)new FurnitureDatabase.FDatabase().GetProductsAvailable();
+             //   avalableList = avalableList.Where(l => l.Quantity > 0 && !String.IsNullOrEmpty(l.im)).ToList();
+
                 MemoryCache.Default.AddOrGetExisting("avalableList", avalableList, DateTime.Now.AddMinutes(60));
             }
             else
@@ -982,12 +1020,41 @@ namespace Furniture5.Controllers
             if (MemoryCache.Default.Get("categories") == null)
             {
                 categories = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer2();
+
+
+                var categoriesWithOutgnores = new List<CategoryDTO>();
+
+                if (SSettings.IgnoreCategories != null)
+                {
+                    foreach (var category in categories)
+                    {
+                        int k = 0;
+                        foreach (var sIgnore in SSettings.IgnoreCategories)
+                        {
+                            if (category.CategoryName != sIgnore)
+                            {
+                                k++;
+                            }
+                        }
+
+                        if (k == SSettings.IgnoreCategories.Count)
+                        {
+                            categoriesWithOutgnores.Add(category);
+                        }
+                    }
+                }
+
+                categories = categoriesWithOutgnores;
+
                 MemoryCache.Default.AddOrGetExisting("categories", categories, DateTime.Now.AddMinutes(60));
+
             }
-            else 
+            else
             {
                 categories = (List<CategoryDTO>)MemoryCache.Default.Get("categories");
             }
+
+            inventoryViewModel.Categories = categories;
 
             var search = "";
             if (!String.IsNullOrEmpty(id))
@@ -1019,8 +1086,8 @@ namespace Furniture5.Controllers
                     {
                         isSelected = i == 0 && !isAll;
                         var subCategoryLevel1 = categories[0].Childs[i];
-                        inventoryViewModel.SubCategoryListLevel1.Add(new SelectListItem { Text = subCategoryLevel1.CategoryName, Value = subCategoryLevel1.CategoryId.ToString(), Selected = isSelected });
-
+                        inventoryViewModel.SubCategoryListLevel1.Add(
+                            new SelectListItem { Text = subCategoryLevel1.CategoryName, Value = subCategoryLevel1.CategoryId.ToString(), Selected = isSelected });
 
                         if (subCategoryLevel1.Childs.Count > 0 && i == 0)
                         {
@@ -1029,52 +1096,39 @@ namespace Furniture5.Controllers
                             {
                                 isSelected = j == 0 && !isAll;
                                 var subCategoryLevel2 = subCategoryLevel1.Childs[j];
-                                inventoryViewModel.SubCategoryListLevel1.Add(new SelectListItem { Text = subCategoryLevel2.CategoryName, Value = subCategoryLevel2.CategoryId.ToString(), Selected = isSelected });
-
+                                inventoryViewModel.SubCategoryListLevel1.Add
+                                    (new SelectListItem { Text = subCategoryLevel2.CategoryName, Value = subCategoryLevel2.CategoryId.ToString(), Selected = isSelected });
                             }
                         }
                     }
                 }
             }
-            
 
             foreach (var prod in prodsDTO)
             {
                 var prodFull = AshleyApi.AshleyApiClient.Deserialize<ProductDirect>(prod.FullData);
                 var avalableItem = avalableList.Where(x => x.Sku == prod.Sku).First();
 
-                inventoryViewModel.ProductInventoryList.Add(
-                    new InventoryModel
-                    {
-                        Name = prodFull.alternateDescription3,
-                        Sku = prod.Sku,
-                        Image = prodFull.image,
-                        Avalable = avalableItem.Quantity
-                    });
+                var inventoryModel = new InventoryModel
+                {
+                    Name = prodFull.alternateDescription3,
+                    Sku = prod.Sku,
+                    Image = prodFull.image,
+                    Avalable = avalableItem.Quantity
+                };
 
+                if (String.IsNullOrEmpty(inventoryModel.Image) && prodFull.imageSet.Length > 0)
+                {
+                    inventoryModel.Image = prodFull.imageSet[0];
+                }
+
+                inventoryViewModel.ProductInventoryList.Add(inventoryModel);
             }
 
             inventoryViewModel.ProductInventoryList 
                 = inventoryViewModel.ProductInventoryList.OrderByDescending(o => o.Avalable).ToList();
 
-
-           
-            var categories5 = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer1();
-
             List<SelectListItem> items = new List<SelectListItem>();
-
-            
-
-           
-
-            foreach (var item in inventoryViewModel.ProductInventoryList)
-            {
-                if (String.IsNullOrEmpty(item.Image))
-                {
-                    item.Image = @"/Content/noimage.jpg";
-                }
-            }
-
             ViewBag.CategoryType = inventoryViewModel;
 
             String[] cat;
@@ -1114,7 +1168,6 @@ namespace Furniture5.Controllers
                     {
                         inventoryViewModel.SubCategoryListLevel1Id = categoryLevel2.Where(x => x.CategoryName == cat[1].Trim()).First().CategoryId.ToString();
                     }
-                  
 
                     List<SelectListItem> selectedCategoryLevel2 = new List<SelectListItem>();
                     inventoryViewModel.SubCategoryListLevel1.Add(new SelectListItem { Text = "All", Value = "0" });
@@ -1128,8 +1181,6 @@ namespace Furniture5.Controllers
 
 
                         }
-
-
 
                     inventoryViewModel.SubCategoryListLevel2.Add(new SelectListItem { Text = "All", Value = "0" });
 
@@ -1148,8 +1199,6 @@ namespace Furniture5.Controllers
                 }
             }
 
-         
-
             inventoryViewModel.CategoryList.Insert(0, new SelectListItem { Text = "All", Value = "-1", Selected = isAll });
 
             if (isAll)
@@ -1160,6 +1209,11 @@ namespace Furniture5.Controllers
                 inventoryViewModel.SubCategoryListLevel1.Clear();
                 inventoryViewModel.SubCategoryListLevel1.Insert(0, new SelectListItem { Text = "All", Value = "0", Selected = isAll });
             }
+
+            inventoryViewModel.ReadcrumbList = GetReadcrumb(id);
+            inventoryViewModel.ProductInventoryList = inventoryViewModel.ProductInventoryList.Where(l => l.Avalable > 0 && !String.IsNullOrEmpty(l.Image)).ToList();
+
+
             return View(inventoryViewModel);
         }
 
@@ -1178,8 +1232,6 @@ namespace Furniture5.Controllers
             }
 
             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-
-
             var avalableList = new FurnitureDatabase.FDatabase().GetProductsAvailable();
             var prodsDTO = db.GetProductAll().Where(x => x.Category == id).ToList();
 
@@ -1196,11 +1248,10 @@ namespace Furniture5.Controllers
                         Image = prodFull.image,
                         Avalable = avalableItem.Quantity
                     });
-
             }
 
-            inventoryViewModel.ProductInventoryList
-                = inventoryViewModel.ProductInventoryList.OrderByDescending(o => o.Avalable).Take(100).ToList();
+     ///     inventoryViewModel.ProductInventoryList
+     //          = inventoryViewModel.ProductInventoryList.OrderByDescending(o => o.Avalable).Take(100).ToList();
 
 
             var categories = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer2();
@@ -1231,13 +1282,15 @@ namespace Furniture5.Controllers
                 }
             }
 
-            foreach (var item in inventoryViewModel.ProductInventoryList)
+          foreach (var item in inventoryViewModel.ProductInventoryList)
             {
                 if (String.IsNullOrEmpty(item.Image))
                 {
                     item.Image = @"/Content/noimage.jpg";
                 }
             }
+
+            inventoryViewModel.ProductInventoryList = inventoryViewModel.ProductInventoryList.Where(l => l.Avalable > 0 && !String.IsNullOrEmpty(l.Image)).ToList();
 
             ViewBag.CategoryType = inventoryViewModel;
 

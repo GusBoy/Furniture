@@ -817,6 +817,7 @@ namespace FurnitureService
 
             var prodsNotExisted = db.GetSKUsWhichAreInApiOnly();
 
+            Program.LogIt(Program.LogType.Info, "ImportProducts AddAllMissingInDirectProducts Start", "DirByItem");
 
             //foreach (var sku in prodsNotExisted)
             Parallel.ForEach(prodsNotExisted, new ParallelOptions() { MaxDegreeOfParallelism = 3 }, sku =>
@@ -837,6 +838,7 @@ namespace FurnitureService
                 }
             });
 
+            Program.LogIt(Program.LogType.Info, "ImportProducts AddAllMissingInDirectProducts Finish", "DirByItem");
             return newProdCount;
         }
 
