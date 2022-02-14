@@ -253,6 +253,7 @@
     <Compile Include="Code\Utils.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Models\AvalableModel.cs" />
+    <Compile Include="Models\BigCommerceModel.cs" />
     <Compile Include="Models\CategoryWithChildrenViewModel.cs" />
     <Compile Include="Models\GroupedPackage.cs" />
     <Compile Include="Models\InventoryModel.cs" />
@@ -338,6 +339,7 @@
     <Content Include="Views\Home\GetFullProductJSONAshleyDirect.cshtml" />
     <Content Include="Views\Home\EntityPackageApi.cshtml" />
     <Content Include="Views\Home\EntityPackageApiDetails.cshtml" />
+    <Content Include="Views\Home\BigCommerceList.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />
@@ -356,6 +358,10 @@
     <ProjectReference Include="..\AshleyApi\AshleyApi.csproj">
       <Project>{90d30689-f999-4218-bba5-7b44a87c74ce}</Project>
       <Name>AshleyApi</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\BigCommerceAPI\BigCommerceAPI.csproj">
+      <Project>{D706EC18-0383-41E7-84E2-9063F0AE2C02}</Project>
+      <Name>BigCommerceAPI</Name>
     </ProjectReference>
     <ProjectReference Include="..\FurnitureCommon\FurnitureCommon.csproj">
       <Project>{f565ecce-f1b3-4d88-9d76-f02a7c1b8320}</Project>

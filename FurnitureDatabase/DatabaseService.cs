@@ -120,6 +120,7 @@ namespace FurnitureDatabase
                         {
                           
                             m.statusDescription = "Ignore";
+                            continue;
                         }
                     }else if (m.itemKnockout!=null)
                     {
@@ -133,12 +134,14 @@ namespace FurnitureDatabase
                     {
                       
                         m.statusDescription = "Ignore";
+                        continue;
                     }
 
                     if (m.image.Contains("noimage.jpg"))
                     {
                    
                         m.statusDescription = "Ignore";
+                        continue;
                     }
                 }
 
@@ -151,6 +154,7 @@ namespace FurnitureDatabase
                             if (m.defaultNavigableCategory.StartsWith(sIgnore))
                             {
                                 m.statusDescription = "Ignore";
+                                break;
                             }
                         }
                     }
@@ -164,6 +168,7 @@ namespace FurnitureDatabase
                         if (m.sku.StartsWith(sIgnore))
                         {
                             m.statusDescription = "Ignore";
+                            break;
                         }
                     }
                 }
@@ -189,6 +194,9 @@ namespace FurnitureDatabase
             }
             #endregion
 
+            
+
+           
 
 
             List<MainProductDirect> mains = new List<MainProductDirect>();
@@ -200,7 +208,30 @@ namespace FurnitureDatabase
 
                     continue;
                 }
-               
+
+                #region set weight for PKG
+                if (ent.sku.StartsWith("PKG"))
+                {
+                    float sumWeight = 0;
+
+                    foreach(var it in  ent.itemComponentQuantities)
+                    {
+                        var found = listSaved.FirstOrDefault(s => s.sku == it.sku);
+                        if( found !=null )
+                        {
+                            sumWeight += found.standardShippingWeight;
+                        }
+
+                    }
+                    ent.standardShippingWeight = sumWeight;
+                    if(sumWeight==0)
+                    {
+                        continue;//bigcommerce doesn't allow without standardShippingWeight
+                    }
+                }
+                #endregion
+
+
                 bool? conditionCheck = ConditionCheck(variant, ent, prev);
 
                 if (conditionCheck == null) continue;
