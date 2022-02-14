@@ -931,7 +931,6 @@ namespace Furniture5.Controllers
         private List<Readcrumb> GetReadcrumb(string filter)
         {
             var readcrumbList = new List<Readcrumb>();
-
             string[] categories = filter.Split('-');
 
             foreach (var category in categories)
