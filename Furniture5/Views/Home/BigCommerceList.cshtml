@@ -9,16 +9,7 @@
 }
 
 <h1>
-    @if (ViewData["id"] + "" == "by3All")
-    {
-        <text>Entity Product  Direct Group by Short SerialId(3 symbols) - All </text>
-    }
-
-    @if (ViewData["id"] + "" == "by3Real")
-    {
-        <text>Entity Product  Direct Group by Short SerialId - Available now </text>
-    }
-
+    <text>BigCommerce All</text>
 </h1>
 
 <p>
@@ -39,10 +30,12 @@
             <th>
                 @Html.DisplayNameFor(model => m.seriesID)
             </th>
-           
+            <th>
+                Options
+            </th>
 
             <th>
-               Items
+                Items
             </th>
 
         </tr>
@@ -56,54 +49,100 @@
             </td>
 
             <td>
-                @Html.DisplayFor(modelItem => item.Info.sku)
+            
+                @Html.ActionLink(item.Info.sku, "EntityProductDirectDetails", "Home", new { id = item.Info.sku }, new { target = "_blank" })
             </td>
             <td>
                 @Html.DisplayFor(modelItem => item.Info.seriesID)
             </td>
-            
+            <td>
+                @Html.DisplayFor(modelItem => item.OptionSelected)
+            </td>
 
             <td nowrap>
-                Category:<b>@item.Info.defaultNavigableCategory</b>  &nbsp;  Collection:<b>@item.Info.seriesName</b><br/><br />
-                <table class="intdetail">
-                    <tr>
-                        <th>ItemName</th>
-                        <th>ItemClass</th>
+                Category:<b>@item.Info.defaultNavigableCategory</b>  &nbsp;  Collection:<b>@item.Info.seriesName</b><br /><br />
+                @if (item.Info.imageSet != null && item.Info.imageSet.Count(ii=>!ii.Contains("-SWATCH-"))   > 1)
+                {
+                    <img width="200" height="100" src="@item.Info.imageSet[1]" />
+                }
+                else
+                {
+                    <img width="200" height="100" src="@item.Info.image" />
+                }
 
-                        <th>Color</th>
-                        <th>Status</th>
-                        <th>Available</th>
-                        <th>SKU</th>
-                    </tr>
+                Color:@item.Info.color
 
-                    @foreach (var it in item.Entities)
-                    {
-                        <text>
-                            <tr>
-                                <td alt="itemName">
-                                    @it.alternateDescription3  <br />images(
-                                    @if (it.imageSet != null)
-                                    {
-                                        <strong>@it.imageSet.Count()</strong>
-                                    }
-                                    ) <br />
+                @if (item.Info.itemColorSwatch != null)
+                {
+                    <text> <img width="20" height="20" title="@item.Info.color" src="@item.Info.itemColorSwatch" /></text>
+                }
+                else
+                {
+                    var hexcolor = FurnitureCommon.Utils.HexColor(item.Info.color);
+                    <span style="background:@hexcolor">_____</span>
 
-                                    <img width="200" height="100" src="@it.image" />
+                }
 
-                                </td>
-                                <td alt="productType">@it.itemClass</td>
 
-                                <td alt="Color">@it.color </td>
-                                <td alt="Status">@it.statusDescription</td>
-                                
-                                <td>@it.DateAvail (@it.ProductAvail)</td>
 
-                                <td>@Html.ActionLink(it.sku, "EntityProductDirectDetails", "Home", new { id = it.sku }, new { target = "_blank" })</td>
-                            </tr>
+                @if (item.Entities.Count > 0)
+                {
 
-                        </text>
-                    }
-                </table>
+
+                    <table class="intdetail">
+                        <tr>
+                            <th>ItemName</th>
+                            <th>ItemClass</th>
+                            <th>GroupingId</th>
+                            <th>Color</th>
+                            <th>Status</th>
+                            <th>Available</th>
+                            <th>SKU</th>
+                        </tr>
+
+                        @foreach (var it in item.Entities)
+                        {
+                            <text>
+                                <tr>
+                                    <td alt="itemName">
+                                        @it.alternateDescription3  <br />images(
+                                        @if (it.imageSet != null)
+                                        {
+                                            <strong>@it.imageSet.Count()</strong>
+                                        }
+                                        ) <br />
+
+                                        <img width="200" height="100" src="@it.image" />
+
+                                    </td>
+                                    <td alt="productType">@it.itemClass</td>
+                                    <td alt="productType">@it.groupingID</td>
+                                    <td alt="Color">
+
+                                        @if (it.itemColorSwatch != null)
+                                        {
+                                            <img width="20" height="20" title="@it.color" src="@it.itemColorSwatch" />
+                                        }
+                                        else
+                                        {
+                                            var hexcolor = FurnitureCommon.Utils.HexColor(it.color);
+                                            <span style="background:@hexcolor">_____</span>
+                                        }
+
+                                        @it.Side
+
+                                    </td>
+                                    <td alt="Status">@it.statusDescription</td>
+
+                                    <td>@it.DateAvail (@it.ProductAvail)</td>
+
+                                    <td>@Html.ActionLink(it.sku, "EntityProductDirectDetails", "Home", new { id = it.sku }, new { target = "_blank" })</td>
+                                </tr>
+
+                            </text>
+                        }
+                    </table>
+                }
 
             </td>
 

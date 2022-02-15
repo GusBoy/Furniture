@@ -253,7 +253,6 @@
     <Compile Include="Code\Utils.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Models\AvalableModel.cs" />
-    <Compile Include="Models\BigCommerceModel.cs" />
     <Compile Include="Models\CategoryWithChildrenViewModel.cs" />
     <Compile Include="Models\GroupedPackage.cs" />
     <Compile Include="Models\InventoryModel.cs" />

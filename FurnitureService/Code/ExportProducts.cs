@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using BigCommerceAPI;
 using BigCommerceAPI.Data;
+using FurnitureCommon;
 
 namespace FurnitureService
 {
@@ -536,7 +537,7 @@ namespace FurnitureService
                         ov.value_data = new { colors = new string[] { color } };
                     }else
                     {
-                        Program.LogIt(Program.LogType.Error, "CreateOrUpdateColorOptions:358 " + gVar.color);
+                        Program.LogIt(Program.LogType.Error, "CreateOrUpdateColorOptions:358 " + gVar.color,"HexColor");
                         ov.value_data = new { colors = new string[] { "#ffffff" } };
                     }
                 }
@@ -699,10 +700,10 @@ namespace FurnitureService
                 var ov = new OptionValue()
                 {
 
-                    label = "Size " + i,
+                    label = "Option " + i,
                     is_default = isDefault,
-                    option_display_name = "Size"
-                    
+                    option_display_name = "Option"
+
 
                 };
                 if (!gVar.image.Contains("image-not-found.png"))
@@ -718,7 +719,7 @@ namespace FurnitureService
 
             Options opt = new Options()
             {
-                display_name = "Size",
+                display_name = "Option",
                 name = "SelectSize" + Guid.NewGuid().ToString(),
                 product_id = ProductReturn.id,
               //  type = "swatch",
@@ -728,7 +729,7 @@ namespace FurnitureService
 
             var OptionsResult = bcapi.OptionsGetByProduct(ProductReturn.id);
 
-            var OptionReturn = OptionsResult.data.FirstOrDefault(nn => nn.display_name == "Size");
+            var OptionReturn = OptionsResult.data.FirstOrDefault(nn => nn.display_name == "Option");
 
             if (OptionReturn == null)
             {
