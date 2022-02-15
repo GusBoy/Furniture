@@ -198,7 +198,7 @@ namespace FurnitureService
         {
             using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
                 SSettings.AshleyClientId, SSettings.AshleyUserPassword,
-                SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey))
+                SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress))
             {
                 var db = new FurnitureDatabase.FDatabase();
 

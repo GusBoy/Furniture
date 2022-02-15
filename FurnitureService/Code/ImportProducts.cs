@@ -19,7 +19,7 @@ namespace FurnitureService
         {
             using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
                 SSettings.AshleyClientId, SSettings.AshleyUserPassword,
-                SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey))
+                SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress))
             {
 
               return await api.GetPriceBySkuApiJson(sku);
@@ -31,7 +31,7 @@ namespace FurnitureService
         {
             using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
                 SSettings.AshleyClientId, SSettings.AshleyUserPassword,
-                SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey))
+                SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress))
             {
 
 
@@ -151,7 +151,7 @@ namespace FurnitureService
 
             using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
                     SSettings.AshleyClientId, SSettings.AshleyUserPassword,
-                    SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey))
+                    SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey,SSettings.AshleyShipToAddress))
                 {
 
 
@@ -251,7 +251,7 @@ namespace FurnitureService
 
             using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
                      SSettings.AshleyClientId, SSettings.AshleyUserPassword,
-                     SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey))
+                     SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress))
             {
 
                 var stateItem = db.GetState();
@@ -349,7 +349,7 @@ namespace FurnitureService
         {
             using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
                   SSettings.AshleyClientId, SSettings.AshleyUserPassword,
-                  SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey))
+                  SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress))
             {
 
                 var stateItem = db.GetState();
@@ -668,7 +668,7 @@ namespace FurnitureService
         {
             using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
                  SSettings.AshleyClientId, SSettings.AshleyUserPassword,
-                 SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey))
+                 SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress))
             {
                 FurnitureCommon.ProductDirectSearchResult result = null;
                 var StateDTO = db.GetState();
@@ -755,7 +755,7 @@ namespace FurnitureService
         {
             using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
                 SSettings.AshleyClientId, SSettings.AshleyUserPassword,
-                SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey))
+                SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress))
             {
                 var productFromDirect = api.GetProductDetailsDirectWithJson(sku);
                 if (string.IsNullOrEmpty(productFromDirect.Json)) return 0;

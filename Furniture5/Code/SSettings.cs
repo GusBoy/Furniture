@@ -150,5 +150,19 @@ namespace Furniture5.Code
                 return directApiClientId;
             }
         }
+
+        private static string shipToAddress;
+        public static string ShipToAddress
+        {
+            get
+            {
+                if (shipToAddress == null)
+                {
+                    shipToAddress = ConfigurationManager.AppSettings["shipToAddress"] + "";
+                }
+
+                return shipToAddress;
+            }
+        }
     }
 }
