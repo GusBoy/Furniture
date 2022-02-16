@@ -190,6 +190,23 @@ namespace FurnitureCommon
 
             }
 
+            foreach (var p in  Product2Show)
+            {
+
+                p.Description = p.Info.itemDescription + "<br/>";
+                if (!string.IsNullOrEmpty(p.Info.features))
+                {
+                    p.Description += "<b>Features</b><br/>" + p.Info.features + "<br/>";
+                }
+
+                p.Description += "<b>Dimensions</b><br/>" + "<ul><li>Depth: " + p.Info.standardDepth + "&quot;</li> " +
+                      "<li>Width: " + p.Info.standardWidth + "&quot;</li>" +
+                      "<li>Heigth: " + p.Info.standardHeight + "&quot;</li></ul>";
+
+            }
+
+
+
             return Product2Show;
         }
 
