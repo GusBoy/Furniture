@@ -133,7 +133,7 @@ namespace FurnitureService
                 foreach (var cat in categories)
                 {
                     bIgnore = false;
-                    foreach (var catIgnore in SSettings.IgnoreCategories)
+                    foreach (var catIgnore in SSettings.IgnoreCategoriesExport)
                     {
                       if( cat.CategoryLeveledName.StartsWith(catIgnore))
                         {
@@ -230,24 +230,13 @@ namespace FurnitureService
             }
         }
 
+        #region V2
 
-        public async Task ExportToBigCommerce()
+        public async Task ExportToBigCommerceV2()
         {
-            //Program.LogIt(Program.LogType.Info, "Start ClearOutOfStockProducts.", "BigCom");
-            //try
-            //{
-            //    await ClearOutOfStockProducts();
-            //}
-            //catch (Exception ex)
-            //{
-            //    Program.LogIt(Program.LogType.Error, "ExportToBigCommerce ClearOutOfStockProducts:361 " + ex.ToString(), "BigCom");
-            //}
 
-            //Program.LogIt(Program.LogType.Info, "ExportClearOutOfStockProducts Finished.", "BigCom");
-
-
-            var bigCats =  SyncCategoryBigCommerce();
-            if( bigCats==null)
+            var bigCats = SyncCategoryBigCommerce();
+            if (bigCats == null)
             {
                 Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Can't find categories", "BigCom");
                 return;
@@ -255,16 +244,17 @@ namespace FurnitureService
 
             var db = new FurnitureDatabase.FDatabase();
 
-            var mains = db.GetGroupedProductsDirect("by3All",new List<string>(),SSettings.IgnoreCategories);//.FindAll(mm=>mm.Info.seriesID== "19202" || mm.Info.seriesID== "24401");
+            var mains = db.GetGroupedProductsDirect("by3All", SSettings.IgnoreSkusExport, SSettings.IgnoreCategoriesExport);//.FindAll(mm=>mm.Info.seriesID== "19202" || mm.Info.seriesID== "24401");
+
+            mains = new GroupProducts().Convert(mains);
+
             var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
 
             var bigCategories = bcapi.CategoryGetAll().data.ToList();
 
-            var state= db.GetState();
+            var state = db.GetState();
 
-
-
-            Regex r = new Regex("-(?<side>[LR])\\d-[SI]");
+            var rDetectLeftRight = new Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
 
 
             int cnt = -1;
@@ -272,26 +262,23 @@ namespace FurnitureService
             {
                 try
                 {
-
-                    //foreach (var main in mains)
-                    //{
                     cnt++;
 
-                    lock (state)
-                    {
-                        if (state.LastBigCommerceUploadSku != null)
-                        {
-                            if (main.Info.sku != state.LastBigCommerceUploadSku)
-                            {
-                                return; //continue;
-                            }
-                            else
-                            {
-                                state.LastBigCommerceUploadSku = null;
-                            }
+                    //lock (state)
+                    //{
+                    //    if (state.LastBigCommerceUploadSku != null)
+                    //    {
+                    //        if (main.Info.sku != state.LastBigCommerceUploadSku)
+                    //        {
+                    //            return; //continue;
+                    //        }
+                    //        else
+                    //        {
+                    //            state.LastBigCommerceUploadSku = null;
+                    //        }
 
-                        }
-                    }
+                    //    }
+                    //}
 
                     Program.LogIt(Program.LogType.Info, "\t\t\t\t" + cnt + " of " + mains.Count);
 
@@ -299,216 +286,475 @@ namespace FurnitureService
 
                     Product prod = new Product();
 
-                    if (main.Entities.Count > 1)
+                    Program.LogIt(Program.LogType.Info, "Try Save " + main.Info.sku);
+
+                    var ProductReturn1 = AddProductOrUpdateV2(bcapi, bigCategories, main.Info);
+
+                    Program.LogIt(Program.LogType.Info, "Saved " + main.Info.sku);
+
+                    VariantArrayResponse variants = new VariantArrayResponse();
+                    List<ProductVariant> vars = new List<ProductVariant>();
+
+                    if (main.Entities != null && main.Entities.Count > 0)
                     {
-                        var GroupsWithDiffName = main.Entities.GroupBy(e => e.alternateDescription3).ToList();
-
-                        foreach (var groupWithEqualName in GroupsWithDiffName)
+                         
+                        if( main.OptionSelected =="Colors" )
                         {
-                            if (groupWithEqualName.Count() > 1)
+                                CreateOrUpdateColorOptionsV2(bcapi, main.Entities, ProductReturn1, out variants, out vars);
+                        }
+
+                        if (main.OptionSelected == "Options")
+                        {
+                            CreateOrUpdateOptionsV2(bcapi, main.Entities, ProductReturn1, out variants, out vars);
+                        }
+
+                        if (main.OptionSelected == "Left/Right")
+                        {
+                            CreateOrUpdateSideOptionsV2(new string[] { "Left Arm", "Right Arm" }, bcapi, main.Entities, ProductReturn1, out variants, out vars);
+                        }
+
+                        if (main.OptionSelected == "Right/Left")
+                        {
+                            CreateOrUpdateSideOptionsV2(new string[] { "Right Arm", "Left Arm" }, bcapi, main.Entities, ProductReturn1, out variants, out vars);
+                        }
+
+
+
+                    }
+
+                    #region update Variants
+                    List<ProductVariant> list4Delete = null;
+                    if (variants.data != null)
+                    {
+                        list4Delete = new List<ProductVariant>(variants.data);
+                    }else
+                    {
+                        list4Delete = new List<ProductVariant>();
+                    }
+
+                    foreach (var v in vars)
+                    {
+                        var found = variants.data.FirstOrDefault(vv => vv.sku == v.sku);
+
+                        if (found == null)
+                        {
+                            if (v.image_url.Contains("image-not-found.png"))
                             {
-                                try
-                                {
-                                    //itemScene7ImageSet  APK-16600-R3-IS
-
-                                    //create prod with variants
-                                    var prodG = groupWithEqualName.FirstOrDefault();
-
-                                    foreach (var prodRepair in groupWithEqualName.ToList())
-                                    {
-                                        if (String.IsNullOrEmpty(prodRepair.itemColorSwatch))
-                                        {
-                                            foreach (var im in prodRepair.imageSet)
-                                            {
-                                                if (im.Contains("SWATCH"))
-                                                {
-                                                    prodRepair.itemColorSwatch = im;
-                                                }
-                                            }
-                                        }
-                                    }
-
-                                    Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Working sku:" + prodG.sku, "BigCom");
-
-                                    List<string> imList = new List<string>();
-                                    foreach (var groupProd in groupWithEqualName)
-                                    {
-                                        if (groupProd.imageSet != null && groupProd.imageSet.Count() > 0)
-                                        {
-                                            imList.AddRange(groupProd.imageSet);
-                                        }
-                                    }
-                                    prodG.imageSet = imList.ToArray();
-
-                                    var ProductReturn = AddProductOrUpdate(bcapi, bigCategories, prodG);
-                                    VariantArrayResponse variants = new VariantArrayResponse();
-                                    List<ProductVariant> vars = new List<ProductVariant>();
-
-
-                                    bool? isLeftSide = null;
-                                    var ma = r.Match(prodG.itemScene7ImageSet + "");
-                                    if (ma.Success)
-                                    {
-                                        isLeftSide = ma.Groups["side"].Value == "L" ? true : false;
-                                    }
-                                    if (isLeftSide == null)
-                                    {
-                                        if (groupWithEqualName.Select(c => c.color).Distinct().Count() == 1)
-                                        {
-                                            CreateOrUpdateSizeOptions(bcapi, groupWithEqualName, ProductReturn, out variants, out vars);
-                                        }
-                                        else
-                                        {
-                                            CreateOrUpdateColorOptions(bcapi, groupWithEqualName, ProductReturn, out variants, out vars);
-                                        }
-                                    }
-                                    if (isLeftSide == true)
-                                    {
-                                        CreateOrUpdateSideOptions(new string[] { "Left corder", "Right corner" }, bcapi, groupWithEqualName, ProductReturn, out variants, out vars);
-                                    }
-                                    if (isLeftSide == false)
-                                    {
-                                        CreateOrUpdateSideOptions(new string[] { "Right corner", "Left corder" }, bcapi, groupWithEqualName, ProductReturn, out variants, out vars);
-                                    }
-
-
-                                    #region update Variants
-                                    var list4Delete = new List<ProductVariant>(variants.data);
-                                    foreach (var v in vars)
-                                    {
-                                        var found = variants.data.FirstOrDefault(vv => vv.sku == v.sku);
-
-                                        if (found == null)
-                                        {
-                                            if (v.image_url.Contains("image-not-found.png"))
-                                            {
-                                                v.image_url = null;
-                                            }
-
-                                            bcapi.VariantsCreate(v);
-                                            Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Variant Create=" + v.sku, "BigCom");
-                                        }
-                                        else
-                                        {
-                                            found.price = v.price;
-                                            found.sku = v.sku;
-                                            found.upc = v.upc;
-                                            found.option_values = v.option_values;
-                                            //image update need
-
-                                            bcapi.VariantsUpdate(found);
-                                            Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Variant Update=" + v.sku, "BigCom");
-                                        }
-                                        var item = list4Delete.FirstOrDefault(vv => vv.sku == v.sku);
-                                        if (item != null)
-                                        {
-                                            list4Delete.Remove(item);
-                                        }
-
-                                    }
-
-                                    foreach (var item in list4Delete)
-                                    {
-                                        if (ProductReturn.sku != item.sku)
-                                        {
-                                            bcapi.VariantsDelete(item);
-                                        }
-                                    }
-                                    #endregion
-
-                                    _ = locDb.StateLastBigCommerceUploadUpdate(main.Info.sku).Result;
-
-                                }
-                                catch (Exception ex)
-                                {
-                                    Program.LogIt(Program.LogType.Error, "ExportToBigCommerce " + ex.ToString(), "BigCom");
-                                }
-
+                                v.image_url = null;
                             }
-                            else
-                            {
-                                FurnitureCommon.ProductDirect productOne = null;
-                                try
-                                {
-                                    //one product
-                                    productOne = groupWithEqualName.FirstOrDefault();
-                                    AddProductOrUpdate(bcapi, bigCategories, productOne);
 
-                                    _ = locDb.StateLastBigCommerceUploadUpdate(main.Info.sku).Result;
+                            bcapi.VariantsCreate(v);
+                            Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Variant Create=" + v.sku, "BigCom");
+                        }
+                        else
+                        {
+                            found.price = v.price;
+                            found.sku = v.sku;
+                            found.upc = v.upc;
+                            found.option_values = v.option_values;
+                            //image update need
 
-                                    Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Product CreateOrUpdate=" + productOne.sku, "BigCom");
-                                }
-                                catch (Exception ex)
-                                {
-                                    Program.LogIt(Program.LogType.Error, "ExportToBigCommerce ExportProduct:261 " + productOne?.sku + "\r\n" + ex.ToString(), "BigCom");
-                                }
-                            }
+                            bcapi.VariantsUpdate(found);
+                            Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Variant Update=" + v.sku, "BigCom");
+                        }
+                        var item = list4Delete.FirstOrDefault(vv => vv.sku == v.sku);
+                        if (item != null)
+                        {
+                            list4Delete.Remove(item);
+                        }
+
+                    }
+
+                    foreach (var item in list4Delete)
+                    {
+                        if (ProductReturn1.sku != item.sku)
+                        {
+                            bcapi.VariantsDelete(item);
                         }
                     }
-                    else
-                    {
-                        try
-                        {
-                            AddProductOrUpdate(bcapi, bigCategories, main.Info);
 
-                            _ = locDb.StateLastBigCommerceUploadUpdate(main.Info.sku).Result;
+                    #endregion
 
-                            Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Product CreateOrUpdate=" + main.Info.sku, "BigCom");
-                        }
-                        catch (Exception ex)
-                        {
-                            Program.LogIt(Program.LogType.Error, "ExportToBigCommerce ExportProduct:273 sku=" + main.Info.sku + "\r\n " + ex.ToString(), "BigCom");
-                        }
-                    }
+                    _ = locDb.StateLastBigCommerceUploadUpdate(main.Info.sku).Result;
                 }
                 catch (Exception ex)
                 {
-                    Program.LogIt(Program.LogType.Error, "ExportToBigCommerce:" + ex.ToString(), "BigCom");
+                    Program.LogIt(Program.LogType.Error, "ExportToBigCommerce " + ex.ToString(), "BigCom");
                 }
 
             });//foreach 
 
 
-            //var mainsPKG = db.GetPackageAllApi("New,Current");
-            //Program.LogIt(Program.LogType.Info, "Package export started:"+ mainsPKG.Count());
-
-            //cnt = -1;
-            // Parallel.ForEach(mainsPKG, new ParallelOptions() { MaxDegreeOfParallelism = 5 }, mainDTO =>
-            //{
-            //    try
-            //    {
-            //        var main = AshleyApi.AshleyApiClient.Deserialize<FurnitureCommon.PackageApiPaged>(mainDTO.FullData);
-            //        //foreach (var main in mains)
-            //        //{
-            //        cnt++; 
-            //        Program.LogIt(Program.LogType.Info, "\t\t\t\t" + cnt + " of " + mains.Count);
-
-            //        var locDb = new FurnitureDatabase.FDatabase();
-
-            //                AddProductOrUpdate(bcapi, bigCategories, main.sku);
-
-            //                _ = locDb.StateLastBigCommerceUploadUpdate(main.id).Result;
-
-            //                Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Product CreateOrUpdate=" + main.id, "BigCom");
-
-
-            //    }
-            //    catch (Exception ex)
-            //    {
-            //        Program.LogIt(Program.LogType.Error, "ExportToBigCommerce:" + ex.ToString(), "BigCom");
-            //    }
-
-            //});//foreach 
-
+           
 
             await db.StateLastBigCommerceUploadUpdate(null);
             Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Finished.", "BigCom");
-
-            
-
         }
 
-        private  void CreateOrUpdateColorOptions(BcApi bcapi, IGrouping<string, FurnitureCommon.ProductDirect> groupWithEqualName, ProductReturn ProductReturn, out VariantArrayResponse variants, out List<ProductVariant> vars)
+
+
+     
+
+        private void CreateOrUpdateColorOptionsV2(BcApi bcapi, List<ProductDirect> groupWithEqualName, ProductReturn ProductReturn, out VariantArrayResponse variants, out List<ProductVariant> vars)
+        {
+            variants = bcapi.VariantsGetAll(ProductReturn.id);
+
+            #region OptionValues
+            List<OptionValue> optionsValues = new List<OptionValue>();
+
+            bool isDefault = true; Dictionary<string, string> ProductLabel = new Dictionary<string, string>();
+            foreach (var gVar in groupWithEqualName)
+            {
+                var ov = new OptionValue()
+                {
+                    label = gVar.color,
+                    is_default = isDefault,
+                    option_display_name = "Color",
+
+                };
+
+                if (gVar.itemColorSwatch != null)
+                {
+                    ov.value_data = new { image_url = Utils.UrlWellFormed(gVar.itemColorSwatch) };
+                }
+                else
+                {
+                    string color = Utils.HexColor(gVar.color);
+                    if (color != null)
+                    {
+                        ov.value_data = new { colors = new string[] { color } };
+                    }
+                    else
+                    {
+                        Program.LogIt(Program.LogType.Error, "CreateOrUpdateColorOptions:358 " + gVar.color, "HexColor");
+                        ov.value_data = new { colors = new string[] { "#ffffff" } };
+                    }
+                }
+
+
+                var cnts = optionsValues.Count(cc => cc.label.Contains(ov.label));
+                if (cnts > 0)
+                {
+                    ov.label = ov.label + " " + cnts;
+                }
+                ProductLabel.Add(gVar.sku, ov.label);
+                optionsValues.Add(ov);
+
+
+                isDefault = false;
+            }
+
+            Options opt = new Options()
+            {
+                display_name = "Color",
+                name = "SelectColor" + Guid.NewGuid().ToString(),
+                product_id = ProductReturn.id,
+                type = "swatch",
+                option_values = optionsValues.ToArray()
+            };
+
+            var OptionsResult = bcapi.OptionsGetByProduct(ProductReturn.id);
+
+            var OptionReturn = OptionsResult.data.FirstOrDefault(nn => nn.display_name == "Color");
+
+            if (OptionReturn == null)
+            {
+                OptionReturn = bcapi.OptionsCreateByProduct(ProductReturn.id, opt).data;
+            }
+            #endregion
+
+
+            vars = new List<ProductVariant>();
+            foreach (var gVar in groupWithEqualName)
+            {
+                if (ProductReturn.sku == gVar.sku)
+                {
+                    continue;
+                }
+                int idOption = OptionReturn.option_values.FirstOrDefault(vv => vv.label == ProductLabel[gVar.sku]).id;
+
+                ProductVariant v = new ProductVariant()
+                {
+                    product_id = ProductReturn.id,
+                    sku = gVar.sku,
+                    image_url = Utils.UrlWellFormed(gVar.image)
+                    ,
+                    option_values = new OptionValue[1] {
+                                        new OptionValue()
+                                        {
+                                            id=idOption,
+                                            option_id=OptionReturn.id.Value,
+                                            label=gVar.color,
+                                            option_display_name="Color"
+                                        } }
+
+                };
+                foreach (var pri in gVar.priceInfo)
+                {
+                    v.price = Math.Ceiling((pri.itemPrice * SSettings.ExportPriceMultiplier));
+                }
+                vars.Add(v);
+            }
+        }
+
+        private void CreateOrUpdateSideOptionsV2(string[] arrayValue, BcApi bcapi, List<ProductDirect> groupWithEqualName, ProductReturn ProductReturn, out VariantArrayResponse variants, out List<ProductVariant> vars)
+        {
+            variants = bcapi.VariantsGetAll(ProductReturn.id);
+
+            string priority = arrayValue[0].Substring(0,1);
+            string first = arrayValue[0];
+            string second = arrayValue[1];
+
+            #region OptionValues
+            List<OptionValue> optionsValues = new List<OptionValue>();
+
+            bool isDefault = true;
+            int i = 0;
+            foreach (var gVar in groupWithEqualName)
+            {
+                optionsValues.Add(new OptionValue()
+                {
+                    label = (gVar.Side == priority) ? (first) : (second), // arrayValue[i++],
+                    is_default = isDefault,
+                    option_display_name = "Arm Side",
+                    value_data = new { image_url = Utils.UrlWellFormed(gVar.image) }
+
+                }
+                );
+                isDefault = false;
+            }
+
+            Options opt = new Options()
+            {
+                display_name = "Arm Side",
+                name = "SelectSide" + Guid.NewGuid().ToString(),
+                product_id = ProductReturn.id,
+                type = "swatch",
+                option_values = optionsValues.ToArray()
+            };
+
+            var OptionsResult = bcapi.OptionsGetByProduct(ProductReturn.id);
+
+            var OptionReturn = OptionsResult.data.FirstOrDefault(nn => nn.display_name == "Arm Side");
+
+            if (OptionReturn == null)
+            {
+                OptionReturn = bcapi.OptionsCreateByProduct(ProductReturn.id, opt).data;
+            }
+            #endregion
+
+
+            vars = new List<ProductVariant>();
+            int ii = -1;
+            foreach (var gVar in groupWithEqualName)
+            {
+                ii++;
+                if (ProductReturn.sku == gVar.sku)
+                {
+                    continue;
+                }
+                string side = (gVar.Side == priority ) ? (first) : (second);
+                ProductVariant v = new ProductVariant()
+                {
+                    product_id = ProductReturn.id,
+                    sku = gVar.sku,
+                    image_url = Utils.UrlWellFormed(gVar.image)
+                    ,
+                    option_values = new OptionValue[1] {
+                                        new OptionValue()
+                                        {
+                                            id=OptionReturn.option_values.FirstOrDefault(vv=>vv.label==side).id,
+                                            option_id=OptionReturn.id.Value,
+                                            label=arrayValue[ii],
+                                            option_display_name="Arm Side"
+                                        } }
+
+                };
+                foreach (var pri in gVar.priceInfo)
+                {
+                    v.price = Math.Ceiling((pri.itemPrice * SSettings.ExportPriceMultiplier));
+                }
+                vars.Add(v);
+            }
+        }
+
+        private void CreateOrUpdateOptionsV2(BcApi bcapi, List<ProductDirect> groupWithEqualName, ProductReturn ProductReturn, out VariantArrayResponse variants, out List<ProductVariant> vars)
+        {
+            variants = bcapi.VariantsGetAll(ProductReturn.id);
+
+            #region OptionValues
+            List<OptionValue> optionsValues = new List<OptionValue>();
+
+            bool isDefault = true;
+            int i = 0;
+            foreach (var gVar in groupWithEqualName)
+            {
+                i++;
+
+                var ov = new OptionValue()
+                {
+
+                    label = "Option " + i,
+                    is_default = isDefault,
+                    option_display_name = "Option"
+
+
+                };
+                if (!gVar.image.Contains("image-not-found.png"))
+                {
+                    ov.value_data = new { image_url = Utils.UrlWellFormed(gVar.image) };
+                }
+
+                optionsValues.Add(ov);
+
+
+                isDefault = false;
+            }
+
+            Options opt = new Options()
+            {
+                display_name = "Option",
+                name = "SelectSize" + Guid.NewGuid().ToString(),
+                product_id = ProductReturn.id,
+                //  type = "swatch",
+                type = "rectangles",
+                option_values = optionsValues.ToArray()
+            };
+
+            var OptionsResult = bcapi.OptionsGetByProduct(ProductReturn.id);
+
+            var OptionReturn = OptionsResult.data.FirstOrDefault(nn => nn.display_name == "Option");
+
+            if (OptionReturn == null)
+            {
+                OptionReturn = bcapi.OptionsCreateByProduct(ProductReturn.id, opt).data;
+            }
+            #endregion
+
+
+            vars = new List<ProductVariant>(); int ii = 0;
+            foreach (var gVar in groupWithEqualName)
+            {
+                ii++;
+                if (ProductReturn.sku == gVar.sku)
+                {
+                    continue;
+                }
+
+                ProductVariant v = new ProductVariant()
+                {
+                    product_id = ProductReturn.id,
+                    sku = gVar.sku,
+                    image_url = Utils.UrlWellFormed(gVar.image)
+                    ,
+                    option_values = new OptionValue[1] {
+                                        new OptionValue()
+                                        {
+                                            id=OptionReturn.option_values.FirstOrDefault(vv=>vv.label=="Option "+ii).id,
+                                            option_id=OptionReturn.id.Value,
+                                            label="Option "+ii,
+                                            option_display_name="Option"
+                                        } }
+
+                };
+                foreach (var pri in gVar.priceInfo)
+                {
+                    v.price = Math.Ceiling((pri.itemPrice * SSettings.ExportPriceMultiplier));
+                }
+                vars.Add(v);
+            }
+        }
+
+
+        private ProductReturn AddProductOrUpdateV2(BcApi bcapi, List<Category> bigCategories, FurnitureCommon.ProductDirect p)
+        {
+            Product prod = new Product();
+            var ProdExist = bcapi.ProductGetSku(p.sku);
+            if (ProdExist != null)
+            {
+                prod.id = ProdExist.id;
+            }
+
+            prod.name = p.alternateDescription3;
+            prod.sku = p.sku;
+            prod.weight = Convert.ToInt32(p.standardShippingWeight);
+            prod.description = p.itemDescription + "<br/>";
+
+            if (!string.IsNullOrEmpty(p.features))
+            {
+                prod.description += "<b>Features</b><br/>" + p.features + "<br/>";
+            }
+            prod.description += "<b>Dimensions</b><br/>" + "<ul><li>Depth: " + p.standardDepth + "</li> " +
+                "<li>Width: " + p.standardWidth + "</li>" +
+                "<li>Heigth: " + p.standardHeight + "</li></ul>";
+
+            //prod.primary_image = new ProductImage() { image_url = p.image };
+            List<ProductImage> pimages = new List<ProductImage>();
+
+            bool isThumbnail = true;
+            foreach (var im in p.imageSet)
+            {
+                if (ProdExist == null)
+                {
+                    pimages.Add(new ProductImage()
+                    {
+                        is_thumbnail = isThumbnail,
+                        image_url = Utils.UrlWellFormed(im)
+                    });
+                    isThumbnail = false;
+                }
+                else
+                {
+                    string sFileName = im.Substring(im.LastIndexOf('/'));
+                    string[] remove = { ".JPG", ".JPEG", ".jpg", ".jpeg", ".png", ".PNG" };
+                    foreach (string item in remove)
+                    {
+                        if (sFileName.EndsWith(item))
+                        {
+                            sFileName = sFileName.Substring(0, sFileName.LastIndexOf(item));
+                        }
+                    }
+                    sFileName += "__";
+
+                    if (ProdExist.images.FirstOrDefault(mm => mm.image_file.Contains(sFileName)) != null)
+                    {
+                        continue;
+                    }
+                    else
+                    {
+                        pimages.Add(new ProductImage()
+                        {
+                            is_thumbnail = isThumbnail,
+                            image_url = Utils.UrlWellFormed(im)
+                        });
+                        isThumbnail = false;
+                    }
+                }
+            }
+            prod.images = pimages.ToArray();
+
+            foreach (var pri in p.priceInfo)
+            {
+                prod.price = "" + Math.Ceiling(pri.itemPrice * SSettings.ExportPriceMultiplier);
+            }
+
+            int? perentid1 = 0;
+            var category1 = GetLeveledName(new List<Category>(bigCategories), p.defaultNavigableCategory, ref perentid1);
+            prod.categories = new int[] { category1.id };
+            prod.type = "physical";
+            if (ProdExist != null)
+            {
+                return bcapi.ProductUpdate(prod);
+            }
+
+            return bcapi.ProductCreate(prod).data;
+        }
+
+
+        #endregion
+
+        #region V1
+        private void CreateOrUpdateColorOptions(BcApi bcapi, IGrouping<string, FurnitureCommon.ProductDirect> groupWithEqualName, ProductReturn ProductReturn, out VariantArrayResponse variants, out List<ProductVariant> vars)
         {
             variants = bcapi.VariantsGetAll(ProductReturn.id);
 
@@ -771,87 +1017,285 @@ namespace FurnitureService
             }
         }
 
-        //private ProductReturn AddProductOrUpdate(BcApi bcapi, List<Category> bigCategories, FurnitureCommon.PackageApiPaged p)
-        //{
-        //    Product prod = new Product();
-        //    var ProdExist = bcapi.ProductGetSku(p.id);
-        //    if (ProdExist != null)
-        //    {
-        //        prod.id = ProdExist.id;
-        //    }
 
-        //    prod.name = p.alternateDescription1;
-        //    prod.sku = p.id;
-        //    //prod.weight = Convert.ToInt32(p.);
-        //    prod.description = p.detailedDescription + "<br/>";
+        
+   public async Task ExportToBigCommerce()
+        {
+            //Program.LogIt(Program.LogType.Info, "Start ClearOutOfStockProducts.", "BigCom");
+            //try
+            //{
+            //    await ClearOutOfStockProducts();
+            //}
+            //catch (Exception ex)
+            //{
+            //    Program.LogIt(Program.LogType.Error, "ExportToBigCommerce ClearOutOfStockProducts:361 " + ex.ToString(), "BigCom");
+            //}
+
+            //Program.LogIt(Program.LogType.Info, "ExportClearOutOfStockProducts Finished.", "BigCom");
+
+
+            var bigCats =  SyncCategoryBigCommerce();
+            if( bigCats==null)
+            {
+                Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Can't find categories", "BigCom");
+                return;
+            }
+
+            var db = new FurnitureDatabase.FDatabase();
+
+            var mains = db.GetGroupedProductsDirect("by3All", SSettings.IgnoreSkusExport, SSettings.IgnoreCategoriesExport);//.FindAll(mm=>mm.Info.seriesID== "19202" || mm.Info.seriesID== "24401");
+            var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
+
+            var bigCategories = bcapi.CategoryGetAll().data.ToList();
+
+            var state= db.GetState();
+
+
+
+            //Regex r = new Regex("-(?<side>[LR])\\d-[SI]");
+            var rDetectLeftRight = new  Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
+
+
+            int cnt = -1;
+            Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism = 5 }, main =>
+            {
+                try
+                {
+
+                    //foreach (var main in mains)
+                    //{
+                    cnt++;
+
+                    lock (state)
+                    {
+                        if (state.LastBigCommerceUploadSku != null)
+                        {
+                            if (main.Info.sku != state.LastBigCommerceUploadSku)
+                            {
+                                return; //continue;
+                            }
+                            else
+                            {
+                                state.LastBigCommerceUploadSku = null;
+                            }
+
+                        }
+                    }
+
+                    Program.LogIt(Program.LogType.Info, "\t\t\t\t" + cnt + " of " + mains.Count);
+
+                    var locDb = new FurnitureDatabase.FDatabase();
+
+                    Product prod = new Product();
+
+                    if (main.Entities.Count > 1)
+                    {
+                        var GroupsWithDiffName = main.Entities.GroupBy(e => e.alternateDescription3).ToList();
+
+                        foreach (var groupWithEqualName in GroupsWithDiffName)
+                        {
+                            if (groupWithEqualName.Count() > 1)
+                            {
+                                try
+                                {
+                                    //itemScene7ImageSet  APK-16600-R3-IS
+
+                                    //create prod with variants
+                                    var prodG = groupWithEqualName.FirstOrDefault();
+
+                                    foreach (var prodRepair in groupWithEqualName.ToList())
+                                    {
+                                        if (String.IsNullOrEmpty(prodRepair.itemColorSwatch))
+                                        {
+                                            foreach (var im in prodRepair.imageSet)
+                                            {
+                                                if (im.Contains("SWATCH"))
+                                                {
+                                                    prodRepair.itemColorSwatch = im;
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Working sku:" + prodG.sku, "BigCom");
+
+                                    List<string> imList = new List<string>();
+                                    foreach (var groupProd in groupWithEqualName)
+                                    {
+                                        if (groupProd.imageSet != null && groupProd.imageSet.Count() > 0)
+                                        {
+                                            imList.AddRange(groupProd.imageSet);
+                                        }
+                                    }
+                                    prodG.imageSet = imList.ToArray();
+
+                                    var ProductReturn = AddProductOrUpdate(bcapi, bigCategories, prodG);
+                                    VariantArrayResponse variants = new VariantArrayResponse();
+                                    List<ProductVariant> vars = new List<ProductVariant>();
+
+
+                                    bool? isLeftSide = null;
+                                    var ma = rDetectLeftRight.Match(prodG.itemScene7ImageSet + "");
+                                    if (ma.Success)
+                                    {
+                                        isLeftSide = ma.Groups["side"].Value == "L" ? true : false;
+                                    }
+                                    if (isLeftSide == null)
+                                    {
+                                        if (groupWithEqualName.Select(c => c.color).Distinct().Count() == 1)
+                                        {
+                                            CreateOrUpdateSizeOptions(bcapi, groupWithEqualName, ProductReturn, out variants, out vars);
+                                        }
+                                        else
+                                        {
+                                            CreateOrUpdateColorOptions(bcapi, groupWithEqualName, ProductReturn, out variants, out vars);
+                                        }
+                                    }
+                                    if (isLeftSide == true)
+                                    {
+                                        CreateOrUpdateSideOptions(new string[] { "Left corder", "Right corner" }, bcapi, groupWithEqualName, ProductReturn, out variants, out vars);
+                                    }
+                                    if (isLeftSide == false)
+                                    {
+                                        CreateOrUpdateSideOptions(new string[] { "Right corner", "Left corder" }, bcapi, groupWithEqualName, ProductReturn, out variants, out vars);
+                                    }
+
+
+                                    #region update Variants
+                                    var list4Delete = new List<ProductVariant>(variants.data);
+                                    foreach (var v in vars)
+                                    {
+                                        var found = variants.data.FirstOrDefault(vv => vv.sku == v.sku);
+
+                                        if (found == null)
+                                        {
+                                            if (v.image_url.Contains("image-not-found.png"))
+                                            {
+                                                v.image_url = null;
+                                            }
+
+                                            bcapi.VariantsCreate(v);
+                                            Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Variant Create=" + v.sku, "BigCom");
+                                        }
+                                        else
+                                        {
+                                            found.price = v.price;
+                                            found.sku = v.sku;
+                                            found.upc = v.upc;
+                                            found.option_values = v.option_values;
+                                            //image update need
+
+                                            bcapi.VariantsUpdate(found);
+                                            Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Variant Update=" + v.sku, "BigCom");
+                                        }
+                                        var item = list4Delete.FirstOrDefault(vv => vv.sku == v.sku);
+                                        if (item != null)
+                                        {
+                                            list4Delete.Remove(item);
+                                        }
+
+                                    }
+
+                                    foreach (var item in list4Delete)
+                                    {
+                                        if (ProductReturn.sku != item.sku)
+                                        {
+                                            bcapi.VariantsDelete(item);
+                                        }
+                                    }
+                                    #endregion
+
+                                    _ = locDb.StateLastBigCommerceUploadUpdate(main.Info.sku).Result;
+
+                                }
+                                catch (Exception ex)
+                                {
+                                    Program.LogIt(Program.LogType.Error, "ExportToBigCommerce " + ex.ToString(), "BigCom");
+                                }
+
+                            }
+                            else
+                            {
+                                FurnitureCommon.ProductDirect productOne = null;
+                                try
+                                {
+                                    //one product
+                                    productOne = groupWithEqualName.FirstOrDefault();
+                                    AddProductOrUpdate(bcapi, bigCategories, productOne);
+
+                                    _ = locDb.StateLastBigCommerceUploadUpdate(main.Info.sku).Result;
+
+                                    Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Product CreateOrUpdate=" + productOne.sku, "BigCom");
+                                }
+                                catch (Exception ex)
+                                {
+                                    Program.LogIt(Program.LogType.Error, "ExportToBigCommerce ExportProduct:261 " + productOne?.sku + "\r\n" + ex.ToString(), "BigCom");
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        try
+                        {
+                            AddProductOrUpdate(bcapi, bigCategories, main.Info);
+
+                            _ = locDb.StateLastBigCommerceUploadUpdate(main.Info.sku).Result;
+
+                            Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Product CreateOrUpdate=" + main.Info.sku, "BigCom");
+                        }
+                        catch (Exception ex)
+                        {
+                            Program.LogIt(Program.LogType.Error, "ExportToBigCommerce ExportProduct:273 sku=" + main.Info.sku + "\r\n " + ex.ToString(), "BigCom");
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Program.LogIt(Program.LogType.Error, "ExportToBigCommerce:" + ex.ToString(), "BigCom");
+                }
+
+            });//foreach 
+
+
+            //var mainsPKG = db.GetPackageAllApi("New,Current");
+            //Program.LogIt(Program.LogType.Info, "Package export started:"+ mainsPKG.Count());
+
+            //cnt = -1;
+            // Parallel.ForEach(mainsPKG, new ParallelOptions() { MaxDegreeOfParallelism = 5 }, mainDTO =>
+            //{
+            //    try
+            //    {
+            //        var main = AshleyApi.AshleyApiClient.Deserialize<FurnitureCommon.PackageApiPaged>(mainDTO.FullData);
+            //        //foreach (var main in mains)
+            //        //{
+            //        cnt++; 
+            //        Program.LogIt(Program.LogType.Info, "\t\t\t\t" + cnt + " of " + mains.Count);
+
+            //        var locDb = new FurnitureDatabase.FDatabase();
+
+            //                AddProductOrUpdate(bcapi, bigCategories, main.sku);
+
+            //                _ = locDb.StateLastBigCommerceUploadUpdate(main.id).Result;
+
+            //                Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Product CreateOrUpdate=" + main.id, "BigCom");
+
+
+            //    }
+            //    catch (Exception ex)
+            //    {
+            //        Program.LogIt(Program.LogType.Error, "ExportToBigCommerce:" + ex.ToString(), "BigCom");
+            //    }
+
+            //});//foreach 
+
+
+            await db.StateLastBigCommerceUploadUpdate(null);
+            Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Finished.", "BigCom");
 
             
-        //    //prod.description += "<b>Dimensions</b><br/>" + "<ul><li>Depth: " + p.standardDepth + "</li> " +
-        //    //    "<li>Width: " + p.standardWidth + "</li>" +
-        //    //    "<li>Heigth: " + p.standardHeight + "</li></ul>";
 
-        //    //prod.primary_image = new ProductImage() { image_url = p.image };
-        //    List<ProductImage> pimages = new List<ProductImage>();
-
-        //    bool isThumbnail = true;
-        //    foreach (var im in p.scene7ImageSet)
-        //    {
-        //        if (ProdExist == null)
-        //        {
-        //            pimages.Add(new ProductImage()
-        //            {
-        //                is_thumbnail = isThumbnail,
-        //                image_url = Utils.UrlWellFormed(im.href)
-        //            });
-        //            isThumbnail = false;
-        //        }
-        //        else
-        //        {
-        //            string sFileName = im.href.Substring(im.href.LastIndexOf('/'));
-        //            string[] remove = { ".JPG", ".JPEG", ".jpg", ".jpeg", ".png", ".PNG" };
-        //            foreach (string item in remove)
-        //            {
-        //                if (sFileName.EndsWith(item))
-        //                {
-        //                    sFileName = sFileName.Substring(0, sFileName.LastIndexOf(item));
-        //                }
-        //            }
-        //            sFileName += "__";
-
-        //            if (ProdExist.images.FirstOrDefault(mm => mm.image_file.Contains(sFileName)) != null)
-        //            {
-        //                continue;
-        //            }
-        //            else
-        //            {
-        //                pimages.Add(new ProductImage()
-        //                {
-        //                    is_thumbnail = isThumbnail,
-        //                    image_url = Utils.UrlWellFormed(im.href)
-        //                });
-        //                isThumbnail = false;
-        //            }
-        //        }
-        //    }
-        //    prod.images = pimages.ToArray();
-
-        //    foreach (var pri in p)
-        //    {
-        //        prod.price = "" + Math.Ceiling(pri.itemPrice * SSettings.ExportPriceMultiplier);
-        //    }
-
-        //    int? perentid1 = 0;
-        //    var category1 = GetLeveledName(new List<Category>(bigCategories), p, ref perentid1);
-        //    prod.categories = new int[] { category1.id };
-        //    prod.type = "physical";
-        //    if (ProdExist != null)
-        //    {
-        //        return bcapi.ProductUpdate(prod);
-        //    }
-
-        //    return bcapi.ProductCreate(prod).data;
-        //}
-
+        }
 
         private ProductReturn AddProductOrUpdate(BcApi bcapi, List<Category> bigCategories, FurnitureCommon.ProductDirect p)
         {
@@ -934,5 +1378,7 @@ namespace FurnitureService
 
             return bcapi.ProductCreate(prod).data;
         }
+
+        #endregion 
     }
 }
