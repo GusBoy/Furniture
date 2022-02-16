@@ -304,6 +304,17 @@ namespace FurnitureDatabase
             return state;
         }
 
+        public DateTime? GetLastAshelyUpdateDate()
+        {
+            DateTime? retVal = null;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                retVal = cn.ExecuteScalar<DateTime>("select top 1 LastUpdate from ProductAvailable order by LastUpdate DESC");
+
+            }
+            return retVal;
+        }
+
         public List<CategoryDTO> GetListCategoriesDirect()
         {
             List<CategoryDTO> categoryDTOs = new List<CategoryDTO>();
