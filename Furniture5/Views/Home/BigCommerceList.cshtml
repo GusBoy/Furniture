@@ -13,7 +13,7 @@
 </h1>
 
 <p>
-    Products qty: @Model.EntityList.Count   qty all: @Model.EntityList.Sum(c=>c.Entities.Count)
+    Products qty: @Model.EntityList.Count   qty products with variants: @Model.EntityList.Sum(c=>c.Entities.Count>0)
 </p>
 
 <table class="table">
