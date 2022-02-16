@@ -593,125 +593,16 @@ namespace Furniture5.Controllers
                 mains = omains as List<FurnitureCommon.MainProductDirect>;
             }
 
-            var Product2Show =new List<BigCommerceModel>();
+            mains = new FurnitureCommon.GroupProducts().Convert(mains);
 
-            var rDetectLeftRight = new System.Text.RegularExpressions.Regex("-(?<side>[LR])\\d-[SI]");
-            int cnt = -1;
-
-            foreach (var main in mains)
-            {
-                cnt++;
-
-                if (main.Entities.Count > 1)
-                {
-                    var GroupsWithDiffName = main.Entities.GroupBy(e => e.alternateDescription3).ToList();
-                    foreach (var groupWithEqualName in GroupsWithDiffName)
-                    {
-                        if (groupWithEqualName.Count() > 1)
-                        {
-                            var prodG = groupWithEqualName.FirstOrDefault();
-                            foreach (var prodRepair in groupWithEqualName.ToList())
-                            {
-                                if (String.IsNullOrEmpty(prodRepair.itemColorSwatch))
-                                {
-                                    foreach (var im in prodRepair.imageSet)
-                                    {
-                                        if (im.Contains("SWATCH"))
-                                        {
-                                            prodRepair.itemColorSwatch = im;
-                                        }
-                                    }
-                                }
-
-                                List<string> imList = new List<string>();
-                                foreach (var groupProd in groupWithEqualName)
-                                {
-                                    if (groupProd.imageSet != null && groupProd.imageSet.Count() > 0)
-                                    {
-                                        imList.AddRange(groupProd.imageSet);
-                                    }
-                                }
-                                prodG.imageSet = imList.ToArray();
-                                var MainInfo = new BigCommerceModel() { Info = prodG };
-                                    Product2Show.Add(MainInfo);
-
-                                bool? isLeftSide = null;
-                                var ma = rDetectLeftRight.Match(prodG.itemScene7ImageSet + "");
-                                if (ma.Success)
-                                {
-                                    isLeftSide = ma.Groups["side"].Value == "L" ? true : false;
-                                }
-                                if (isLeftSide == null)
-                                {
-                                    if (groupWithEqualName.Select(c => c.color).Distinct().Count() == 1)
-                                    {
-
-                                        //diff options 
-                                        foreach (var gVar in groupWithEqualName)
-                                        {
-                                            MainInfo.Entities.Add(gVar);
-                                        }
-                                        //CreateOrUpdateSizeOptions(bcapi, groupWithEqualName, ProductReturn, out variants, out vars);
-                                    }
-                                    else
-                                    {
-                                        //diff colors
-                                        foreach (var gVar in groupWithEqualName)
-                                        {
-                                            MainInfo.Entities.Add(gVar);
-                                        }
-                                            
-                                    }
-                                }
-
-                                if (isLeftSide == true)
-                                {
-                                    foreach (var gVar in groupWithEqualName)
-                                    {
-                                        MainInfo.Entities.Add(gVar);
-                                    }
-                                    // CreateOrUpdateSideOptions(new string[] { "Left corder", "Right corner" }, bcapi, groupWithEqualName, ProductReturn, out variants, out vars);
-                                }
-                                if (isLeftSide == false)
-                                {
-                                    foreach (var gVar in groupWithEqualName)
-                                    {
-                                        MainInfo.Entities.Add(gVar);
-                                    }
-                                    //CreateOrUpdateSideOptions(new string[] { "Right corner", "Left corder" }, bcapi, groupWithEqualName, ProductReturn, out variants, out vars);
-                                }
-
-                                //variants create 
+          
 
 
-                            }
-
-
-
-                        }else
-                        {
-                            //one product
-                            var MainInfo = new BigCommerceModel() { Info = groupWithEqualName.FirstOrDefault() };
-                            Product2Show.Add(MainInfo);
-
-                        }
-
-                    }
-                }
-                else
-                {
-                    //one product
-                    var MainInfo = new BigCommerceModel() { Info = main.Info };
-                    Product2Show.Add(MainInfo);
-                }
-
-            }
-
-            var pv = new PageViewModel(Product2Show.Count, 0, 99999);
+            var pv = new PageViewModel(mains.Count, 0, 99999);
 
             var model = new ProductDirectListViewModel
             {
-                EntityList = null,// Product2Show,
+                EntityList = mains,
                 PageViewModel = pv
             };
              

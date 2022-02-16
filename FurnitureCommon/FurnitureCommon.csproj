@@ -36,6 +36,7 @@
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -45,6 +46,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="CategoryDirect.cs" />
+    <Compile Include="GroupProducts.cs" />
     <Compile Include="PackageApiFull.cs" />
     <Compile Include="PackageApiPaged.cs" />
     <Compile Include="EntityList.cs" />
@@ -55,6 +57,7 @@
     <Compile Include="ProductDirectSearch.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Series.cs" />
+    <Compile Include="Utils.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

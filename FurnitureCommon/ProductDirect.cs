@@ -278,6 +278,12 @@ namespace FurnitureCommon
         public int Cnt { get; set; }
 
         [JsonIgnore]
+        public string Side { get; set; }
+
+        
+
+
+        [JsonIgnore]
         public string DateAvail
         {
             get
