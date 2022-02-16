@@ -118,6 +118,29 @@ namespace FurnitureService
                 return ashleyUpdateByItemTime.Value;
             }
         }
+        private static List<string> ignoreSkusExport;
+        public static List<string> IgnoreSkusExport
+        {
+            get
+            {
+                if (ignoreSkusExport == null)
+                {
+                    var sData = ConfigurationManager.AppSettings["IgnoreSkusExport"] + "";
+
+                    if (String.IsNullOrEmpty(sData))
+                    {
+                        ignoreSkusExport = new List<string>();
+                    }
+                    else
+                    {
+                        ignoreSkusExport = new List<string>(sData.Split(','));
+                    }
+                }
+
+                return ignoreSkusExport;
+            }
+        }
+
 
         private static List<string> ignoreSKUs;
         public static List<string> IgnoreSKUs
@@ -141,6 +164,30 @@ namespace FurnitureService
                 return ignoreSKUs;
             }
         }
+
+
+        private static List<string> ignoreCategoriesExport;
+        public static List<string> IgnoreCategoriesExport
+        {
+            get
+            {
+                if (ignoreCategoriesExport == null)
+                {
+                    var sData = ConfigurationManager.AppSettings["IgnoreCategoriesExport"] + "";
+                    if (String.IsNullOrEmpty(sData))
+                    {
+                        ignoreCategoriesExport = new List<string>();
+                    }
+                    else
+                    {
+                        ignoreCategoriesExport = new List<string>(sData.Split(','));
+                    }
+                }
+
+                return ignoreCategoriesExport;
+            }
+        }
+
 
         private static List<string>  ignoreCategories;
         public static List<string> IgnoreCategories

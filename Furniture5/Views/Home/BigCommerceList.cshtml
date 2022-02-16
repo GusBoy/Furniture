@@ -13,7 +13,7 @@
 </h1>
 
 <p>
-    Products qty: @Model.EntityList.Count   qty all: @Model.EntityList.Sum(c=>c.Entities.Count)
+    Products qty: @Model.EntityList.Count   qty products with variants: @Model.EntityList.Sum(c=>c.Entities.Count>0)
 </p>
 
 <table class="table">
@@ -61,25 +61,26 @@
 
             <td nowrap>
                 Category:<b>@item.Info.defaultNavigableCategory</b>  &nbsp;  Collection:<b>@item.Info.seriesName</b><br /><br />
-                @if (item.Info.imageSet != null && item.Info.imageSet.Count(ii=>!ii.Contains("-SWATCH-"))   > 1)
+
+                @*@if (item.Info.imageSet != null && item.Info.imageSet.Count(ii=>!ii.Contains("-SWATCH-"))   > 1)
                 {
-                    <img width="200" height="100" src="@item.Info.imageSet[1]" />
+                <img width="200" height="100" src="@item.Info.imageSet[1]" />
                 }
                 else
                 {
-                    <img width="200" height="100" src="@item.Info.image" />
-                }
-
+                <img width="200" height="100" src="@item.Info.image" />
+                }*@
+                <img width="200" height="100" src="@item.Info.image" />
                 Color:@item.Info.color
 
                 @if (item.Info.itemColorSwatch != null)
                 {
-                    <text> <img width="20" height="20" title="@item.Info.color" src="@item.Info.itemColorSwatch" /></text>
+                <text> <img width="20" height="20" title="@item.Info.color" src="@item.Info.itemColorSwatch" /></text>
                 }
                 else
                 {
                     var hexcolor = FurnitureCommon.Utils.HexColor(item.Info.color);
-                    <span style="background:@hexcolor">_____</span>
+                <span style="background:@hexcolor">_____</span>
 
                 }
 
@@ -89,59 +90,59 @@
                 {
 
 
-                    <table class="intdetail">
-                        <tr>
-                            <th>ItemName</th>
-                            <th>ItemClass</th>
-                            <th>GroupingId</th>
-                            <th>Color</th>
-                            <th>Status</th>
-                            <th>Available</th>
-                            <th>SKU</th>
-                        </tr>
+                <table class="intdetail">
+                    <tr>
+                        <th>ItemName</th>
+                        <th>ItemClass</th>
+                        <th>GroupingId</th>
+                        <th>Color</th>
+                        <th>Status</th>
+                        <th>Available</th>
+                        <th>SKU</th>
+                    </tr>
 
-                        @foreach (var it in item.Entities)
+                    @foreach (var it in item.Entities)
                         {
-                            <text>
-                                <tr>
-                                    <td alt="itemName">
-                                        @it.alternateDescription3  <br />images(
-                                        @if (it.imageSet != null)
+                    <text>
+                        <tr>
+                            <td alt="itemName">
+                                @it.alternateDescription3  <br />images(
+                                @if (it.imageSet != null)
                                         {
-                                            <strong>@it.imageSet.Count()</strong>
+                                <strong>@it.imageSet.Count()</strong>
                                         }
-                                        ) <br />
+                                ) <br />
 
-                                        <img width="200" height="100" src="@it.image" />
+                                <img width="200" height="100" src="@it.image" />
 
-                                    </td>
-                                    <td alt="productType">@it.itemClass</td>
-                                    <td alt="productType">@it.groupingID</td>
-                                    <td alt="Color">
+                            </td>
+                            <td alt="productType">@it.itemClass</td>
+                            <td alt="productType">@it.groupingID</td>
+                            <td alt="Color">
 
-                                        @if (it.itemColorSwatch != null)
+                                @if (it.itemColorSwatch != null)
                                         {
-                                            <img width="20" height="20" title="@it.color" src="@it.itemColorSwatch" />
+                                <img width="20" height="20" title="@it.color" src="@it.itemColorSwatch" />
                                         }
                                         else
                                         {
                                             var hexcolor = FurnitureCommon.Utils.HexColor(it.color);
-                                            <span style="background:@hexcolor">_____</span>
+                                <span style="background:@hexcolor">_____</span>
                                         }
 
-                                        @it.Side
+                                @it.Side
 
-                                    </td>
-                                    <td alt="Status">@it.statusDescription</td>
+                            </td>
+                            <td alt="Status">@it.statusDescription</td>
 
-                                    <td>@it.DateAvail (@it.ProductAvail)</td>
+                            <td>@it.DateAvail (@it.ProductAvail)</td>
 
-                                    <td>@Html.ActionLink(it.sku, "EntityProductDirectDetails", "Home", new { id = it.sku }, new { target = "_blank" })</td>
-                                </tr>
+                            <td>@Html.ActionLink(it.sku, "EntityProductDirectDetails", "Home", new { id = it.sku }, new { target = "_blank" })</td>
+                        </tr>
 
-                            </text>
+                    </text>
                         }
-                    </table>
+                </table>
                 }
 
             </td>

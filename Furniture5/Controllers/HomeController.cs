@@ -25,7 +25,7 @@ namespace Furniture5.Controllers
     {
         public ActionResult Index()
         {
-
+            ViewBag.GetLastAshelyUpdateDate = new FurnitureDatabase.FDatabase().GetLastAshelyUpdateDate();
             return View();
         }
 
