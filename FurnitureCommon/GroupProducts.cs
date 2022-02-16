@@ -117,7 +117,7 @@ namespace FurnitureCommon
                                         if (cProd.Side == null)
                                         {
                                             //diff options 
-                                            MainInfoColor.OptionSelected = "Color";
+                                            MainInfoColor.OptionSelected = "Colors";
                                             
                                             if (MainInfoColor.Info == null) MainInfoColor.Info = cProd;
 
