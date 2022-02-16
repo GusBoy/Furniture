@@ -16,6 +16,20 @@
 */
 
 
+function showhide(el)
+{
+    span = $(el).next();
+    if ( span.hasClass("hide") ) {
+        span.removeClass("hide");
+        span.addClass("show");
+    }else{
+        span.addClass("hide");
+        span.removeClass("show");
+    }
+
+}
+
+
 var stIsIE = /*@cc_on!@*/false;
 
 sorttable = {

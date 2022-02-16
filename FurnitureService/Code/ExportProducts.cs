@@ -379,7 +379,7 @@ namespace FurnitureService
                 }
                 catch (Exception ex)
                 {
-                    Program.LogIt(Program.LogType.Error, "ExportToBigCommerce " + ex.ToString(), "BigCom");
+                    Program.LogIt(Program.LogType.Error,"sku:"+main.Info.sku+"  " + ex.ToString(), "BigCom");
                 }
 
             });//foreach 
