@@ -503,7 +503,7 @@ namespace Furniture5.Controllers
             if (olistSaved == null)
             {
                 List<FurnitureCommon.SeriesEntity> seriesList = new List<FurnitureCommon.SeriesEntity>();
-                using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.BaseUrl, SSettings.Customer, SSettings.ClientId, SSettings.UserPassword, SSettings.DirectApiClientId, SSettings.DirectApiKey))
+                using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.BaseUrl, SSettings.Customer, SSettings.ClientId, SSettings.UserPassword, SSettings.DirectApiClientId, SSettings.DirectApiKey, SSettings.ShipToAddress))
                 {
                     FurnitureCommon.SeriesList series = await api.GetSeriesAllAsync(1, 100);
                     if (series != null && series.entities != null)
@@ -605,7 +605,6 @@ namespace Furniture5.Controllers
                 EntityList = mains,
                 PageViewModel = pv
             };
-
              
             return View(model);
         }
@@ -640,6 +639,7 @@ namespace Furniture5.Controllers
 
             return View(model);
         } 
+
         public ActionResult EntityProductDirectDetails(string id)
         {
             List<FurnitureCommon.MainProductDirect> mains = null;
@@ -729,8 +729,6 @@ namespace Furniture5.Controllers
         }
 
         #region Category
-
-       
 
         public ActionResult CategoryLevel1()
         {
@@ -824,10 +822,9 @@ namespace Furniture5.Controllers
         private List<Readcrumb> GetReadcrumb(string filter)
         {
             var readcrumbList = new List<Readcrumb>();
-
             string[] categories = filter.Split('-');
 
-            foreach(var category in categories)
+            foreach (var category in categories)
             {
                 var readcrumb = new Readcrumb();
                 readcrumb.Name = category.Trim();
@@ -855,6 +852,12 @@ namespace Furniture5.Controllers
 
                 readcrumbList.Add(readcrumb);
             }
+
+            var readcrumbAll = new Readcrumb();
+            readcrumbAll.Name = "All";
+            readcrumbAll.Link += "/All - All - All";
+
+            readcrumbList.Insert(0, readcrumbAll);
 
             return readcrumbList;
         }
@@ -1099,7 +1102,7 @@ namespace Furniture5.Controllers
                 inventoryViewModel.SubCategoryListLevel1.Insert(0, new SelectListItem { Text = "All", Value = "0", Selected = isAll });
             }
 
-            inventoryViewModel.ReadcrumbList = GetReadcrumb(id);
+            inventoryViewModel.ReadcrumbList = GetReadcrumb(isAll ? "" : id);
             inventoryViewModel.ProductInventoryList = inventoryViewModel.ProductInventoryList.Where(l => l.Avalable > 0 && !String.IsNullOrEmpty(l.Image)).ToList();
 
 
