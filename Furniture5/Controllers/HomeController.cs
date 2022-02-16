@@ -1194,6 +1194,13 @@ namespace Furniture5.Controllers
             List<ProductDirect> mains = GetAllProductsDirect();
 
             var prod = mains.FirstOrDefault(p => p.sku == id);
+
+            if (String.IsNullOrEmpty(prod.image) && prod.imageSet.Length > 0)
+            {
+                prod.image = prod.imageSet[0];
+            }
+
+
             if (prod != null)
             {
                 return Json(prod);
