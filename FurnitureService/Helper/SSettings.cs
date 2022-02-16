@@ -288,5 +288,18 @@ namespace FurnitureService
                 return directApiClientId;
             }
         }
+        private static string ashleyShipToAddress;
+        public static string AshleyShipToAddress
+        {
+            get
+            {
+                if (ashleyShipToAddress == null)
+                {
+                    ashleyShipToAddress = ConfigurationManager.AppSettings["AshleyShipToAddress"] + "";
+                }
+
+                return ashleyShipToAddress;
+            }
+        }
     }
 }

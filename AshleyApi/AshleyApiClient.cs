@@ -12,6 +12,7 @@ using System.Net.Http;
 using Newtonsoft.Json.Converters;
 using Newtonsoft.Json.Linq;
 using FurnitureCommon;
+using System.Web;
 
 namespace AshleyApi
 {
@@ -56,17 +57,20 @@ namespace AshleyApi
         private string UserPassword = "AD_3753000:Greenh!lls50";
         private string directApiKey = "2503838c02de4480979988aa635a096e";
         private string directApiClientId= "8baab116aed24d008865a31b8df5b679";
+
+        private string ashleyShipToAddress = "50 Eswin Street, Cincinnati, Ohio 45218";
         public string Warehouse  { get;set; } ="ECR";
 
         public AshleyApiClient(string baseurl,string customer,string ashleyClientId,string ashleyPwd,
-         string directApiClientId,string directApiKey  )
-        {
+         string directApiClientId,string directApiKey, string ashleyShipToAddress)
+        { 
             BaseUrl = baseurl;
             Customer = customer;
             ClientId= ashleyClientId;
             UserPassword= ashleyPwd;
             this.directApiKey = directApiKey;
             this.directApiClientId = directApiClientId;
+            this.ashleyShipToAddress = ashleyShipToAddress;
         }
 
         public static T Deserialize<T>(string json)
@@ -204,7 +208,7 @@ namespace AshleyApi
                 "\"filterOptionsId\":\"\",\"previousFilterOptionsId\":\"\",\"searchResultId\":\"\",\"previousSearchResultId\":\"\"," +
                 "\"sequenceNumber\":0,\"divisionKey\":\"\",\"warehousesForFilter\":[]," +
                 "\"itemStatus\":[\"Current\",\"New\"]},\"customerDetails\":" +
-                "{\"customerNumber\":\""+ customer + "\",\"shipTo\":\"\",\"allShipTo\":true," +
+                "{\"customerNumber\":\""+ customer + "\",\"shipTo\":\"" + ashleyShipToAddress + "\",\"allShipTo\":true," +
                 "\"environment\":\"AFI\",\"warehouse\":[\""+ warehouse + "\"]," +
                 "\"checkWarehouseOverrides\":true,\"noShowPricing\":false," +
                 "\"securityAccesses\":{\"customerEdiAuthorization\":true," +
@@ -249,7 +253,7 @@ namespace AshleyApi
         public ProductDirectWithJson GetProductDetailsDirectWithJson(string sku)
         {
             string jsonData = "{  \"customerDetails\": {     " +
-                "\"customerNumber\": \""+Customer+"\",    \"shipTo\": \"\",    \"allShipTo\": true,    \"environment\": \"AFI\",    " +
+                "\"customerNumber\": \""+Customer+ "\",    \"shipTo\": \"" + ashleyShipToAddress + "\",    \"allShipTo\": true,    \"environment\": \"AFI\",    " +
                 "\"warehouse\": [ \"ECR\" ],    \"checkWarehouseOverrides\": true,    \"noShowPricing\": false,    \"securityAccesses\": {      \"customerEdiAuthorization\": true,      \"customerServiceAuthorization\": false,      \"marketingSpecialistAuthorization\": false,      \"homeStoreAuthorization\": false,      \"aTPAuthorization\": true,      \"mSEdiAuthorization\": false,      \"hasPricingAuthorization\": true,      \"isITAdmin\": false,      \"wishListAuthorization\": false,      \"isMasterUser\": false    }  },  \"includePrice\": true,  \"includeATP\": true,  \"includeTags\": true,  \"includeVideo\": false}";
 
             ResultJson data = GetRequestDirect("ashley-direct-catalog-experience/Catalog/product-detail/" + sku, jsonData, "POST");
@@ -280,7 +284,7 @@ namespace AshleyApi
         public ProductDirect GetProductDetailsDirect(string sku)
         {
             string jsonData = "{  \"customerDetails\": {     " +
-                "\"customerNumber\": \""+Customer+"\",    \"shipTo\": \"\",    \"allShipTo\": true,    \"environment\": \"AFI\",    " +
+                "\"customerNumber\": \""+Customer+ "\",    \"shipTo\": \"" + ashleyShipToAddress + "\",    \"allShipTo\": true,    \"environment\": \"AFI\",    " +
                 "\"warehouse\": [ \"ECR\" ],    \"checkWarehouseOverrides\": true,    \"noShowPricing\": false,    \"securityAccesses\": {      \"customerEdiAuthorization\": true,      \"customerServiceAuthorization\": false,      \"marketingSpecialistAuthorization\": false,      \"homeStoreAuthorization\": false,      \"aTPAuthorization\": true,      \"mSEdiAuthorization\": false,      \"hasPricingAuthorization\": true,      \"isITAdmin\": false,      \"wishListAuthorization\": false,      \"isMasterUser\": false    }  },  \"includePrice\": true,  \"includeATP\": true,  \"includeTags\": true,  \"includeVideo\": false}";
 
             ResultJson data = GetRequestDirect("ashley-direct-catalog-experience/Catalog/product-detail/" + sku, jsonData, "POST");
@@ -322,7 +326,8 @@ namespace AshleyApi
                     //"SeriesIds=string&Status=string" +
                     //"&Warehouse=string&Environment=string" +
                     //"&Customer=string" +
-                    //"&ShipTo=string&FilterByParty=string" +
+                    "&ShipTo=" + HttpUtility.UrlEncode(ashleyShipToAddress) +
+                    //"&FilterByParty=string" +
                     "&Page="+ page +
                     "&Limit=" +limit
                     //+"&StartUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z" +
@@ -380,11 +385,12 @@ namespace AshleyApi
                 client.DefaultRequestHeaders.Add("Accept-Language", "en");
                 client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
 
-                var request = await client.GetAsync(BaseUrl + "productinformation/Packages/"+id+"?Customer=" + Customer + "&Warehouse=" + Warehouse 
+                var request = await client.GetAsync(BaseUrl + "productinformation/Packages/"+id+"?Customer=" + Customer + "&Warehouse=" + Warehouse +
                     //"SeriesIds=string&Status=string" +
                     //"&Warehouse=string&Environment=string" +
                     //"&Customer=string" +
-                    //"&ShipTo=string&FilterByParty=string" +
+                    "&ShipTo=" + HttpUtility.UrlEncode(ashleyShipToAddress) 
+                    //"&FilterByParty=string" +
                     //+"&StartUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z" +
                     //"&EndUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z"
                     );
@@ -411,7 +417,8 @@ namespace AshleyApi
                     //"SeriesIds=string&Status=string" +
                     //"&Warehouse=string&Environment=string" +
                     //"&Customer=string" +
-                    //"&ShipTo=string&FilterByParty=string" +
+                    + "&ShipTo=" + HttpUtility.UrlEncode(ashleyShipToAddress)
+                    //"&FilterByParty=string" +
                     //+"&StartUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z" +
                     //"&EndUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z"
                     );
@@ -442,7 +449,8 @@ namespace AshleyApi
                     //"SeriesIds=string&Status=string" +
                     //"&Warehouse=string&Environment=string" +
                     //"&Customer=string" +
-                    //"&ShipTo=string&FilterByParty=string" +
+                    //"&FilterByParty=string" +
+                    "&ShipTo=" + HttpUtility.UrlEncode(ashleyShipToAddress) +
                     "&Page=" + page +
                     "&Limit=" + limit
                     //+"&StartUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z" +

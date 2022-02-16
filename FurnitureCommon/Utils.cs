@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace FurnitureService
+namespace FurnitureCommon
 {
     public static class Utils
     {
@@ -356,7 +356,6 @@ namespace FurnitureService
 
             }catch(Exception ex)
             {
-                Program.LogIt(Program.LogType.Error, ex, "Utils.HexColor");
                 return null;
             }
         }
