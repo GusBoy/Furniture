@@ -1,0 +1,14 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace FurnitureDatabase.Model
+{
+    public class ProdoctShortData
+    {
+        public string Sku { get; set; }
+        public string Description { get; set; }
+    }
+}

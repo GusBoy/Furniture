@@ -850,6 +850,24 @@ namespace FurnitureDatabase
 
         #endregion
 
+        public List<ProdoctShortData> GetSKUsWithNoImages()
+        {
+            List<ProdoctShortData> retList = new List<ProdoctShortData>();
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var res = cn.ExecuteQuery<ProductImportedDTO>("SELECT Sku, FullData FROM ProductImported Where (Status='C' OR Status='N') AND not sku LIKE 'PKG%'  ");
+                foreach(var product in res)
+                {
+                    var prodJson = Newtonsoft.Json.Linq.JObject.Parse(product.FullData);
+                    if (prodJson["image"]==null || string.IsNullOrEmpty(prodJson["image"]+""))
+                    {
+                        retList.Add(new ProdoctShortData() { Sku = product.Sku, Description = prodJson["friendlyDescription"] + "" });
+                    }
+                }
+                return retList;
+            }
+        }
+
         public List<ProductImportedDTO> GetSKUsWhichAreInApiOnly()
         {
             using (var cn = new SqlConnection(ashleysql))

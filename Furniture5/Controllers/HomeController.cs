@@ -574,8 +574,12 @@ namespace Furniture5.Controllers
 
         //    return listSaved;
         //}
+        public ActionResult AshelyWithNoImages()
+        {
+            return View(new FurnitureDatabase.FDatabase().GetSKUsWithNoImages());
+        }
 
-        public ActionResult BigCommerceList(string id = "by3All")
+            public ActionResult BigCommerceList(string id = "by3All")
         {
             ViewData["id"] = id;
 
