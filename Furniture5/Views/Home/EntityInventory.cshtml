@@ -520,7 +520,7 @@
         {
             <li>
                 <a href="#" class="aaf" name="@item.CategoryLeveledName"><i class="fa fa-envelope"></i> @item.CategoryName</a>
-                if (item.Childs.Count > 0)
+                @if (item.Childs.Count > 0)
                 {
                 <ul class="sub-menu">
                     @foreach (var subCat1 in item.Childs)
@@ -543,14 +543,15 @@
     </ul>
 </nav>
 
-    <nav style="padding-top:-50px;">
+<div style="background:#EDEFF0">
+    <nav style="padding-top:-50px;margin-left:40px;">
         <ol class="cd-breadcrumb">
 
             @for (int i = 0; i < Model.ReadcrumbList.Count; i++)
             {
                 if (i == Model.ReadcrumbList.Count - 1)
                 {
-                   <li class="current"><em>@Model.ReadcrumbList[i].Name</em></li>
+                    <li class="current"><em>@Model.ReadcrumbList[i].Name</em></li>
                 }
                 else
                 {
@@ -560,7 +561,7 @@
 
         </ol>
     </nav>
-
+</div>
 <div class="tt">
 
 </div>
