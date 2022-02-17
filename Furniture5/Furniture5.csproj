@@ -340,6 +340,7 @@
     <Content Include="Views\Home\EntityPackageApi.cshtml" />
     <Content Include="Views\Home\EntityPackageApiDetails.cshtml" />
     <Content Include="Views\Home\BigCommerceList.cshtml" />
+    <Content Include="Views\Home\AshelyWithNoImages.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />
