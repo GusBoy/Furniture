@@ -50,7 +50,7 @@
 
             <td>
 
-                @Html.ActionLink(item.Info.sku, "EntityProductDirectDetails", "Home", new { id = item.Info.sku }, new { target = "_blank" })
+                @Html.ActionLink(item.Info.sku, "BigCommerceListDetails", "Home", new { id = item.Info.sku }, new { target = "_blank" })
             </td>
             <td>
                 @Html.DisplayFor(modelItem => item.Info.seriesID)
@@ -155,7 +155,7 @@
 
                                     <td>@it.DateAvail (@it.ProductAvail)</td>
 
-                                    <td>@Html.ActionLink(it.sku, "EntityProductDirectDetails", "Home", new { id = it.sku }, new { target = "_blank" })</td>
+                                    <td>@Html.ActionLink(it.sku, "BigCommerceListDetails", "Home", new { id = it.sku }, new { target = "_blank" })</td>
                                 </tr>
 
                             </text>

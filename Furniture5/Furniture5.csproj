@@ -341,6 +341,7 @@
     <Content Include="Views\Home\EntityPackageApiDetails.cshtml" />
     <Content Include="Views\Home\BigCommerceList.cshtml" />
     <Content Include="Views\Home\AshelyWithNoImages.cshtml" />
+    <Content Include="Views\Home\BigCommerceListDetails.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />

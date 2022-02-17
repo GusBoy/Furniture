@@ -66,7 +66,7 @@ namespace FurnitureService
                 var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
                 var bigBrands = bcapi.BrandGetAll().data.ToList();
 
-                Parallel.ForEach(brands, new ParallelOptions() { MaxDegreeOfParallelism = 3 }, brand =>
+                Parallel.ForEach(brands, new ParallelOptions() { MaxDegreeOfParallelism = 5 }, brand =>
                 {
                     var ifExist = bigBrands.FirstOrDefault(x => x.name == brand.BrandName);
                     if (ifExist == null)
@@ -234,8 +234,10 @@ namespace FurnitureService
 
         public async Task ExportToBigCommerceV2()
         {
+            SyncBrandsBigCommerce();
 
             var bigCats = SyncCategoryBigCommerce();
+
             if (bigCats == null)
             {
                 Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Can't find categories", "BigCom");
@@ -251,6 +253,7 @@ namespace FurnitureService
             var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
 
             var bigCategories = bcapi.CategoryGetAll().data.ToList();
+            var bigBrands =  bcapi.BrandGetAll().data.ToList();
 
             var state = db.GetState();
 
@@ -288,7 +291,7 @@ namespace FurnitureService
 
                     Program.LogIt(Program.LogType.Info, "Try Save " + main.Info.sku);
 
-                    var ProductReturn1 = AddProductOrUpdateV2(bcapi, bigCategories, main.Info);
+                    var ProductReturn1 = AddProductOrUpdateV2(bcapi, bigCategories, main);
 
                     Program.LogIt(Program.LogType.Info, "Saved " + main.Info.sku);
 
@@ -666,33 +669,27 @@ namespace FurnitureService
         }
 
 
-        private ProductReturn AddProductOrUpdateV2(BcApi bcapi, List<Category> bigCategories, FurnitureCommon.ProductDirect p)
+        private ProductReturn AddProductOrUpdateV2(BcApi bcapi, List<Category> bigCategories, MainProductDirect p)
         {
             Product prod = new Product();
-            var ProdExist = bcapi.ProductGetSku(p.sku);
+            var ProdExist = bcapi.ProductGetSku(p.Info.sku);
             if (ProdExist != null)
             {
                 prod.id = ProdExist.id;
             }
 
-            prod.name = p.alternateDescription3;
-            prod.sku = p.sku;
-            prod.weight = Convert.ToInt32(p.standardShippingWeight);
-            prod.description = p.itemDescription + "<br/>";
+            prod.name = p.Info.alternateDescription3;
+            prod.sku = p.Info.sku;
+            prod.weight = Convert.ToInt32(p.Info.standardShippingWeight);
+            prod.description = p.Description;
 
-            if (!string.IsNullOrEmpty(p.features))
-            {
-                prod.description += "<b>Features</b><br/>" + p.features + "<br/>";
-            }
-            prod.description += "<b>Dimensions</b><br/>" + "<ul><li>Depth: " + p.standardDepth + "</li> " +
-                "<li>Width: " + p.standardWidth + "</li>" +
-                "<li>Heigth: " + p.standardHeight + "</li></ul>";
+           
 
             //prod.primary_image = new ProductImage() { image_url = p.image };
             List<ProductImage> pimages = new List<ProductImage>();
 
             bool isThumbnail = true;
-            foreach (var im in p.imageSet)
+            foreach (var im in p.Info.imageSet)
             {
                 if (ProdExist == null)
                 {
@@ -733,13 +730,13 @@ namespace FurnitureService
             }
             prod.images = pimages.ToArray();
 
-            foreach (var pri in p.priceInfo)
+            foreach (var pri in p.Info.priceInfo)
             {
                 prod.price = "" + Math.Ceiling(pri.itemPrice * SSettings.ExportPriceMultiplier);
             }
 
             int? perentid1 = 0;
-            var category1 = GetLeveledName(new List<Category>(bigCategories), p.defaultNavigableCategory, ref perentid1);
+            var category1 = GetLeveledName(new List<Category>(bigCategories), p.Info.defaultNavigableCategory, ref perentid1);
             prod.categories = new int[] { category1.id };
             prod.type = "physical";
             if (ProdExist != null)

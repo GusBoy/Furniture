@@ -9,5 +9,7 @@ namespace FurnitureDatabase.Model
        public string Category { get; set; }
         public string Sku { get; set; }
 
+       
+
     }
 }

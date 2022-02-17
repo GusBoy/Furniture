@@ -95,8 +95,16 @@ namespace FurnitureService
 
             #endregion
 
+            // search by list api.
+            FSTask taskDirectDetailsByApi = FSTask.Create(SSettings.AshleyUpdateByPageTime);
+            taskDirectDetailsByApi.action =
+            taskDirectDetailsByApi.action = new Action( () =>
+            {
+                 new ImportProducts().FillDirectItemFullDataByApisSku();
+            });
+
             #region ExportBigCommerce
-            
+
             FSTask taskExportBigCommerce = FSTask.Create(SSettings.ExportBigCommerceTime);
             taskExportBigCommerce.action = new Action(async () =>
             {
@@ -117,15 +125,20 @@ namespace FurnitureService
 
                     switch (run)
                     {
+                        case "ApiPage":
+                            taskAshleyApi.Execute(null, null);
+                            break;
+
+                        case "DirectDetailsByApi":
+                            taskDirectDetailsByApi.Execute(null, null);
+                            break;
                         case "DirectPage":
                             taskAshleyDirect.Execute(null, null);
                             break;
                         case "DirectDetails":
                             taskAshleyFillProductDirect.Execute(null, null);
                             break;
-                        case "ApiPage":
-                            taskAshleyApi.Execute(null, null);
-                            break;
+                      
                         case "ApiDetails":
                             taskAshleyApiFillProducts.Execute(null, null);
                             break;
