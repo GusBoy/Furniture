@@ -1,5 +1,6 @@
 ﻿using FurnitureCommon;
 using FurnitureDatabase.Model;
+using FurnitureService.Code;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -800,7 +801,7 @@ namespace FurnitureService
             }
 
         }
-
+                
         public async Task FillAshleyDirectUpdateProductsByPage()
         {
             using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
