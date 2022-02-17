@@ -579,7 +579,37 @@ namespace Furniture5.Controllers
             return View(new FurnitureDatabase.FDatabase().GetSKUsWithNoImages());
         }
 
-            public ActionResult BigCommerceList(string id = "by3All")
+        public ActionResult BigCommerceListDetails(string id)
+        {
+            List<FurnitureCommon.MainProductDirect> mains = null;
+            object omains = MemoryCache.Default.Get("BigCommerceListby3All");
+             
+            if (omains == null)
+            {
+                mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, SSettings.IgnoreCategories);
+
+                mains = new GroupProducts().Convert(mains);
+            }
+            else
+            {
+                mains = omains as List<FurnitureCommon.MainProductDirect>;
+            }
+
+            ProductDirect prod = null;
+            foreach (var m in mains)
+            {
+                prod = m.Entities.FirstOrDefault(p => p.sku == id);
+                if (prod != null)
+                {
+                    break;
+                }
+            }
+
+            return View(prod);
+        }
+
+
+        public ActionResult BigCommerceList(string id = "by3All")
         {
             ViewData["id"] = id;
 
@@ -588,7 +618,9 @@ namespace Furniture5.Controllers
 
             if (omains == null)
             {
-                mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, new List<string>(), SSettings.IgnoreCategories);
+                mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, SSettings.IgnoreCategories);
+
+                mains = new FurnitureCommon.GroupProducts().Convert(mains);
 
                 MemoryCache.Default.AddOrGetExisting("BigCommerceList" + id, mains, DateTime.Now.AddMinutes(60));
             }
@@ -596,11 +628,6 @@ namespace Furniture5.Controllers
             {
                 mains = omains as List<FurnitureCommon.MainProductDirect>;
             }
-
-            mains = new FurnitureCommon.GroupProducts().Convert(mains);
-
-          
-
 
             var pv = new PageViewModel(mains.Count, 0, 99999);
 

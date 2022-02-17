@@ -50,11 +50,16 @@ namespace FurnitureCommon
                          
                         RepairProductSwatch(groupWithEqualName);
 
+
+                     
+
                         if (groupWithEqualName.Entities.Count> 1 )// C одинаковым именем много продуктов.
                         {
                             var prodG = groupWithEqualName.Entities.FirstOrDefault();
                            
-                            if(groupWithEqualName.Entities.Select(c => c.color).Distinct().Count() == 1)// один цвет у всех
+                          
+
+                            if (groupWithEqualName.Entities.Select(c => c.color).Distinct().Count() == 1)// один цвет у всех
                             {
 
                                 cnt++;
@@ -103,12 +108,13 @@ namespace FurnitureCommon
 
                                 var MainInfoColor = new MainProductDirect();// { Info = prodG1 };
 
-                                //FillProductWithPictures(colorsGroup.FirstOrDefault(), prodG1);
-                                 
+                             
                                 var MainInfoOption = new MainProductDirect();
 
+                                
                                 foreach (var cGProd in colorsGroup)
-                                { 
+                                {
+                                   
 
                                     foreach (var cProd in cGProd)
                                     {
@@ -150,11 +156,14 @@ namespace FurnitureCommon
                                 
                                 if (MainInfoOption.Info!=null)
                                 {
+                                    FillProductWithPictures(MainInfoOption.Entities, MainInfoOption.Info);
+
                                     Product2Show.Add(MainInfoOption);
                                 }
 
                                 if (MainInfoColor.Info != null)
                                 {
+                                    FillProductWithPictures(MainInfoColor.Entities, MainInfoColor.Info);
                                     Product2Show.Add(MainInfoColor);
                                 }
 
@@ -238,7 +247,24 @@ namespace FurnitureCommon
               
             }
         }
-
+        private void FillProductWithPictures(List<ProductDirect> groupWithEqualName, ProductDirect prodG)
+        {
+            List<string> imList = new List<string>();
+            foreach (var groupProd in groupWithEqualName)
+            {
+                if (groupProd.imageSet != null && groupProd.imageSet.Count() > 0)
+                {
+                    foreach (var im in groupProd.imageSet)
+                    {
+                        if (imList.FirstOrDefault(mm => mm == im) == null)
+                        {
+                            imList.Add(im);
+                        }
+                    }
+                }
+            }
+            prodG.imageSet = imList.ToArray();
+        }
         private  void FillProductWithPictures(GroupProd groupWithEqualName, ProductDirect prodG)
         {
             List<string> imList = new List<string>();

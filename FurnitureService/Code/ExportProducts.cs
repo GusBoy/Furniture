@@ -66,7 +66,7 @@ namespace FurnitureService
                 var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
                 var bigBrands = bcapi.BrandGetAll().data.ToList();
 
-                Parallel.ForEach(brands, new ParallelOptions() { MaxDegreeOfParallelism = 3 }, brand =>
+                Parallel.ForEach(brands, new ParallelOptions() { MaxDegreeOfParallelism = 5 }, brand =>
                 {
                     var ifExist = bigBrands.FirstOrDefault(x => x.name == brand.BrandName);
                     if (ifExist == null)
@@ -234,8 +234,10 @@ namespace FurnitureService
 
         public async Task ExportToBigCommerceV2()
         {
+            SyncBrandsBigCommerce();
 
             var bigCats = SyncCategoryBigCommerce();
+
             if (bigCats == null)
             {
                 Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Can't find categories", "BigCom");
@@ -251,6 +253,7 @@ namespace FurnitureService
             var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
 
             var bigCategories = bcapi.CategoryGetAll().data.ToList();
+            var bigBrands =  bcapi.BrandGetAll().data.ToList();
 
             var state = db.GetState();
 
