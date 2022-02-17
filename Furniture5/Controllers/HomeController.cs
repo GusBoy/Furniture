@@ -580,13 +580,13 @@ namespace Furniture5.Controllers
             ViewData["id"] = id;
 
             List<FurnitureCommon.MainProductDirect> mains = null;
-            object omains = MemoryCache.Default.Get("EntityProductDirect" + id);
+            object omains = MemoryCache.Default.Get("BigCommerceList" + id);
 
             if (omains == null)
             {
                 mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, new List<string>(), SSettings.IgnoreCategories);
 
-                MemoryCache.Default.AddOrGetExisting("EntityProductDirect" + id, mains, DateTime.Now.AddMinutes(60));
+                MemoryCache.Default.AddOrGetExisting("BigCommerceList" + id, mains, DateTime.Now.AddMinutes(60));
             }
             else
             {

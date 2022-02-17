@@ -484,7 +484,7 @@ namespace FurnitureDatabase
             }
         }
 
-            public  async Task<int> ProductUpdateOrInsertDirect(ProductAvailableDTO product, string datajson,int page)
+        public  async Task<int> ProductUpdateOrInsertDirect(ProductAvailableDTO product, string datajson,int page)
         {
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
@@ -511,6 +511,38 @@ namespace FurnitureDatabase
 
             return res;
         }
+
+        public async Task<int> ProductUpdateOrInsertDirectFull(ProductAvailableDTO product, string datajson, string category, string status, string seriesId,string brand)
+        {
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET FullData =@FullData, seriesId=@SeriesId, LastUpdateFull=GETDATE(), Category=@Category, Status=@Status where Sku=@Sku; " + //, BrandName=@Brand
+                    "UPDATE STATE SET [LastDirectImportSku]=@Sku;", new { Sku = product.Sku, FullData = datajson, SeriesId = seriesId, Category = category, Status = status/*, Brand= brand */});
+
+                if (res <= 1)
+                {
+                    res = await cn.ExecuteNonQueryAsync("Insert into ProductImported (Sku, FullData, LastUpdateFull,seriesId,Category,Status) " + //,BrandName
+                              "values (@Sku, @DataFull, GETDATE(),@SeriesId,@Category,@Status) ; ", //,@Brand
+                              new { Sku = product.Sku, DataFull = datajson, SeriesId = seriesId, Category = category, Status = status, Brand = brand });
+                }
+
+
+                await cn.ExecuteNonQueryAsync("BEGIN \r\n" +
+                    "IF NOT EXISTS(SELECT * FROM ProductAvailable WHERE Sku = @Sku AND Price = @Price AND Quantity = @Quantity AND IsOutOfStock=@IsOutOfStock AND Unavailable=@Unavailable AND Warehouse=@Warehouse ) " +
+                    "BEGIN \r\n" +
+                    "INSERT INTO ProductAvailable(Sku, Quantity, Price, LastUpdate,IsOutOfStock,Unavailable,Warehouse) " +
+                    " VALUES(@Sku, @Quantity, @Price, GETDATE(),@IsOutOfStock,@Unavailable,@Warehouse)" +
+                    " \r\nEND " +
+                    "\r\nEND",
+                    new { Sku = product.Sku, Quantity = product.Quantity, Price = product.Price, IsOutOfStock = product.IsOutOfStock, Unavailable = product.Unavailable, Warehouse = product.Warehouse });
+
+            }
+
+            return res;
+        }
+
+
         public  async Task<int> StateLoadPageAPIUpdate(int page)
         {
             int res = 0;
