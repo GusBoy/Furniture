@@ -831,7 +831,7 @@ namespace Furniture5.Controllers
 
                 if (readcrumbList.Count == 0)
                 {
-                    readcrumb.Link += "/" + category.Trim();
+                    readcrumb.Link = "/" + category.Trim();
                 }
                 else
                 {
@@ -839,7 +839,7 @@ namespace Furniture5.Controllers
                     {
                         if (i == 0)
                         {
-                            readcrumb.Link += "/" + readcrumbList[i].Name;
+                            readcrumb.Link = "/" + readcrumbList[i].Name;
                         }
                         else
                         {
@@ -853,17 +853,19 @@ namespace Furniture5.Controllers
                 readcrumbList.Add(readcrumb);
             }
 
-            var readcrumbAll = new Readcrumb();
+    /*        var readcrumbAll = new Readcrumb();
             readcrumbAll.Name = "All";
             readcrumbAll.Link += "/All - All - All";
 
-            readcrumbList.Insert(0, readcrumbAll);
+            readcrumbList.Insert(0, readcrumbAll);*/
 
             return readcrumbList;
         }
 
         public ActionResult EntityInventory(string id)
         {
+
+            ViewBag.GetLastAshelyUpdateDate = new FurnitureDatabase.FDatabase().GetLastAshelyUpdateDate();
             List<ProductDirect> mains = GetAllProductsDirect();
             bool isAll = id == "All - All - All";
 
@@ -1199,7 +1201,6 @@ namespace Furniture5.Controllers
             {
                 prod.image = prod.imageSet[0];
             }
-
 
             if (prod != null)
             {

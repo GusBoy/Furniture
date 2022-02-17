@@ -512,56 +512,68 @@
     </div>
 </div>
 
-<nav style="padding-top:50px;">
-    <a id="resp-menu" class="responsive-menu" href="#"><i class="fa fa-reorder"></i> Menu</a>
-    <ul class="menu">
 
-        @foreach (var item in Model.Categories)
-        {
-            <li>
-                <a href="#" class="aaf" name="@item.CategoryLeveledName"><i class="fa fa-envelope"></i> @item.CategoryName</a>
-                @if (item.Childs.Count > 0)
-                {
-                <ul class="sub-menu">
-                    @foreach (var subCat1 in item.Childs)
+            <nav style="padding-top:50px;">
+                <a id="resp-menu" class="responsive-menu" href="#"><i class="fa fa-reorder"></i> Menu</a>
+                <ul class="menu">
+
+                    @foreach (var item in Model.Categories)
                     {
                         <li>
-                            <a href="#" class="aaf" name="@subCat1.CategoryLeveledName">@subCat1.CategoryName</a>
-                            <ul>
-                                @foreach (var subCat2 in subCat1.Childs)
-                                {
-                                    <li><a href="#" class="aaf" name="@subCat2.CategoryLeveledName">@subCat2.CategoryName</a></li>
-                                }
-                            </ul>
+                            <a href="#" class="aaf" name="@item.CategoryLeveledName"><i class="fa fa-envelope"></i> @item.CategoryName</a>
+                            @if (item.Childs.Count > 0)
+                            {
+                                <ul class="sub-menu">
+                                    @foreach (var subCat1 in item.Childs)
+                                    {
+                                        <li>
+                                            <a href="#" class="aaf" name="@subCat1.CategoryLeveledName">@subCat1.CategoryName</a>
+                                            <ul>
+                                                @foreach (var subCat2 in subCat1.Childs)
+                                                {
+                                                    <li><a href="#" class="aaf" name="@subCat2.CategoryLeveledName">@subCat2.CategoryName</a></li>
+                                                }
+                                            </ul>
+                                        </li>
+                                    }
+                                </ul>
+                            }
                         </li>
                     }
+
                 </ul>
-                }
-            </li>
-        }
+            </nav>
 
-    </ul>
-</nav>
+<table width="100%" style="margin-top: -10px; margin-bottom: -10px; margin-left: -15px;">
+    <tr >
+        <td>
+            <div style="background:#EDEFF0;padding-left:35px;">
+                <nav >
+                    <ol class="cd-breadcrumb">
 
-<div style="background:#EDEFF0">
-    <nav style="padding-top:-50px;margin-left:40px;">
-        <ol class="cd-breadcrumb">
+                        @for (int i = 0; i < Model.ReadcrumbList.Count; i++)
+                        {
+                            if (i == Model.ReadcrumbList.Count - 1)
+                            {
+                                <li class="current"><em>@Model.ReadcrumbList[i].Name</em></li>
+                            }
+                            else
+                            {
+                                <li><a class="aaf" href="#" name="@Model.ReadcrumbList[i].Link"> @Model.ReadcrumbList[i].Name</a></li>
+                            }
+                        }
 
-            @for (int i = 0; i < Model.ReadcrumbList.Count; i++)
-            {
-                if (i == Model.ReadcrumbList.Count - 1)
-                {
-                    <li class="current"><em>@Model.ReadcrumbList[i].Name</em></li>
-                }
-                else
-                {
-                    <li><a href="@Model.ReadcrumbList[i].Link"> @Model.ReadcrumbList[i].Name</a></li>
-                }
-            }
-
-        </ol>
-    </nav>
-</div>
+                    </ol>
+                </nav>
+            </div>
+        </td>
+        <td width="400px;">
+            <div style="background:#EDEFF0; margin-left:-30px; margin-top:-10px; height:54px;">
+                <label style="padding-top:20px;"><font style="float:right;">Last Updated from Ashley: @ViewBag.GetLastAshelyUpdateDate &nbsp;</font></label>
+            </div>
+        </td>
+    </tr>
+</table>
 <div class="tt">
 
 </div>
@@ -579,8 +591,8 @@
                         <img src="@item.Image" alt="">
 
                         <div style="padding:6px;">
-                             <label style="display:inline-block;">@Html.DisplayFor(modelItem => item.Name)</label><br>
-                              Available - <label>@Html.DisplayFor(modelItem => item.Avalable)</label>
+                            <label style="display:inline-block;">@Html.DisplayFor(modelItem => item.Name)</label><br>
+                            Available - <label>@Html.DisplayFor(modelItem => item.Avalable)</label>
                         </div>
                     </div>
                 </div>
