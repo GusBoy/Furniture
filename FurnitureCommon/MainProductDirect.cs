@@ -15,6 +15,8 @@ namespace FurnitureCommon
 
         public string OptionSelected { get; set; }
 
+        public string Description { get; set; }
+
         public FurnitureCommon.ProductDirect Info { get; set; }
         public List<FurnitureCommon.ProductDirect> Entities { get; set; }
     }

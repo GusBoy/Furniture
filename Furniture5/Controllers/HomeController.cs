@@ -574,29 +574,60 @@ namespace Furniture5.Controllers
 
         //    return listSaved;
         //}
-
-        public ActionResult BigCommerceList(string id = "by3All")
+        public ActionResult AshelyWithNoImages()
         {
-            ViewData["id"] = id;
+            return View(new FurnitureDatabase.FDatabase().GetSKUsWithNoImages());
+        }
 
+        public ActionResult BigCommerceListDetails(string id)
+        {
             List<FurnitureCommon.MainProductDirect> mains = null;
-            object omains = MemoryCache.Default.Get("EntityProductDirect" + id);
-
+            object omains = MemoryCache.Default.Get("BigCommerceListby3All");
+             
             if (omains == null)
             {
-                mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, new List<string>(), SSettings.IgnoreCategories);
+                mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, SSettings.IgnoreCategories);
 
-                MemoryCache.Default.AddOrGetExisting("EntityProductDirect" + id, mains, DateTime.Now.AddMinutes(60));
+                mains = new GroupProducts().Convert(mains);
             }
             else
             {
                 mains = omains as List<FurnitureCommon.MainProductDirect>;
             }
 
-            mains = new FurnitureCommon.GroupProducts().Convert(mains);
+            ProductDirect prod = null;
+            foreach (var m in mains)
+            {
+                prod = m.Entities.FirstOrDefault(p => p.sku == id);
+                if (prod != null)
+                {
+                    break;
+                }
+            }
 
-          
+            return View(prod);
+        }
 
+
+        public ActionResult BigCommerceList(string id = "by3All")
+        {
+            ViewData["id"] = id;
+
+            List<FurnitureCommon.MainProductDirect> mains = null;
+            object omains = MemoryCache.Default.Get("BigCommerceList" + id);
+
+            if (omains == null)
+            {
+                mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, SSettings.IgnoreCategories);
+
+                mains = new FurnitureCommon.GroupProducts().Convert(mains);
+
+                MemoryCache.Default.AddOrGetExisting("BigCommerceList" + id, mains, DateTime.Now.AddMinutes(60));
+            }
+            else
+            {
+                mains = omains as List<FurnitureCommon.MainProductDirect>;
+            }
 
             var pv = new PageViewModel(mains.Count, 0, 99999);
 

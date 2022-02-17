@@ -79,3 +79,20 @@ table.intdetail td:nth-of-type(1) {
     .tooltip:hover .tooltiptext {
         visibility: visible;
     }
+.descBox {
+    margin-left: 15px;
+    padding: 10px;
+    max-width: 500px;
+    width: 500px;
+    text-align:left;
+    background-color: mediumaquamarine;
+    word-wrap: break-word !important;
+    text-wrap: normal !important;
+    inline-size: 500px;
+    overflow-wrap: break-word !important;
+    white-space: pre-wrap!important; /* CSS3 */
+    white-space: -moz-pre-wrap!important; /* Firefox */
+    white-space: -pre-wrap!important; /* Opera <7 */
+    white-space: -o-pre-wrap!important; /* Opera 7 */
+    
+}
