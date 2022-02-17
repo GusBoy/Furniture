@@ -859,9 +859,12 @@ namespace FurnitureDatabase
                 foreach(var product in res)
                 {
                     var prodJson = Newtonsoft.Json.Linq.JObject.Parse(product.FullData);
-                    if (prodJson["image"]==null || string.IsNullOrEmpty(prodJson["image"]+""))
+                    if (prodJson["image"]==null || string.IsNullOrEmpty(prodJson["image"]+"") )
                     {
-                        retList.Add(new ProdoctShortData() { Sku = product.Sku, Description = prodJson["friendlyDescription"] + "" });
+                        if (prodJson["imageSet"] == null || prodJson["imageSet"].Count()==0)
+                        {
+                            retList.Add(new ProdoctShortData() { Sku = product.Sku, Description = prodJson["friendlyDescription"] + "" });
+                        }
                     }
                 }
                 return retList;
