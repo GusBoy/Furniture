@@ -454,9 +454,9 @@ namespace FurnitureDatabase
                 {
                     newSKU = newSKU.Substring(0, newSKU.Length - 1);
                 }
-                if (newProductName.EndsWith(","))
+                if (newProductName.EndsWith(", "))
                 {
-                    newProductName = newProductName.Substring(0, newProductName.Length - 1);
+                    newProductName = newProductName.Substring(0, newProductName.Length - 2);
                 }
                 if (!string.IsNullOrEmpty(newSKU))
                 {
