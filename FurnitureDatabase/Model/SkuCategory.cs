@@ -10,6 +10,8 @@ namespace FurnitureDatabase.Model
         public string Sku { get; set; }
         public string BrandName { get; set; }
 
+        public string ComplexSku { get; set; }
+        public string ProductName { get; set; }
 
     }
 }

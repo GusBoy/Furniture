@@ -1,6 +1,6 @@
 ﻿using FurnitureCommon;
 using FurnitureDatabase.Model;
-using FurnitureService.Code;
+ 
 using Newtonsoft.Json;
 using System;
 using System.Collections.Concurrent;
@@ -41,11 +41,15 @@ namespace FurnitureService
                 var stateItem = db.GetState();
 
                 DateTime start = DateTime.Now;
+
+                new List<ProductAPIWithJson>();
+
                 var skusCats = new List<SkuCategoryBrand>(db.GetProductAllSkus());
+
                 int sum = skusCats.Count();
                 int i = 1;
                 //For(int j = 0; j < sum;)
-                Parallel.For(0, sum, new ParallelOptions() { MaxDegreeOfParallelism = 3 }, (j, state) => {
+                Parallel.For(0, sum, new ParallelOptions() { MaxDegreeOfParallelism = 1 }, (j, state) => {
 
                     try
                     {
@@ -134,11 +138,9 @@ namespace FurnitureService
                             }
                             string statusCode = (result.Product.statusCode != null) ? (result.Product.statusCode) : (result.Product.statusDescription?.Substring(0, 1));
 
-
+                            
                             db.ProductUpdateOrInsertDirectFull(availProd, result.Json, result.Product.defaultNavigableCategory,
-                                statusCode, result.Product.seriesID, skuCat.BrandName, result.Product.
-                                
-                                ).Wait();
+                                statusCode, result.Product.seriesID, skuCat.BrandName, skuCat.ComplexSku, skuCat.ProductName).Wait();
 
                         }
 
@@ -165,7 +167,7 @@ namespace FurnitureService
 
 
         }
-        public void FillAshleyPackageApiByPage(bool saveonlypageinfo,List<SkuCategoryBrand> skusCatalog)
+        public void FillAshleyPackageApiByPage(bool saveonlypageinfo,List<ProductAPI> skusCatalog)
         {
             using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
                 SSettings.AshleyClientId, SSettings.AshleyUserPassword,
@@ -177,6 +179,8 @@ namespace FurnitureService
 
                 int i = 1, sum = (i - 1) * SSettings.AshleyGetItems;
                 DateTime start = DateTime.Now;
+
+                        
 
                 do
                 {
@@ -246,23 +250,24 @@ namespace FurnitureService
                                         var includedSku = insert.packageItemQuantityList?.FirstOrDefault();
                                         if(includedSku!=null)
                                         {
-                                            var skuOb = skusCatalog.FirstOrDefault(s => s.Sku == includedSku.sku);
+                                            var skuOb = skusCatalog.FirstOrDefault(s => s.sku == includedSku.sku);
                                             if(skuOb!=null)
                                             {
-                                                brandName = skuOb.BrandName;
+                                                brandName = skuOb.brandName;
                                             }
                                         }
-                                        
 
-                                        
 
-                                        db.PackageUpdateOrInsertApi(insert, shortData, packFullInfo, brandName).Wait();
+                                      var skuAndName =  db.GetComplexSkuAndNameByPackageData(skusCatalog, insert.id, insert.alternatePackageName, insert.packageItemQuantity);
+
+
+                                        db.PackageUpdateOrInsertApi(insert, shortData, packFullInfo, brandName,skuAndName.ComplexSKU,skuAndName.ProductName).Wait();
 
 
                                     }else
                                     {
                                         Program.LogIt(Program.LogType.Info, "s:" + insert.id + " " + insert.status, "apiPackByPage");
-                                        db.PackageUpdateOrInsertApi(insert, api.Serialize(insert), "",null).Wait();
+                                        db.PackageUpdateOrInsertApi(insert, api.Serialize(insert), "",null,null,null).Wait();
                                     }
 
                                 }catch(Exception ex)
@@ -311,7 +316,7 @@ namespace FurnitureService
         public async Task FillAshleyProductsByPage( )
         {
 
-            List<SkuCategoryBrand> LoadedSkus = new List<SkuCategoryBrand>();
+            List<ProductAPI> LoadedSkus = new List<ProductAPI>();
 
             using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
                     SSettings.AshleyClientId, SSettings.AshleyUserPassword,
@@ -337,7 +342,7 @@ namespace FurnitureService
 
                            foreach(var item in result.entities)
                            {
-                             LoadedSkus.Add(new SkuCategoryBrand() { Sku = item.sku, BrandName = item.brandName });
+                             LoadedSkus.Add(item);
                            }
 
                             Program.LogIt(Program.LogType.Info, "Loaded page:" + i + " seconds:" + (DateTime.Now - startUrl).TotalSeconds, "apiByPage");
@@ -372,8 +377,8 @@ namespace FurnitureService
                                         return;
                                        }
                                     }
-    
-                                    db.ProductUpdateOrInsertApi(insert, api.Serialize(insert), i).Wait();
+                                        
+                                    db.ProductUpdateOrInsertApi(insert, api.Serialize(insert),null,null,i).Wait();
                                
                              });//ParallelForeach
                                 //}//foreach
