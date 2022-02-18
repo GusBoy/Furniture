@@ -5,7 +5,9 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 
     var m = new FurnitureCommon.ProductDirect();
-    int cnt = 0;
+   
+
+    var countPairs = Model.EntityList.Sum(c => c.Entities.Count) + Model.EntityList.Count(cc => cc.Entities.Count() == 0);
 }
 <script type="text/javascript" src="~/Scripts/site.js"></script>
 <h1>
@@ -13,8 +15,8 @@
 </h1>
 
 <p>
-    Products qty: @Model.EntityList.Count   
-</p>
+    Products qty: @Model.EntityList.Count  All Products with variants: @countPairs 
+</p> 
 
 <table class="table">
     <thead>

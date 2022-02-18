@@ -4,12 +4,12 @@ using System.Collections.Generic;
 namespace FurnitureDatabase.Model
 {
    
-    public class SkuCategory : BaseDTO
+    public class SkuCategoryBrand : BaseDTO
     {
        public string Category { get; set; }
         public string Sku { get; set; }
+        public string BrandName { get; set; }
 
-       
 
     }
 }

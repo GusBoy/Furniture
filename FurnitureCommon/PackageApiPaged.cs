@@ -53,6 +53,9 @@ namespace FurnitureCommon
         public string totalAssemblyTime { get; set; }
         public bool isConsumerChoice { get; set; }
         public string[] unavailableByWarehouse { get; set; }
+
+        public Pricepkg PricePKG { get; set; }
+
     }
     public class Scene7imageset
     {

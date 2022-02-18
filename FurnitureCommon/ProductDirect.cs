@@ -280,8 +280,20 @@ namespace FurnitureCommon
         [JsonIgnore]
         public string Side { get; set; }
 
-        
+        [JsonIgnore]
+        public string ComplexSku { get; set; }
 
+        [JsonIgnore]
+        public string BrandName { get; set; }
+
+        [JsonIgnore]
+        public string ProductName { get; set; }
+
+        [JsonIgnore]
+        public int? Sync2BC { get; set; }
+
+        [JsonIgnore]
+        public string SyncError { get; set; }
 
         [JsonIgnore]
         public string DateAvail

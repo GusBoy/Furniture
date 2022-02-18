@@ -291,7 +291,7 @@ namespace FurnitureService
 
                     Program.LogIt(Program.LogType.Info, "Try Save " + main.Info.sku);
 
-                    var ProductReturn1 = AddProductOrUpdateV2(bcapi, bigCategories, main);
+                    var ProductReturn1 = AddProductOrUpdateV2(bcapi, bigCategories, main,bigBrands);
 
                     Program.LogIt(Program.LogType.Info, "Saved " + main.Info.sku);
 
@@ -669,13 +669,24 @@ namespace FurnitureService
         }
 
 
-        private ProductReturn AddProductOrUpdateV2(BcApi bcapi, List<Category> bigCategories, MainProductDirect p)
+        private ProductReturn AddProductOrUpdateV2(BcApi bcapi, List<Category> bigCategories, MainProductDirect p, List<Brand> bigBrands)
         {
             Product prod = new Product();
             var ProdExist = bcapi.ProductGetSku(p.Info.sku);
             if (ProdExist != null)
             {
                 prod.id = ProdExist.id;
+            }
+
+
+            var brandObj =  bigBrands.FirstOrDefault(pp => pp.name == p.Info.BrandName);
+
+            if( brandObj!=null)
+            {
+                prod.brand_id = brandObj.id;
+            }else
+            {
+                prod.brand_id = 0;
             }
 
             prod.name = p.Info.alternateDescription3;

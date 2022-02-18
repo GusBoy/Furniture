@@ -77,6 +77,7 @@ namespace FurnitureCommon
                                     MainInfo.OptionSelected = "Options";
                                     foreach (var gVar in groupWithEqualName.Entities)
                                     {
+
                                         cnt++;
                                         MainInfo.Entities.Add(gVar);
                                     }
@@ -87,6 +88,8 @@ namespace FurnitureCommon
                                     MainInfo.OptionSelected = "Left/Right";
                                     foreach (var gVar in groupWithEqualName.Entities)
                                     {
+                                        gVar.Side = IsLeft(rDetectLeftRight, gVar);
+
                                         MainInfo.Entities.Add(gVar);
                                     }
                                 }
@@ -95,6 +98,7 @@ namespace FurnitureCommon
                                     MainInfo.OptionSelected = "Right/Left";
                                     foreach (var gVar in groupWithEqualName.Entities)
                                     {
+                                        gVar.Side = IsLeft(rDetectLeftRight, gVar);
                                         MainInfo.Entities.Add(gVar);
                                     }
                                 }
