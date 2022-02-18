@@ -421,6 +421,10 @@ namespace FurnitureDatabase
             return cats;
         }
         
+        public ComplexSkuAndName GetComplexSkuAndNameByPackageData(List<ProductAPIWithJson> products, string packageSku, string alternatePackageName, string packageItemQuantity)
+        {
+            return new ComplexSkuAndName() { ComplexSKU = packageSku, ProductName = alternatePackageName };
+        }
 
         public List<CategoryDTO> GetHierarchyCategoriesDirectVer1()
         {
