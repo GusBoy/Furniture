@@ -598,6 +598,12 @@ namespace Furniture5.Controllers
             ProductDirect prod = null;
             foreach (var m in mains)
             {
+                if(m.Info.sku==id)
+                {
+                    prod = m.Info;
+                    break;
+                }
+
                 prod = m.Entities.FirstOrDefault(p => p.sku == id);
                 if (prod != null)
                 {

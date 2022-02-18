@@ -303,6 +303,15 @@ namespace FurnitureCommon
                 libColors.Add("nutmeg", "#B8906C");
                 libColors.Add("harness", "#59372E");
                 libColors.Add("two-tone", "#ffffff");
+                libColors.Add("cobblestone", "#E1DDD6");
+                libColors.Add("thyme", "#86614C"); 
+                libColors.Add("concrete", "#4B4338");
+                libColors.Add("slate", "#5C615F"); 
+                libColors.Add("midnight", "#484442");
+                libColors.Add("teak", "#675A55");
+                libColors.Add("bark", "#6D5541");
+                libColors.Add("driftwood", "#675A4A");
+                libColors.Add("twilight", "#6E7881");
 
             }
 
