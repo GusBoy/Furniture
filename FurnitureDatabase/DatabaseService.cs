@@ -827,8 +827,22 @@ namespace FurnitureDatabase
 
             }
         }
+        public IEnumerable<ProductImportedDTO> GetProductAllApiReal()
+        {
 
-        public IEnumerable<ProductImportedDTO> GetPackageAllApi(string statusin="'Current','New','Discontinued'")
+            using (var cn = new SqlConnection(ashleysql))
+            {
+
+                var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
+                    "[Sku],[Data],[LastUpdate],[FullData]," +
+                    "[LastUpdateFull],[SeriesId],[Category],[Status] from ProductImportedApi where sku not like 'PKG%' and ([Status] in ('Current','New'))");
+
+                return res;
+
+            }
+        }
+
+        public IEnumerable<ProductImportedDTO> GetPackageAllApi(string statusin="")
         {
 
             using (var cn = new SqlConnection(ashleysql))

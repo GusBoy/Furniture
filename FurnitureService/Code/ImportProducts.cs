@@ -49,7 +49,7 @@ namespace FurnitureService
                 int sum = skusCats.Count();
                 int i = 1;
                 //For(int j = 0; j < sum;)
-                Parallel.For(0, sum, new ParallelOptions() { MaxDegreeOfParallelism = 1 }, (j, state) => {
+                Parallel.For(0, sum, new ParallelOptions() { MaxDegreeOfParallelism = 5 }, (j, state) => {
 
                     try
                     {
@@ -167,13 +167,22 @@ namespace FurnitureService
 
 
         }
-        public void FillAshleyPackageApiByPage(bool saveonlypageinfo,List<ProductAPI> skusCatalog)
+
+        public void FillAshleyPackageApiByPage(bool saveonlypageinfo)
         {
             using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
                 SSettings.AshleyClientId, SSettings.AshleyUserPassword,
                 SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress))
             {
 
+                List<ProductAPI> skusCatalog = new List<ProductAPI>();
+
+                var prodsapi = db.GetProductAllApiReal();
+                foreach(var p in prodsapi)
+                {
+                    skusCatalog.Add(AshleyApi.AshleyApiClient.Deserialize<ProductAPI>(p.Data));
+                }
+                prodsapi = null;
 
                 FurnitureCommon.PackageList result = null;
 
@@ -315,8 +324,8 @@ namespace FurnitureService
         /// <returns></returns>
         public async Task FillAshleyProductsByPage( )
         {
+            FillAshleyPackageApiByPage(saveonlypageinfo: true);
 
-            List<ProductAPI> LoadedSkus = new List<ProductAPI>();
 
             using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
                     SSettings.AshleyClientId, SSettings.AshleyUserPassword,
@@ -340,10 +349,7 @@ namespace FurnitureService
                             string resultJson = await api.GetProductAllApiJson(i, SSettings.AshleyGetItems);
                             result = JsonConvert.DeserializeObject<EntityList>(resultJson);
 
-                           foreach(var item in result.entities)
-                           {
-                             LoadedSkus.Add(item);
-                           }
+                          
 
                             Program.LogIt(Program.LogType.Info, "Loaded page:" + i + " seconds:" + (DateTime.Now - startUrl).TotalSeconds, "apiByPage");
                                
@@ -378,7 +384,9 @@ namespace FurnitureService
                                        }
                                     }
                                         
-                                    db.ProductUpdateOrInsertApi(insert, api.Serialize(insert),null,null,i).Wait();
+
+
+                                    db.ProductUpdateOrInsertApi(insert, api.Serialize(insert),insert.sku,insert.friendlyDescription,i).Wait();
                                
                              });//ParallelForeach
                                 //}//foreach
@@ -410,8 +418,11 @@ namespace FurnitureService
                     Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes","apiByPage");
                 }
 
+            
+        
 
-            FillAshleyPackageApiByPage(saveonlypageinfo: true,LoadedSkus);
+
+            FillAshleyPackageApiByPage(saveonlypageinfo: true);
             //  FillAshleyPackageApiByPage(saveonlypageinfo:true);
 
 
