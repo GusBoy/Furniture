@@ -420,9 +420,51 @@ namespace FurnitureDatabase
             return cats;
         }
         
-        public ComplexSkuAndName GetComplexSkuAndNameByPackageData(List<ProductAPIWithJson> products, string packageSku, string alternatePackageName, string packageItemQuantity)
+        public ComplexSkuAndName GetComplexSkuAndNameByPackageData(List<ProductAPI> products, string packageSku, string alternatePackageName, string packageItemQuantity)
         {
-            return new ComplexSkuAndName() { ComplexSKU = packageSku, ProductName = alternatePackageName };
+            var simpleReturn = new ComplexSkuAndName() { ComplexSKU = packageSku, ProductName = alternatePackageName };
+            if (packageSku.StartsWith("PKG"))
+            {
+                Dictionary<string, string> skusNames = new Dictionary<string, string>();
+                foreach(var skuCount in packageItemQuantity.Split(';'))
+                {
+                    if (!string.IsNullOrEmpty(skuCount))
+                    {
+                        var sku = skuCount.Split(',')[0];
+                        if (!skusNames.ContainsKey(sku))
+                        {
+                            var product = products.FirstOrDefault(x => x.sku == sku);
+                            if (product != null)
+                            {
+                                skusNames.Add(sku, product.friendlyDescription);
+                            }
+                        }
+                    }                    
+                }
+                string newSKU = "", newProductName = alternatePackageName + " - ";
+                foreach(var sku in skusNames.Keys)
+                {
+                    newSKU = newSKU + sku + "/";
+                    if (!string.IsNullOrEmpty(skusNames[sku]))
+                    {
+                        newProductName = newProductName + skusNames[sku] + ", ";
+                    }
+                }
+                if (newSKU.EndsWith("/"))
+                {
+                    newSKU = newSKU.Substring(0, newSKU.Length - 1);
+                }
+                if (newProductName.EndsWith(","))
+                {
+                    newProductName = newProductName.Substring(0, newProductName.Length - 1);
+                }
+                if (!string.IsNullOrEmpty(newSKU))
+                {
+                    simpleReturn.ComplexSKU = newSKU;
+                    simpleReturn.ProductName = newProductName;
+                }
+            }
+            return simpleReturn;
         }
 
         public List<CategoryDTO> GetHierarchyCategoriesDirectVer1()
