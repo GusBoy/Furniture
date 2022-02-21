@@ -327,6 +327,35 @@ namespace BigCommerceAPI
             return productReturn;
         }
 
+        public ProductReturn ProductGetName(string name)
+        {
+            ProductArrayResponse result = null;
+
+            ResultJson data = GetRequest("v3/catalog/products?name=" + name + "&include=variants,options,images", null, "GET");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<ProductArrayResponse>(data.Result);
+
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            }
+
+            ProductReturn productReturn = null;
+            foreach (var p in result.data)
+            {
+                if (p.name.ToLower() == name.ToLower())
+                {
+                    productReturn = p;
+                    break;
+                }
+            }
+
+            return productReturn;
+        }
+
         public ProductResponse ProductGetAll(int page, int limit)
         {
             ProductResponse result = null;
