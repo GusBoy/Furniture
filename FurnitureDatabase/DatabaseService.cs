@@ -424,7 +424,7 @@ namespace FurnitureDatabase
         public ComplexSkuAndName GetComplexSkuAndNameByPackageData(List<ProductAPI> products, string packageSku, string alternatePackageName, string packageItemQuantity)
         {
             var simpleReturn = new ComplexSkuAndName() { ComplexSKU = packageSku, ProductName = alternatePackageName };
-            if (packageSku.StartsWith("PKG"))
+            if (packageSku.StartsWith("PKG") && !string.IsNullOrEmpty(packageItemQuantity))
             {
                 Dictionary<string, string> skusNames = new Dictionary<string, string>();
                 foreach(var skuCount in packageItemQuantity.Split(';'))
