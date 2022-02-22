@@ -582,7 +582,7 @@ namespace Furniture5.Controllers
         public ActionResult AllColors()
         {
             var database = new FurnitureDatabase.FDatabase();
-            var colorSwatchs = database.GetAllColorsFromProductImported();
+            var colorSwatchs = database.GetAllColorsFromProductImported().OrderBy(x => x.Color).ToList();
             /*foreach(var color in colorSwatchs)
             {
                 
