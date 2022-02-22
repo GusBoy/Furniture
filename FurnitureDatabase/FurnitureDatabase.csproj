@@ -165,6 +165,7 @@
     <Compile Include="DatabaseService.cs" />
     <Compile Include="Model\BaseDTO.cs" />
     <Compile Include="Model\BrandDTO.cs" />
+    <Compile Include="Model\ColorSwatchURL.cs" />
     <Compile Include="Model\ComplexSkuAndName.cs" />
     <Compile Include="Model\ProdoctShortData.cs" />
     <Compile Include="Model\SkuCategory.cs" />

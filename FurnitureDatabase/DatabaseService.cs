@@ -420,6 +420,37 @@ namespace FurnitureDatabase
 
             return cats;
         }
+
+        public List<ColorSwatchURL> GetAllColorsFromProductImported()
+        {
+            var dictColors = new Dictionary<string, ColorSwatchURL>();
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                List<string> listOfJson = cn.ExecuteQuery<string>("Select FullData from ProductImported WHERE not sku LIKE 'PKG%' ").ToList();
+
+                if (listOfJson != null && listOfJson.Count>0)
+                {
+                    foreach(var json in listOfJson)
+                    {
+                        if (!string.IsNullOrEmpty(json))
+                        {
+                            var jsonObject = Newtonsoft.Json.Linq.JObject.Parse(json);
+                            var color = jsonObject["color"] + "";
+                            var swatch = jsonObject["itemColorSwatch"] + "";
+                            if (!string.IsNullOrEmpty(color))
+                            {
+                                if (!dictColors.ContainsKey(color))
+                                {                                    
+                                    dictColors.Add(color, new ColorSwatchURL() { Color = color, SwatchURL = swatch, HexColor = FurnitureCommon.Utils.HexColor(color)});
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            return dictColors.Values.ToList();
+        }
         
         public ComplexSkuAndName GetComplexSkuAndNameByPackageData(List<ProductAPI> products, string packageSku, string alternatePackageName, string packageItemQuantity)
         {
