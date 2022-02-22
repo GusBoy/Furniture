@@ -589,7 +589,19 @@ namespace FurnitureDatabase
 
             return res;
         }
+        public async Task<int> ProductDirectUpdateError(string sku,string  error)
+        {
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET SyncError=@SyncError where Sku=@Sku; " + //
+                    "UPDATE STATE SET [LastDirectImportSku]=@Sku;", new { Sku = sku, SyncError=error });
 
+               
+            }
+
+            return res;
+        }
         public async Task<int> ProductUpdateOrInsertDirectFull(ProductAvailableDTO product, string datajson, string category, string status, string seriesId,string brand,string complexSKU,string productName)
         {
             int res = 0;
@@ -631,12 +643,12 @@ namespace FurnitureDatabase
 
             return res;
         }
-        public async Task<int> StateLastBigCommerceUploadUpdate(string sku)
+        public async Task<int> StateLastBigCommerceUploadUpdate(string sku,int? idbc=null)
         {
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
-                res = await cn.ExecuteNonQueryAsync("UPDATE [STATE] SET LastBigCommerceUploadSku=@LastBigCommerceUpload;", new { LastBigCommerceUpload = sku });
+                res = await cn.ExecuteNonQueryAsync("UPDATE [STATE] SET LastBigCommerceUploadSku=@LastBigCommerceUpload;UPDATE ProductImported SET Sync2BCdate=GETDATE(),Sync2BC=@ID where Sku=@LastBigCommerceUpload; ", new { LastBigCommerceUpload = sku,ID=idbc });
             }
 
             return res;

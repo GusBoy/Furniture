@@ -140,7 +140,7 @@ namespace FurnitureService
 
                             
                             db.ProductUpdateOrInsertDirectFull(availProd, result.Json, result.Product.defaultNavigableCategory,
-                                statusCode, result.Product.seriesID, skuCat.BrandName, skuCat.ComplexSku, skuCat.ProductName).Wait();
+                                statusCode, result.Product.seriesID, skuCat.BrandName, skuCat.ComplexSku, result.Product.alternateDescription3).Wait();
 
                         }
 
@@ -324,7 +324,7 @@ namespace FurnitureService
         /// <returns></returns>
         public async Task FillAshleyProductsByPage( )
         {
-            FillAshleyPackageApiByPage(saveonlypageinfo: true);
+           
 
 
             using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
@@ -386,7 +386,7 @@ namespace FurnitureService
                                         
 
 
-                                    db.ProductUpdateOrInsertApi(insert, api.Serialize(insert),insert.sku,insert.friendlyDescription,i).Wait();
+                                    db.ProductUpdateOrInsertApi(insert, api.Serialize(insert),insert.sku, insert.itemName, i).Wait();
                                
                              });//ParallelForeach
                                 //}//foreach
