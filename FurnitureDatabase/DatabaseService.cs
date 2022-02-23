@@ -446,6 +446,14 @@ namespace FurnitureDatabase
                                 {                                    
                                     dictColors.Add(color, new ColorSwatchURL() { Color = color, SwatchURL = swatch, HexColor = FurnitureCommon.Utils.HexColor(color)});
                                 }
+                                else
+                                {
+                                    var oldColor = dictColors[color];
+                                    if(oldColor.SwatchURL == "" && swatch != "")
+                                    {
+                                        oldColor.SwatchURL = swatch;
+                                    }
+                                }
                             }
                         }
                     }

@@ -582,13 +582,16 @@ namespace Furniture5.Controllers
         public ActionResult AllColors()
         {
             var database = new FurnitureDatabase.FDatabase();
-            var colorSwatchs = database.GetAllColorsFromProductImported().OrderBy(x => x.Color).ToList();
+            var model = new AllColorsViewModel();
+            model.colors = database.GetAllColorsFromProductImported().OrderBy(x => x.Color).ToList();
+
+            model.colorsWithoutHexAndSwatch = model.colors.Where(x => string.IsNullOrEmpty(x.HexColor) && string.IsNullOrEmpty(x.SwatchURL)).ToList();
             /*foreach(var color in colorSwatchs)
             {
                 
             }*/
-            
-            return View(colorSwatchs);
+
+            return View(model);
         }
 
         public ActionResult BigCommerceListDetails(string id)
