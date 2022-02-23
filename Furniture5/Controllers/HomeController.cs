@@ -575,8 +575,20 @@ namespace Furniture5.Controllers
         //    return listSaved;
         //}
         public ActionResult AshelyWithNoImages()
-        {
+        {   
             return View(new FurnitureDatabase.FDatabase().GetSKUsWithNoImages());
+        }
+
+        public ActionResult AllColors()
+        {
+            var database = new FurnitureDatabase.FDatabase();
+            var colorSwatchs = database.GetAllColorsFromProductImported().OrderBy(x => x.Color).ToList();
+            /*foreach(var color in colorSwatchs)
+            {
+                
+            }*/
+            
+            return View(colorSwatchs);
         }
 
         public ActionResult BigCommerceListDetails(string id)
