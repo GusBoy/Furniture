@@ -35,6 +35,7 @@ namespace FurnitureCommon
                         cnt++;
 
                         var MainInfoKpg = new MainProductDirect() { Info = ent };
+                        MainInfoKpg.Info.ProductName += " " + ent.color;
                         MainInfoKpg.OptionSelected = "Product";
                     
                         Product2Show.Add(MainInfoKpg);

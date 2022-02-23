@@ -615,9 +615,10 @@ namespace Furniture5.Controllers
         }
 
 
-        public ActionResult BigCommerceList(string id = "by3All")
+        public ActionResult BigCommerceList(string id = "by3All",string showerrors="0")
         {
             ViewData["id"] = id;
+            ViewBag.ShowErrors = showerrors;
 
             List<FurnitureCommon.MainProductDirect> mains = null;
             object omains = MemoryCache.Default.Get("BigCommerceList" + id);
@@ -633,6 +634,24 @@ namespace Furniture5.Controllers
             else
             {
                 mains = omains as List<FurnitureCommon.MainProductDirect>;
+            }
+            
+            if (showerrors=="1")
+            {
+                List<FurnitureCommon.MainProductDirect> mainserrors = new List<MainProductDirect>();
+
+                foreach(var m in mains)
+                {
+                    if(m.Entities.Where(pp=>pp.SyncError!=null).Count()>0)
+                    {
+                        mainserrors.Add(m);
+                    }else
+                    if(m.Info.SyncError!=null)
+                    {
+                        mainserrors.Add(m);
+                    }
+                }
+                mains = mainserrors;
             }
 
             var pv = new PageViewModel(mains.Count, 0, 99999);

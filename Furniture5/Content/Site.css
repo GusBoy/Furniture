@@ -79,6 +79,8 @@ table.intdetail td:nth-of-type(1) {
     .tooltip:hover .tooltiptext {
         visibility: visible;
     }
+
+
 .descBox {
     margin-left: 15px;
     padding: 10px;

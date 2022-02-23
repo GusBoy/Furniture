@@ -43,7 +43,10 @@ namespace FurnitureDatabase
                             prodFull.SyncError = prod.SyncError;
                             prodFull.Sync2BC = prod.Sync2BC;
                             prodFull.BrandName = prod.BrandName;
-                             prodFull.Cnt = cnt;
+                            prodFull.Cnt = cnt;
+                            prodFull.Sync2BC = prod.Sync2BC;
+                            prodFull.SyncError = prod.SyncError;
+                            
                             prodDetailList.Add(prodFull);
                             cnt++;
                     }
@@ -558,19 +561,9 @@ namespace FurnitureDatabase
 
             return res;
         }
-        public async Task<int> ProductDirectUpdateError(string sku,string  error)
-        {
-            int res = 0;
-            using (var cn = new SqlConnection(ashleysql))
-            {
-                res = await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET SyncError=@SyncError where Sku=@Sku; " + //
-                    "UPDATE STATE SET [LastDirectImportSku]=@Sku;", new { Sku = sku, SyncError=error });
+       
 
-               
-            }
-
-            return res;
-        }
+       
         public async Task<int> ProductUpdateOrInsertDirectFull(ProductAvailableDTO product, string datajson, string category, string status, string seriesId,string brand,string complexSKU,string productName)
         {
             int res = 0;
@@ -612,16 +605,47 @@ namespace FurnitureDatabase
 
             return res;
         }
-        public async Task<int> StateLastBigCommerceUploadUpdate(string sku,int? idbc=null)
+        public async Task<int> StateLastBigCommerceUploadUpdateError(string sku, string error)
         {
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
-                res = await cn.ExecuteNonQueryAsync("UPDATE [STATE] SET LastBigCommerceUploadSku=@LastBigCommerceUpload;UPDATE ProductImported SET Sync2BCdate=GETDATE(),Sync2BC=@ID where Sku=@LastBigCommerceUpload; ", new { LastBigCommerceUpload = sku,ID=idbc });
+               
+                    res = await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET SyncError=@SyncError where Sku=@LastBigCommerceUpload; ", new { LastBigCommerceUpload = sku, SyncError = error });
+               
             }
 
             return res;
         }
+
+        public async Task<int> StateLastBigCommerceUploadUpdate(string sku,int? idbc=null,bool dontupdatestate=false)
+        {
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                if (dontupdatestate)
+                {
+                    res = await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET Sync2BCdate=GETDATE(),Sync2BC=@ID,SyncError=null where Sku=@LastBigCommerceUpload; ", new { LastBigCommerceUpload = sku, ID = idbc });
+                }
+                else
+                {
+                    res = await cn.ExecuteNonQueryAsync("UPDATE [STATE] SET LastBigCommerceUploadSku=@LastBigCommerceUpload;UPDATE ProductImported SET Sync2BCdate=GETDATE(),Sync2BC=@ID,SyncError=null where Sku=@LastBigCommerceUpload; ", new { LastBigCommerceUpload = sku, ID = idbc });
+                }
+            }
+
+            return res;
+        }
+        public async Task<int> StateLastBigCommerceUploadUpdate2NULL()
+        {
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = await cn.ExecuteNonQueryAsync("UPDATE [STATE] SET LastBigCommerceUploadSku=NULL;");
+            }
+
+            return res;
+        }
+
         public async Task<int> StateLastDirectImportSkuUpdate(string sku)
         {
             int res = 0;
