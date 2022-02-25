@@ -309,11 +309,7 @@ namespace FurnitureService
                 TooManyRequests:
 
                 try
-                {
-                  
-
-                 
-
+                { 
                     Program.LogIt(Program.LogType.Info, "\t\t\t\t" + cnt + " of " + mainsCount);
 
                     var locDb = new FurnitureDatabase.FDatabase();

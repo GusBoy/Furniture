@@ -40,7 +40,7 @@ namespace FurnitureService
         {
             StopTimer();
         }
-        public Action action;
+        public Action action { get; set; }
 
         public void Sleep(int seconds)
         {
@@ -53,9 +53,12 @@ namespace FurnitureService
         }
         public void StartTimer()
         {
-            timer = new Timer(EveryTime);
-            timer.Elapsed += new ElapsedEventHandler(Execute);
-            timer.Start();
+            if (EveryTime != TimeSpan.MaxValue.TotalMilliseconds)
+            {
+                timer = new Timer(EveryTime);
+                timer.Elapsed += new ElapsedEventHandler(Execute);
+                timer.Start();
+            }
         }
 
         public void StopTimer()

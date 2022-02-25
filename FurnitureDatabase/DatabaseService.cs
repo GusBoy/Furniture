@@ -318,6 +318,36 @@ namespace FurnitureDatabase
             }
             return retVal;
         }
+        public DateTime? GetLastPkgProductImportedDesc()
+        {
+            DateTime? retVal = null;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                retVal = cn.ExecuteScalar<DateTime>("select top 1 LastUpdateFull from ProductImported  WHERE  sku LIKE 'PKG%' order by [LastUpdateFull] desc");
+
+            }
+
+            if (retVal == null)
+            {
+                retVal = DateTime.Now.AddMonths(-1);
+            }
+            return retVal;
+        }
+        public DateTime? GetLastProductImportedDesc()
+        {
+            DateTime? retVal = null;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                retVal = cn.ExecuteScalar<DateTime>("select top 1 LastUpdateFull from ProductImported  WHERE  sku not LIKE 'PKG%' order by [LastUpdateFull] desc");
+
+            }
+
+            if(retVal==null)
+            {
+                retVal= DateTime.Now.AddMonths(-1);
+            }
+            return retVal;
+        }
 
         public List<CategoryDTO> GetListCategoriesDirect()
         {
@@ -883,11 +913,25 @@ namespace FurnitureDatabase
                     return res;
                 }
             }
-
-            
         }
 
-  
+        /// <summary>
+        /// API
+        /// </summary>
+        /// <param name="selectAllnull"></param>
+        /// <returns></returns>
+        public IEnumerable<SkuCategoryBrand> GetProductAllSkusLastUpdated()
+        {
+
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                    var res = cn.ExecuteQuery<SkuCategoryBrand>("SELECT pd.Sku,pd.Category,pd.BrandName,pd.ComplexSku,pd.ProductName "+
+                                " FROM[ProductImported] pd inner join[ProductImportedAPI] pa ON pd.sku = pa.sku where pa.lastupdate > pd.[LastUpdateFull]  and pa.status in ('Current','New','Tentative') ");
+                    return res;
+            }
+        }
+
+
         public IEnumerable<ProductImportedDTO> GetProductAllApi()
         {
 

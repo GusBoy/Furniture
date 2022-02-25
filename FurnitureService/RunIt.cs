@@ -63,6 +63,7 @@ namespace FurnitureService
             FSTask taskAshleyDirect = FSTask.Create(SSettings.AshleyDirectUpdateByPageTime);
             taskAshleyDirect.action = new Action(async () =>
             {
+
                 await new ImportProducts().FillAshleyDirectUpdateProductsByPage();
                 
             });
@@ -77,6 +78,19 @@ namespace FurnitureService
 
 
             #region FillByApi
+            
+            // search by list api.
+            FSTask AllProcess = FSTask.Create(SSettings.AllProcessImportAndExport);
+            AllProcess.action =
+            AllProcess.action = new Action( () =>
+            {
+                new ImportProducts().FillAshleyProductsByPage().RunSynchronously();
+
+                new ImportProducts().FillDirectItemFullDataByApisSku();
+
+                new ExportProducts().ExportToBigCommerceV2().RunSynchronously();
+            });
+
 
             // search by list api.
             FSTask taskAshleyApi = FSTask.Create(SSettings.AshleyUpdateByPageTime);
@@ -125,6 +139,10 @@ namespace FurnitureService
 
                     switch (run)
                     {
+                        case "AllProcess":
+                            AllProcess.Execute(null, null);
+                            break;
+
                         case "ApiPage":
                             taskAshleyApi.Execute(null, null);
                             break;

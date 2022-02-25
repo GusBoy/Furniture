@@ -42,9 +42,9 @@ namespace FurnitureService
 
                 DateTime start = DateTime.Now;
 
-                new List<ProductAPIWithJson>();
+                
 
-                var skusCats = new List<SkuCategoryBrand>(db.GetProductAllSkus());
+                var skusCats = new List<SkuCategoryBrand>(db.GetProductAllSkusLastUpdated());
 
                 int sum = skusCats.Count();
                 int i = 1;
@@ -174,6 +174,7 @@ namespace FurnitureService
                 SSettings.AshleyClientId, SSettings.AshleyUserPassword,
                 SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress))
             {
+                DateTime? lastImport = db.GetLastPkgProductImportedDesc();
 
                 List<ProductAPI> skusCatalog = new List<ProductAPI>();
 
@@ -197,7 +198,7 @@ namespace FurnitureService
                     {
                         Program.LogIt(Program.LogType.Info, "Try Load Pkg page:" + i, "apiPackByPage");
                         DateTime startUrl = DateTime.Now;
-                         result =  api.GetPackages(i, SSettings.AshleyGetItems).Result;
+                         result =  api.GetPackages(i, SSettings.AshleyGetItems, lastImport).Result;
                         
                          Program.LogIt(Program.LogType.Info, "Loaded page:" + i + " seconds:" + (DateTime.Now - startUrl).TotalSeconds, "apiPackByPage");
 
@@ -324,29 +325,30 @@ namespace FurnitureService
         /// <returns></returns>
         public async Task FillAshleyProductsByPage( )
         {
-           
-
+            DateTime? lastImported = null; 
 
             using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
                     SSettings.AshleyClientId, SSettings.AshleyUserPassword,
                     SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey,SSettings.AshleyShipToAddress))
                 {
-
-
-                   
-
+                 
                     FurnitureCommon.EntityList result = null;
                     var StateDTO = db.GetState();
                     int i = StateDTO.PageLoadProductAPI, sum = (i-1) * SSettings.AshleyGetItems;
                     DateTime start = DateTime.Now;
-                     
+
+                     lastImported = db.GetLastProductImportedDesc();
+                    
                     do
                     {
                         try
                         {
                             Program.LogIt(Program.LogType.Info, "Try Load page:" + i, "apiByPage");
                             DateTime startUrl = DateTime.Now;
-                            string resultJson = await api.GetProductAllApiJson(i, SSettings.AshleyGetItems);
+                            
+                            
+
+                            string resultJson = await api.GetProductAllApiJson(i, SSettings.AshleyGetItems, lastImported);
                             result = JsonConvert.DeserializeObject<EntityList>(resultJson);
 
                           
@@ -418,9 +420,9 @@ namespace FurnitureService
                     Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes","apiByPage");
                 }
 
-            
-        
 
+
+             
 
             FillAshleyPackageApiByPage(saveonlypageinfo: true);
             //  FillAshleyPackageApiByPage(saveonlypageinfo:true);
