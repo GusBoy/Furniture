@@ -457,6 +457,153 @@
 
     @@media (max-width: 320px) {
     }
+
+    /*
+
+
+
+    */
+
+
+    img {
+  border: 0;
+  max-width: 100%;
+}
+html,
+body {
+  font-family: 'Lato', sans-serif;
+  min-height: 100%;
+  height: 100%;
+  width: 100%;
+  background: #ffffff;
+}
+
+#SlideMiddle {
+  display: block;
+  background: #eeeeee;
+  width: 100%;
+  min-height: 100%;
+  margin-left:-30px;
+}
+#SlideMiddle #nav {
+  display: flex;
+  height: 71px;
+  width: 100%;
+  margin: 0 auto;
+}
+#SlideMiddle #nav #nav-bar {
+  display: table;
+  width: 100%;
+  height: 100%;
+}
+#SlideMiddle #nav #fluid-left {
+  display: table-cell;
+  width: 50%;
+  height: 100%;
+  background: url('https://dl.dropboxusercontent.com/u/76642452/CodePen/nav-background.png') repeat-x;
+}
+#SlideMiddle #nav #fix-content {
+  display: table-cell;
+  width: 960px;
+  height: 100%;
+  max-width: 960px;
+  min-width: 960px;
+}
+#SlideMiddle #nav #nav-bar-filters {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+#SlideMiddle #nav #nav-bar-filters .filter-item {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-grow: 1;
+  height: 100%;
+  color: #a2a2a2;
+  font-size: 25px;
+  text-align: center;
+  vertical-align: middle;
+  background: url('https://dl.dropboxusercontent.com/u/76642452/CodePen/nav-background.png') repeat-x;
+}
+#SlideMiddle #nav #nav-bar-filters .filter-item:hover {
+  color: #868686;
+}
+#SlideMiddle #nav #nav-bar-filters .filter-item.active {
+  color: #868686;
+  background: none;
+}
+#SlideMiddle #nav #nav-bar-filters .filter-item.active:before {
+  content: ' ';
+  background: url('https://dl.dropboxusercontent.com/u/76642452/CodePen/left-end.png') no-repeat;
+  display: block;
+  height: 100%;
+  position: absolute;
+  width: 15px;
+  top: 0px;
+  left: -8px;
+}
+#SlideMiddle #nav #nav-bar-filters .filter-item.active:after {
+  content: ' ';
+  background: url('https://dl.dropboxusercontent.com/u/76642452/CodePen/right-end.png') no-repeat;
+  display: block;
+  height: 100%;
+  width: 15px;
+  position: absolute;
+  top: 0;
+  right: -8px;
+}
+#SlideMiddle #nav #fluid-right {
+  display: table-cell;
+  width: 50%;
+  height: 100%;
+  background: url('https://dl.dropboxusercontent.com/u/76642452/CodePen/nav-background.png') repeat-x;
+}
+#SlideMiddle #grid {
+  margin: 40px auto;
+  width: 960px;
+  padding-left: 15px;
+  box-sizing: border-box;
+}
+@@media screen and (min-width: 1315px) {
+  #SlideMiddle #grid {
+    width: 1275px;
+  }
+}
+@@media screen and (min-width: 1630px) {
+  #SlideMiddle #grid {
+    width: 1590px;
+  }
+}
+@@media screen and (min-width: 1945px) {
+  #SlideMiddle #grid {
+    width: 1905px;
+  }
+}
+@@media screen and (min-width: 2260px) {
+  #SlideMiddle #grid {
+    width: 2220px;
+  }
+}
+@@media screen and (min-width: 2575px) {
+  #SlideMiddle #grid {
+    width: 2535px;
+  }
+}
+#SlideMiddle #grid-content {
+  position: relative;
+}
+#SlideMiddle #grid-content .grid-item {
+  margin-bottom: 15px;
+  background: #F66;
+  width: 300px;
+}
+
+
+
+
 </style>
 
 
@@ -512,88 +659,119 @@
     </div>
 </div>
 
+<div id="SlideMiddle">
+    <nav style="padding-top:50px;">
+        <a id="resp-menu" class="responsive-menu" href="#"><i class="fa fa-reorder"></i> Menu</a>
+        <ul class="menu">
 
-            <nav style="padding-top:50px;">
-                <a id="resp-menu" class="responsive-menu" href="#"><i class="fa fa-reorder"></i> Menu</a>
-                <ul class="menu">
-
-                    @foreach (var item in Model.Categories)
+            @foreach (var item in Model.Categories)
+            {
+                <li>
+                    <a href="#" class="aaf" name="@item.CategoryLeveledName"><i class="fa fa-envelope"></i> @item.CategoryName</a>
+                    @if (item.Childs.Count > 0)
                     {
-                        <li>
-                            <a href="#" class="aaf" name="@item.CategoryLeveledName"><i class="fa fa-envelope"></i> @item.CategoryName</a>
-                            @if (item.Childs.Count > 0)
+                        <ul class="sub-menu">
+                            @foreach (var subCat1 in item.Childs)
                             {
-                                <ul class="sub-menu">
-                                    @foreach (var subCat1 in item.Childs)
-                                    {
-                                        <li>
-                                            <a href="#" class="aaf" name="@subCat1.CategoryLeveledName">@subCat1.CategoryName</a>
-                                            <ul>
-                                                @foreach (var subCat2 in subCat1.Childs)
-                                                {
-                                                    <li><a href="#" class="aaf" name="@subCat2.CategoryLeveledName">@subCat2.CategoryName</a></li>
-                                                }
-                                            </ul>
-                                        </li>
-                                    }
-                                </ul>
+                                <li>
+                                    <a href="#" class="aaf" name="@subCat1.CategoryLeveledName">@subCat1.CategoryName</a>
+                                    <ul>
+                                        @foreach (var subCat2 in subCat1.Childs)
+                                        {
+                                            <li><a href="#" class="aaf" name="@subCat2.CategoryLeveledName">@subCat2.CategoryName</a></li>
+                                        }
+                                    </ul>
+                                </li>
                             }
-                        </li>
+                        </ul>
                     }
+                </li>
+            }
 
-                </ul>
-            </nav>
+        </ul>
+    </nav>
 
-<table width="100%" style="margin-top: -10px; margin-bottom: -10px; margin-left: -15px;">
-    <tr >
-        <td>
-            <div style="background:#EDEFF0;padding-left:35px;">
-                <nav >
-                    <ol class="cd-breadcrumb">
+    <table width="100%" style="margin-top: -10px; margin-bottom: -10px; margin-left: -15px;">
+        <tr>
+            <td>
+                <div style="background:#EDEFF0;padding-left:35px;">
+                    <nav>
+                        <ol class="cd-breadcrumb">
 
-                        @for (int i = 0; i < Model.ReadcrumbList.Count; i++)
-                        {
-                            if (i == Model.ReadcrumbList.Count - 1)
+                            @for (int i = 0; i < Model.ReadcrumbList.Count; i++)
                             {
-                                <li class="current"><em>@Model.ReadcrumbList[i].Name</em></li>
+                                if (i == Model.ReadcrumbList.Count - 1)
+                                {
+                                    <li class="current"><em>@Model.ReadcrumbList[i].Name</em></li>
+                                }
+                                else
+                                {
+                                    <li><a class="aaf" href="#" name="@Model.ReadcrumbList[i].Link"> @Model.ReadcrumbList[i].Name</a></li>
+                                }
                             }
-                            else
-                            {
-                                <li><a class="aaf" href="#" name="@Model.ReadcrumbList[i].Link"> @Model.ReadcrumbList[i].Name</a></li>
-                            }
-                        }
 
-                    </ol>
-                </nav>
-            </div>
-        </td>
-        <td width="400px;">
-            <div style="background:#EDEFF0; margin-left:-30px; margin-top:-10px; height:54px;">
-                <label style="padding-top:20px;"><font style="float:right;">Last Updated from Ashley: @ViewBag.GetLastAshelyUpdateDate &nbsp;</font></label>
-            </div>
-        </td>
-    </tr>
-</table>
-<div class="tt">
+                        </ol>
+                    </nav>
+                </div>
+            </td>
+            <td width="400px;">
+                <div style="background:#EDEFF0; margin-left:-30px; margin-top:-10px; height:54px;">
+                    <a class="aList">view</a>  <a class="aTable">table</a> <label style="padding-top:20px;"><font style="float:right;">Last Updated from Ashley: @ViewBag.GetLastAshelyUpdateDate &nbsp;</font></label>
+                </div>
+            </td>
+        </tr>
+    </table>
 
-</div>
+    <div class="tt">
 
-<div class="demo">
-    <div class="grid">
+    </div>
+
+
+    <table class="table" width="100%" style="display:none;">
+        <tr onclick="showDetails(this)">
+            <th onclick="showDetails(this)" width="90%">
+                Name
+            </th>
+            <th onclick="showDetails(this)" width="0%">
+                Available
+            </th>
+            <th onclick="showDetails(this)"  width="20%">
+                Image
+            </th>
+        </tr>
+
+        @foreach (var item in Model.ProductInventoryListAll)
+        {
+            <tr class="trClick">
+                <td>
+                    <label style="display:inline-block;">@Html.DisplayFor(modelItem => item.Name)</label><br>
+                    <input type="hidden" id="skuId" name="skuId" value="@item.Sku">
+                    <input type="hidden" id="avalableId" name="avalableId" value="@item.Avalable">
+                </td>
+                <td>
+                    <label class="number">@Html.DisplayFor(modelItem => item.Avalable)</label>
+                </td>
+                <td>
+                    <img src="@item.Image" style="height:50px; width:50px;" alt="">
+                </td>
+            </tr>
+        }
+
+    </table>
+
+    <div class="grid" id="grid-content">
         @foreach (var item in Model.ProductInventoryList)
         {
             <div style="padding:1px;">
-                <div class="inner ico-spr profile">
+                <div class="inner ico-spr profile" onclick="showDetails(this)">
                     <div class="inner2">
                         <input type="hidden" id="skuId" name="skuId" value="@item.Sku">
                         <input type="hidden" id="avalableId" name="avalableId" value="@item.Avalable">
-
-                        <img src="@item.Image" alt="">
-
                         <div style="padding:6px;">
                             <label style="display:inline-block;">@Html.DisplayFor(modelItem => item.Name)</label><br>
-                            Available - <label>@Html.DisplayFor(modelItem => item.Avalable)</label>
+                            Available - <label class="number">@Html.DisplayFor(modelItem => item.Avalable)</label>
                         </div>
+                        <img src="@item.Image" alt="">
                     </div>
                 </div>
             </div>
@@ -601,25 +779,104 @@
     </div>
 </div>
 
-
-<div class="spinner" style="display:none">
-    <div class="center-div">
-        <div class="inner-div">
-            <div class="loader"></div>
+    <div class="spinner" style="display:none">
+        <div class="center-div">
+            <div class="inner-div">
+                <div class="loader"></div>
+            </div>
         </div>
     </div>
-</div>
 
-@section Scripts
+    @section Scripts
 {
-    <link href="~/Content/flexmasonry.css" rel="stylesheet" />
-    <link href="~/Content/styleBreadcrumbs.css" rel="stylesheet" />
+        <link href="~/Content/flexmasonry.css" rel="stylesheet" />
+        <link href="~/Content/styleBreadcrumbs.css" rel="stylesheet" />
 
-    <script type="text/javascript" src="~/Scripts/jquery-3.4.1.min.js"></script>
-    <script type="text/javascript" src="~/Scripts/siteMenu.js"></script>
+        <!--  <script src='https://unpkg.com/isotope-layout@3/dist/isotope.pkgd.min.js'></script>-->
+        <script src='https://cdnjs.cloudflare.com/ajax/libs/jquery.isotope/2.2.0/isotope.pkgd.min.js'></script>
+        <script src='https://cdnjs.cloudflare.com/ajax/libs/jquery.imagesloaded/3.1.8/imagesloaded.pkgd.min.js'></script>
+        <script src='https://cdnjs.cloudflare.com/ajax/libs/velocity/1.2.2/velocity.min.js'></script>
+        <script src='https://cdnjs.cloudflare.com/ajax/libs/velocity/1.2.2/velocity.ui.min.js'></script>
+        <script src='https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js'></script>
 
-    <script type="text/javascript">
+        <!--  <script type="text/javascript" src="~/Scripts/jquery-3.4.1.min.js"></script>-->
+        <script type="text/javascript" src="~/Scripts/isotope.pkgd.min.js"></script>
+        <script type="text/javascript" src="~/Scripts/siteMenu.js"></script>
+
+
+        <script type="text/javascript">
+            var items = '';
+            var pager = 1;
+            var lastPager = 1;
+
+            var products = [];
+
         $(document).ready(function () {
+
+            $('.aTable').on("click", function () {
+                $(".table").css("display", "block");
+                $(".grid").css("display", "none");
+            })
+
+            $('.aList').on("click", function () {
+                $(".table").css("display", "none");
+                $(".grid").css("display", "block");
+                $grid.isotope({ filter: "*" });
+            })
+
+            $('.aTable').css({ 'cursor': 'pointer' });
+            $('.aList').css({ 'cursor': 'pointer' });
+            $('.trClick').css({ 'cursor': 'pointer' });
+
+            $('.trClick').click(function () {
+               // alert(this)
+                showDetails(this)
+            });
+
+            $grid = $('#grid-content');
+
+            $.fn.revealItems = function($items){
+
+                if ($items != "") {
+                    var iso = this.data('isotope');
+                    var itemSelector = iso.options.itemSelector;
+                    $items.hide();
+                    $(this).append($items);
+                    $items.imagesLoaded().progress(function (imgLoad, image) {
+                        var $item = $(image.img).parents(itemSelector);
+                        $item.show();
+                        iso.appended($item);
+
+                         $('.filter-item.active').removeClass('active');
+                       $(this).addClass('active');
+                       var f = $(this).data('f');
+                       console.log(f);
+                       $grid.find('.grid-item').removeClass('wow').removeClass('fadeInUp');
+                       $grid.isotope({ filter: "*" });
+
+                        $grid.isotope({ sortBy: 'number' })
+
+                    });
+                }
+
+		return this;
+            }
+
+	$grid.isotope({
+		containerStyle: null,
+		masonry:{
+			columnWidth: 89,
+			gutter: 15
+		},
+        itemSelector: '.flexmasonry-item',
+		filter : '*',
+		transitionDuration: '0.8s'
+	});
+
+
+	$grid.imagesLoaded().progress(function(){
+		$grid.isotope();
+	})
 
             $('.aaf').on("click", function () {
                 var caegoryName = $(this).attr("name");
@@ -687,7 +944,7 @@
             return false;
                 })
 
-                $("#searchBtn").click(function () {
+            $("#searchBtn").click(function () {
                     var searchvalue = $("#CategoryLivel1Id option:selected").text() + " - " + $("#SubCategoryListLevel1Id option:selected").text() + " - " + $("#SubCategoryListLevel2Id option:selected").text();
 
                     $("#searchBtn").prop("disabled", true);
@@ -821,25 +1078,240 @@
                 }, 50)
             });
 
+            $(window).resize(function () {
+                var margin = 40;
+                var padding = 15;
+                var columns = 0;
+                var cWidth = 300;
+                var windowWidth = $(window).width();
+
+                var overflow = false;
+                while (!overflow) {
+                    columns++;
+                    var WidthTheory = ((cWidth * columns) + ((columns + 1) * padding) + margin);
+                    if (WidthTheory > windowWidth)
+                        overflow = true;
+                }
+                if (columns > 1)
+                    columns--;
+
+                var GridWidth = ((cWidth * columns) + ((columns + 1) * padding) + margin);
+
+                if (GridWidth != $('#grid').width()) {
+                    $('#grid').width(GridWidth);
+                }
+            });
+            $(window).resize(function () {
+                var margin = 40;
+                var padding = 15;
+                var columns = 0;
+                var cWidth = 300;
+                var windowWidth = $(window).width();
+
+                var overflow = false;
+                while (!overflow) {
+                    columns++;
+                    var WidthTheory = ((cWidth * columns) + ((columns + 1) * padding) + margin);
+                    if (WidthTheory > windowWidth)
+                        overflow = true;
+                }
+                if (columns > 1)
+                    columns--;
+
+                var GridWidth = ((cWidth * columns) + ((columns + 1) * padding) + margin);
+
+                if (GridWidth != $('#grid').width()) {
+                    $('#grid').width(GridWidth);
+                }
+            });
+
+            $(window).scroll(Infinite);
+            new WOW().init();
 
           });
 
-            function setWidthOfContainer() {
-                console.log("Setting width of container to 100%.");
-                $('div.container').css('width', '100%');
+        // SimpleInfiniteScroll
+        function Infinite(e) {
+            if ((e.type == 'scroll') || e.type == 'click') {
+                var doc = document.documentElement;
+                var top = (window.pageYOffset || doc.scrollTop) - (doc.clientTop || 0);
+                var bottom = top + $(window).height();
+                var docBottom = $(document).height();
+
+                if (bottom + 50 >= docBottom) {
+                    $grid.revealItems(GenerateItems());
+                }
             }
-    </script>
-
-    <script src="~/Scripts/flexmasonry.js"></script>
-    <script>
-
-        FlexMasonry.init('.grid');
-
-        function image(img) {
-            $('#imgDetailsId').attr('src', img.src);
         }
 
-    </script>
-}
+
+        function GenerateItems() {
+
+             $.ajax({
+
+                type: 'POST',
+
+                url: '@Url.Action("EntityProductPagesJson")',
+                dataType: 'json',
+                 data: { id: pager },
+                 success: function (subcategories) {
+
+                     items = "";
+                     for (let i = 0; i < subcategories.ProductInventoryList.length; i++) { // выведет 0, затем 1, затем 2
+
+                         if (!products.includes(subcategories.ProductInventoryList[i].Sku)) {
+                             products.push(subcategories.ProductInventoryList[i].Sku);
+                             items += '<div style="padding:1px;" class="flexmasonry-item c' + (i % 9) + ' wow fadeInUp"><div class="inner ico-spr profile" onclick="showDetails(this)"><div class="inner2"><input type="hidden" id="skuId" name="skuId" value="' + subcategories.ProductInventoryList[i].Sku + ' "><input type="hidden" id="' + subcategories.ProductInventoryList[i].Avalable + '" name="avalableId" value="34"><div style="padding:6px;"><label style="display:inline-block;">' + subcategories.ProductInventoryList[i].Name + '</label><br>Available - <label class="number">' + subcategories.ProductInventoryList[i].Avalable + '</label></div><img src="' + subcategories.ProductInventoryList[i].Image + '" alt=""></div></div></div>';
+                         }
+                         else
+                         {
+                             console.log(subcategories.ProductInventoryList[i].Sku);
+                         }
+                    }
+
+                    pager = pager + 1;
+                },
+                error: function (ex) {
+                    alert('Failed to retrieve EntityProductPagesJson : ' + ex);
+                }
+            });
+
+                return $(items);
+        }
+
+        function setWidthOfContainer() {
+                console.log("Setting width of container to 100%.");
+                $('div.container').css('width', '100%');
+        }
+
+            function showDetails(e) {
+              //  alert(e)
+                //   $('.spinner').css('display', 'block');
+                $("#avalableDetailsId").text($(e).find("#avalableId").val())
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("EntityProductDirectDetailsJson")',
+                    dataType: 'json',
+                    data: { id: $(e).find("#skuId").val() },
+                    success: function (subcategories) {
+
+                        $('.spinner').css('display', 'none');
+
+                        $("#nameId").text(subcategories.alternateDescription3)
+                        $("#skuDetailsId").text(subcategories.Cnt)
+                        $("#colorId").text(subcategories.color)
+                        $("#styleId").text(subcategories.style)
+
+                        var dimensions = ''
+                        //26.5W x 4.5H x 14.25D
+
+                        if (subcategories.standardWidth != 0) {
+                            dimensions += subcategories.standardWidth + 'W x '
+                        }
+                        if (subcategories.standardHeight != 0) {
+                            dimensions += subcategories.standardHeight + 'H x '
+                        }
+                        if (subcategories.standardDepth != 0) {
+                            dimensions += subcategories.standardDepth + 'D x '
+                        }
+
+                        if (dimensions == '') {
+                            $("#dimensionsName").css('display', 'none');
+                        }
+                        else {
+                            $("#dimensionsName").css('display', 'block');
+                            if (dimensions[0] == ' ') {
+                                dimensions = dimensions.slice(1);
+                            }
+
+                            if (dimensions[dimensions.length - 1] == ' ') {
+                                dimensions = dimensions.slice(0, -1);
+                            }
+
+                            if (dimensions[dimensions.length - 1] == 'x') {
+                                dimensions = dimensions.slice(0, -1);
+                            }
+                        }
+
+
+                        $("#dimensionsId").text(dimensions)
+
+
+                        if (subcategories.itemDescription == null) {
+                            $("#descriptionName").css('display', 'none');
+                        }
+                        else {
+                            $("#descriptionName").css('display', 'block');
+                        }
+
+                        $("#descriptionId").text(subcategories.itemDescription)
+
+                        if (subcategories.features == null) {
+                            $("#featuresName").css('display', 'none');
+
+                        }
+                        else {
+                            $("#featuresName").css('display', 'block');
+                        }
+
+                        $("#featuresId").text(subcategories.features)
+
+                        $('#imgDetailsId').attr('src', subcategories.image);
+
+                        $("#imadesDetaisl").empty();
+                        $.each(subcategories.imageSet, function (i, img) {
+
+                            $("#imadesDetaisl").append('<div class="child"><img loading=lazy style="width: 50px; height: 50px;" onclick="image(this)" src="' + img + '" /></div>');
+                        });
+
+                        $(".modal-login").css('display', 'flex');
+                        setTimeout(function () {
+                            $(".modal-login").addClass('open');
+                        }, 10)
+                    },
+                    error: function (ex) {
+                        alert('Failed to retrieve Sub Categories : ' + ex);
+                    }
+                });
+                //   $('#imgDetails').attr('src', 'newImage.jpg');
+                var selected = $(e).children("a")[0];
+            }
+
+
+        </script>
+
+        <script src="~/Scripts/flexmasonry.js"></script>
+        <script>
+
+            FlexMasonry.init('.grid');
+
+            function image(img) {
+                $('#imgDetailsId').attr('src', img.src);
+            }
+
+            $grid.isotope({ sortBy: 'number' })
+
+            function addRowHandlers() {
+                alert(dd);
+                var table = document.getElementById("tableId");
+                var rows = table.getElementsByTagName("tr");
+                for (i = 0; i < rows.length; i++) {
+                    var currentRow = table.rows[i];
+                    var createClickHandler =
+                        function (row) {
+                            return function () {
+                                var cell = row.getElementsByTagName("td")[0];
+                                var id = cell.innerHTML;
+                                alert("id:" + id);
+                            };
+                        };
+
+                    currentRow.onclick = createClickHandler(currentRow);
+                }
+            }
+            window.onload = addRowHandlers();
+
+        </script>
+    }
 
 

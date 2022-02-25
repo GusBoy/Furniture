@@ -16,6 +16,7 @@ namespace Furniture5.Models
         public List<CategoryDTO> Categories = new List<CategoryDTO>();
         public List<Readcrumb> ReadcrumbList = new List<Readcrumb>();
         public List<InventoryModel> ProductInventoryList = new List<InventoryModel>();
+        public List<InventoryModel> ProductInventoryListAll = new List<InventoryModel>();
         public List<SelectListItem> CategoryList = new List<SelectListItem>();
         public List<SelectListItem> SubCategoryListLevel1 = new List<SelectListItem>();
         public List<SelectListItem> SubCategoryListLevel2 = new List<SelectListItem>();
