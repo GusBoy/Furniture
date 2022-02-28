@@ -312,6 +312,31 @@ namespace FurnitureCommon
                 libColors.Add("bark", "#6D5541");
                 libColors.Add("driftwood", "#675A4A");
                 libColors.Add("twilight", "#6E7881");
+                libColors.Add("birch", "#f8dfa1");
+                libColors.Add("brushednickel", "#73706f");
+                libColors.Add("darkbronze", "#804a00");
+                libColors.Add("brushedsilver", "#804a00");
+                libColors.Add("titanium", "#878681");
+                libColors.Add("darkcharcoalgray", "#333333");
+                libColors.Add("dovegray", "#c4c8c5");
+                libColors.Add("grain", "#E4C798");
+                libColors.Add("tealblue", "#367588");
+                libColors.Add("washedbrown", "#e3ded9");
+                libColors.Add("wroughtiron", "#4A4B4C");
+                libColors.Add("metallic", "#aaa9ad");
+                libColors.Add("maple", "#bb9351");
+                libColors.Add("mirror", "#d4e1ec");
+                libColors.Add("sage", "#B2AC88");
+                libColors.Add("shadow", "#8a795d");
+                libColors.Add("otter", "#7f674f");
+                libColors.Add("gunmetal", "#8D918D");
+                libColors.Add("burnishedbrown", "#a17a74");
+                libColors.Add("flower", "#f4bfc7");
+                libColors.Add("rust", "#B7410E");
+                libColors.Add("oyster", "#D7C9B1");
+                libColors.Add("patina", "#67968A");
+                libColors.Add("rainforest", "#00755e");
+                libColors.Add("spice", "#623A2B");
 
             }
 
