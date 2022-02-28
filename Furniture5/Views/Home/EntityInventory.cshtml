@@ -716,7 +716,7 @@ body {
             </td>
             <td width="400px;">
                 <div style="background:#EDEFF0; margin-left:-30px; margin-top:-10px; height:54px;">
-                    <a class="aList">view</a>  <a class="aTable">table</a> <label style="padding-top:20px;"><font style="float:right;">Last Updated from Ashley: @ViewBag.GetLastAshelyUpdateDate &nbsp;</font></label>
+                    <a class="aList">Flex</a>&nbsp&nbsp  <a class="aTable">List</a> <label style="padding-top:20px;"><font style="float:right;">Last Updated from Ashley: @ViewBag.GetLastAshelyUpdateDate &nbsp;</font></label>
                 </div>
             </td>
         </tr>
@@ -744,12 +744,12 @@ body {
         {
             <tr class="trClick">
                 <td>
-                    <label style="display:inline-block;">@Html.DisplayFor(modelItem => item.Name)</label><br>
+                    <label style="display: inline-block; padding-top:15px;">@Html.DisplayFor(modelItem => item.Name)</label><br>
                     <input type="hidden" id="skuId" name="skuId" value="@item.Sku">
                     <input type="hidden" id="avalableId" name="avalableId" value="@item.Avalable">
                 </td>
                 <td>
-                    <label class="number">@Html.DisplayFor(modelItem => item.Avalable)</label>
+                    <label style="padding-top:15px;" class="number">@Html.DisplayFor(modelItem => item.Avalable)</label>
                 </td>
                 <td>
                     <img src="@item.Image" style="height:50px; width:50px;" alt="">
@@ -806,6 +806,7 @@ body {
 
         <script type="text/javascript">
             var items = '';
+            var itemsAll = '';
             var pager = 1;
             var lastPager = 1;
 
@@ -847,14 +848,14 @@ body {
                         $item.show();
                         iso.appended($item);
 
-                         $('.filter-item.active').removeClass('active');
+                       $('.filter-item.active').removeClass('active');
                        $(this).addClass('active');
                        var f = $(this).data('f');
                        console.log(f);
                        $grid.find('.grid-item').removeClass('wow').removeClass('fadeInUp');
                        $grid.isotope({ filter: "*" });
 
-                        $grid.isotope({ sortBy: 'number' })
+                       //$grid.isotope({ sortBy: 'number' })
 
                     });
                 }
@@ -966,8 +967,8 @@ body {
             //modal-login
             $(".ico-spr.profile").on("click", function () {
 
-             //   $('.spinner').css('display', 'block');
-                 $("#avalableDetailsId").text($(this).find("#avalableId").val())
+             // $('.spinner').css('display', 'block');
+                $("#avalableDetailsId").text($(this).find("#avalableId").val())
                 $.ajax({
                 type: 'POST',
                 url: '@Url.Action("EntityProductDirectDetailsJson")',
@@ -1014,7 +1015,6 @@ body {
                             }
                         }
 
-
                         $("#dimensionsId").text(dimensions)
 
 
@@ -1039,8 +1039,8 @@ body {
                         $("#featuresId").text(subcategories.features)
 
                         $('#imgDetailsId').attr('src', subcategories.image);
-
                         $("#imadesDetaisl").empty();
+
                         $.each(subcategories.imageSet, function (i, img) {
 
                             $("#imadesDetaisl").append('<div class="child"><img loading=lazy style="width: 50px; height: 50px;" onclick="image(this)" src="' + img + '" /></div>');
@@ -1139,44 +1139,58 @@ body {
                 var docBottom = $(document).height();
 
                 if (bottom + 50 >= docBottom) {
-                    $grid.revealItems(GenerateItems());
+                    GenerateItems();
+                  
                 }
             }
         }
 
-
+        var lastPage = 0;
         function GenerateItems() {
+            items = "";
+          
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("EntityProductPagesJson")',
+                    dataType: 'json',
+                    data: { id: pager },
+                    success: function (subcategories) {
+                        
+                        var html = $('#grid-content').html();
 
-             $.ajax({
+                      //  if (itemsAll.indexOf(subcategories.ProductInventoryList[0].Sku) == -1) {
 
-                type: 'POST',
+                            for (let i = 0; i < subcategories.ProductInventoryList.length; i++) { // выведет 0, затем 1, затем 2
 
-                url: '@Url.Action("EntityProductPagesJson")',
-                dataType: 'json',
-                 data: { id: pager },
-                 success: function (subcategories) {
+                                if (!products.includes(subcategories.ProductInventoryList[i].Sku)) {
+                                    products.push(subcategories.ProductInventoryList[i].Sku);
 
-                     items = "";
-                     for (let i = 0; i < subcategories.ProductInventoryList.length; i++) { // выведет 0, затем 1, затем 2
+                                    var y = '<div style="padding:1px;" class="flexmasonry-item c' + (i % 9) + ' wow fadeInUp"><div class="inner ico-spr profile" onclick="showDetails(this)"><div class="inner2"><input type="hidden" id="skuId" name="skuId" value="' + subcategories.ProductInventoryList[i].Sku + ' "><input type="hidden" id="' + subcategories.ProductInventoryList[i].Avalable + '" name="avalableId" value="34"><div style="padding:6px;"><label style="display:inline-block;">' + subcategories.ProductInventoryList[i].Name + '</label><br>Available - <label class="number">' + subcategories.ProductInventoryList[i].Avalable + '</label></div><img src="' + subcategories.ProductInventoryList[i].Image + '" alt=""></div></div></div>';
 
-                         if (!products.includes(subcategories.ProductInventoryList[i].Sku)) {
-                             products.push(subcategories.ProductInventoryList[i].Sku);
-                             items += '<div style="padding:1px;" class="flexmasonry-item c' + (i % 9) + ' wow fadeInUp"><div class="inner ico-spr profile" onclick="showDetails(this)"><div class="inner2"><input type="hidden" id="skuId" name="skuId" value="' + subcategories.ProductInventoryList[i].Sku + ' "><input type="hidden" id="' + subcategories.ProductInventoryList[i].Avalable + '" name="avalableId" value="34"><div style="padding:6px;"><label style="display:inline-block;">' + subcategories.ProductInventoryList[i].Name + '</label><br>Available - <label class="number">' + subcategories.ProductInventoryList[i].Avalable + '</label></div><img src="' + subcategories.ProductInventoryList[i].Image + '" alt=""></div></div></div>';
-                         }
-                         else
-                         {
-                             console.log(subcategories.ProductInventoryList[i].Sku);
-                         }
+                                    items += y;
+                                    itemsAll += y;
+                                }
+                                else {
+                                    console.log(subcategories.ProductInventoryList[i].Sku);
+                                }
+                        }
+
+                        pager = pager + 1;
+                        $grid.revealItems($(items));
+
+                         
+                    //    }
+                      //  else {
+                      //      alert("exist")
+                      //  }
+                    },
+                    error: function (ex) {
+                        alert('Failed to retrieve EntityProductPagesJson : ' + ex);
                     }
-
-                    pager = pager + 1;
-                },
-                error: function (ex) {
-                    alert('Failed to retrieve EntityProductPagesJson : ' + ex);
-                }
-            });
-
-                return $(items);
+                });
+            
+           
+               
         }
 
         function setWidthOfContainer() {
@@ -1233,9 +1247,7 @@ body {
                             }
                         }
 
-
                         $("#dimensionsId").text(dimensions)
-
 
                         if (subcategories.itemDescription == null) {
                             $("#descriptionName").css('display', 'none');

@@ -1235,8 +1235,8 @@ namespace Furniture5.Controllers
          
             var productInventoryListAll = (List<InventoryModel>)Session["ProductInventoryListAll"];
 
-            var strartIndex = Convert.ToInt32(id) * 10 + 50 - 10;
-            var endIndex = Convert.ToInt32(id) * 10 + 60 - 10;
+            var strartIndex = Convert.ToInt32(id) * 20 + 50 - 20;
+            var endIndex = Convert.ToInt32(id) * 20 + 70 - 20;
 
             for (int i = strartIndex; i < endIndex; i++)
             {
