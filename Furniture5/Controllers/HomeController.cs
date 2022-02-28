@@ -930,12 +930,12 @@ namespace Furniture5.Controllers
 
                 readcrumbList.Add(readcrumb);
             }
-
+            /*
             var readcrumbAll = new Readcrumb();
             readcrumbAll.Name = "All";
             readcrumbAll.Link += "/All - All - All";
 
-            readcrumbList.Insert(0, readcrumbAll);
+            readcrumbList.Insert(0, readcrumbAll);*/
 
             return readcrumbList;
         }
