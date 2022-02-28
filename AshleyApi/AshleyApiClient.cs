@@ -158,6 +158,14 @@ namespace AshleyApi
             }
             catch (WebException e)
             {
+                if(e.Response==null)
+                {
+                    result.errors = new Dictionary<string, string>();
+                    result.errors.Add("exception", e.Message);
+                    return result;
+                }
+                
+
                 using (WebResponse response = e.Response)
                 {
                     HttpWebResponse resp = (HttpWebResponse)response;

@@ -14,11 +14,11 @@ namespace FurnitureService
         /// <summary>
         /// in milliseconds
         /// </summary>
-        private double mEveryTime;
+        private TimeSpan mEveryTime;
         private System.Timers.Timer timer;
         
          
-        public double EveryTime
+        public TimeSpan EveryTime
         {
             get
             {
@@ -51,13 +51,30 @@ namespace FurnitureService
         {
             action.Invoke();
         }
+            
+
         public void StartTimer()
         {
-            if (EveryTime != TimeSpan.MaxValue.TotalMilliseconds)
+            if (EveryTime != TimeSpan.MaxValue)
             {
-                timer = new Timer(EveryTime);
-                timer.Elapsed += new ElapsedEventHandler(Execute);
-                timer.Start();
+                DateTime nowTime = DateTime.Now;
+                DateTime oneAmTime = new DateTime(nowTime.Year, nowTime.Month, nowTime.Day, EveryTime.Hours, EveryTime.Minutes, 0, 0);
+                if (nowTime > oneAmTime)
+                    oneAmTime = oneAmTime.AddDays(1);
+
+                double tickTime = (oneAmTime - nowTime).TotalMilliseconds;
+
+                if (timer == null)
+                {
+                    timer = new Timer(tickTime);
+                    timer.Elapsed += new ElapsedEventHandler(Execute);
+                    timer.Start();
+                }else
+                {
+                    timer.Stop();
+                    timer.Interval = tickTime;
+                    timer.Start();
+                }
             }
         }
 
@@ -73,7 +90,7 @@ namespace FurnitureService
         public static FSTask Create(TimeSpan everyTime)
         {
             FSTask task = new FSTask();
-            task.EveryTime = everyTime.TotalMilliseconds;
+            task.EveryTime = everyTime;
 
            
             return task;
