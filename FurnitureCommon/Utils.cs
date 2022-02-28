@@ -333,6 +333,11 @@ namespace FurnitureCommon
                 libColors.Add("burnishedbrown", "#a17a74");
                 libColors.Add("flower", "#f4bfc7");
                 libColors.Add("rust", "#B7410E");
+                libColors.Add("oyster", "#D7C9B1");
+                libColors.Add("patina", "#67968A");
+                libColors.Add("rainforest", "#00755e");
+                libColors.Add("spice", "#623A2B");
+
             }
 
             if ( libColors.ContainsKey(srt))
