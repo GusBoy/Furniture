@@ -1,0 +1,91 @@
+﻿@model Furniture5.Models.AllColorsViewModel
+@{
+    ViewBag.Title = "All Ashley Colors";
+}
+
+<table>
+    <tr>
+        <td>
+            <h2>Ashely Colors (Count=@Model.colors.Count)</h2>
+            @if (Model.colors.Count > 0)
+            {
+                <table>
+                    <tr>
+                        <th  style="min-width:200px;">Color</th>
+                        <th>Swatch&nbsp;&nbsp;</th>
+                        <th>Hex Color</th>
+                    </tr>
+                    @foreach (var product in Model.colors)
+                    {
+
+                        if (string.IsNullOrEmpty(product.HexColor) && string.IsNullOrEmpty(product.SwatchURL))
+                        {
+                            <tr style="background-color:red;">
+                                <td>
+                                    @product.Color
+                                </td>
+                                <td>
+                                    -----
+                                </td>
+                                <td>
+                                    -----
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            <tr>
+                                <td>
+                                    @product.Color
+                                </td>
+                                <td>
+                                    <img src="@product.SwatchURL" width="20px" />
+                                </td>
+                                <td style="background-color:@product.HexColor; min-width:50px;">
+                                </td>
+                            </tr>
+                        }
+                    }
+                </table>
+            }
+            else
+            {
+                <font>No records.</font>
+            }
+        </td>
+        <td style="min-width:25px;"></td>
+        <td valign="top">
+            <h2>Colors Without HEX or Swatch (Count=@Model.colorsWithoutHexAndSwatch.Count)</h2>
+            @if (Model.colorsWithoutHexAndSwatch.Count > 0)
+            {
+                <table>
+                    <tr>
+                        <th style="min-width:200px;">Color</th>
+                        <th>Swatch&nbsp;&nbsp;</th>
+                        <th>Hex Color</th>
+                    </tr>
+                    @foreach (var product in Model.colorsWithoutHexAndSwatch)
+                    {
+                       
+                            <tr>
+                                <td>
+                                    @product.Color
+                                </td>
+                                <td>
+                                    -----
+                                </td>
+                                <td>
+                                    -----
+                                </td>
+                            </tr>
+                    }
+                </table>
+            }
+            else
+            {
+                <font>No records.</font>
+            }
+        </td>
+    </tr>
+</table>
+

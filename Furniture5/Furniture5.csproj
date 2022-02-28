@@ -252,6 +252,7 @@
     <Compile Include="Code\SSettings.cs" />
     <Compile Include="Code\Utils.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Models\AllColorsViewModel.cs" />
     <Compile Include="Models\AvalableModel.cs" />
     <Compile Include="Models\CategoryWithChildrenViewModel.cs" />
     <Compile Include="Models\GroupedPackage.cs" />
@@ -344,7 +345,7 @@
     <Content Include="Views\Home\BigCommerceList.cshtml" />
     <Content Include="Views\Home\AshelyWithNoImages.cshtml" />
     <Content Include="Views\Home\BigCommerceListDetails.cshtml" />
-    <Content Include="Views\Home\EntityProductIsotop.cshtml" />
+    <Content Include="Views\Home\AllColors.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />

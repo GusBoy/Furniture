@@ -160,23 +160,29 @@ namespace BigCommerceAPI
             }
             catch (WebException e)
             {
-                using (WebResponse response = e.Response)
+                try
                 {
-                    HttpWebResponse resp = (HttpWebResponse)response;
-                    using (var str = resp.GetResponseStream())
-                    using (var gsr = new GZipStream(str, CompressionMode.Decompress))
-                    using (var sr = new StreamReader(gsr))
-
+                    using (WebResponse response = e.Response)
                     {
-                        string responseText = sr.ReadToEnd();
+                        HttpWebResponse resp = (HttpWebResponse)response;
+                        using (var str = resp.GetResponseStream())
+                        using (var gsr = new GZipStream(str, CompressionMode.Decompress))
+                        using (var sr = new StreamReader(gsr))
 
-                        result = JsonConvert.DeserializeObject<ResultJson>(responseText);
-                        
-                        result.Status = resp.StatusCode;
+                        {
+                            string responseText = sr.ReadToEnd();
 
+                            result = JsonConvert.DeserializeObject<ResultJson>(responseText);
+
+                            result.Status = resp.StatusCode;
+
+
+                        }
 
                     }
-
+                }catch(Exception exx)
+                {
+                    throw new Exception("WebException:" + e.ToString() + "\r\n" + exx.ToString());
                 }
             }
             catch (Exception ex)
@@ -190,6 +196,44 @@ namespace BigCommerceAPI
 
             return result;
         }
+        public ProductImageFile ProductImageUpdate(ProductImageFile imfile)
+        {
+            ProductImageResponse prod = null;
+
+            string jsonData = Serialize(imfile);
+
+            ResultJson data = GetRequest("v3/catalog/products/" + imfile.product_id+ "/images/"+imfile.id, jsonData, "PUT");
+            if (data.Status == HttpStatusCode.OK)
+            {
+                prod = JsonConvert.DeserializeObject<ProductImageResponse>(data.Result);
+
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            }
+
+            return prod?.data;
+        }
+
+        public bool ProductImageDelete(ProductImageFile imfile)
+        {
+          
+            string jsonData = Serialize(imfile);
+
+            ResultJson data = GetRequest("v3/catalog/products/" + imfile.product_id + "/images/" + imfile.id, jsonData, "DELETE");
+            if (data.Status == HttpStatusCode.NoContent)
+            {
+                return true;
+
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            } 
+        }
+
+
         public ProductReturn ProductUpdate(Product product)
         {
             ProductResponse prod = null;
@@ -207,7 +251,7 @@ namespace BigCommerceAPI
                 throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
             }
 
-            return prod.data;
+            return prod?.data;
         }
         public ProductResponse ProductCreate(Product product)
         {
@@ -327,6 +371,35 @@ namespace BigCommerceAPI
             return productReturn;
         }
 
+        public ProductReturn ProductGetName(string name)
+        {
+            ProductArrayResponse result = null;
+
+            ResultJson data = GetRequest("v3/catalog/products?name=" + name + "&include=variants,options,images", null, "GET");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<ProductArrayResponse>(data.Result);
+
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            }
+
+            ProductReturn productReturn = null;
+            foreach (var p in result.data)
+            {
+                if (p.name.ToLower() == name.ToLower())
+                {
+                    productReturn = p;
+                    break;
+                }
+            }
+
+            return productReturn;
+        }
+
         public ProductResponse ProductGetAll(int page, int limit)
         {
             ProductResponse result = null;
@@ -364,7 +437,7 @@ namespace BigCommerceAPI
         {
             ResultJson data = GetRequest("v3/catalog/products/" + productid + "/options/" + options.id, null, "DELETE");
 
-            if (data.Status == HttpStatusCode.OK)
+            if (data.Status == HttpStatusCode.NoContent)
             {
              
             }
@@ -550,7 +623,7 @@ namespace BigCommerceAPI
 
             ResultJson data = GetRequest("v3/catalog/products/"+ variant.product_id + "/variants/" + variant.id, null, "DELETE");
 
-            if (data.Status == HttpStatusCode.OK)
+            if (data.Status == HttpStatusCode.NoContent)
             {
                 
 

@@ -5,23 +5,43 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 
     var m = new FurnitureCommon.ProductDirect();
-    int cnt = 0;
+   
+
+    var countPairs = Model.EntityList.Sum(c => c.Entities.Count) + Model.EntityList.Count(cc => cc.Entities.Count() == 0);
 }
 <script type="text/javascript" src="~/Scripts/site.js"></script>
 <h1>
     <text>BigCommerce All</text>
+    @if (ViewBag.ShowErrors == "1")
+    {
+        <text>only errors</text>
+    }
+    else
+    {
+        <text> </text>
+    }
 </h1>
 
 <p>
-    Products qty: @Model.EntityList.Count   
-</p>
+    Products qty: @Model.EntityList.Count  All Products with variants: @countPairs
+
+    @if (ViewBag.ShowErrors == "1")
+    {
+        <text> @Html.ActionLink("show all ", "BigCommerceList", "Home", new { showerrors = "0"}, null)</text>
+    }
+    else
+    {
+        <text> @Html.ActionLink("show only errors", "BigCommerceList", "Home", new { showerrors = "1"}, null)</text>
+    }
+
+</p> 
 
 <table class="table">
     <thead>
         <tr>
 
             <th>
-                @Html.DisplayNameFor(model => m.alternateDescription3)
+                @Html.DisplayNameFor(model => m.ProductName)
             </th>
 
             <th>
@@ -45,7 +65,7 @@
         {
         <tr>
             <td>
-                @Html.DisplayFor(modelItem => item.Info.alternateDescription3)
+                @Html.DisplayFor(modelItem => item.Info.ProductName)
             </td>
 
             <td>
@@ -70,14 +90,25 @@
                     <tr>
                         <td>
                             @*@if (item.Info.imageSet != null && item.Info.imageSet.Count(ii=>!ii.Contains("-SWATCH-"))   > 1)
-            {
-            <img width="200" height="100" src="@item.Info.imageSet[1]" />
-            }
-            else
-            {
-            <img width="200" height="100" src="@item.Info.image" />
-            }*@
+        {
+        <img width="200" height="100" src="@item.Info.imageSet[1]" />
+        }
+        else
+        {
+        <img width="200" height="100" src="@item.Info.image" />
+        }*@
                             <img width="200" height="100" src="@item.Info.image" />
+
+                            @if (item.Info.Sync2BC != null)
+                            {
+                                <a href='https://orange5.mybigcommerce.com/@item.Info.ProductName.ToLower().Replace(" ","-")'>BC Link</a>
+                            }
+                            else
+                            {
+
+                            }
+                          
+
                             Color:@item.Info.color
 
                             @if (item.Info.itemColorSwatch != null)
@@ -95,9 +126,13 @@
                         </td>
                         <td>
                             <a href="javascript:void(0);" onclick="showhide(this)">Description Show/Hide</a>
-                                <div class="hide descBox">
-                                        @Html.Raw(item.Description)
-                                </div>
+                            <div class="hide descBox">
+                                @Html.Raw(item.Description)
+                            </div>
+                            @if (item.Info.SyncError != null)
+                            {
+                                <a href='#' data-toggle="tooltip" title="@item.Info.SyncError">BC Error</a>
+                            }
                         </td>
                         
                     </tr>
@@ -117,6 +152,7 @@
                             <th>Status</th>
                             <th>Available</th>
                             <th>SKU</th>
+                           
                         </tr>
 
                         @foreach (var it in item.Entities)
@@ -155,7 +191,15 @@
 
                                     <td>@it.DateAvail (@it.ProductAvail)</td>
 
-                                    <td>@Html.ActionLink(it.sku, "BigCommerceListDetails", "Home", new { id = it.sku }, new { target = "_blank" })</td>
+                                    <td>
+                                        @Html.ActionLink(it.sku, "BigCommerceListDetails", "Home", new { id = it.sku }, new { target = "_blank" })
+
+                                        @if (it.SyncError != null)
+                                        {
+                                           <a href='#' data-toggle="tooltip" title="@it.SyncError">BC Error</a>
+                                        }
+
+                                    </td>
                                 </tr>
 
                             </text>

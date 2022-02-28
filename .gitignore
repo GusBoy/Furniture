@@ -260,3 +260,4 @@ paket-files/
 __pycache__/
 *.pyc
 /ConsoleTest/.~lock.wondersignProductData.csv#
+/json1.json

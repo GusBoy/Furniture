@@ -575,8 +575,23 @@ namespace Furniture5.Controllers
         //    return listSaved;
         //}
         public ActionResult AshelyWithNoImages()
-        {
+        {   
             return View(new FurnitureDatabase.FDatabase().GetSKUsWithNoImages());
+        }
+
+        public ActionResult AllColors()
+        {
+            var database = new FurnitureDatabase.FDatabase();
+            var model = new AllColorsViewModel();
+            model.colors = database.GetAllColorsFromProductImported().OrderBy(x => x.Color).ToList();
+
+            model.colorsWithoutHexAndSwatch = model.colors.Where(x => string.IsNullOrEmpty(x.HexColor) && string.IsNullOrEmpty(x.SwatchURL)).ToList();
+            /*foreach(var color in colorSwatchs)
+            {
+                
+            }*/
+
+            return View(model);
         }
 
         public ActionResult BigCommerceListDetails(string id)
@@ -598,6 +613,12 @@ namespace Furniture5.Controllers
             ProductDirect prod = null;
             foreach (var m in mains)
             {
+                if(m.Info.sku==id)
+                {
+                    prod = m.Info;
+                    break;
+                }
+
                 prod = m.Entities.FirstOrDefault(p => p.sku == id);
                 if (prod != null)
                 {
@@ -609,9 +630,10 @@ namespace Furniture5.Controllers
         }
 
 
-        public ActionResult BigCommerceList(string id = "by3All")
+        public ActionResult BigCommerceList(string id = "by3All",string showerrors="0")
         {
             ViewData["id"] = id;
+            ViewBag.ShowErrors = showerrors;
 
             List<FurnitureCommon.MainProductDirect> mains = null;
             object omains = MemoryCache.Default.Get("BigCommerceList" + id);
@@ -627,6 +649,24 @@ namespace Furniture5.Controllers
             else
             {
                 mains = omains as List<FurnitureCommon.MainProductDirect>;
+            }
+            
+            if (showerrors=="1")
+            {
+                List<FurnitureCommon.MainProductDirect> mainserrors = new List<MainProductDirect>();
+
+                foreach(var m in mains)
+                {
+                    if(m.Entities.Where(pp=>pp.SyncError!=null).Count()>0)
+                    {
+                        mainserrors.Add(m);
+                    }else
+                    if(m.Info.SyncError!=null)
+                    {
+                        mainserrors.Add(m);
+                    }
+                }
+                mains = mainserrors;
             }
 
             var pv = new PageViewModel(mains.Count, 0, 99999);

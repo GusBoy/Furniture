@@ -8,6 +8,20 @@ namespace FurnitureService
 {
     public static class SSettings
     { 
+        private static int? exportBigCommercePause;
+        public static int ExportBigCommercePause
+        {
+            get
+            {
+                if (exportBigCommercePause == null)
+                {
+                    exportBigCommercePause = Int32.Parse(ConfigurationManager.AppSettings["ExportBigCommercePause"] +"")*1000;
+                }
+
+                return exportBigCommercePause.Value;
+            }
+        }
+
         private static string runActionOnStart;
         public static string RunActionOnStart
         {
