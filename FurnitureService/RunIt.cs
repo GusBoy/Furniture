@@ -80,15 +80,17 @@ namespace FurnitureService
             #region FillByApi
             
             // search by list api.
-            FSTask AllProcess = FSTask.Create(SSettings.AllProcessImportAndExport);
-            AllProcess.action =
-            AllProcess.action = new Action( () =>
+            FSTask taskAllProcess = FSTask.Create(SSettings.AllProcessImportAndExport);
+            taskAllProcess.action =
+            taskAllProcess.action = new Action( () =>
             {
-                new ImportProducts().FillAshleyProductsByPage().RunSynchronously();
+                new ImportProducts().FillAshleyProductsByPage().Wait();
 
                 new ImportProducts().FillDirectItemFullDataByApisSku();
 
-                new ExportProducts().ExportToBigCommerceV2().RunSynchronously();
+                new ExportProducts().ExportToBigCommerceV2().Wait();
+
+                taskAllProcess.StartTimer();
             });
 
 
@@ -98,6 +100,7 @@ namespace FurnitureService
             taskAshleyApi.action = new Action(async () =>
             {
               await new ImportProducts().FillAshleyProductsByPage();
+                taskAshleyApi.StartTimer();
             });
 
             //Fill search by API.
@@ -105,6 +108,7 @@ namespace FurnitureService
             taskAshleyApiFillProducts.action = new Action( () =>
             {
                  new ImportProducts().FillAshleyProductsByItem();
+                taskAshleyApiFillProducts.StartTimer();
             });
 
             #endregion
@@ -115,6 +119,7 @@ namespace FurnitureService
             taskDirectDetailsByApi.action = new Action( () =>
             {
                  new ImportProducts().FillDirectItemFullDataByApisSku();
+                taskDirectDetailsByApi.StartTimer();
             });
 
             #region ExportBigCommerce
@@ -124,7 +129,7 @@ namespace FurnitureService
             {
                 await new ExportProducts().ExportToBigCommerceV2();
 
-            
+                taskExportBigCommerce.StartTimer();
             });
 
             #endregion
@@ -140,7 +145,7 @@ namespace FurnitureService
                     switch (run)
                     {
                         case "AllProcess":
-                            AllProcess.Execute(null, null);
+                            taskAllProcess.Execute(null, null);
                             break;
 
                         case "ApiPage":
@@ -170,6 +175,8 @@ namespace FurnitureService
             }
             else
             {
+                taskAllProcess.StartTimer();
+
                 taskAshleyApi.StartTimer();
                 taskAshleyApiFillProducts.StartTimer();
 
