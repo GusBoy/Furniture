@@ -266,11 +266,26 @@ namespace FurnitureService
 
                 var rDetectLeftRight = new Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
 
-                int cnt = -1;
+
+                //var testing = new [] { "6080613", "6080615", "6080618", "A4000381" };
+                //List<MainProductDirect> tempMains = new List<MainProductDirect>();
+
+                //foreach(var test in testing)
+                //{
+                //    var obj = mains.FirstOrDefault(t=>t.Info.sku==test);
+                //    if (obj != null)
+                //    {
+                //        tempMains.Add(obj);
+                //    }
+                //}
+                
+                //mains = tempMains;
+
+
+                int cnt = -1;  
                 var mainsCount = mains.Count;
                 if (state.LastBigCommerceUploadSku != null)
                 {
-
                     foreach (var main in mains)
                     {
                         cnt++;
@@ -287,18 +302,14 @@ namespace FurnitureService
                     mains.RemoveRange(0, cnt);
                 }
           
-            Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism = 2 }, main =>
+            Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism =1 }, main =>
             {  
                 cnt++;
 
                 TooManyRequests:
 
                 try
-                {
-                  
-
-                 
-
+                { 
                     Program.LogIt(Program.LogType.Info, "\t\t\t\t" + cnt + " of " + mainsCount);
 
                     var locDb = new FurnitureDatabase.FDatabase();

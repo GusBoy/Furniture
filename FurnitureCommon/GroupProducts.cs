@@ -28,8 +28,6 @@ namespace FurnitureCommon
 
                 if (main.Entities.Count > 1)
                 {
-
-                  
                     foreach (var ent in main.Entities.FindAll(cc => cc.sku.StartsWith("PKG")))
                     {
                         cnt++;
@@ -37,7 +35,7 @@ namespace FurnitureCommon
                         var MainInfoKpg = new MainProductDirect() { Info = ent };
                         MainInfoKpg.Info.ProductName += " " + ent.color;
                         MainInfoKpg.OptionSelected = "Product";
-                    
+                        
                         Product2Show.Add(MainInfoKpg);
                     }
 
@@ -50,10 +48,7 @@ namespace FurnitureCommon
                     {
                          
                         RepairProductSwatch(groupWithEqualName);
-
-
-                     
-
+                         
                         if (groupWithEqualName.Entities.Count> 1 )// C одинаковым именем много продуктов.
                         {
                             var prodG = groupWithEqualName.Entities.FirstOrDefault();

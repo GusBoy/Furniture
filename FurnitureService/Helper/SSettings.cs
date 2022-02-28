@@ -36,7 +36,24 @@ namespace FurnitureService
             }
         }
 
+        private static TimeSpan? allProcessImportAndExport;
+        public static TimeSpan AllProcessImportAndExport
+        {
+            get
+            {
+                if (allProcessImportAndExport == null)
+                {
+                    string s = ConfigurationManager.AppSettings["AllProcessImportAndExport"] + "";
+                    if (string.IsNullOrEmpty(s))
+                    {
+                        return TimeSpan.MaxValue;
+                    }
+                    allProcessImportAndExport = TimeSpan.Parse(s);
+                }
 
+                return allProcessImportAndExport.Value;
+            }
+        }
 
         private static TimeSpan? exportBigCommerceTime;
         public static TimeSpan  ExportBigCommerceTime
@@ -45,7 +62,13 @@ namespace FurnitureService
             {
                 if (exportBigCommerceTime == null)
                 {
-                    exportBigCommerceTime = TimeSpan.Parse(ConfigurationManager.AppSettings["ExportBigCommerceTime"] + "");
+                    string s = ConfigurationManager.AppSettings["ExportBigCommerceTime"] + "";
+                    if (string.IsNullOrEmpty(s))
+                    {
+                        return TimeSpan.MaxValue;
+                    }
+
+                    exportBigCommerceTime = TimeSpan.Parse(s);
                 }
 
                 return exportBigCommerceTime.Value;
@@ -84,7 +107,12 @@ namespace FurnitureService
             {
                 if (ashleyDirectUpdateByPageTime == null)
                 {
-                    ashleyDirectUpdateByPageTime = TimeSpan.Parse(ConfigurationManager.AppSettings["AshleyDirectUpdateByPageTime"] + "");
+                    string s = ConfigurationManager.AppSettings["AshleyDirectUpdateByPageTime"] + "";
+                    if(string.IsNullOrEmpty(s))
+                    {
+                        return TimeSpan.MaxValue;
+                    }
+                    ashleyDirectUpdateByPageTime = TimeSpan.Parse(s);
                 }
 
                 return ashleyDirectUpdateByPageTime.Value;
@@ -98,7 +126,12 @@ namespace FurnitureService
             {
                 if (ashleyDirectUpdateByItemTime == null)
                 {
-                    ashleyDirectUpdateByItemTime = TimeSpan.Parse(ConfigurationManager.AppSettings["AshleyDirectUpdateByItemTime"] + "");
+                    string s = ConfigurationManager.AppSettings["AshleyDirectUpdateByItemTime"] + "";
+                    if (string.IsNullOrEmpty(s))
+                    {
+                        return TimeSpan.MaxValue;
+                    }
+                    ashleyDirectUpdateByItemTime = TimeSpan.Parse(s);
                 }
 
                 return ashleyDirectUpdateByItemTime.Value;
@@ -110,9 +143,16 @@ namespace FurnitureService
         {
             get
             {
+
                 if (ahleyUpdateByPageTime == null)
                 {
-                    ahleyUpdateByPageTime = TimeSpan.Parse(ConfigurationManager.AppSettings["AshleyUpdateByPageTime"] +"");
+                    string s = ConfigurationManager.AppSettings["AshleyUpdateByPageTime"] + "";
+                    if (string.IsNullOrEmpty(s))
+                    {
+                        return TimeSpan.MaxValue;
+                    }
+
+                    ahleyUpdateByPageTime = TimeSpan.Parse(s);
                 }
 
                 return ahleyUpdateByPageTime.Value;
@@ -126,7 +166,13 @@ namespace FurnitureService
             {
                 if (ashleyUpdateByItemTime == null)
                 {
-                    ashleyUpdateByItemTime = TimeSpan.Parse(ConfigurationManager.AppSettings["AshleyUpdateByItemTime"] +"");
+                    string s = ConfigurationManager.AppSettings["AshleyUpdateByItemTime"] + "";
+                    if (string.IsNullOrEmpty(s))
+                    {
+                        return TimeSpan.MaxValue;
+                    }
+
+                    ashleyUpdateByItemTime = TimeSpan.Parse(s);
                 }
 
                 return ashleyUpdateByItemTime.Value;

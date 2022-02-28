@@ -289,6 +289,8 @@
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
     <Content Include="Scripts\flexmasonry.js" />
+    <Content Include="Scripts\isotope.pkgd.min.js" />
+    <Content Include="Scripts\scriptIsitop.js" />
     <Content Include="Scripts\site.js" />
     <Content Include="NLog.config" />
     <Content Include="App_Data\WonderProd.csv" />

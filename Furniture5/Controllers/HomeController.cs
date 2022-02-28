@@ -890,6 +890,13 @@ namespace Furniture5.Controllers
 
         #region Inventory
 
+
+        public ActionResult EntityProductIsotop(string id)
+        {
+
+            return View("");
+        }
+
         private List<Readcrumb> GetReadcrumb(string filter)
         {
             var readcrumbList = new List<Readcrumb>();
@@ -924,11 +931,11 @@ namespace Furniture5.Controllers
                 readcrumbList.Add(readcrumb);
             }
 
-    /*        var readcrumbAll = new Readcrumb();
+            var readcrumbAll = new Readcrumb();
             readcrumbAll.Name = "All";
             readcrumbAll.Link += "/All - All - All";
 
-            readcrumbList.Insert(0, readcrumbAll);*/
+            readcrumbList.Insert(0, readcrumbAll);
 
             return readcrumbList;
         }
@@ -940,7 +947,7 @@ namespace Furniture5.Controllers
             List<ProductDirect> mains = GetAllProductsDirect();
             bool isAll = id == "All - All - All";
 
-            if (String.IsNullOrEmpty(id)) id = "Bedding - Comforter Sets";
+            if (String.IsNullOrEmpty(id)) id = "Furniture";
             InventoryViewModel inventoryViewModel;
 
             if (ViewBag.CategoryType != null)
@@ -1087,11 +1094,14 @@ namespace Furniture5.Controllers
                     inventoryModel.Image = prodFull.imageSet[0];
                 }
 
-                inventoryViewModel.ProductInventoryList.Add(inventoryModel);
+                inventoryViewModel.ProductInventoryListAll.Add(inventoryModel);
+
+
             }
 
-            inventoryViewModel.ProductInventoryList 
-                = inventoryViewModel.ProductInventoryList.OrderByDescending(o => o.Avalable).ToList();
+
+            inventoryViewModel.ProductInventoryListAll
+                = inventoryViewModel.ProductInventoryListAll.OrderByDescending(o => o.Avalable).ToList();
 
             List<SelectListItem> items = new List<SelectListItem>();
             ViewBag.CategoryType = inventoryViewModel;
@@ -1176,109 +1186,72 @@ namespace Furniture5.Controllers
             }
 
             inventoryViewModel.ReadcrumbList = GetReadcrumb(isAll ? "" : id);
-            inventoryViewModel.ProductInventoryList = inventoryViewModel.ProductInventoryList.Where(l => l.Avalable > 0 && !String.IsNullOrEmpty(l.Image)).ToList();
+            inventoryViewModel.ProductInventoryListAll = inventoryViewModel.ProductInventoryListAll.Where(l => l.Avalable > 0 && !String.IsNullOrEmpty(l.Image)).ToList();
 
+            inventoryViewModel.ProductInventoryList = inventoryViewModel.ProductInventoryListAll.Take(50).ToList();
 
-            return View(inventoryViewModel);
-        }
-
-        public ActionResult EntityInventoryFilter(string id)
-        {
-
-            InventoryViewModel inventoryViewModel;
-
-            if (ViewBag.CategoryType != null)
-            {
-                inventoryViewModel = ViewBag.CategoryType;
-            }
-            else
-            {
-                inventoryViewModel = new InventoryViewModel();
-            }
-
-            FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-            var avalableList = new FurnitureDatabase.FDatabase().GetProductsAvailable();
-            var prodsDTO = db.GetProductAll().Where(x => x.Category == id).ToList();
-
-            foreach (var prod in prodsDTO)
-            {
-                var prodFull = AshleyApi.AshleyApiClient.Deserialize<ProductDirect>(prod.FullData);
-                var avalableItem = avalableList.Where(x => x.Sku == prod.Sku).First();
-
-                inventoryViewModel.ProductInventoryList.Add(
-                    new InventoryModel
-                    {
-                        Name = prodFull.alternateDescription3,
-                        Sku = prod.Sku,
-                        Image = prodFull.image,
-                        Avalable = avalableItem.Quantity
-                    });
-            }
-
-     ///     inventoryViewModel.ProductInventoryList
-     //          = inventoryViewModel.ProductInventoryList.OrderByDescending(o => o.Avalable).Take(100).ToList();
-
-
-            var categories = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer2();
-
-            List<SelectListItem> items = new List<SelectListItem>();
-
-            foreach (var category in categories)
-            {
-                inventoryViewModel.CategoryList.Add(new SelectListItem { Text = category.CategoryName, Value = category.CategoryId.ToString(), Selected = true });
-            }
-
-            if (inventoryViewModel.CategoryList.Count > 0)
-            {
-                for (int i = 0; i < categories[0].Childs.Count; i++)
-                {
-                    var subCategoryLevel1 = categories[0].Childs[i];
-                    inventoryViewModel.SubCategoryListLevel1.Add(new SelectListItem { Text = subCategoryLevel1.CategoryName, Value = subCategoryLevel1.CategoryId.ToString(), Selected = true });
-
-                    if (subCategoryLevel1.Childs.Count > 0 && i == 0)
-                    {
-                        for (int j = 0; j < subCategoryLevel1.Childs.Count; j++)
-                        {
-                            var subCategoryLevel2 = subCategoryLevel1.Childs[j];
-                            inventoryViewModel.SubCategoryListLevel1.Add(new SelectListItem { Text = subCategoryLevel2.CategoryName, Value = subCategoryLevel2.CategoryId.ToString(), Selected = true });
-
-                        }
-                    }
-                }
-            }
-
-          foreach (var item in inventoryViewModel.ProductInventoryList)
-            {
-                if (String.IsNullOrEmpty(item.Image))
-                {
-                    item.Image = @"/Content/noimage.jpg";
-                }
-            }
-
-            inventoryViewModel.ProductInventoryList = inventoryViewModel.ProductInventoryList.Where(l => l.Avalable > 0 && !String.IsNullOrEmpty(l.Image)).ToList();
-
-            ViewBag.CategoryType = inventoryViewModel;
-
+            Session["ProductInventoryListAll"] = inventoryViewModel.ProductInventoryListAll;
+           
+            Session["pageId"] = "0";
             return View(inventoryViewModel);
         }
 
         public JsonResult EntityProductDirectDetailsJson(string id)
         {
-            List<ProductDirect> mains = GetAllProductsDirect();
-
-            var prod = mains.FirstOrDefault(p => p.sku == id);
-
-            if (String.IsNullOrEmpty(prod.image) && prod.imageSet.Length > 0)
+            if(id == null) return Json("");
+            try
             {
-                prod.image = prod.imageSet[0];
-            }
+                List<ProductDirect> mains = GetAllProductsDirect();
 
-            if (prod != null)
-            {
-                return Json(prod);
+                var prod = mains.FirstOrDefault(p => p.sku == id.Trim());
+
+                if (prod != null)
+                {
+                    if (String.IsNullOrEmpty(prod.image) && prod.imageSet.Length > 0)
+                    {
+                        prod.image = prod.imageSet[0];
+                    }
+
+                    if (prod != null)
+                    {
+                        return Json(prod);
+                    }
+                }
             }
+            catch { }
 
             return Json("");
+        }
+
+        public JsonResult EntityProductPagesJson(string id)
+        {
+            if (Convert.ToInt32(Session["pageId"]) < Convert.ToInt32(id))
+            {
+                Session["pageId"] = id;
+            }
+            else return Json("");
+
+            InventoryViewModel inventoryViewModel = new InventoryViewModel();
+         
+            var productInventoryListAll = (List<InventoryModel>)Session["ProductInventoryListAll"];
+
+            var strartIndex = Convert.ToInt32(id) * 20 + 50 - 20;
+            var endIndex = Convert.ToInt32(id) * 20 + 70 - 20;
+
+            for (int i = strartIndex; i < endIndex; i++)
+            {
+                try
+                {
+                    inventoryViewModel.ProductInventoryList.Add(productInventoryListAll[i]);
+                }
+                catch { }
+            }
+            if (inventoryViewModel.ProductInventoryList.Count > 20)
+            {
+             //   inventoryViewModel.ProductInventoryList = inventoryViewModel.ProductInventoryList.Take(40).ToList();
+            }
+
+            return Json(inventoryViewModel);
         }
 
         public List<ProductDirect> GetAllProductsDirect()

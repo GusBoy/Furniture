@@ -430,7 +430,7 @@ namespace AshleyApi
                 return responseText;
             }
         }
-        public async Task<PackageList> GetPackages(int page, int limit=100)
+        public async Task<PackageList> GetPackages(int page, int limit,DateTime? lastImport)
         {
             //productinformation/Packages?PackageIds=string&ExpressShip=true&SupplierDirectShipOnly=true
             //&Series=string&Status=string&Warehouse=string&Environment=string&Customer=string&ShipTo=string
@@ -445,6 +445,12 @@ namespace AshleyApi
                 client.DefaultRequestHeaders.Add("Accept-Language", "en");
                 client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
 
+                string lastImportMod ="";
+                if(lastImport!=null)
+                {
+                    lastImportMod = "&StartUtcLastModifiedDateTime=" + lastImport.Value.ToString("yyyy-MM-ddTHH:mm:ssZ");
+                }
+
                 var request = await client.GetAsync(BaseUrl + "productinformation/Packages?Customer=" + Customer +"&Warehouse="+Warehouse+
                     //"SeriesIds=string&Status=string" +
                     //"&Warehouse=string&Environment=string" +
@@ -453,7 +459,7 @@ namespace AshleyApi
                     "&ShipTo=" + HttpUtility.UrlEncode(ashleyShipToAddress) +
                     "&Page=" + page +
                     "&Limit=" + limit
-                    //+"&StartUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z" +
+                    + lastImportMod  
                     //"&EndUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z"
                     );
 
@@ -484,7 +490,7 @@ namespace AshleyApi
         }
 
 
-        public async Task<string> GetProductAllApiJson(int page = 0, int limit = 100)
+        public async Task<string> GetProductAllApiJson(int page = 0, int limit = 100,DateTime? startFrom=null)
         {
 
             using (var client = new HttpClient())
@@ -495,9 +501,16 @@ namespace AshleyApi
                 client.DefaultRequestHeaders.Add("Accept-Language", "en");
                 client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
 
+                string sStartFrom = "";
+                if (startFrom != null)
+                {
+                  sStartFrom="&StartUtcLastModifiedDateTime=" + startFrom.Value.ToString("yyyy-MM-ddTHH:mm:ssZ");
+                }
+
                 var request = await client.GetAsync(BaseUrl + "productinformation/Products?Warehouse="+Warehouse+"&Customer=" + Customer+// + "&StartUtcLastModifiedDateTime=2010-08-24T14%3A15%3A22Z&EndUtcLastModifiedDateTime=2010-08-24T14%3A15%3A22Z"
                     "&Page=" + page +
                     "&Limit=" + limit
+                    + sStartFrom
                     //+"&StartUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z" +
                     //"&EndUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z"
                     );
