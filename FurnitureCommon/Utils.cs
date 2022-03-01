@@ -337,7 +337,8 @@ namespace FurnitureCommon
                 libColors.Add("patina", "#67968A");
                 libColors.Add("rainforest", "#00755e");
                 libColors.Add("spice", "#623A2B");
-
+                libColors.Add("clear", "#ffffff");
+                libColors.Add("two-tonewhite", "#ffffff");
             }
 
             if ( libColors.ContainsKey(srt))
@@ -360,7 +361,14 @@ namespace FurnitureCommon
                     var array = colorName.Split('/');
                     if (array.Length > 1)
                     {
-                        colorName = array[1];
+                        if (array[1].ToLower() != "clear")
+                        {
+                            colorName = array[1];
+                        }
+                        else
+                        {
+                            colorName = array[0];
+                        }
                     }
                 }
 

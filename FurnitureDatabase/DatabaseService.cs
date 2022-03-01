@@ -498,29 +498,48 @@ namespace FurnitureDatabase
             var simpleReturn = new ComplexSkuAndName() { ComplexSKU = packageSku, ProductName = alternatePackageName };
             if (packageSku.StartsWith("PKG") && !string.IsNullOrEmpty(packageItemQuantity))
             {
-                Dictionary<string, string> skusNames = new Dictionary<string, string>();
+                Dictionary<string, ProductAPI> skusNames = new Dictionary<string, ProductAPI>();
                 foreach(var skuCount in packageItemQuantity.Split(';'))
                 {
                     if (!string.IsNullOrEmpty(skuCount))
                     {
-                        var sku = skuCount.Split(',')[0];
+                        var skuSplited = skuCount.Split(',');
+                        var sku = skuSplited[0];
+                        if(skuSplited.Count()>1 && !string.IsNullOrEmpty(skuSplited[1]) && skuSplited[1]!="1")
+                        {
+                            sku += "("+ skuSplited[1] + ")";
+                        }
                         if (!skusNames.ContainsKey(sku))
                         {
                             var product = products.FirstOrDefault(x => x.sku == sku);
                             if (product != null)
                             {
-                                skusNames.Add(sku, product.friendlyDescription);
+                                skusNames.Add(sku, product);
                             }
                         }
                     }                    
                 }
                 string newSKU = "", newProductName = alternatePackageName + " - ";
-                foreach(var sku in skusNames.Keys)
+                string oldSeria = "";
+                foreach (var sku in skusNames.Keys)
                 {
-                    newSKU = newSKU + sku + "/";
-                    if (!string.IsNullOrEmpty(skusNames[sku]))
+                    var product = skusNames[sku];
+                    string skuForAdding = sku;
+                    if (oldSeria == product.seriesId)
                     {
-                        newProductName = newProductName + skusNames[sku] + ", ";
+                        if (skuForAdding.StartsWith(product.seriesId) && skuForAdding.Length > product.seriesId.Length)
+                        {
+                            skuForAdding = skuForAdding.Substring(product.seriesId.Length - 1);
+                        }
+                    }
+                    else
+                    {
+                        oldSeria = product.seriesId;
+                    }
+                    newSKU = newSKU + skuForAdding + "/";
+                    if (!string.IsNullOrEmpty(product.friendlyDescription))
+                    {
+                        newProductName = newProductName + product.friendlyDescription + ", ";
                     }
                 }
                 if (newSKU.EndsWith("/"))
