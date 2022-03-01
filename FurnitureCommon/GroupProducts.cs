@@ -136,7 +136,7 @@ namespace FurnitureCommon
                                             {
                                                 if (MainInfoOption.Info == null) MainInfoOption.Info = cProd;
 
-                                                if (MainInfoOption!=null) MainInfoOption.OptionSelected = "Left/Right";
+                                                if (MainInfoOption!=null) MainInfoOption.OptionSelected = "Left/Right-Colors";
 
                                                 MainInfoOption.Entities.Add(cProd);
                                                
@@ -144,7 +144,7 @@ namespace FurnitureCommon
                                             {
                                                 if (MainInfoOption.Info == null) MainInfoOption.Info = cProd;
 
-                                                if (MainInfoOption != null)  MainInfoOption.OptionSelected = "Right/Left";
+                                                if (MainInfoOption != null)  MainInfoOption.OptionSelected = "Right/Left-Colors";
 
                                                 MainInfoOption.Entities.Add(cProd);
                                                

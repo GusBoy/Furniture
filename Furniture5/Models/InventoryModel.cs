@@ -16,14 +16,12 @@ namespace Furniture5.Models
         public DateTime? LastUpdate { get; set; }
 
         public string FullData { get; set; }
-
         public DateTime? LastUpdateFull { get; set; }
 
         public string SeriesId { get; set; }
         public string Category { get; set; }
         public int? Avalable { get; set; }
-
-
-
+        public float? Price { get; set; }
+        public string Dimensions { get; set; }
     }
 }

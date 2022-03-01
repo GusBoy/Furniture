@@ -942,7 +942,6 @@ namespace Furniture5.Controllers
 
         public ActionResult EntityInventory(string id)
         {
-
             ViewBag.GetLastAshelyUpdateDate = new FurnitureDatabase.FDatabase().GetLastAshelyUpdateDate();
             List<ProductDirect> mains = GetAllProductsDirect();
             bool isAll = id == "All - All - All";
@@ -960,7 +959,6 @@ namespace Furniture5.Controllers
             }
 
             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-
             var avalableList = new List<ProductAvailableDTO>();
 
             if (MemoryCache.Default.Get("avalableList") == null)
@@ -992,7 +990,6 @@ namespace Furniture5.Controllers
             if (MemoryCache.Default.Get("categories") == null)
             {
                 categories = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer2();
-
 
                 var categoriesWithOutgnores = new List<CategoryDTO>();
 
@@ -1081,12 +1078,30 @@ namespace Furniture5.Controllers
                 var prodFull = AshleyApi.AshleyApiClient.Deserialize<ProductDirect>(prod.FullData);
                 var avalableItem = avalableList.Where(x => x.Sku == prod.Sku).First();
 
+                var dimensions = "";
+                        //26.5W x 4.5H x 14.25D
+
+                if (prodFull.standardWidth != 0)
+                {
+                    dimensions += prodFull.standardWidth + "W x ";
+                }
+                if (prodFull.standardHeight != 0)
+                {
+                    dimensions += prodFull.standardHeight + "H x ";
+                }
+                if (prodFull.standardDepth != 0)
+                {
+                    dimensions += prodFull.standardDepth + "D x ";
+                }
+
                 var inventoryModel = new InventoryModel
                 {
                     Name = prodFull.alternateDescription3,
                     Sku = prod.Sku,
                     Image = prodFull.image,
-                    Avalable = avalableItem.Quantity
+                    Avalable = avalableItem.Quantity,
+                    Price = avalableItem.Price,
+                    Dimensions = dimensions
                 };
 
                 if (String.IsNullOrEmpty(inventoryModel.Image) && prodFull.imageSet.Length > 0)
@@ -1095,10 +1110,7 @@ namespace Furniture5.Controllers
                 }
 
                 inventoryViewModel.ProductInventoryListAll.Add(inventoryModel);
-
-
             }
-
 
             inventoryViewModel.ProductInventoryListAll
                 = inventoryViewModel.ProductInventoryListAll.OrderByDescending(o => o.Avalable).ToList();
@@ -1126,6 +1138,7 @@ namespace Furniture5.Controllers
                     }
 
                 }
+
                 /*   if (cat.Length > 1)
                    {
                        inventoryViewModel.SubCategoryListLevel1Id = categories5.Where(x => x.CategoryName == cat[1].Trim()).First().CategoryId.ToString();
@@ -1153,8 +1166,6 @@ namespace Furniture5.Controllers
                             isSelected = categoryLevel2[i].CategoryName == cat[1].Trim();
                             var subCategoryLevel1 = categoryLevel2[i];
                             inventoryViewModel.SubCategoryListLevel1.Add(new SelectListItem { Text = subCategoryLevel1.CategoryName, Value = subCategoryLevel1.CategoryId.ToString(), Selected = isSelected });
-
-
                         }
 
                     inventoryViewModel.SubCategoryListLevel2.Add(new SelectListItem { Text = "All", Value = "0" });
@@ -1270,7 +1281,6 @@ namespace Furniture5.Controllers
                 return (List<ProductDirect>)MemoryCache.Default.Get("AllProductsDirect");
             }
         }
-
 
         /*   public ActionResult EntityProducts(string id = "")
              {
