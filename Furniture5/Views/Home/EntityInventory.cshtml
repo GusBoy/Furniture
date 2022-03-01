@@ -641,12 +641,14 @@ body {
                         <div class="parent" id="imadesDetaisl"></div>
                     </td>
                     <td style="padding:10px;">
-                        <div>
-                            <div id="descriptionName">Description:</div><label id="descriptionId"></label>
-                        </div>
-                        <div>
-                            <div id="featuresName">Features:</div>
-                            <label id="featuresId"></label>
+                        <div style="overflow-y: auto;height: 350px;">
+                            <div>
+                                <div id="descriptionName">Description:</div><label id="descriptionId"></label>
+                            </div>
+                            <div>
+                                <div id="featuresName">Features:</div>
+                                <label id="featuresId"></label>
+                            </div>
                         </div>
                     </td>
                 </tr>
@@ -729,32 +731,50 @@ body {
 
     <table class="table" width="100%" style="display:none;">
         <tr onclick="showDetails(this)">
-            <th onclick="showDetails(this)" width="90%">
+            <th onclick="showDetails(this)" width="20%">
+                Image
+            </th>
+            <th onclick="showDetails(this)" width="20%">
+                Sku
+            </th>
+            <th onclick="showDetails(this)" width="40%">
                 Name
             </th>
-            <th onclick="showDetails(this)" width="0%">
-                Available
+            <th onclick="showDetails(this)" width="40%">
+                Dimensions
             </th>
-            <th onclick="showDetails(this)"  width="20%">
-                Image
+            <th onclick="showDetails(this)" width="40%">
+                Price $
+            </th>
+            <th onclick="showDetails(this)" width="20%">
+                Available
             </th>
         </tr>
 
         @foreach (var item in Model.ProductInventoryListAll)
         {
-            <tr class="trClick">
-                <td>
-                    <label style="display: inline-block; padding-top:15px;">@Html.DisplayFor(modelItem => item.Name)</label><br>
-                    <input type="hidden" id="skuId" name="skuId" value="@item.Sku">
-                    <input type="hidden" id="avalableId" name="avalableId" value="@item.Avalable">
-                </td>
-                <td>
-                    <label style="padding-top:15px;" class="number">@Html.DisplayFor(modelItem => item.Avalable)</label>
-                </td>
-                <td>
-                    <img src="@item.Image" style="height:50px; width:50px;" alt="">
-                </td>
-            </tr>
+    <tr class="trClick">
+        <td>
+            <img src="@item.Image" style="height:100px; width:100px;" alt="">
+        </td>
+        <td>
+            <label style="padding-top:15px;" class="number">@Html.DisplayFor(modelItem => item.Sku)</label>
+        </td>
+        <td>
+            <label style="display: inline-block; padding-top:15px;">@Html.DisplayFor(modelItem => item.Name)</label><br>
+            <input type="hidden" id="skuId" name="skuId" value="@item.Sku">
+            <input type="hidden" id="avalableId" name="avalableId" value="@item.Avalable">
+        </td>
+        <td>
+            <label style="padding-top:15px;" class="number">@Html.DisplayFor(modelItem => item.Dimensions)</label>
+        </td>
+        <td>
+            <label style="padding-top:15px;" class="number">@Html.DisplayFor(modelItem => item.Price)</label>
+        </td>
+        <td>
+            <label style="padding-top:15px;" class="number">@Html.DisplayFor(modelItem => item.Avalable)</label>
+        </td>
+    </tr>
         }
 
     </table>
