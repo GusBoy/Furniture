@@ -255,7 +255,11 @@ namespace FurnitureService
 
                 var mains = db.GetGroupedProductsDirect("by3All", SSettings.IgnoreSkusExport, SSettings.IgnoreCategoriesExport);//.FindAll(mm=>mm.Info.seriesID== "19202" || mm.Info.seriesID== "24401");
 
+           
+
                 mains = new GroupProducts().Convert(mains);
+
+                mains = mains.FindAll(cc => cc.Info.SyncError!=null);
 
                 var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
 
@@ -338,15 +342,17 @@ namespace FurnitureService
                             CreateOrUpdateOptionsV2(bcapi, main.Entities, ProductReturn1, out variants, out vars);
                         }
 
-                        if (main.OptionSelected == "Left/Right")
+                        if (main.OptionSelected.Contains("Left/Right"))
                         {
                             CreateOrUpdateSideOptionsV2(new string[] { "Left Arm", "Right Arm" }, bcapi, main.Entities, ProductReturn1, out variants, out vars);
                         }
 
-                        if (main.OptionSelected == "Right/Left")
+                        if (main.OptionSelected.Contains("Right/Left"))
                         {
                             CreateOrUpdateSideOptionsV2(new string[] { "Right Arm", "Left Arm" }, bcapi, main.Entities, ProductReturn1, out variants, out vars);
                         }
+
+                        //Left/Right-Colors
 
 
 
@@ -566,21 +572,33 @@ namespace FurnitureService
             List<OptionValue> optionsValues = new List<OptionValue>();
 
             bool isDefault = true;
-            int i = 0;
-            foreach (var gVar in groupWithEqualName)
-            {
-                optionsValues.Add(new OptionValue()
+           // int i = 0;
+
+            bool is2prod = groupWithEqualName.Count <= 2;
+
+            
+
+                foreach (var gVar in groupWithEqualName)
                 {
-                    label = (gVar.Side == priority) ? (first) : (second), // arrayValue[i++],
-                    is_default = isDefault,
-                    option_display_name = "Arm Side",
-                    value_data = new { image_url = Utils.UrlWellFormed(gVar.image) }
+                    string slabel = (gVar.Side == priority) ? (first) : (second);
 
+                    if (!is2prod)
+                    {
+                      slabel += " " + gVar.color;
+                    }
+
+                    optionsValues.Add(new OptionValue()
+                    {
+                        label = slabel, 
+                        is_default = isDefault,
+                        option_display_name = "Arm Side",
+                        value_data = new { image_url = Utils.UrlWellFormed(gVar.image) }
+
+                    }
+                    );
+                    isDefault = false;
                 }
-                );
-                isDefault = false;
-            }
-
+          
             Options opt = new Options()
             {
                 display_name = "Arm Side",
@@ -610,7 +628,13 @@ namespace FurnitureService
                 {
                     continue;
                 }
+
                 string side = (gVar.Side == priority ) ? (first) : (second);
+                if (!is2prod)
+                {
+                    side += " " + gVar.color;
+                }
+
                 ProductVariant v = new ProductVariant()
                 {
                     product_id = ProductReturn.id,
@@ -622,7 +646,7 @@ namespace FurnitureService
                                         {
                                             id=OptionReturn.option_values.FirstOrDefault(vv=>vv.label==side).id,
                                             option_id=OptionReturn.id.Value,
-                                            label=arrayValue[ii],
+                                            label=side,//label=arrayValue[ii],
                                             option_display_name="Arm Side"
                                         } }
 
