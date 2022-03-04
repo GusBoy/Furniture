@@ -629,11 +629,13 @@ namespace Furniture5.Controllers
             return View(prod);
         }
 
+        
 
         public ActionResult BigCommerceList(string id = "by3All",string showerrors="0")
         {
             ViewData["id"] = id;
-            ViewBag.ShowErrors = showerrors;
+            
+            ViewBag.ShowErrors = (showerrors!="0")?"1":"0";
 
             List<FurnitureCommon.MainProductDirect> mains = null;
             object omains = MemoryCache.Default.Get("BigCommerceList" + id);
@@ -668,6 +670,42 @@ namespace Furniture5.Controllers
                 }
                 mains = mainserrors;
             }
+            if (showerrors == "2")
+            {
+                List<FurnitureCommon.MainProductDirect> mainserrors = new List<MainProductDirect>();
+
+                foreach (var m in mains)
+                {
+                    if (m.Entities.Where(pp => pp.SyncError != null).Count() > 0)
+                    {
+                        bool willAdd = false;
+                        foreach(var item in m.Entities)
+                        {
+                            if (Utils.CheckExportError(item.SyncError))
+                            {
+                                willAdd = true;
+                                break;
+                            }
+
+                        }
+                        if (willAdd)
+                        {
+                            mainserrors.Add(m);
+                        }
+                    }
+                    else
+                    if (m.Info.SyncError != null)
+                    {
+                        if(  Utils.CheckExportError(m.Info.SyncError)  )
+                        {
+                            mainserrors.Add(m);
+                        }
+                    }
+                }
+
+                mains = mainserrors;
+            }
+
 
             var pv = new PageViewModel(mains.Count, 0, 99999);
 

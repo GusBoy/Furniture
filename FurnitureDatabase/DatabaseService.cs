@@ -766,6 +766,18 @@ namespace FurnitureDatabase
 
             return res;
         }
+
+        public int ProductUpdateSync2BC(int sync2BC)
+        {
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = cn.ExecuteNonQuery("UPDATE ProductImported SET Sync2BC =null  where  Sync2BC =@Sync2BC; ", new { Sync2BC = sync2BC });
+            }
+            return res;
+        }
+
+
         public  async Task<int> ProductUpdateFullDirect(ProductAvailableDTO product, string dataFulljson,string category,string status, string seriesId)
         {
             int res = 0;
@@ -1005,6 +1017,17 @@ namespace FurnitureDatabase
                 return res;
             }
         }
+
+        public List<int> GetDiscontinuedProductAll()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var res = cn.ExecuteQuery<int>("Select [Sync2BC] from ProductImported where [Status]='D' and Sync2bc is not null ");
+
+                return new List<int>( res );
+            }
+        }
+
         public async Task<List<string>> GetProductsImportedSKUOutOfStock()
         {
             using (var cn = new SqlConnection(ashleysql))
