@@ -309,19 +309,19 @@ namespace FurnitureService
                 var rDetectLeftRight = new Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
 
 
-                var testing = new [] { "T505-560","5420387","5420396","5850413" };
-                List<MainProductDirect> tempMains = new List<MainProductDirect>();
+                //var testing = new [] { "T505-560","5420387","5420396","5850413" };
+                //List<MainProductDirect> tempMains = new List<MainProductDirect>();
 
-                foreach (var test in testing)
-                {
-                    var obj = mains.FirstOrDefault(t => t.Info.sku == test);
-                    if (obj != null)
-                    {
-                        tempMains.Add(obj);
-                    }
-                }
+                //foreach (var test in testing)
+                //{
+                //    var obj = mains.FirstOrDefault(t => t.Info.sku == test);
+                //    if (obj != null)
+                //    {
+                //        tempMains.Add(obj);
+                //    }
+                //}
 
-                mains = tempMains;
+                //mains = tempMains;
 
 
                 int cnt = -1;  
@@ -837,14 +837,30 @@ namespace FurnitureService
             }
 
             #region UpdateBrand
-            var brandObj =  bigBrands.FirstOrDefault(pp => pp.name == p.Info.BrandName);
 
-            if( brandObj!=null)
+            if (p.Info.isExpressShip == true)  //
             {
-                prod.brand_id = brandObj.id;
-            }else
+                var brandObj = bigBrands.FirstOrDefault(pp => pp.name == "Direct Express by Ashley");
+                if (brandObj != null)
+                {
+                    prod.brand_id = brandObj.id;
+                }
+                else
+                {
+                    prod.brand_id = 0;
+                }
+            }
+            else
             {
-                prod.brand_id = 0;
+                var brandObj = bigBrands.FirstOrDefault(pp => pp.name == p.Info.BrandName);
+                if (brandObj != null)
+                {
+                    prod.brand_id = brandObj.id;
+                }
+                else
+                {
+                    prod.brand_id = 0;
+                }
             }
             #endregion
 
