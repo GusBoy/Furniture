@@ -177,7 +177,22 @@ namespace Furniture5.Controllers
             return wList;
         }
 
-        public ActionResult EntityWondersign(string id = "")
+        public async Task<ActionResult> EntityWondersignSave()
+        {
+            List<WondersignDataOriginal> wList = LoadWondersignData();
+            var database = new FurnitureDatabase.FDatabase();
+            await database.ProductWondersignDeleteAll();
+
+            foreach (var ent in wList)
+            {
+                await database.ProductInsertWondersign(ent.sku, ent.brand, ent.name, ent.category, ent.upc);
+            }
+            
+            ViewBag.WasSaved = wList.Count;
+            return View();
+        }
+
+            public ActionResult EntityWondersign(string id = "")
         {
           
             ViewBag.id = id;

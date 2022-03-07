@@ -597,6 +597,25 @@ namespace FurnitureDatabase
             return cats;
         }
 
+        public async Task ProductWondersignDeleteAll()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                await cn.ExecuteNonQueryAsync("TRUNCATE TABLE WonderProd1");
+            }
+        }
+        public async Task<int> ProductInsertWondersign(string sku, string brand, string name,  string category, string upc)
+        {
+            string sql = "Insert into WonderProd1 (brand ,sku ,name ,category,upc, updatedAt) " +
+                         "values (@brand ,@sku ,@name , @category, @upc, GETDATE())";
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = await cn.ExecuteNonQueryAsync(sql, new { brand = brand, sku = sku, name = name, category = category, upc = upc });
+            }
+
+            return res;
+        }
 
         #region Direct
 
