@@ -23,5 +23,8 @@ namespace Furniture5.Models
         public int? Avalable { get; set; }
         public float? Price { get; set; }
         public string Dimensions { get; set; }
+        public float Width { get; set; }
+        public float Height { get; set; }
+        public float Depth { get; set; }
     }
 }

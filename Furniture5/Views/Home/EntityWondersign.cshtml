@@ -8,7 +8,7 @@
     var m = new Furniture5.Models.WondersignDataOriginal();
 }
  
-    <text><h1>Wondersign View by serialid </h1></text>
+    <text><h1>Wondersign View by serialid </h1></text> 
  
     <p>
         @*<a asp-action="Create">Create New</a>*@
@@ -17,7 +17,9 @@
         Ashley Direct: @Model.EntityList.Sum(c => c.Entities.Count(p => !String.IsNullOrEmpty(p.AshleyDirect)))<br />
         Ashley API Not Exist: @Model.EntityList.Sum(c => c.Entities.Count(p => String.IsNullOrEmpty(p.AshleyApi)))<br />
         Ashley Direct Not Exist: @Model.EntityList.Sum(c => c.Entities.Count(p => String.IsNullOrEmpty(p.AshleyDirect)))<br />
-
+        <a href='@Url.Action("EntityWondersignSave", "Home", new { })'>
+            Save Wondersign Data to Database
+        </a>
     </p>
  
 <table class="table">
