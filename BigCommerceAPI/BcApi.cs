@@ -210,7 +210,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
             return prod?.data;
@@ -229,8 +229,10 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
-            } 
+                ExceptionThrow(data);
+            }
+            return false;
+
         }
 
 
@@ -248,7 +250,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
             return prod?.data;
@@ -267,7 +269,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
             return prod;
@@ -285,7 +287,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " +  String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
             return prod;
@@ -309,7 +311,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " +  String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
             return result;
@@ -327,7 +329,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
             ProductReturn productReturn = null;
@@ -355,7 +357,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
             ProductReturn productReturn = null;
@@ -384,7 +386,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
             ProductReturn productReturn = null;
@@ -413,7 +415,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " +  String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
             return result;
@@ -429,7 +431,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " +  String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
         }
 
@@ -443,7 +445,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
           
@@ -463,7 +465,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
             return result;
@@ -483,7 +485,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
             return result;
@@ -509,12 +511,37 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
             return result;
         }
 
+        public OptionReturn OptionsUpdateByProduct(int productid, Options options)
+        {
+            OptionReturn result = null;
+
+            string jsonData = Serialize(options);
+
+            ResultJson data = GetRequest("v3/catalog/products/" + productid + "/options/"+options.id, jsonData, "PUT");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<OptionReturn>(data.Result);
+            }
+            else
+            {
+                string s = string.Empty;
+                if (data.errors != null)
+                {
+                    s = String.Join(",", data.errors);
+                };
+
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + data.title + " " + s);
+            }
+
+            return result;
+        }
 
         public OptionReturn OptionsCreateByProduct(int productid,Options options)
         {
@@ -555,7 +582,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
             return result;
@@ -575,7 +602,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
             return result;
@@ -594,11 +621,24 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
             return result.data;
         }
+
+        private static void ExceptionThrow(ResultJson data)
+        {
+            if (data.errors == null)
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status +"\r\n"+ data?.Result);
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            }
+        }
+
         public ProductVariant VariantsCreate(ProductVariant variant)
         {
             VariantResponse result = null;
@@ -612,7 +652,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
             return result.data;
@@ -656,7 +696,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " +  String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
             return result;
@@ -675,7 +715,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " +  String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
             return breturn;
@@ -695,7 +735,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " +  String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
             return breturn;
@@ -711,7 +751,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " +  String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
 
@@ -733,7 +773,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " +  String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
             return returnObj;
@@ -753,7 +793,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " +  String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
             return returnObj;
@@ -769,7 +809,7 @@ namespace BigCommerceAPI
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " +  String.Join(",", data.errors));
+                ExceptionThrow(data);
             }
 
 

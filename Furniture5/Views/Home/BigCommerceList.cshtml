@@ -27,11 +27,14 @@
 
     @if (ViewBag.ShowErrors == "1")
     {
-        <text> @Html.ActionLink("show all ", "BigCommerceList", "Home", new { showerrors = "0"}, null)</text>
+        <text> @Html.ActionLink("show all ", "BigCommerceList", "Home", new { showerrors = "0" }, null)</text>
+
     }
     else
     {
-        <text> @Html.ActionLink("show only errors", "BigCommerceList", "Home", new { showerrors = "1"}, null)</text>
+        <text> @Html.ActionLink("show important errors", "BigCommerceList", "Home", new { showerrors = "2" }, null) |</text>
+        <text> @Html.ActionLink("show only errors", "BigCommerceList", "Home", new { showerrors = "1" }, null)</text>
+
     }
 
 </p> 
@@ -120,7 +123,7 @@
                             else
                             {
                                 var hexcolor = FurnitureCommon.Utils.HexColor(item.Info.color);
-                                <span style="background:@hexcolor">_____</span>
+                                <span title="@item.Info.color" style="background:@hexcolor">_____</span>
 
                             }
                         </td>
@@ -181,7 +184,7 @@
                                         else
                                         {
                                             var hexcolor = FurnitureCommon.Utils.HexColor(it.color);
-                                            <span style="background:@hexcolor">_____</span>
+                                            <span title="@it.color" style="background:@hexcolor">_____</span>
                                         }
 
                                         @it.Side

@@ -346,6 +346,7 @@
     <Content Include="Views\Home\AshelyWithNoImages.cshtml" />
     <Content Include="Views\Home\BigCommerceListDetails.cshtml" />
     <Content Include="Views\Home\AllColors.cshtml" />
+    <Content Include="Views\Home\EntityWondersignSave.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />

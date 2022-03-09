@@ -46,7 +46,21 @@ namespace Furniture5
             return Math.Floor(diff.TotalSeconds);
         }
  
+        public static bool CheckExportError(string error)
+        {
+            if (error == null) return false;
 
+            if ( error.Contains("HttpStatus:400 [invalid_reason, The resource at 'https://")
+                 || error.Contains("HttpStatus:422 [weight, Please provide a weight.]")
+                 || error.Contains("HttpStatus:422 [image_url, The image file ")
+                || error.Contains("WebException:System.Net.WebException: The remote server returned an error: (429) Too Many Requests.")
+                 )
+            {
+                return false;
+            }
+
+            return true;
+        }
      
 
        

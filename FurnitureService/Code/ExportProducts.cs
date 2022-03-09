@@ -237,9 +237,47 @@ namespace FurnitureService
         }
 
         #region V2
+        public void DeleteDiscontinuedProducts()
+        {
+            try
+            {
+                Program.LogIt(Program.LogType.Info, "DeleteDiscontinuedProducts Start", "BigCom");
+
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+                List<int> ids =  db.GetDiscontinuedProductAll();
+
+                var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
+           
+                Parallel.ForEach(ids, new ParallelOptions() { MaxDegreeOfParallelism = 1 }, id =>
+                {
+                       try
+                        {
+                            bcapi.ProductDelete(id);
+
+                            db.ProductUpdateSync2BC(id);
+
+                            Program.LogIt(Program.LogType.Info, "delete "+id, "BigCom");
+                        }
+                        catch (Exception ex)
+                        {
+                            Program.LogIt(Program.LogType.Error, "DeleteDiscontinuedProducts " + ex.ToString());
+                        }
+                });
+
+                Program.LogIt(Program.LogType.Info, "DeleteDiscontinuedProducts Finished", "BigCom");
+            }
+            catch (Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, "DeleteDiscontinuedProducts " + ex.ToString(), "BigCom");
+            }
+          
+        }
+
 
         public async Task ExportToBigCommerceV2()
         {
+            DeleteDiscontinuedProducts();
+
             SyncBrandsBigCommerce();
 
             var bigCats = SyncCategoryBigCommerce();
@@ -259,7 +297,7 @@ namespace FurnitureService
 
                 mains = new GroupProducts().Convert(mains);
 
-                mains = mains.FindAll(cc => cc.Info.SyncError!=null);
+               // mains = mains.FindAll(cc => cc.Info.SyncError!=null);
 
                 var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
 
@@ -271,18 +309,18 @@ namespace FurnitureService
                 var rDetectLeftRight = new Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
 
 
-                //var testing = new [] { "6080613", "6080615", "6080618", "A4000381" };
+                //var testing = new [] { "T505-560","5420387","5420396","5850413" };
                 //List<MainProductDirect> tempMains = new List<MainProductDirect>();
 
-                //foreach(var test in testing)
+                //foreach (var test in testing)
                 //{
-                //    var obj = mains.FirstOrDefault(t=>t.Info.sku==test);
+                //    var obj = mains.FirstOrDefault(t => t.Info.sku == test);
                 //    if (obj != null)
                 //    {
                 //        tempMains.Add(obj);
                 //    }
                 //}
-                
+
                 //mains = tempMains;
 
 
@@ -520,10 +558,17 @@ namespace FurnitureService
 
             var OptionReturn = OptionsResult.data.FirstOrDefault(nn => nn.display_name == "Color");
 
-            if (OptionReturn == null)
+            if (OptionReturn != null)
             {
-                OptionReturn = bcapi.OptionsCreateByProduct(ProductReturn.id, opt).data;
+                bcapi.OptionsDeleteById(ProductReturn.id, OptionReturn);
+
             }
+            //}else
+            //{
+            //    OptionReturn = bcapi.OptionsUpdateByProduct(ProductReturn.id, opt).data;
+            OptionReturn = bcapi.OptionsCreateByProduct(ProductReturn.id, opt).data;
+
+            //}
             #endregion
 
 
@@ -534,7 +579,8 @@ namespace FurnitureService
                 {
                     continue;
                 }
-                int idOption = OptionReturn.option_values.FirstOrDefault(vv => vv.label == ProductLabel[gVar.sku]).id;
+                var oOption = OptionReturn.option_values.FirstOrDefault(vv => vv.label == ProductLabel[gVar.sku]);
+
 
                 ProductVariant v = new ProductVariant()
                 {
@@ -545,7 +591,7 @@ namespace FurnitureService
                     option_values = new OptionValue[1] {
                                         new OptionValue()
                                         {
-                                            id=idOption,
+                                            id=(oOption!=null)?(oOption.id):(0),
                                             option_id=OptionReturn.id.Value,
                                             label=gVar.color,
                                             option_display_name="Color"
@@ -791,14 +837,30 @@ namespace FurnitureService
             }
 
             #region UpdateBrand
-            var brandObj =  bigBrands.FirstOrDefault(pp => pp.name == p.Info.BrandName);
 
-            if( brandObj!=null)
+            if (p.Info.isExpressShip == true)  //
             {
-                prod.brand_id = brandObj.id;
-            }else
+                var brandObj = bigBrands.FirstOrDefault(pp => pp.name == "Direct Express by Ashley");
+                if (brandObj != null)
+                {
+                    prod.brand_id = brandObj.id;
+                }
+                else
+                {
+                    prod.brand_id = 0;
+                }
+            }
+            else
             {
-                prod.brand_id = 0;
+                var brandObj = bigBrands.FirstOrDefault(pp => pp.name == p.Info.BrandName);
+                if (brandObj != null)
+                {
+                    prod.brand_id = brandObj.id;
+                }
+                else
+                {
+                    prod.brand_id = 0;
+                }
             }
             #endregion
 
