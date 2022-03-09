@@ -309,7 +309,7 @@ namespace FurnitureService
                 var rDetectLeftRight = new Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
 
 
-                //var testing = new [] { "T505-560","5420387","5420396","5850413" };
+                //var testing = new[] { "EB2120-156","EB2120-157","Q721003K" };
                 //List<MainProductDirect> tempMains = new List<MainProductDirect>();
 
                 //foreach (var test in testing)
