@@ -309,19 +309,19 @@ namespace FurnitureService
                 var rDetectLeftRight = new Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
 
 
-                //var testing = new[] { "EB2120-156","EB2120-157","Q721003K" };
-                //List<MainProductDirect> tempMains = new List<MainProductDirect>();
+                var testing = new[] { "EB2120-156", "EB2120-157", "Q721003K" };
+                List<MainProductDirect> tempMains = new List<MainProductDirect>();
 
-                //foreach (var test in testing)
-                //{
-                //    var obj = mains.FirstOrDefault(t => t.Info.sku == test);
-                //    if (obj != null)
-                //    {
-                //        tempMains.Add(obj);
-                //    }
-                //}
+                foreach (var test in testing)
+                {
+                    var obj = mains.FirstOrDefault(t => t.Info.sku == test);
+                    if (obj != null)
+                    {
+                        tempMains.Add(obj);
+                    }
+                }
 
-                //mains = tempMains;
+                mains = tempMains;
 
 
                 int cnt = -1;  
@@ -396,7 +396,7 @@ namespace FurnitureService
 
                     }
 
-                    #region update Variants
+                    #region Update Variants
                     List<ProductVariant> list4Delete = null;
                     if (variants.data != null)
                     {
@@ -417,9 +417,18 @@ namespace FurnitureService
                                 v.image_url = null;
                             }
 
-                            bcapi.VariantsCreate(v);
-                            _ = locDb.StateLastBigCommerceUploadUpdate(v.sku, ProductReturn1.id).Result;
-                            Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Variant Create=" + v.sku, "BigCom");
+                            if (bcapi.CheckImageRequest(v.image_url))
+                            {
+                                bcapi.VariantsCreate(v);
+                                _ = locDb.StateLastBigCommerceUploadUpdate(v.sku, ProductReturn1.id).Result;
+                                Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Variant Create=" + v.sku, "BigCom");
+
+                            }else
+                            {
+                                Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Variant Create=" + v.sku+ " Not found:" + v.image_url, "BigCom");
+                                db.StateLastBigCommerceUploadUpdateError(v.sku, "Not found:"+ v.image_url).Wait();
+                            }
+
                         }
                         else
                         {
@@ -429,9 +438,18 @@ namespace FurnitureService
                             found.option_values = v.option_values;
                             //image update need
 
-                            bcapi.VariantsUpdate(found);
-                            _ = locDb.StateLastBigCommerceUploadUpdate(found.sku, ProductReturn1.id).Result;
-                            Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Variant Update=" + v.sku, "BigCom");
+                            if (bcapi.CheckImageRequest(found.image_url))
+                            {
+                                bcapi.VariantsUpdate(found);
+                                _ = locDb.StateLastBigCommerceUploadUpdate(found.sku, ProductReturn1.id).Result;
+                                Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Variant Update=" + found.sku, "BigCom");
+                            }
+                            else
+                            {
+                                Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Variant update=" + found.sku + " Not found:" + found.image_url, "BigCom");
+                                db.StateLastBigCommerceUploadUpdateError(found.sku, "Not found:" + found.image_url).Wait();
+                            }
+
                         }
                         var item = list4Delete.FirstOrDefault(vv => vv.sku == v.sku);
                         if (item != null)
@@ -506,6 +524,13 @@ namespace FurnitureService
             bool isDefault = true; Dictionary<string, string> ProductLabel = new Dictionary<string, string>();
             foreach (var gVar in groupWithEqualName)
             {
+               string image_url = Utils.UrlWellFormed(gVar.itemColorSwatch);
+
+               //if (! bcapi.CheckImageRequest(image_url))
+               //{
+               //     continue;
+               //}
+
                 var ov = new OptionValue()
                 {
                     label = gVar.color,
@@ -515,7 +540,7 @@ namespace FurnitureService
 
                 if (gVar.itemColorSwatch != null)
                 {
-                    ov.value_data = new { image_url = Utils.UrlWellFormed(gVar.itemColorSwatch) };
+                    ov.value_data = new { image_url = image_url };
                 }
                 else
                 {
@@ -622,10 +647,15 @@ namespace FurnitureService
 
             bool is2prod = groupWithEqualName.Count <= 2;
 
-            
-
                 foreach (var gVar in groupWithEqualName)
                 {
+                    
+                    string image_url = Utils.UrlWellFormed(gVar.image);
+                    //if(!bcapi.CheckImageRequest(image_url))
+                    //{
+                    //    continue;
+                    //}
+
                     string slabel = (gVar.Side == priority) ? (first) : (second);
 
                     if (!is2prod)
@@ -638,7 +668,7 @@ namespace FurnitureService
                         label = slabel, 
                         is_default = isDefault,
                         option_display_name = "Arm Side",
-                        value_data = new { image_url = Utils.UrlWellFormed(gVar.image) }
+                        value_data = new { image_url = image_url }
 
                     }
                     );
@@ -716,6 +746,13 @@ namespace FurnitureService
             int i = 0;
             foreach (var gVar in groupWithEqualName)
             {
+                string image_url = Utils.UrlWellFormed(gVar.image);
+
+                //if(!bcapi.CheckImageRequest(image_url))
+                //{
+                //    continue;
+                //}
+
                 i++;
 
                 var ov = new OptionValue()
@@ -729,7 +766,7 @@ namespace FurnitureService
                 };
                 if (!gVar.image.Contains("image-not-found.png"))
                 {
-                    ov.value_data = new { image_url = Utils.UrlWellFormed(gVar.image) };
+                    ov.value_data = new { image_url = image_url };
                 }
 
                 optionsValues.Add(ov);
