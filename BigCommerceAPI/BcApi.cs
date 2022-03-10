@@ -120,6 +120,7 @@ namespace BigCommerceAPI
         {
             HttpWebRequest request = (HttpWebRequest)HttpWebRequest.Create(url);
             request.Method = "HEAD";
+            request.Timeout = (int)new TimeSpan(0, 0, 10).TotalMilliseconds;
 
             bool exists=false;
             try
