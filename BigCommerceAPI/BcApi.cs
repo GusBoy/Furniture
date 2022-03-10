@@ -116,7 +116,24 @@ namespace BigCommerceAPI
 
             return json;
         }
+        public bool CheckImageRequest(string url)
+        {
+            HttpWebRequest request = (HttpWebRequest)HttpWebRequest.Create(url);
+            request.Method = "HEAD";
 
+            bool exists=false;
+            try
+            {
+                request.GetResponse();
+                exists = true;
+            }
+            catch
+            {
+                exists = false;
+            }
+
+            return exists;
+        }
         private ResultJson GetRequest(string url, string jsonData, string method = "GET")
         {
 
