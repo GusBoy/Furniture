@@ -985,11 +985,11 @@ namespace Furniture5.Controllers
                 readcrumbList.Add(readcrumb);
             }
             
-            var readcrumbAll = new Readcrumb();
+         /*   var readcrumbAll = new Readcrumb();
             readcrumbAll.Name = "All";
             readcrumbAll.Link = "/All - All - All";
 
-            readcrumbList.Insert(0, readcrumbAll);
+            readcrumbList.Insert(0, readcrumbAll);*/
 
             return readcrumbList;
         }
@@ -1145,7 +1145,7 @@ namespace Furniture5.Controllers
                 }
                 if (prodFull.standardDepth != 0)
                 {
-                    dimensions += prodFull.standardDepth + "D x ";
+                    dimensions += prodFull.standardDepth + "D";
                 }
 
 
