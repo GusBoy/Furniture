@@ -18,6 +18,7 @@ using FurnitureDatabase.Model;
 using FurnitureCommon;
 using AvalableModel;
 using BigCommerceAPI.Data;
+using RepoDb.Extensions;
 
 namespace Furniture5.Controllers
 {
@@ -983,10 +984,10 @@ namespace Furniture5.Controllers
 
                 readcrumbList.Add(readcrumb);
             }
-            /*
-            var readcrumbAll = new Readcrumb();
+            
+         /*   var readcrumbAll = new Readcrumb();
             readcrumbAll.Name = "All";
-            readcrumbAll.Link += "/All - All - All";
+            readcrumbAll.Link = "/All - All - All";
 
             readcrumbList.Insert(0, readcrumbAll);*/
 
@@ -1144,17 +1145,22 @@ namespace Furniture5.Controllers
                 }
                 if (prodFull.standardDepth != 0)
                 {
-                    dimensions += prodFull.standardDepth + "D x ";
+                    dimensions += prodFull.standardDepth + "D";
                 }
+
+
 
                 var inventoryModel = new InventoryModel
                 {
                     Name = prodFull.alternateDescription3,
-                    Sku = prod.Sku,
+                    Sku = avalableItem.Sku,
                     Image = prodFull.image,
                     Avalable = avalableItem.Quantity,
                     Price = avalableItem.Price,
-                    Dimensions = dimensions
+                    Dimensions = dimensions,
+                    Width = prodFull.standardShippingWidth,
+                    Height = prodFull.standardShippingHeight,
+                    Depth = prodFull.standardShippingDepth
                 };
 
                 if (String.IsNullOrEmpty(inventoryModel.Image) && prodFull.imageSet.Length > 0)
@@ -1299,6 +1305,16 @@ namespace Furniture5.Controllers
          
             var productInventoryListAll = (List<InventoryModel>)Session["ProductInventoryListAll"];
 
+            if (Session["Search"] != null)
+            {
+                string searchStr = Session["Search"].ToString();
+
+                if (!String.IsNullOrEmpty(searchStr))
+                {
+                    productInventoryListAll = productInventoryListAll.FindAll(element => element.Sku.ToLower().Contains(searchStr.ToLower()) || element.Name.ToLower().Contains(searchStr.ToLower()));
+                }
+            }
+
             var strartIndex = Convert.ToInt32(id) * 20 + 50 - 20;
             var endIndex = Convert.ToInt32(id) * 20 + 70 - 20;
 
@@ -1313,6 +1329,63 @@ namespace Furniture5.Controllers
             if (inventoryViewModel.ProductInventoryList.Count > 20)
             {
              //   inventoryViewModel.ProductInventoryList = inventoryViewModel.ProductInventoryList.Take(40).ToList();
+            }
+
+            return Json(inventoryViewModel);
+        }
+
+        public JsonResult EntityProductSearchJsonAll(string id)
+        {
+            InventoryViewModel inventoryViewModel = new InventoryViewModel();
+
+            Session["Search"] = id;
+
+            var productInventoryListAll = (List<InventoryModel>)Session["ProductInventoryListAll"];
+
+            if (!String.IsNullOrEmpty(id))
+            {
+                productInventoryListAll = productInventoryListAll.FindAll(element => element.Sku.ToLower().Contains(id.ToLower()) || element.Name.ToLower().Contains(id.ToLower()));
+            }
+
+            for (int i = 0; i < productInventoryListAll.ToList().Count; i++)
+            {
+                try
+                {
+                    inventoryViewModel.ProductInventoryList.Add(productInventoryListAll[i]);
+                }
+                catch { }
+            }
+            if (inventoryViewModel.ProductInventoryList.Count > 20)
+            {
+                // inventoryViewModel.ProductInventoryList = inventoryViewModel.ProductInventoryList.Take(40).ToList();
+            }
+
+            return Json(inventoryViewModel);
+        }
+
+        public JsonResult EntityProductSearchJson(string id)
+        {
+            InventoryViewModel inventoryViewModel = new InventoryViewModel();
+
+            Session["Search"] = id;
+
+            var productInventoryListAll = (List<InventoryModel>)Session["ProductInventoryListAll"];
+
+            if (productInventoryListAll != null)
+            {
+                if (!String.IsNullOrEmpty(id))
+                {
+                    productInventoryListAll = productInventoryListAll.FindAll(element => element.Sku.ToLower().Contains(id.ToLower()) || element.Name.ToLower().Contains(id.ToLower()));
+                }
+
+                for (int i = 0; i < productInventoryListAll.Take(50).ToList().Count; i++)
+                {
+                    try
+                    {
+                        inventoryViewModel.ProductInventoryList.Add(productInventoryListAll[i]);
+                    }
+                    catch { }
+                }
             }
 
             return Json(inventoryViewModel);
