@@ -118,13 +118,15 @@ namespace FurnitureService
         {
             try
             {
+
                 Program.LogIt(Program.LogType.Info, "SyncCategoryBigCommerce Start","BigCom");
 
                 FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-                var hierCats =  db.GetHierarchyCategoriesDirectVer2();
+                var hierCats =  db.GetHierarchyCategoriesDirectVer2(SSettings.IgnoreCategoriesExport);
 
 
                 var categories = new List<FurnitureDatabase.Model.CategoryDTO>();
+            
                 foreach (var hc in hierCats)
                 {
                     categories.Add(new FurnitureDatabase.Model.CategoryDTO() { CategoryName = hc.CategoryName, CategoryLeveledName = hc.CategoryLeveledName, ParentId = hc.ParentId, CategoryId = hc.CategoryId });
@@ -135,29 +137,36 @@ namespace FurnitureService
                 var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
                 var bigCategories = bcapi.CategoryGetAll().data.ToList();
 
-                bool bIgnore = false;
+                var first = hierCats.FirstOrDefault();//skip Furniture cat
+                                                      // bool bIgnore = false;
                 foreach (var cat in categories)
                 {
-                    bIgnore = false;
-                    foreach (var catIgnore in SSettings.IgnoreCategoriesExport)
+
+                    if (first!=null)
                     {
-                      if( cat.CategoryLeveledName.StartsWith(catIgnore))
+                        if(cat.CategoryId==first.CategoryId)
                         {
-                            Program.LogIt(Program.LogType.Info, "Category ignore " + cat.CategoryLeveledName);
-                            bIgnore = true;
-                            break;
+                            continue;
                         }
                     }
 
-                    if (bIgnore) continue;
+                    //bIgnore = false;
+                    //foreach (var catIgnore in SSettings.IgnoreCategoriesExport)
+                    //{
+                    //  if( cat.CategoryLeveledName.StartsWith(catIgnore))
+                    //    {
+                    //        Program.LogIt(Program.LogType.Info, "Category ignore " + cat.CategoryLeveledName);
+                    //        bIgnore = true;
+                    //        break;
+                    //    }
+                    //}
+
+                    //if (bIgnore) continue;
 
                     int? ParentId = null;
                     var ifExist = GetLeveledName(new List<Category>(bigCategories), cat.CategoryLeveledName,ref ParentId);
                     if (ifExist == null)
-                    {
-
-                     
-
+                    { 
                         var catNew = new Category()
                         {
                             default_product_sort = "use_store_settings",
@@ -280,6 +289,8 @@ namespace FurnitureService
 
             SyncBrandsBigCommerce();
 
+            
+
             var bigCats = SyncCategoryBigCommerce();
 
             if (bigCats == null)
@@ -309,16 +320,19 @@ namespace FurnitureService
                 var rDetectLeftRight = new Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
 
 
-                var testing = new[] {"Q721003K" };
+                var testing = new[] { "5850413" };
                 List<MainProductDirect> tempMains = new List<MainProductDirect>();
 
                 foreach (var test in testing)
                 {
-                    var obj = mains.FirstOrDefault(t => t.Info.sku == test);
+                    var obj = mains.FirstOrDefault(t => t.Info.sku == test || t.Entities.Exists(tt=>tt.sku==test));
                     if (obj != null)
                     {
                         tempMains.Add(obj);
                     }
+
+                    
+
                 }
 
                 mains = tempMains;
@@ -516,7 +530,7 @@ namespace FurnitureService
             {
                string image_url = Utils.UrlWellFormed(gVar.itemColorSwatch);
 
-                if (!bcapi.CheckImageRequest(image_url))
+                if (image_url!=null && !bcapi.CheckImageRequest(image_url))
                 {
                     var db = new FurnitureDatabase.FDatabase();
                     db.StateLastBigCommerceUploadUpdateError(gVar.sku,"not found:"+ image_url).Wait();
