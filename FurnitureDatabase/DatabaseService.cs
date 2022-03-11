@@ -546,6 +546,11 @@ namespace FurnitureDatabase
     
                         UPDATE ProductImported SET CategoryWondersign = Category
                         where CategoryWondersign = '' OR CategoryWondersign is null;
+                        
+                        UPDATE ProductImported
+                        SET ProductImported.categoryWondersign = SUBSTRING(ProductImported.categoryWondersign,13, Len(ProductImported.categoryWondersign)-13 ) 
+                        WHERE (ProductImported.categoryWondersign LIKE 'Furniture - %');
+
             ";
             using (var cn = new SqlConnection(ashleysql))
             {

@@ -137,31 +137,10 @@ namespace FurnitureService
                 var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
                 var bigCategories = bcapi.CategoryGetAll().data.ToList();
 
-                var first = hierCats.FirstOrDefault();//skip Furniture cat
-                                                      // bool bIgnore = false;
+               
                 foreach (var cat in categories)
                 {
-
-                    if (first!=null)
-                    {
-                        if(cat.CategoryId==first.CategoryId)
-                        {
-                            continue;
-                        }
-                    }
-
-                    //bIgnore = false;
-                    //foreach (var catIgnore in SSettings.IgnoreCategoriesExport)
-                    //{
-                    //  if( cat.CategoryLeveledName.StartsWith(catIgnore))
-                    //    {
-                    //        Program.LogIt(Program.LogType.Info, "Category ignore " + cat.CategoryLeveledName);
-                    //        bIgnore = true;
-                    //        break;
-                    //    }
-                    //}
-
-                    //if (bIgnore) continue;
+                     
 
                     int? ParentId = null;
                     var ifExist = GetLeveledName(new List<Category>(bigCategories), cat.CategoryLeveledName,ref ParentId);
