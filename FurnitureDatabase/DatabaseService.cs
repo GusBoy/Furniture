@@ -931,6 +931,22 @@ namespace FurnitureDatabase
             }
         }
 
+        public int GetQuantityChanged(string sku)
+        {
+            string q = "SELECT TOP(2) [Quantity]" +
+             "FROM[AshleyOriginal].[dbo].[ProductAvailable] where Sku = '" + sku + "' order by[LastUpdate] desc";
+
+            /* using (var cn = new SqlConnection(ashleysql))
+             {
+
+                 var res = cn.ExecuteQuery<ProductImportedDTO>(q);
+                 return res;
+             }*/
+
+            return 0;
+
+        }
+
 
         #endregion
 
