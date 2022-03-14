@@ -166,6 +166,21 @@ namespace FurnitureService
             }
 
 
+            try
+            {
+                Program.LogIt(Program.LogType.Info, "Try automap categories");
+
+                db.AutomapCategoriesToWondersignCategories().Wait();
+
+                Program.LogIt(Program.LogType.Info, "End automap categories");
+            }
+            catch(Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, ex, "apiByItem2Direct");
+            }
+
+
+
         }
 
         public void FillAshleyPackageApiByPage(bool saveonlypageinfo)

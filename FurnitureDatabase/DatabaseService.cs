@@ -355,7 +355,7 @@ namespace FurnitureDatabase
 
             using (var cn = new SqlConnection(ashleysql))
             {
-                var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [Category] As CategoryName from ProductImported order by 1");
+                var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [CategoryWondersign] As CategoryName, Category as CategoryAshley  from ProductImported order by 1");
                 if (categories != null)
                 {
 
@@ -381,9 +381,7 @@ namespace FurnitureDatabase
 
            
             if (hc.Childs == null) return list;
-
-
-           
+             
             foreach(var c in hc.Childs)
             {
                 if(list.FirstOrDefault(cc=>cc.CategoryId==c.CategoryId)==null)
@@ -398,7 +396,7 @@ namespace FurnitureDatabase
 
         }
 
-        public List<CategoryDTO> GetHierarchyCategoriesDirectVer2()
+        public List<CategoryDTO> GetHierarchyCategoriesDirectVer2(List<string> ignoreCats=null)
         {
             var catsDTOs = GetListCategoriesDirect();
             
@@ -410,6 +408,20 @@ namespace FurnitureDatabase
                 {
                     continue;
                 }
+                if (ignoreCats != null)
+                {
+                    bool bIgnore = false;
+                    foreach (var catIgnore in ignoreCats)
+                    {
+                        if (s.CategoryAshley.StartsWith(catIgnore))
+                        {
+                            bIgnore = true;
+                            break;
+                        }
+                    }
+                    if (bIgnore) continue;
+                }
+
                 var catArray = s.CategoryName.Split('-');
 
                 var r = cats.FirstOrDefault(cc => cc.CategoryName == catArray[0].Trim());
@@ -569,6 +581,11 @@ namespace FurnitureDatabase
     
                         UPDATE ProductImported SET CategoryWondersign = Category
                         where CategoryWondersign = '' OR CategoryWondersign is null;
+                        
+                        UPDATE ProductImported
+                        SET ProductImported.categoryWondersign = SUBSTRING(ProductImported.categoryWondersign,13, Len(ProductImported.categoryWondersign)-13 ) 
+                        WHERE (ProductImported.categoryWondersign LIKE 'Furniture - %');
+
             ";
             using (var cn = new SqlConnection(ashleysql))
             {
