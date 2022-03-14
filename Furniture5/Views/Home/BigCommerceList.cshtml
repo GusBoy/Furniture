@@ -60,7 +60,6 @@
             <th>
                 Items
             </th>
-           
         </tr>
     </thead>
     <tbody>
@@ -81,7 +80,7 @@
             <td>
                 @Html.DisplayFor(modelItem => item.OptionSelected)
             </td>
-
+             
             <td nowrap>
                 <table>
                     <tr>
@@ -136,7 +135,15 @@
                             {
                                 <a href='#' data-toggle="tooltip" title="@item.Info.SyncError">BC Error</a>
                             }
+
+                            PKG:@if(item.Info.itemComponentQuantities.Length > 0)
+                            {
+                               <span>@item.Info.itemComponentQuantities.Length</span>
+                            }
+
                         </td>
+                       
+                           
                         
                     </tr>
                 </table>
@@ -155,7 +162,7 @@
                             <th>Status</th>
                             <th>Available</th>
                             <th>SKU</th>
-                           
+                            <th>PKG</th>
                         </tr>
 
                         @foreach (var it in item.Entities)
@@ -202,6 +209,12 @@
                                            <a href='#' data-toggle="tooltip" title="@it.SyncError">BC Error</a>
                                         }
 
+                                    </td>
+                                    <td>
+                                        @if(it.itemComponentQuantities!=null)
+                                        {
+                                            @it.itemComponentQuantities.Length
+                                        }
                                     </td>
                                 </tr>
 

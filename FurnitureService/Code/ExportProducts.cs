@@ -299,22 +299,18 @@ namespace FurnitureService
                 var rDetectLeftRight = new Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
 
 
-                var testing = new[] { "5850413" };
-                List<MainProductDirect> tempMains = new List<MainProductDirect>();
+                //var testing = new[] { "5850413" };
+                //List<MainProductDirect> tempMains = new List<MainProductDirect>();
 
-                foreach (var test in testing)
-                {
-                    var obj = mains.FirstOrDefault(t => t.Info.sku == test || t.Entities.Exists(tt=>tt.sku==test));
-                    if (obj != null)
-                    {
-                        tempMains.Add(obj);
-                    }
-
-                    
-
-                }
-
-                mains = tempMains;
+                //foreach (var test in testing)
+                //{
+                //    var obj = mains.FirstOrDefault(t => t.Info.sku == test || t.Entities.Exists(tt=>tt.sku==test));
+                //    if (obj != null)
+                //    {
+                //        tempMains.Add(obj);
+                //    }
+                //}
+                //mains = tempMains;
 
 
                 int cnt = -1;  

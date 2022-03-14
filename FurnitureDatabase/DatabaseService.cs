@@ -11,6 +11,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using FurnitureCommon;
+using System.Diagnostics;
 
 namespace FurnitureDatabase
 {
@@ -205,6 +206,9 @@ namespace FurnitureDatabase
              
             List<MainProductDirect> mains = new List<MainProductDirect>();
             FurnitureCommon.ProductDirect prev = null;
+            
+            int cnt = 0;
+
             foreach (var ent in listSaved)
             {
                 if (ent.statusDescription=="Ignore")
@@ -214,27 +218,48 @@ namespace FurnitureDatabase
                 }
 
                 #region set weight for PKG
-                if (ent.sku.StartsWith("PKG"))
+                //if (ent.sku.StartsWith("PKG"))
+                //{
+                //    float sumWeight = 0;
+
+                //    foreach(var it in  ent.itemComponentQuantities)
+                //    {
+                //        var found = listSaved.FirstOrDefault(s => s.sku == it.sku);
+                //        if( found !=null )
+                //        {
+                //            sumWeight += found.standardShippingWeight;
+                //        }
+
+                //    }
+                //    ent.standardShippingWeight = sumWeight;
+                //    if(sumWeight==0)
+                //    {
+                //        StateLastBigCommerceUploadUpdateError(ent.sku, "Weight=0").Wait();
+                //        continue;//bigcommerce doesn't allow without standardShippingWeight
+                //    }
+                //}
+                #endregion
+
+
+                if (ent.itemComponentQuantities!=null && ent.itemComponentQuantities.Length>0 && ent.standardShippingWeight==0)
                 {
                     float sumWeight = 0;
 
-                    foreach(var it in  ent.itemComponentQuantities)
+                    foreach (var it in ent.itemComponentQuantities)
                     {
                         var found = listSaved.FirstOrDefault(s => s.sku == it.sku);
-                        if( found !=null )
+                        if (found != null)
                         {
                             sumWeight += found.standardShippingWeight;
                         }
 
                     }
-                    ent.standardShippingWeight = sumWeight;
-                    if(sumWeight==0)
-                    {
-                        continue;//bigcommerce doesn't allow without standardShippingWeight
-                    }
-                }
-                #endregion
 
+                    ent.standardShippingWeight = sumWeight;
+                }
+                
+                Debug.WriteLine(cnt+" of "+ listSaved.Count);
+                cnt++;
 
                 bool? conditionCheck = ConditionCheck(variant, ent, prev);
 
