@@ -530,6 +530,41 @@ namespace FurnitureDatabase
             return dictColors.Values.ToList();
         }
         
+        public double RoundDownToNintyNine(double number)
+        {
+            if (number < 1) 
+            {
+                return 0.99;
+            }           
+            
+            if (number < 100)
+            {
+                double intPart = Math.Truncate(number);
+                double floatPart = number - intPart;
+                if (floatPart < 0.5)
+                {
+                    return (intPart - 1) + 0.99;
+                }
+                else
+                {
+                    return intPart + 0.99;
+                }
+            }
+            else
+            {
+                double tenPart = Math.Truncate(number / 10) * 10;
+                double dozenPart = number - tenPart;
+                if (dozenPart < 5)
+                {
+                    return (tenPart - 10) + 9.99;
+                }
+                else
+                {
+                    return tenPart + 9.99;
+                }
+            }
+        }
+
         public async Task AutomapCategoriesToWondersignCategories()
         {
             var sql = @"
@@ -583,7 +618,66 @@ namespace FurnitureDatabase
             }
         }
 
-        public ComplexSkuAndName GetComplexSkuAndNameByPackageData(List<ProductAPI> products, string packageSku, string alternatePackageName, string packageItemQuantity)
+        public ComplexSkuAndName GetComplexSkuAndNameByProductData(List<ProductDirect> products, ProductDirect product)
+        {
+            var simpleReturn = new ComplexSkuAndName() { ComplexSKU = product.sku, ProductName = product.ProductName };
+            if(product.itemComponentQuantities!=null && product.itemComponentQuantities.Length > 0)
+            {
+                string sku = "";
+                string newProductName = "";
+                string oldSeria = "";
+                foreach (var component in product.itemComponentQuantities)
+                {
+                    var componentProductDirect = products.FirstOrDefault(x => x.sku == component.sku);
+                    if(componentProductDirect == null)
+                    {
+                        simpleReturn.Error = "Not found component product sku:" + component.sku;
+                        return simpleReturn;
+                    }
+
+                    string skuForAdding = "";
+                    if (oldSeria != componentProductDirect.seriesID)
+                    {
+                        oldSeria = componentProductDirect.seriesID;
+                        sku += oldSeria + "/";
+                    }
+                    if (component.sku.StartsWith(componentProductDirect.seriesID) && component.sku.Length > componentProductDirect.seriesID.Length)
+                    {
+                        skuForAdding = component.sku.Substring(componentProductDirect.seriesID.Length - 1);
+                        if (skuForAdding.StartsWith("-")) skuForAdding = skuForAdding.Substring(1);
+                    }
+                    int qnty;
+                    if (Int32.TryParse(component.quantity, out qnty) && qnty > 1)
+                    {
+                        sku += skuForAdding + "("+ qnty + ")" + "/";
+                    }
+                    else
+                    {
+                        sku += skuForAdding + "/";
+                    }                   
+                                        
+                    if (!string.IsNullOrEmpty(product.friendlyDescription))
+                    {
+                        newProductName = newProductName + componentProductDirect.friendlyDescription + ", ";
+                    }
+                }
+                if (sku.EndsWith("/"))
+                {
+                    sku = sku.Substring(0, sku.Length - 1);
+                }
+                if (newProductName.EndsWith(", "))
+                {
+                    newProductName = newProductName.Substring(0, newProductName.Length - 2);
+                }
+                if (!string.IsNullOrEmpty(sku))
+                {
+                    simpleReturn.ComplexSKU = sku;
+                    simpleReturn.ProductName = newProductName;
+                }
+            }
+            return simpleReturn;
+        }
+            public ComplexSkuAndName GetComplexSkuAndNameByPackageData(List<ProductAPI> products, string packageSku, string alternatePackageName, string packageItemQuantity)
         {
             var simpleReturn = new ComplexSkuAndName() { ComplexSKU = packageSku, ProductName = alternatePackageName };
             if (packageSku.StartsWith("PKG") && !string.IsNullOrEmpty(packageItemQuantity))
