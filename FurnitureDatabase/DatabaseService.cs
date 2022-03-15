@@ -859,7 +859,7 @@ namespace FurnitureDatabase
             using (var cn = new SqlConnection(ashleysql))
             {
                 res =  cn.ExecuteNonQuery("UPDATE ProductImported SET  " +
-                    "LastUpdateFull=GETDATE(),  ComplexSKU=@ComplexSKU,ProductName=@ProductName where Sku=@Sku;", 
+                    " ComplexSKU=@ComplexSKU,ProductName=@ProductName where Sku=@Sku;", 
                     new { Sku = sku, ComplexSKU = complexSKU, ProductName = productName });
             }
 
