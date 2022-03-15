@@ -635,17 +635,30 @@ namespace FurnitureDatabase
                         simpleReturn.Error = "Not found component product sku:" + component.sku;
                         return simpleReturn;
                     }
-
                     string skuForAdding = "";
+                    string componentSku = component.sku;
+
+                    if (componentProductDirect.itemComponentQuantities != null && componentProductDirect.itemComponentQuantities.Length > 0)
+                    {
+                        if (string.IsNullOrEmpty(componentProductDirect.ComplexSku))
+                        {
+                            var complexValue = GetComplexSkuAndNameByProductData(products, componentProductDirect);                            
+                            componentProductDirect.ComplexSku = complexValue.ComplexSKU;
+                            componentProductDirect.friendlyDescription = complexValue.ProductName;
+                        }
+                        componentSku = componentProductDirect.ComplexSku;
+                    }
+                    
                     if (oldSeria != componentProductDirect.seriesID)
                     {
                         oldSeria = componentProductDirect.seriesID;
                         sku += oldSeria + "/";
                     }
-                    if (component.sku.StartsWith(componentProductDirect.seriesID) && component.sku.Length > componentProductDirect.seriesID.Length)
+                    if (componentSku.StartsWith(componentProductDirect.seriesID) && componentSku.Length > componentProductDirect.seriesID.Length)
                     {
-                        skuForAdding = component.sku.Substring(componentProductDirect.seriesID.Length);//* - 1);
+                        skuForAdding = componentSku.Substring(componentProductDirect.seriesID.Length);//* - 1);
                         if (skuForAdding.StartsWith("-")) skuForAdding = skuForAdding.Substring(1);
+                        if (skuForAdding.StartsWith("/")) skuForAdding = skuForAdding.Substring(1);
                     }
                     int qnty;
                     if (Int32.TryParse(component.quantity, out qnty) && qnty > 1)
@@ -657,7 +670,7 @@ namespace FurnitureDatabase
                         sku += skuForAdding + "/";
                     }                   
                                         
-                    if (!string.IsNullOrEmpty(product.friendlyDescription))
+                    if (!string.IsNullOrEmpty(componentProductDirect.friendlyDescription))
                     {
                         newProductName = newProductName + componentProductDirect.friendlyDescription + ", ";
                     }
