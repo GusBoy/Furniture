@@ -51,10 +51,10 @@ namespace FurnitureService
                 return;
             }
 
-         
 
-           
 
+
+            new ImportProducts().FillComplexSku();
 
 
 
