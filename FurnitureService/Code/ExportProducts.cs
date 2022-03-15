@@ -959,7 +959,7 @@ namespace FurnitureService
             }
 
             int? perentid1 = 0;
-            var category1 = GetLeveledName(new List<Category>(bigCategories), p.Info.defaultNavigableCategory, ref perentid1);
+            var category1 = GetLeveledName(new List<Category>(bigCategories), p.Info.CategoryWondersign, ref perentid1);
             prod.categories = new int[] { category1.id };
             prod.type = "physical";
             if (ProdExist != null)

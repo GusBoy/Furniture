@@ -204,9 +204,9 @@ namespace FurnitureService
                         var complex = db.GetComplexSkuAndNameByProductData(productsAll, insert);
 
                         insert.ProductName = " " + complex.ProductName;
-
-
+                         
                         db.ProductDirectUpdateComplexSkuName(insert.sku, complex.ComplexSKU, insert.ProductName);
+
                     }
                     catch (Exception exx)
                     {
