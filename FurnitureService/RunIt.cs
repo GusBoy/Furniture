@@ -84,11 +84,13 @@ namespace FurnitureService
             taskAllProcess.action =
             taskAllProcess.action = new Action( () =>
             {
-                new ImportProducts().FillAshleyProductsByPage().Wait();
+                //  new ImportProducts().FillAshleyProductsByPage().Wait();
 
-                new ImportProducts().FillDirectItemFullDataByApisSku();
+                new ImportProducts().FillComplexSku();
 
-                new ExportProducts().ExportToBigCommerceV2().Wait();
+                //new ImportProducts().FillDirectItemFullDataByApisSku();
+
+                //new ExportProducts().ExportToBigCommerceV2().Wait();
 
                 taskAllProcess.StartTimer();
             });

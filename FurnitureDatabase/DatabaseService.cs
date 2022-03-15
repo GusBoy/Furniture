@@ -38,7 +38,7 @@ namespace FurnitureDatabase
                 {
                     if (prod.FullData != null)
                     {
-                          var prodFull = JsonConvert.DeserializeObject<FurnitureCommon.ProductDirect>(prod.FullData);
+                            var prodFull = JsonConvert.DeserializeObject<FurnitureCommon.ProductDirect>(prod.FullData);
                             prodFull.ComplexSku = prod.ComplexSku;
                             prodFull.ProductName = prod.ProductName;
                             prodFull.SyncError = prod.SyncError;
@@ -47,7 +47,8 @@ namespace FurnitureDatabase
                             prodFull.Cnt = cnt;
                             prodFull.Sync2BC = prod.Sync2BC;
                             prodFull.SyncError = prod.SyncError;
-                            
+                            prodFull.CategoryWondersign = prod.CategoryWondersign;
+
                             prodDetailList.Add(prodFull);
                             cnt++;
                     }
@@ -643,7 +644,7 @@ namespace FurnitureDatabase
                     }
                     if (component.sku.StartsWith(componentProductDirect.seriesID) && component.sku.Length > componentProductDirect.seriesID.Length)
                     {
-                        skuForAdding = component.sku.Substring(componentProductDirect.seriesID.Length - 1);
+                        skuForAdding = component.sku.Substring(componentProductDirect.seriesID.Length);//* - 1);
                         if (skuForAdding.StartsWith("-")) skuForAdding = skuForAdding.Substring(1);
                     }
                     int qnty;
@@ -852,9 +853,20 @@ namespace FurnitureDatabase
 
             return res;
         }
-       
+        public int ProductDirectUpdateComplexSkuName(string sku, string complexSKU, string productName)
+        {
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res =  cn.ExecuteNonQuery("UPDATE ProductImported SET  " +
+                    "LastUpdateFull=GETDATE(),  ComplexSKU=@ComplexSKU,ProductName=@ProductName where Sku=@Sku;", 
+                    new { Sku = sku, ComplexSKU = complexSKU, ProductName = productName });
+            }
 
-       
+            return res;
+        }
+
+
         public async Task<int> ProductUpdateOrInsertDirectFull(ProductAvailableDTO product, string datajson, string category, string status, string seriesId,string brand,string complexSKU,string productName)
         {
             int res = 0;
@@ -1062,7 +1074,7 @@ namespace FurnitureDatabase
 
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "[Sku],[FullData],[LastUpdateFull], " +
-                    " [SeriesId],[Category],[Status],[BrandName],ProductName,[ComplexSku],[Sync2BC],[SyncError] from ProductImported Where Status in ('N','C') order by SeriesId");
+                    " [SeriesId],[Category],[Status],[BrandName],ProductName,[ComplexSku],[Sync2BC],[SyncError],[CategoryWondersign] from ProductImported Where Status in ('N','C') order by SeriesId");
                 return res;
             }
         }
@@ -1147,6 +1159,83 @@ namespace FurnitureDatabase
                     return res;
                 }
             }
+        }
+        
+        public List<FurnitureCommon.ProductDirect> GetProductFullAll()
+        {
+            List<FurnitureCommon.ProductDirect> prodDetailList = new List<FurnitureCommon.ProductDirect>();
+
+
+            IEnumerable<ProductImportedDTO> prodsDTO = null;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                prodsDTO = cn.ExecuteQuery<ProductImportedDTO>("Select " +
+                    "pd.[Sku],pd.[Data],pd.[LastUpdate],pd.[FullData]," +
+                    "pd.[LastUpdateFull],pd.[SeriesId],pd.[Category],pd.[Status], pd.BrandName from ProductImported " +
+                    " pd   where pd.status in ('C','N','T') ");
+               
+            }
+            int cnt = 0;
+            foreach (var prod in prodsDTO)
+            {
+                if (prod.FullData != null)
+                {
+                    var prodFull = JsonConvert.DeserializeObject<FurnitureCommon.ProductDirect>(prod.FullData);
+                    prodFull.ComplexSku = prod.ComplexSku;
+                    prodFull.ProductName = prod.ProductName;
+                    prodFull.SyncError = prod.SyncError;
+                    prodFull.Sync2BC = prod.Sync2BC;
+                    prodFull.BrandName = prod.BrandName;
+                    prodFull.Cnt = cnt;
+                    prodFull.Sync2BC = prod.Sync2BC;
+                    prodFull.SyncError = prod.SyncError;
+
+                    prodDetailList.Add(prodFull);
+                    cnt++;
+                }
+            }
+
+            return prodDetailList;
+
+        }
+
+
+        public List<FurnitureCommon.ProductDirect> GetProductAllLastUpdated()
+        {
+            List<FurnitureCommon.ProductDirect> prodDetailList = new List<FurnitureCommon.ProductDirect>();
+
+
+            IEnumerable<ProductImportedDTO> prodsDTO = null;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                prodsDTO = cn.ExecuteQuery<ProductImportedDTO>("Select " +
+                    "pd.[Sku],pd.[Data],pd.[LastUpdate],pd.[FullData]," +
+                    "pd.[LastUpdateFull],pd.[SeriesId],pd.[Category],pd.[Status], pd.BrandName from ProductImported " +
+                    " pd inner join[ProductImportedAPI] pa ON pd.sku = pa.sku where pa.lastupdate > pd.[LastUpdateFull]  and pa.status in ('Current','New','Tentative') ");
+               
+            }
+            int cnt = 0;
+            foreach (var prod in prodsDTO)
+            {
+                if (prod.FullData != null)
+                {
+                    var prodFull = JsonConvert.DeserializeObject<FurnitureCommon.ProductDirect>(prod.FullData);
+                    prodFull.ComplexSku = prod.ComplexSku;
+                    prodFull.ProductName = prod.ProductName;
+                    prodFull.SyncError = prod.SyncError;
+                    prodFull.Sync2BC = prod.Sync2BC;
+                    prodFull.BrandName = prod.BrandName;
+                    prodFull.Cnt = cnt;
+                    prodFull.Sync2BC = prod.Sync2BC;
+                    prodFull.SyncError = prod.SyncError;
+
+                    prodDetailList.Add(prodFull);
+                    cnt++;
+                }
+            }
+
+            return prodDetailList;
+
         }
 
         /// <summary>

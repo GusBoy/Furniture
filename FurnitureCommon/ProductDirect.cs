@@ -334,6 +334,8 @@ namespace FurnitureCommon
             }
         }
 
+        [JsonIgnore]
+        public string CategoryWondersign { get; set; }
 
         public string sku { get; set; }
         public string seriesID { get; set; }
