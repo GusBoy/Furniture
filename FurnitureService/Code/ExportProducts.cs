@@ -832,6 +832,14 @@ namespace FurnitureService
 
         private ProductReturn AddProductOrUpdateV2(BcApi bcapi, List<Category> bigCategories, MainProductDirect p, List<Brand> bigBrands)
         {
+            string brand = CleanString(p.Info.BrandName)+"";
+            if(brand.Contains("Ashley"))
+            {
+                brand = "Ashley";
+            }
+
+            var ProductTitle = brand + " " + p.Info.seriesName + " " + p.Info.ProductName.Replace(p.Info.seriesName,"");
+
             Product prod = new Product();
             bool? FoundBySku = null;
 
@@ -852,7 +860,7 @@ namespace FurnitureService
             {
                 try
                 {
-                    ProdExist = bcapi.ProductGetName(p.Info.ProductName);
+                    ProdExist = bcapi.ProductGetName(ProductTitle);
                 }
                 catch
                 {
@@ -901,7 +909,7 @@ namespace FurnitureService
             }
             #endregion
 
-            prod.name = p.Info.ProductName;
+            prod.name = ProductTitle;
             prod.sku = p.Info.sku;
             prod.weight = Convert.ToInt32(p.Info.standardShippingWeight);
             prod.description = p.Description;

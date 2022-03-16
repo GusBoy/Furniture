@@ -324,7 +324,7 @@ namespace FurnitureService
                                         }
 
 
-                                      //var skuAndName =  db.GetComplexSkuAndNameByPackageData(skusCatalog, insert.id, insert.alternatePackageName, insert.packageItemQuantity);
+                                     // var skuAndName =  db.GetComplexSkuAndNameByPackageData(skusCatalog, insert.id, insert.alternatePackageName, insert.packageItemQuantity);
 
 
                                         db.PackageUpdateOrInsertApi(insert, shortData, packFullInfo, brandName,""/*skuAndName.ComplexSKU*/,""/*skuAndName.ProductName*/).Wait();
