@@ -275,6 +275,22 @@ namespace FurnitureCommon
     public class ProductDirect
     {
         [JsonIgnore]
+        public string CustomBCUrl { 
+            get
+            {
+                string brand = BrandName+"";
+                if (brand.Contains("Ashley"))
+                {
+                    brand = "Ashley";
+                }
+                
+                var ProductTitle = brand + " " + seriesName + " " + ProductName.Replace(seriesName, ""); 
+                
+                return Utils.CustomNameUrlFormed(ProductTitle);
+            }
+        }
+
+        [JsonIgnore]
         public int Cnt { get; set; }
 
         [JsonIgnore]
@@ -334,6 +350,8 @@ namespace FurnitureCommon
             }
         }
 
+        [JsonIgnore]
+        public string CategoryWondersign { get; set; }
 
         public string sku { get; set; }
         public string seriesID { get; set; }

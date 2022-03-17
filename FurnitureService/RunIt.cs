@@ -51,10 +51,10 @@ namespace FurnitureService
                 return;
             }
 
-         
 
-           
 
+
+          //   new ImportProducts().FillComplexSku();
 
 
 
@@ -84,11 +84,11 @@ namespace FurnitureService
             taskAllProcess.action =
             taskAllProcess.action = new Action( () =>
             {
-                new ImportProducts().FillAshleyProductsByPage().Wait();
+                 new ImportProducts().FillAshleyProductsByPage().Wait();
+                 
+                 new ImportProducts().FillDirectItemFullDataByApisSku();
 
-                new ImportProducts().FillDirectItemFullDataByApisSku();
-
-                new ExportProducts().ExportToBigCommerceV2().Wait();
+                 new ExportProducts().ExportToBigCommerceV2().Wait();
 
                 taskAllProcess.StartTimer();
             });
@@ -115,10 +115,10 @@ namespace FurnitureService
 
             // search by list api.
             FSTask taskDirectDetailsByApi = FSTask.Create(SSettings.AshleyUpdateByPageTime);
-            taskDirectDetailsByApi.action =
+
             taskDirectDetailsByApi.action = new Action( () =>
             {
-                 new ImportProducts().FillDirectItemFullDataByApisSku();
+                new ImportProducts().FillDirectItemFullDataByApisSku();
                 taskDirectDetailsByApi.StartTimer();
             });
 

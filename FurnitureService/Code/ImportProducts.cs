@@ -42,14 +42,15 @@ namespace FurnitureService
 
                 DateTime start = DateTime.Now;
 
-                
+
 
                 var skusCats = new List<SkuCategoryBrand>(db.GetProductAllSkusLastUpdated());
 
                 int sum = skusCats.Count();
                 int i = 1;
                 //For(int j = 0; j < sum;)
-                Parallel.For(0, sum, new ParallelOptions() { MaxDegreeOfParallelism = 5 }, (j, state) => {
+                Parallel.For(0, sum, new ParallelOptions() { MaxDegreeOfParallelism = 5 }, (j, state) =>
+                {
 
                     try
                     {
@@ -138,7 +139,9 @@ namespace FurnitureService
                             }
                             string statusCode = (result.Product.statusCode != null) ? (result.Product.statusCode) : (result.Product.statusDescription?.Substring(0, 1));
 
-                            
+                            // var complexSkuAndName = db.GetComplexSkuAndNameByProductData(null, result.Product);
+
+
                             db.ProductUpdateOrInsertDirectFull(availProd, result.Json, result.Product.defaultNavigableCategory,
                                 statusCode, result.Product.seriesID, skuCat.BrandName, skuCat.ComplexSku, result.Product.alternateDescription3).Wait();
 
@@ -165,6 +168,7 @@ namespace FurnitureService
 
             }
 
+            FillComplexSku();
 
             try
             {
@@ -174,13 +178,50 @@ namespace FurnitureService
 
                 Program.LogIt(Program.LogType.Info, "End automap categories");
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 Program.LogIt(Program.LogType.Error, ex, "apiByItem2Direct");
             }
 
 
 
+        }
+
+        public void FillComplexSku()
+        {
+            try
+            {
+                Program.LogIt(Program.LogType.Info, "Try rename complex skus and name", "apiByItem2Direct");
+
+                var products = db.GetProductAllLastUpdated();
+                var productsAll = db.GetProductFullAll();
+
+                Parallel.ForEach(products, new ParallelOptions() { MaxDegreeOfParallelism = 1 }, insert =>
+                {
+                    
+                    try
+                    {
+                        var complex = db.GetComplexSkuAndNameByProductData(productsAll, insert);
+
+                        insert.ProductName = " " + complex.ProductName;
+                         
+                        db.ProductDirectUpdateComplexSkuName(insert.sku, complex.ComplexSKU, insert.ProductName);
+                        Program.LogIt(Program.LogType.Info, insert.sku+" to "+complex.ComplexSKU, "apiByItem2Direct");
+                    }
+                    catch (Exception exx)
+                    {
+                        Program.LogIt(Program.LogType.Error, exx.ToString(), "apiByItem2Direct");
+                    }
+
+                });//Parallel
+
+
+                Program.LogIt(Program.LogType.Info, "End rename complex skus and name", "apiByItem2Direct");
+            }
+            catch (Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, ex.ToString(), "apiByItem2Direct");
+            }
         }
 
         public void FillAshleyPackageApiByPage(bool saveonlypageinfo)
@@ -283,10 +324,10 @@ namespace FurnitureService
                                         }
 
 
-                                      var skuAndName =  db.GetComplexSkuAndNameByPackageData(skusCatalog, insert.id, insert.alternatePackageName, insert.packageItemQuantity);
+                                     // var skuAndName =  db.GetComplexSkuAndNameByPackageData(skusCatalog, insert.id, insert.alternatePackageName, insert.packageItemQuantity);
 
 
-                                        db.PackageUpdateOrInsertApi(insert, shortData, packFullInfo, brandName,skuAndName.ComplexSKU,skuAndName.ProductName).Wait();
+                                        db.PackageUpdateOrInsertApi(insert, shortData, packFullInfo, brandName,""/*skuAndName.ComplexSKU*/,""/*skuAndName.ProductName*/).Wait();
 
 
                                     }else

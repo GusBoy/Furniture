@@ -118,22 +118,23 @@ namespace BigCommerceAPI
         }
         public bool CheckImageRequest(string url)
         {
-            HttpWebRequest request = (HttpWebRequest)HttpWebRequest.Create(url);
-            request.Method = "HEAD";
-            request.Timeout = (int)new TimeSpan(0, 0, 10).TotalMilliseconds;
+            return true;
+            //HttpWebRequest request = (HttpWebRequest)HttpWebRequest.Create(url);
+            //request.Method = "HEAD";
+            //request.Timeout = (int)new TimeSpan(0, 0, 40).TotalMilliseconds;
 
-            bool exists=false;
-            try
-            {
-                request.GetResponse();
-                exists = true;
-            }
-            catch
-            {
-                exists = false;
-            }
+            //bool exists=false;
+            //try
+            //{
+            //    request.GetResponse();
+            //    exists = true;
+            //}
+            //catch
+            //{
+            //    exists = false;
+            //}
 
-            return exists;
+            //return exists;
         }
         private ResultJson GetRequest(string url, string jsonData, string method = "GET")
         {

@@ -5,7 +5,7 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h2>Entity Direct SKU #@Model.sku From SQL database</h2>
+<h2>Entity Direct SKU #@Model.sku  ComplexSku:@Model.ComplexSku  From SQL database</h2>
 
 <div>
     <h4>ProductDirect</h4>
@@ -19,6 +19,58 @@
             &nbsp;
             @Html.DisplayFor(model => model.sku)
         </dd>
+
+
+        <dt class="col-md-2">
+            @Html.DisplayNameFor(model => model.itemComponentQuantities)
+        </dt>
+
+        <dd class="col-md-10">
+            &nbsp;
+                @foreach (var it in Model.itemComponentQuantities)
+                {
+                 <table>
+                <tr>
+                    <td>sku</td>
+                    <td>@it.sku</td>
+                </tr>
+                <tr>
+                    <td>quantity</td>
+                    <td>@it.quantity</td>
+                </tr>
+                <tr>
+                    <td>description</td>
+                    <td>@it.description</td>
+                </tr>
+                <tr>
+                    <td>status</td>
+                    <td>@it.status</td>
+                </tr>
+                <tr>
+                    <td>type</td>
+                    <td>@it.type</td>
+                </tr>
+                @if (it.priceInfo != null && it.priceInfo.Length > 0)
+                {
+                    <tr>
+                        <td>priceInfo[0].itemPrice</td>
+                        <td>@it.priceInfo[0].itemPrice</td>
+                    </tr>
+                    <tr>
+                        <td>priceInfo[0].warehouse</td>
+                        <td>@it.priceInfo[0].warehouse</td>
+                    </tr>
+
+                }
+            </table>
+            <hr align="left" width="300"/>
+            }
+
+
+        </dd>
+
+
+
         <dt class="col-md-2">
             @Html.DisplayNameFor(model => model.imageSet)
         </dt>

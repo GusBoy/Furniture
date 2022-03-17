@@ -10,5 +10,7 @@ namespace FurnitureDatabase.Model
     {
         public string ComplexSKU { get; set; }
         public string ProductName { get; set; }
+
+        public string Error { get; set; }
     }
 }

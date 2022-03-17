@@ -11,6 +11,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using FurnitureCommon;
+using System.Diagnostics;
 
 namespace FurnitureDatabase
 {
@@ -37,7 +38,7 @@ namespace FurnitureDatabase
                 {
                     if (prod.FullData != null)
                     {
-                          var prodFull = JsonConvert.DeserializeObject<FurnitureCommon.ProductDirect>(prod.FullData);
+                            var prodFull = JsonConvert.DeserializeObject<FurnitureCommon.ProductDirect>(prod.FullData);
                             prodFull.ComplexSku = prod.ComplexSku;
                             prodFull.ProductName = prod.ProductName;
                             prodFull.SyncError = prod.SyncError;
@@ -46,7 +47,8 @@ namespace FurnitureDatabase
                             prodFull.Cnt = cnt;
                             prodFull.Sync2BC = prod.Sync2BC;
                             prodFull.SyncError = prod.SyncError;
-                            
+                            prodFull.CategoryWondersign = prod.CategoryWondersign;
+
                             prodDetailList.Add(prodFull);
                             cnt++;
                     }
@@ -205,6 +207,9 @@ namespace FurnitureDatabase
              
             List<MainProductDirect> mains = new List<MainProductDirect>();
             FurnitureCommon.ProductDirect prev = null;
+            
+            int cnt = 0;
+
             foreach (var ent in listSaved)
             {
                 if (ent.statusDescription=="Ignore")
@@ -214,27 +219,48 @@ namespace FurnitureDatabase
                 }
 
                 #region set weight for PKG
-                if (ent.sku.StartsWith("PKG"))
+                //if (ent.sku.StartsWith("PKG"))
+                //{
+                //    float sumWeight = 0;
+
+                //    foreach(var it in  ent.itemComponentQuantities)
+                //    {
+                //        var found = listSaved.FirstOrDefault(s => s.sku == it.sku);
+                //        if( found !=null )
+                //        {
+                //            sumWeight += found.standardShippingWeight;
+                //        }
+
+                //    }
+                //    ent.standardShippingWeight = sumWeight;
+                //    if(sumWeight==0)
+                //    {
+                //        StateLastBigCommerceUploadUpdateError(ent.sku, "Weight=0").Wait();
+                //        continue;//bigcommerce doesn't allow without standardShippingWeight
+                //    }
+                //}
+                #endregion
+
+
+                if (ent.itemComponentQuantities!=null && ent.itemComponentQuantities.Length>0 && ent.standardShippingWeight==0)
                 {
                     float sumWeight = 0;
 
-                    foreach(var it in  ent.itemComponentQuantities)
+                    foreach (var it in ent.itemComponentQuantities)
                     {
                         var found = listSaved.FirstOrDefault(s => s.sku == it.sku);
-                        if( found !=null )
+                        if (found != null)
                         {
                             sumWeight += found.standardShippingWeight;
                         }
 
                     }
-                    ent.standardShippingWeight = sumWeight;
-                    if(sumWeight==0)
-                    {
-                        continue;//bigcommerce doesn't allow without standardShippingWeight
-                    }
-                }
-                #endregion
 
+                    ent.standardShippingWeight = sumWeight;
+                }
+                
+                Debug.WriteLine(cnt+" of "+ listSaved.Count);
+                cnt++;
 
                 bool? conditionCheck = ConditionCheck(variant, ent, prev);
 
@@ -507,6 +533,41 @@ namespace FurnitureDatabase
             return dictColors.Values.ToList();
         }
         
+        public double RoundDownToNintyNine(double number)
+        {
+            if (number < 1) 
+            {
+                return 0.99;
+            }           
+            
+            if (number < 100)
+            {
+                double intPart = Math.Truncate(number);
+                double floatPart = number - intPart;
+                if (floatPart < 0.5)
+                {
+                    return (intPart - 1) + 0.99;
+                }
+                else
+                {
+                    return intPart + 0.99;
+                }
+            }
+            else
+            {
+                double tenPart = Math.Truncate(number / 10) * 10;
+                double dozenPart = number - tenPart;
+                if (dozenPart < 5)
+                {
+                    return (tenPart - 10) + 9.99;
+                }
+                else
+                {
+                    return tenPart + 9.99;
+                }
+            }
+        }
+
         public async Task AutomapCategoriesToWondersignCategories()
         {
             var sql = @"
@@ -560,7 +621,79 @@ namespace FurnitureDatabase
             }
         }
 
-        public ComplexSkuAndName GetComplexSkuAndNameByPackageData(List<ProductAPI> products, string packageSku, string alternatePackageName, string packageItemQuantity)
+        public ComplexSkuAndName GetComplexSkuAndNameByProductData(List<ProductDirect> products, ProductDirect product)
+        {
+            var simpleReturn = new ComplexSkuAndName() { ComplexSKU = product.sku, ProductName = product.ProductName };
+            if(product.itemComponentQuantities!=null && product.itemComponentQuantities.Length > 0)
+            {
+                string sku = "";
+                string newProductName = "";
+                string oldSeria = "";
+                foreach (var component in product.itemComponentQuantities)
+                {
+                    var componentProductDirect = products.FirstOrDefault(x => x.sku == component.sku);
+                    if(componentProductDirect == null)
+                    {
+                        simpleReturn.Error = "Not found component product sku:" + component.sku;
+                        return simpleReturn;
+                    }
+                    string skuForAdding = "";
+                    string componentSku = component.sku;
+
+                    if (componentProductDirect.itemComponentQuantities != null && componentProductDirect.itemComponentQuantities.Length > 0)
+                    {
+                        if (string.IsNullOrEmpty(componentProductDirect.ComplexSku))
+                        {
+                            var complexValue = GetComplexSkuAndNameByProductData(products, componentProductDirect);                            
+                            componentProductDirect.ComplexSku = complexValue.ComplexSKU;
+                            componentProductDirect.friendlyDescription = complexValue.ProductName;
+                        }
+                        componentSku = componentProductDirect.ComplexSku;
+                    }
+                    
+                    if (oldSeria != componentProductDirect.seriesID)
+                    {
+                        oldSeria = componentProductDirect.seriesID;
+                        sku += oldSeria + "/";
+                    }
+                    if (componentSku.StartsWith(componentProductDirect.seriesID) && componentSku.Length > componentProductDirect.seriesID.Length)
+                    {
+                        skuForAdding = componentSku.Substring(componentProductDirect.seriesID.Length);//* - 1);
+                        if (skuForAdding.StartsWith("-")) skuForAdding = skuForAdding.Substring(1);
+                        if (skuForAdding.StartsWith("/")) skuForAdding = skuForAdding.Substring(1);
+                    }
+                    int qnty;
+                    if (Int32.TryParse(component.quantity, out qnty) && qnty > 1)
+                    {
+                        sku += skuForAdding + "("+ qnty + ")" + "/";
+                    }
+                    else
+                    {
+                        sku += skuForAdding + "/";
+                    }                   
+                                        
+                    if (!string.IsNullOrEmpty(componentProductDirect.friendlyDescription))
+                    {
+                        newProductName = newProductName + componentProductDirect.friendlyDescription + ", ";
+                    }
+                }
+                if (sku.EndsWith("/"))
+                {
+                    sku = sku.Substring(0, sku.Length - 1);
+                }
+                if (newProductName.EndsWith(", "))
+                {
+                    newProductName = newProductName.Substring(0, newProductName.Length - 2);
+                }
+                if (!string.IsNullOrEmpty(sku))
+                {
+                    simpleReturn.ComplexSKU = sku;
+                    simpleReturn.ProductName = newProductName;
+                }
+            }
+            return simpleReturn;
+        }
+            public ComplexSkuAndName GetComplexSkuAndNameByPackageData(List<ProductAPI> products, string packageSku, string alternatePackageName, string packageItemQuantity)
         {
             var simpleReturn = new ComplexSkuAndName() { ComplexSKU = packageSku, ProductName = alternatePackageName };
             if (packageSku.StartsWith("PKG") && !string.IsNullOrEmpty(packageItemQuantity))
@@ -749,9 +882,20 @@ namespace FurnitureDatabase
 
             return res;
         }
-       
+        public int ProductDirectUpdateComplexSkuName(string sku, string complexSKU, string productName)
+        {
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res =  cn.ExecuteNonQuery("UPDATE ProductImported SET  " +
+                    " ComplexSKU=@ComplexSKU,ProductName=@ProductName where Sku=@Sku;", 
+                    new { Sku = sku, ComplexSKU = complexSKU, ProductName = productName });
+            }
 
-       
+            return res;
+        }
+
+
         public async Task<int> ProductUpdateOrInsertDirectFull(ProductAvailableDTO product, string datajson, string category, string status, string seriesId,string brand,string complexSKU,string productName)
         {
             int res = 0;
@@ -959,7 +1103,7 @@ namespace FurnitureDatabase
 
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "[Sku],[FullData],[LastUpdateFull], " +
-                    " [SeriesId],[Category],[Status],[BrandName],ProductName,[ComplexSku],[Sync2BC],[SyncError] from ProductImported Where Status in ('N','C') order by SeriesId");
+                    " [SeriesId],[Category],[Status],[BrandName],ProductName,[ComplexSku],[Sync2BC],[SyncError],[CategoryWondersign] from ProductImported Where Status in ('N','C') order by SeriesId");
                 return res;
             }
         }
@@ -1067,6 +1211,83 @@ namespace FurnitureDatabase
                     return res;
                 }
             }
+        }
+        
+        public List<FurnitureCommon.ProductDirect> GetProductFullAll()
+        {
+            List<FurnitureCommon.ProductDirect> prodDetailList = new List<FurnitureCommon.ProductDirect>();
+
+
+            IEnumerable<ProductImportedDTO> prodsDTO = null;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                prodsDTO = cn.ExecuteQuery<ProductImportedDTO>("Select " +
+                    "pd.[Sku],pd.[Data],pd.[LastUpdate],pd.[FullData]," +
+                    "pd.[LastUpdateFull],pd.[SeriesId],pd.[Category],pd.[Status], pd.BrandName from ProductImported " +
+                    " pd   where pd.status in ('C','N','T') ");
+               
+            }
+            int cnt = 0;
+            foreach (var prod in prodsDTO)
+            {
+                if (prod.FullData != null)
+                {
+                    var prodFull = JsonConvert.DeserializeObject<FurnitureCommon.ProductDirect>(prod.FullData);
+                    prodFull.ComplexSku = prod.ComplexSku;
+                    prodFull.ProductName = prod.ProductName;
+                    prodFull.SyncError = prod.SyncError;
+                    prodFull.Sync2BC = prod.Sync2BC;
+                    prodFull.BrandName = prod.BrandName;
+                    prodFull.Cnt = cnt;
+                    prodFull.Sync2BC = prod.Sync2BC;
+                    prodFull.SyncError = prod.SyncError;
+
+                    prodDetailList.Add(prodFull);
+                    cnt++;
+                }
+            }
+
+            return prodDetailList;
+
+        }
+
+
+        public List<FurnitureCommon.ProductDirect> GetProductAllLastUpdated()
+        {
+            List<FurnitureCommon.ProductDirect> prodDetailList = new List<FurnitureCommon.ProductDirect>();
+
+
+            IEnumerable<ProductImportedDTO> prodsDTO = null;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                prodsDTO = cn.ExecuteQuery<ProductImportedDTO>("Select " +
+                    "pd.[Sku],pd.[Data],pd.[LastUpdate],pd.[FullData]," +
+                    "pd.[LastUpdateFull],pd.[SeriesId],pd.[Category],pd.[Status], pd.BrandName from ProductImported " +
+                    " pd inner join[ProductImportedAPI] pa ON pd.sku = pa.sku where pa.lastupdate > pd.[LastUpdateFull]  and pa.status in ('Current','New','Tentative') ");
+               
+            }
+            int cnt = 0;
+            foreach (var prod in prodsDTO)
+            {
+                if (prod.FullData != null)
+                {
+                    var prodFull = JsonConvert.DeserializeObject<FurnitureCommon.ProductDirect>(prod.FullData);
+                    prodFull.ComplexSku = prod.ComplexSku;
+                    prodFull.ProductName = prod.ProductName;
+                    prodFull.SyncError = prod.SyncError;
+                    prodFull.Sync2BC = prod.Sync2BC;
+                    prodFull.BrandName = prod.BrandName;
+                    prodFull.Cnt = cnt;
+                    prodFull.Sync2BC = prod.Sync2BC;
+                    prodFull.SyncError = prod.SyncError;
+
+                    prodDetailList.Add(prodFull);
+                    cnt++;
+                }
+            }
+
+            return prodDetailList;
+
         }
 
         /// <summary>

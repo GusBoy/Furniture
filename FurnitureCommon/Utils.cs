@@ -413,5 +413,33 @@ namespace FurnitureCommon
 
             return url.Replace(" ", "%20");
         }
+
+
+        public static string CustomNameUrlFormed(string url)
+        {
+           var sta = url.ToCharArray();
+
+            List<char> list = new List<char>();
+
+            foreach(var c in sta)
+            {
+                if ( Char.IsLetterOrDigit(c) || c==' ')
+                {
+                    if (c == ' ')
+                    {
+                        list.Add('-');
+                    }
+                     else
+                     {
+                       list.Add(Char.ToLower(c));
+                     }
+                }
+
+            }
+
+            string res= new string(list.ToArray()).Replace("--","-").Trim('-');
+
+            return res;
+        }
     }
 }

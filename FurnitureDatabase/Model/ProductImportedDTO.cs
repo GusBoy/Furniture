@@ -30,6 +30,6 @@ namespace FurnitureDatabase.Model
 
         public string SyncError { get; set; }
 
-
+        public string CategoryWondersign { get; set; }
     }
 }

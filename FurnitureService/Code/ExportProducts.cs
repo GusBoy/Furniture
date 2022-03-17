@@ -299,22 +299,18 @@ namespace FurnitureService
                 var rDetectLeftRight = new Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
 
 
-                var testing = new[] { "5850413" };
-                List<MainProductDirect> tempMains = new List<MainProductDirect>();
+                //var testing = new[] { "1900306" };
+                //List<MainProductDirect> tempMains = new List<MainProductDirect>();
 
-                foreach (var test in testing)
-                {
-                    var obj = mains.FirstOrDefault(t => t.Info.sku == test || t.Entities.Exists(tt=>tt.sku==test));
-                    if (obj != null)
-                    {
-                        tempMains.Add(obj);
-                    }
-
-                    
-
-                }
-
-                mains = tempMains;
+                //foreach (var test in testing)
+                //{
+                //    var obj = mains.FirstOrDefault(t => t.Info.sku == test || t.Entities.Exists(tt => tt.sku == test));
+                //    if (obj != null)
+                //    {
+                //        tempMains.Add(obj);
+                //    }
+                //}
+                //mains = tempMains;
 
 
                 int cnt = -1;  
@@ -337,7 +333,7 @@ namespace FurnitureService
                     mains.RemoveRange(0, cnt);
                 }
           
-            Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism =1 }, main =>
+            Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism =2 }, main =>
             {  
                 cnt++;
 
@@ -619,7 +615,7 @@ namespace FurnitureService
                 };
                 foreach (var pri in gVar.priceInfo)
                 {
-                    v.price = Math.Ceiling((pri.itemPrice * SSettings.ExportPriceMultiplier));
+                    v.price = RoundDownToNintyNine((pri.itemPrice * SSettings.ExportPriceMultiplier));
                 }
                 vars.Add(v);
             }
@@ -728,7 +724,7 @@ namespace FurnitureService
                 };
                 foreach (var pri in gVar.priceInfo)
                 {
-                    v.price = Math.Ceiling((pri.itemPrice * SSettings.ExportPriceMultiplier));
+                    v.price = RoundDownToNintyNine((pri.itemPrice * SSettings.ExportPriceMultiplier));
                 }
                 vars.Add(v);
             }
@@ -804,45 +800,91 @@ namespace FurnitureService
             foreach (var gVar in groupWithEqualName)
             {
                 ii++;
-                if (ProductReturn.sku == gVar.sku)
+                if (ProductReturn.sku == gVar.ComplexSku)
                 {
                     continue;
                 }
 
-                ProductVariant v = new ProductVariant()
+                var optValue = OptionReturn.option_values.FirstOrDefault(vv => vv.label == "Option " + ii);
+                if (optValue != null)
                 {
-                    product_id = ProductReturn.id,
-                    sku = gVar.sku,
-                    image_url = Utils.UrlWellFormed(gVar.image)
-                    ,
-                    option_values = new OptionValue[1] {
+                    ProductVariant v = new ProductVariant()
+                    {
+                        product_id = ProductReturn.id,
+                        sku = gVar.ComplexSku,
+                        image_url = Utils.UrlWellFormed(gVar.image)
+                        ,
+                        option_values = new OptionValue[1] {
                                         new OptionValue()
                                         {
-                                            id=OptionReturn.option_values.FirstOrDefault(vv=>vv.label=="Option "+ii).id,
+                                            id=optValue.id,
                                             option_id=OptionReturn.id.Value,
                                             label="Option "+ii,
                                             option_display_name="Option"
                                         } }
 
-                };
-                foreach (var pri in gVar.priceInfo)
-                {
-                    v.price = Math.Ceiling((pri.itemPrice * SSettings.ExportPriceMultiplier));
-                }
-                vars.Add(v);
+                    };
+                    foreach (var pri in gVar.priceInfo)
+                    {
+                        v.price = RoundDownToNintyNine((pri.itemPrice * SSettings.ExportPriceMultiplier));
+                    }
+                    vars.Add(v);
+                } 
             }
         }
 
+        public  double RoundDownToNintyNine(double number)
+        {
+            if (number < 1)
+            {
+                return 0.99;
+            }
+
+            if (number < 100)
+            {
+                double intPart = Math.Truncate(number);
+                double floatPart = number - intPart;
+                if (floatPart < 0.5)
+                {
+                    return (intPart - 1) + 0.99;
+                }
+                else
+                {
+                    return intPart + 0.99;
+                }
+            }
+            else
+            {
+                double tenPart = Math.Truncate(number / 10) * 10;
+                double dozenPart = number - tenPart;
+                if (dozenPart < 5)
+                {
+                    return (tenPart - 10) + 9.99;
+                }
+                else
+                {
+                    return tenPart + 9.99;
+                }
+            }
+        }
 
         private ProductReturn AddProductOrUpdateV2(BcApi bcapi, List<Category> bigCategories, MainProductDirect p, List<Brand> bigBrands)
         {
+            string brand = CleanString(p.Info.BrandName)+"";
+            if(brand.Contains("Ashley"))
+            {
+                brand = "Ashley";
+            }
+
+            var ProductTitle = brand + " " + p.Info.seriesName + " " + p.Info.ProductName.Replace(p.Info.seriesName,"");
+
             Product prod = new Product();
             bool? FoundBySku = null;
 
             ProductReturn ProdExist = null;
             try
             {
-                ProdExist= bcapi.ProductGetSku(p.Info.sku);
+                ProdExist= bcapi.ProductGetSku(p.Info.ComplexSku);
             }catch
             {
 
@@ -856,7 +898,7 @@ namespace FurnitureService
             {
                 try
                 {
-                    ProdExist = bcapi.ProductGetName(p.Info.ProductName);
+                    ProdExist = bcapi.ProductGetName(ProductTitle);
                 }
                 catch
                 {
@@ -905,13 +947,12 @@ namespace FurnitureService
             }
             #endregion
 
-            prod.name = p.Info.ProductName;
-            prod.sku = p.Info.sku;
+            prod.name = ProductTitle;
+            prod.sku = p.Info.ComplexSku;
             prod.weight = Convert.ToInt32(p.Info.standardShippingWeight);
             prod.description = p.Description;
             prod.upc = p.Info.upc;
-           
-
+            
             //prod.primary_image = new ProductImage() { image_url = p.image };
             List<ProductImage> pimages = new List<ProductImage>();
 
@@ -959,11 +1000,12 @@ namespace FurnitureService
 
             foreach (var pri in p.Info.priceInfo)
             {
-                prod.price = "" + Math.Ceiling(pri.itemPrice * SSettings.ExportPriceMultiplier);
+           
+                prod.price = "" + RoundDownToNintyNine(pri.itemPrice * SSettings.ExportPriceMultiplier);
             }
 
             int? perentid1 = 0;
-            var category1 = GetLeveledName(new List<Category>(bigCategories), p.Info.defaultNavigableCategory, ref perentid1);
+            var category1 = GetLeveledName(new List<Category>(bigCategories), p.Info.CategoryWondersign, ref perentid1);
             prod.categories = new int[] { category1.id };
             prod.type = "physical";
             if (ProdExist != null)
