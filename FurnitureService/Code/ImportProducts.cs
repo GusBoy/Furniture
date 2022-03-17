@@ -196,6 +196,9 @@ namespace FurnitureService
                 var products = db.GetProductAllLastUpdated();
                 var productsAll = db.GetProductFullAll();
 
+               // products = products.FindAll(c => c.sku == "PKG003438");
+
+
                 Parallel.ForEach(products, new ParallelOptions() { MaxDegreeOfParallelism = 1 }, insert =>
                 {
                     

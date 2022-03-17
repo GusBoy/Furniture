@@ -54,7 +54,7 @@ namespace FurnitureService
 
 
 
-          //   new ImportProducts().FillComplexSku();
+           new ImportProducts().FillComplexSku();
 
 
 

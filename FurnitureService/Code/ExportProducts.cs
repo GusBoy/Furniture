@@ -299,18 +299,18 @@ namespace FurnitureService
                 var rDetectLeftRight = new Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
 
 
-                //var testing = new[] { "1900306" };
-                //List<MainProductDirect> tempMains = new List<MainProductDirect>();
+                var testing = new[] { "PKG007557" };
+                List<MainProductDirect> tempMains = new List<MainProductDirect>();
 
-                //foreach (var test in testing)
-                //{
-                //    var obj = mains.FirstOrDefault(t => t.Info.sku == test || t.Entities.Exists(tt => tt.sku == test));
-                //    if (obj != null)
-                //    {
-                //        tempMains.Add(obj);
-                //    }
-                //}
-                //mains = tempMains;
+                foreach (var test in testing)
+                {
+                    var obj = mains.FirstOrDefault(t => t.Info.sku == test || t.Entities.Exists(tt => tt.sku == test));
+                    if (obj != null)
+                    {
+                        tempMains.Add(obj);
+                    }
+                }
+                mains = tempMains;
 
 
                 int cnt = -1;  
@@ -333,7 +333,7 @@ namespace FurnitureService
                     mains.RemoveRange(0, cnt);
                 }
           
-            Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism =2 }, main =>
+            Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism =1 }, main =>
             {  
                 cnt++;
 
