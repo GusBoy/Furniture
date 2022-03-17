@@ -54,6 +54,9 @@
     <Reference Include="CsvHelper, Version=27.0.0.0, Culture=neutral, PublicKeyToken=8c4959082be5c823, processorArchitecture=MSIL">
       <HintPath>..\packages\CsvHelper.27.2.1\lib\net47\CsvHelper.dll</HintPath>
     </Reference>
+    <Reference Include="CSVLibraryAK">
+      <HintPath>C:\Users\Gus\Downloads\ConsoleAppCSV\ConsoleAppCSV\bin\Debug\CSVLibraryAK.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=5.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.5.0.0\lib\net461\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
     </Reference>
@@ -249,9 +252,11 @@
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="Code\CacheSetting.cs" />
     <Compile Include="Code\SSettings.cs" />
     <Compile Include="Code\Utils.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Import\ImportGreg.cs" />
     <Compile Include="Models\AllColorsViewModel.cs" />
     <Compile Include="Models\AvalableModel.cs" />
     <Compile Include="Models\CategoryWithChildrenViewModel.cs" />
@@ -294,6 +299,7 @@
     <Content Include="Scripts\site.js" />
     <Content Include="NLog.config" />
     <Content Include="App_Data\WonderProd.csv" />
+    <Content Include="Import\GregProducts.csv" />
     <None Include="NLog.xsd">
       <SubType>Designer</SubType>
     </None>
@@ -312,6 +318,7 @@
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
     <Content Include="Scripts\modernizr-2.8.3.js" />
     <Content Include="Scripts\siteMenu.js" />
+    <Content Include="Scripts\style.css" />
     <Content Include="Web.config" />
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
@@ -347,6 +354,8 @@
     <Content Include="Views\Home\BigCommerceListDetails.cshtml" />
     <Content Include="Views\Home\AllColors.cshtml" />
     <Content Include="Views\Home\EntityWondersignSave.cshtml" />
+    <Content Include="Views\Home\GregImport.cshtml" />
+    <Content Include="Views\Home\EntityInventory2.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />

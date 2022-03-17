@@ -381,7 +381,9 @@ namespace FurnitureDatabase
 
             using (var cn = new SqlConnection(ashleysql))
             {
-                var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [CategoryWondersign] As CategoryName, Category as CategoryAshley  from ProductImported order by 1");
+                //  var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [CategoryWondersign] As CategoryName, Category as CategoryAshley  from ProductImported order by 1");
+                var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [Category] As CategoryName, Category as CategoryAshley  from ProductImported order by 1");
+
                 if (categories != null)
                 {
 
@@ -642,11 +644,22 @@ namespace FurnitureDatabase
                     {
                         if (string.IsNullOrEmpty(componentProductDirect.ComplexSku))
                         {
-                            var complexValue = GetComplexSkuAndNameByProductData(products, componentProductDirect);                            
-                            componentProductDirect.ComplexSku = complexValue.ComplexSKU;
-                            componentProductDirect.friendlyDescription = complexValue.ProductName;
-                        }
+                            var complexValue = GetComplexSkuAndNameByProductData(products, componentProductDirect);
+                            if (!string.IsNullOrEmpty(complexValue.ComplexSKU))
+                            {
+                                componentProductDirect.ComplexSku = complexValue.ComplexSKU;
+                                componentProductDirect.friendlyDescription = complexValue.ProductName;
+                            }
+                            else
+                            {
+                                componentProductDirect.ComplexSku = componentProductDirect.sku;
+                            }
+                        }                        
                         componentSku = componentProductDirect.ComplexSku;
+
+                        sku += componentProductDirect.ComplexSku + "/";
+                        newProductName = newProductName + componentProductDirect.friendlyDescription + ", ";
+                        continue;
                     }
                     
                     if (oldSeria != componentProductDirect.seriesID)
@@ -654,6 +667,8 @@ namespace FurnitureDatabase
                         oldSeria = componentProductDirect.seriesID;
                         sku += oldSeria + "/";
                     }
+                    skuForAdding = componentSku;
+
                     if (componentSku.StartsWith(componentProductDirect.seriesID) && componentSku.Length > componentProductDirect.seriesID.Length)
                     {
                         skuForAdding = componentSku.Substring(componentProductDirect.seriesID.Length);//* - 1);
@@ -802,6 +817,7 @@ namespace FurnitureDatabase
                 await cn.ExecuteNonQueryAsync("TRUNCATE TABLE WonderProd1");
             }
         }
+        
         public async Task<int> ProductInsertWondersign(string sku, string brand, string name,  string category, string upc)
         {
             string sql = "Insert into WonderProd1 (brand ,sku ,name ,category,upc, updatedAt) " +
@@ -810,6 +826,19 @@ namespace FurnitureDatabase
             using (var cn = new SqlConnection(ashleysql))
             {
                 res = await cn.ExecuteNonQueryAsync(sql, new { brand = brand, sku = sku, name = name, category = category, upc = upc });
+            }
+
+            return res;
+        }
+
+        public async Task<int> GregProductInsertAsync(string name, string sku, string category)
+        {
+            string sql = "Insert into GregProducts (sku, name, category, updatedAt) " +
+                         "values (@sku , @name , @category, GETDATE())";
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = await cn.ExecuteNonQueryAsync(sql, new {sku = sku, name = name, category = category });
             }
 
             return res;
@@ -1092,6 +1121,29 @@ namespace FurnitureDatabase
             }
         }
 
+        public (int, int?) GetQuantityChanged(string sku)
+        {
+            string q = "SELECT TOP(2) [Quantity]" +
+             "FROM ProductAvailable where sku=@Sku order by [LastUpdate] desc";
+
+
+            using (var cn = new SqlConnection(ashleysql))
+            {
+
+                var res = cn.ExecuteQuery<ProductAvailableDTO>(q, new { Sku = sku }).ToList();
+                if (res != null)
+                {
+                    if(res.Count == 2)
+                    {
+                        int?  updaedQuantity = res[1].Quantity - res[0].Quantity;
+                        return new NewStruct(1, updaedQuantity);
+                    }
+                }
+            }
+
+            return (0, 0);
+        }
+
 
         #endregion
 
@@ -1318,7 +1370,7 @@ namespace FurnitureDatabase
 
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "[Sku],[Data],[LastUpdate],[FullData]," +
-                    "[LastUpdateFull],[SeriesId],[Category],[Status], BrandName from ProductImported where [Status]='C' Or [Status]='N'");
+                    "[LastUpdateFull],[SeriesId],[Category],[Status],[ComplexSku], BrandName from ProductImported where [Status]='C' Or [Status]='N'");
                 return res;
             }
         }
@@ -1444,6 +1496,46 @@ namespace FurnitureDatabase
                 var res = cn.ExecuteQuery<ProductImportedDTO>("SELECT piapi.Sku, piapi.Category, piapi.Data FROM ProductImportedAPI as piapi where (select count(*) from ProductImported as pi where pi.sku=piapi.Sku)=0 and (piapi.Status='Current' OR piapi.Status='New') ");
                 return res.ToList();
             }
+        }
+    }
+
+    internal struct NewStruct
+    {
+        public int Item1;
+        public int? updaedQuantity;
+
+        public NewStruct(int item1, int? updaedQuantity)
+        {
+            Item1 = item1;
+            this.updaedQuantity = updaedQuantity;
+        }
+
+        public override bool Equals(object obj)
+        {
+            return obj is NewStruct other &&
+                   Item1 == other.Item1 &&
+                   updaedQuantity == other.updaedQuantity;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Item1, updaedQuantity);
+        }
+
+        public void Deconstruct(out int item1, out int? updaedQuantity)
+        {
+            item1 = Item1;
+            updaedQuantity = this.updaedQuantity;
+        }
+
+        public static implicit operator (int, int? updaedQuantity)(NewStruct value)
+        {
+            return (value.Item1, value.updaedQuantity);
+        }
+
+        public static implicit operator NewStruct((int, int? updaedQuantity) value)
+        {
+            return new NewStruct(value.Item1, value.updaedQuantity);
         }
     }
 }

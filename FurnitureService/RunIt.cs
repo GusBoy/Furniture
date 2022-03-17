@@ -1,5 +1,6 @@
 ﻿using System;
 using System.ComponentModel;
+using System.Linq;
 using System.Web.Http.SelfHost;
 
 namespace FurnitureService
@@ -54,7 +55,14 @@ namespace FurnitureService
 
 
 
-           new ImportProducts().FillComplexSku();
+            var productsAll = db.GetProductFullAll();
+            var testProduct = productsAll.FirstOrDefault(x => x.sku == "PKG002921");
+            if (testProduct != null)
+            {
+                var complex = db.GetComplexSkuAndNameByProductData(productsAll, testProduct);
+            }
+
+             //  new ImportProducts().FillComplexSku();
 
 
 
