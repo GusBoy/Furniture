@@ -50,6 +50,8 @@
             <th>
                 @Html.DisplayNameFor(model => m.sku)
             </th>
+            
+
             <th>
                 @Html.DisplayNameFor(model => m.seriesID)
             </th>
@@ -73,43 +75,50 @@
             <td>
 
                 @Html.ActionLink(item.Info.sku, "BigCommerceListDetails", "Home", new { id = item.Info.sku }, new { target = "_blank" })
+                <br/>@item.Info.ComplexSku
             </td>
+           
+
             <td>
                 @Html.DisplayFor(modelItem => item.Info.seriesID)
             </td>
             <td>
                 @Html.DisplayFor(modelItem => item.OptionSelected)
             </td>
-             
+
             <td nowrap>
                 <table>
                     <tr>
-                        <td colspan="2"> Category:
-                                <b>@item.Info.defaultNavigableCategory</b>  &nbsp;  Collection:
-                                <b>@item.Info.seriesName</b>
+                        <td colspan="2">
+                            Category:
+                            <b>@item.Info.defaultNavigableCategory</b>  &nbsp;  Collection:
+                            <b>@item.Info.seriesName</b>
                         </td>
                     </tr>
                     <tr>
                         <td>
                             @*@if (item.Info.imageSet != null && item.Info.imageSet.Count(ii=>!ii.Contains("-SWATCH-"))   > 1)
-        {
-        <img width="200" height="100" src="@item.Info.imageSet[1]" />
-        }
-        else
-        {
-        <img width="200" height="100" src="@item.Info.image" />
-        }*@
+                        {
+                        <img width="200" height="100" src="@item.Info.imageSet[1]" />
+                        }
+                        else
+                        {
+                        <img width="200" height="100" src="@item.Info.image" />
+                        }*@
                             <img width="200" height="100" src="@item.Info.image" />
 
                             @if (item.Info.Sync2BC != null)
                             {
-                                <a href='https://orange5.mybigcommerce.com/@item.Info.ProductName.ToLower().Replace(" ","-")'>BC Link</a>
+                               
+
+                                <a href='https://orange5.mybigcommerce.com/@item.Info.CustomBCUrl'>BC Link</a>
+
                             }
                             else
                             {
 
                             }
-                          
+
 
                             Color:@item.Info.color
 
@@ -136,15 +145,15 @@
                                 <a href='#' data-toggle="tooltip" title="@item.Info.SyncError">BC Error</a>
                             }
 
-                            PKG:@if(item.Info.itemComponentQuantities.Length > 0)
+                            PKG:@if (item.Info.itemComponentQuantities.Length > 0)
                             {
-                               <span>@item.Info.itemComponentQuantities.Length</span>
+                                <span>@item.Info.itemComponentQuantities.Length</span>
                             }
 
                         </td>
-                       
-                           
-                        
+
+
+
                     </tr>
                 </table>
 
@@ -203,15 +212,16 @@
 
                                     <td>
                                         @Html.ActionLink(it.sku, "BigCommerceListDetails", "Home", new { id = it.sku }, new { target = "_blank" })
-
+                                        <br />@item.Info.ComplexSku
+                                        <br />
                                         @if (it.SyncError != null)
                                         {
-                                           <a href='#' data-toggle="tooltip" title="@it.SyncError">BC Error</a>
+                                            <a href='#' data-toggle="tooltip" title="@it.SyncError">BC Error</a>
                                         }
 
                                     </td>
                                     <td>
-                                        @if(it.itemComponentQuantities!=null)
+                                        @if (it.itemComponentQuantities != null)
                                         {
                                             @it.itemComponentQuantities.Length
                                         }
@@ -224,7 +234,7 @@
                 }
 
             </td>
- 
+
         </tr>
         }
     </tbody>

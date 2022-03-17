@@ -198,7 +198,7 @@ namespace FurnitureService
 
                 Parallel.ForEach(products, new ParallelOptions() { MaxDegreeOfParallelism = 1 }, insert =>
                 {
-
+                    
                     try
                     {
                         var complex = db.GetComplexSkuAndNameByProductData(productsAll, insert);
@@ -206,7 +206,7 @@ namespace FurnitureService
                         insert.ProductName = " " + complex.ProductName;
                          
                         db.ProductDirectUpdateComplexSkuName(insert.sku, complex.ComplexSKU, insert.ProductName);
-
+                        Program.LogIt(Program.LogType.Info, insert.sku+" to "+complex.ComplexSKU, "apiByItem2Direct");
                     }
                     catch (Exception exx)
                     {
