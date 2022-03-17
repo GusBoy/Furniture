@@ -8,7 +8,8 @@ namespace Furniture5.Models
 {
     public class InventoryModel
     {
-        public string Sku { get; set; }
+        //public string Sku { get; set; }
+        public string ComlexSku { get; set; }
         public string Data { get; set; }
         public string Name { get; set; }
         public string Image { get; set; }
@@ -26,5 +27,6 @@ namespace Furniture5.Models
         public float Width { get; set; }
         public float Height { get; set; }
         public float Depth { get; set; }
+        public string Changed { get; set; }
     }
 }

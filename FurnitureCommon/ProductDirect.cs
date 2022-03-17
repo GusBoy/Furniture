@@ -280,7 +280,7 @@ namespace FurnitureCommon
         [JsonIgnore]
         public string Side { get; set; }
 
-        [JsonIgnore]
+       
         public string ComplexSku { get; set; }
 
         [JsonIgnore]

@@ -350,13 +350,10 @@
                 border-right-color: #fff;
                 border-width: 6px;
                 margin-top: -6px;
+                opacity:0;
             }
 
-        .menu li > ul ul:hover {
-            visibility: visible;
-            opacity: 1;
-            transform: translate(0,0);
-        }
+       
 
     .responsive-menu {
         display: none;
@@ -846,11 +843,11 @@
                     <img src="@item.Image" style="height:100px; width:100px;" alt="">
                 </td>
                 <td>
-                    <label style="padding-top:30px;" class="number">@Html.DisplayFor(modelItem => item.Sku)</label>
+                    <label style="padding-top:30px;" class="number">@Html.DisplayFor(modelItem => item.ComlexSku)</label>
                 </td>
                 <td>
                     <label style="display: inline-block; padding-top:30px;">@Html.DisplayFor(modelItem => item.Name)</label><br>
-                    <input type="hidden" id="skuId" name="skuId" value="@item.Sku">
+                    <input type="hidden" id="skuId" name="skuId" value="@item.ComlexSku">
                     <input type="hidden" id="avalableId" name="avalableId" value="@item.Avalable">
                 </td>
                 <td>
@@ -873,11 +870,17 @@
             <div style="padding:1px;">
                 <div class="inner ico-spr profile" onclick="showDetails(this)">
                     <div class="inner2">
-                        <input type="hidden" id="skuId" name="skuId" value="@item.Sku">
+                        <input type="hidden" id="skuId" name="skuId" value="@item.ComlexSku">
                         <input type="hidden" id="avalableId" name="avalableId" value="@item.Avalable">
                         <div style="padding:6px;">
                             <label style="display:inline-block;">@Html.DisplayFor(modelItem => item.Name)</label><br>
-                            Available - <label class="number">@Html.DisplayFor(modelItem => item.Avalable)</label>
+                            Available - <label class="number">@Html.DisplayFor(modelItem => item.Avalable)</label>&nbsp
+                            @if (item.Changed != "0")
+                            {
+                                <label class="number" style="color: #EDEFF0">@Html.DisplayFor(modelItem => item.Changed)</label>
+                            }<br>
+                            Sku - <label class="number">@Html.DisplayFor(modelItem => item.ComlexSku)</label>&nbsp
+
                         </div>
                         <img src="@item.Image" alt="">
                     </div>
@@ -1109,7 +1112,7 @@
                         $('.spinner').css('display', 'none');
 
                         $("#nameId").text(subcategories.alternateDescription3)
-                        $("#skuDetailsId").text(subcategories.sku)
+                        $("#skuDetailsId").text(subcategories.comlexSku)
                         $("#colorId").text(subcategories.color)
                         $("#styleId").text(subcategories.style)
 
@@ -1292,16 +1295,16 @@
 
                             for (let i = 0; i < subcategories.ProductInventoryList.length; i++) { // выведет 0, затем 1, затем 2
 
-                                if (!products.includes(subcategories.ProductInventoryList[i].Sku)) {
-                                    products.push(subcategories.ProductInventoryList[i].Sku);
+                                if (!products.includes(subcategories.ProductInventoryList[i].ComlexSku)) {
+                                    products.push(subcategories.ProductInventoryList[i].ComlexSku);
 
-                                    var y = '<div style="padding:1px;" class="flexmasonry-item c' + (i % 9) + ' wow fadeInUp"><div class="inner ico-spr profile" onclick="showDetails(this)"><div class="inner2"><input type="hidden" id="skuId" name="skuId" value="' + subcategories.ProductInventoryList[i].Sku + ' "><input type="hidden" id="' + subcategories.ProductInventoryList[i].Avalable + '" name="avalableId" value="34"><div style="padding:6px;"><label style="display:inline-block;">' + subcategories.ProductInventoryList[i].Name + '</label><br>Available - <label class="number">' + subcategories.ProductInventoryList[i].Avalable + '</label></div><img src="' + subcategories.ProductInventoryList[i].Image + '" alt=""></div></div></div>';
+                                    var y = '<div style="padding:1px;" class="flexmasonry-item c' + (i % 9) + ' wow fadeInUp"><div class="inner ico-spr profile" onclick="showDetails(this)"><div class="inner2"><input type="hidden" id="skuId" name="skuId" value="' + subcategories.ProductInventoryList[i].ComlexSku + ' "><input type="hidden" id="' + subcategories.ProductInventoryList[i].Avalable + '" name="avalableId" value="34"><div style="padding:6px;"><label style="display:inline-block;">' + subcategories.ProductInventoryList[i].Name + '</label><br>Available - <label class="number">' + subcategories.ProductInventoryList[i].Avalable + '</label> <label class="number" style="color: #EDEFF0">' + subcategories.ProductInventoryList[i].Changed + '</label></div><img src="' + subcategories.ProductInventoryList[i].Image + '" alt=""></div></div></div>';
 
                                     items += y;
                                     itemsAll += y;
                                 }
                                 else {
-                                    console.log(subcategories.ProductInventoryList[i].Sku);
+                                    console.log(subcategories.ProductInventoryList[i].ComlexSku);
                                 }
                         }
 
@@ -1339,7 +1342,7 @@
                 
                     if (key == "Enter" && search != "") {
                         $('.spinner').css('display', 'block');
-                        alert(key);
+                      //  alert(key);
                         searchKey(search);
                     }
                 }
@@ -1389,7 +1392,8 @@
 
                         for (let i = 0; i < subcategories.ProductInventoryList.length; i++) { // выведет 0, затем 1, затем 2
 
-                           var y = '<div style="padding:1px;" class="flexmasonry-item c' + (i % 9) + ' wow fadeInUp"><div class="inner ico-spr profile" onclick="showDetails(this)"><div class="inner2"><input type="hidden" id="skuId" name="skuId" value="' + subcategories.ProductInventoryList[i].Sku + ' "><input type="hidden" id="' + subcategories.ProductInventoryList[i].Avalable + '" name="avalableId" value="34"><div style="padding:6px;"><label style="display:inline-block;">' + subcategories.ProductInventoryList[i].Name + '</label><br>Available - <label class="number">' + subcategories.ProductInventoryList[i].Avalable + '</label></div><img src="' + subcategories.ProductInventoryList[i].Image + '" alt=""></div></div></div>';
+                            var y = '<div style="padding:1px;" class="flexmasonry-item c' + (i % 9) + ' wow fadeInUp"><div class="inner ico-spr profile" onclick="showDetails(this)"><div class="inner2"><input type="hidden" id="skuId" name="skuId" value="' + subcategories.ProductInventoryList[i].ComlexSku + ' "><input type="hidden" id="' + subcategories.ProductInventoryList[i].Avalable + '" name="avalableId" value="34"><div style="padding:6px;"><label style="display:inline-block;">' + subcategories.ProductInventoryList[i].Name + '</label><br>Available - <label class="number">' + subcategories.ProductInventoryList[i].Avalable + '</label> <label class="number" style="color: #EDEFF0">' + subcategories.ProductInventoryList[i].Changed + '</label><br><label class="number">' + subcategories.ProductInventoryList[i].ComlexSku +'</label></div><img src="' + subcategories.ProductInventoryList[i].Image + '" alt=""></div></div></div>';
+
                             items += y;
                         }
 
@@ -1462,11 +1466,12 @@
                     dataType: 'json',
                     data: { id: $(e).find("#skuId").val() },
                     success: function (subcategories) {
-
+                        alert(subcategories);
                         $('.spinner').css('display', 'none');
 
                         $("#nameId").text(subcategories.alternateDescription3)
-                        $("#skuDetailsId").text(subcategories.sku)
+                       // alert(subcategories.complexSku);
+                        $("#skuDetailsId").text(subcategories.complexSku)
                         $("#colorId").text(subcategories.color)
                         $("#styleId").text(subcategories.style)
 
@@ -1568,9 +1573,9 @@
 
                 return '<tr class="trClick" style="cursor: pointer;" onclick="showDetails(this)">' +
                     '<td><img src="' + item.Image + '" style="height:100px; width:100px;" alt=""></td>' +
-                    '<td><label style="padding-top:15px;" class="number">' + item.Sku + '</label></td>' +
+                    '<td><label style="padding-top:15px;" class="number">' + item.ComlexSku + '</label></td>' +
                     '<td><label style="display: inline-block; padding-top:15px;">' + item.Name + '</label><br>' +
-                    '<input type="hidden" id="skuId" name="skuId" value="' + item.Sku + '"><input type="hidden" id="avalableId" name="avalableId" value="503"></td>' +
+                    '<input type="hidden" id="skuId" name="skuId" value="' + item.ComlexSku + '"><input type="hidden" id="avalableId" name="avalableId" value="503"></td>' +
                     '<td><label style="padding-top:15px;" class="number">' + dimensions + '</label></td>' +
                     '<td><label style="padding-top:15px;" class="number">' + item.Price + '</label></td>' +
                     '<td><label style="padding-top:15px;" class="number">' + item.Avalable + '</label></td></tr>';

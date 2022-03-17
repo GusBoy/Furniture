@@ -19,6 +19,7 @@ using FurnitureCommon;
 using AvalableModel;
 using BigCommerceAPI.Data;
 using RepoDb.Extensions;
+using Furniture5.Import;
 
 namespace Furniture5.Controllers
 {
@@ -193,7 +194,13 @@ namespace Furniture5.Controllers
             return View();
         }
 
-            public ActionResult EntityWondersign(string id = "")
+        public async Task<ActionResult> GregImport()
+        {
+            await ImportGreg.LoadAsync();
+            return View("");
+        }
+
+        public ActionResult EntityWondersign(string id = "")
         {
           
             ViewBag.id = id;
@@ -947,9 +954,11 @@ namespace Furniture5.Controllers
 
         public ActionResult EntityProductIsotop(string id)
         {
-
             return View("");
         }
+
+        
+
 
         private List<Readcrumb> GetReadcrumb(string filter)
         {
@@ -997,7 +1006,7 @@ namespace Furniture5.Controllers
         public ActionResult EntityInventory(string id)
         {
             ViewBag.GetLastAshelyUpdateDate = new FurnitureDatabase.FDatabase().GetLastAshelyUpdateDate();
-            List<ProductDirect> mains = GetAllProductsDirect();
+           
             bool isAll = id == "All - All - All";
 
             if (String.IsNullOrEmpty(id)) id = "Furniture";
@@ -1013,71 +1022,10 @@ namespace Furniture5.Controllers
             }
 
             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-            var avalableList = new List<ProductAvailableDTO>();
-
-            if (MemoryCache.Default.Get("avalableList") == null)
-            {
-                avalableList = (List<ProductAvailableDTO>)new FurnitureDatabase.FDatabase().GetProductsAvailable();
-             //   avalableList = avalableList.Where(l => l.Quantity > 0 && !String.IsNullOrEmpty(l.im)).ToList();
-
-                MemoryCache.Default.AddOrGetExisting("avalableList", avalableList, DateTime.Now.AddMinutes(60));
-            }
-            else
-            {
-                avalableList = (List<ProductAvailableDTO>)MemoryCache.Default.Get("avalableList");
-            }
-
-            var prodsDTO = new List<ProductImportedDTO>();
-
-            if (MemoryCache.Default.Get("prodsDTO") == null)
-            {
-                prodsDTO = (List<ProductImportedDTO>)db.GetProductAll();
-                MemoryCache.Default.AddOrGetExisting("prodsDTO", prodsDTO, DateTime.Now.AddMinutes(60));
-            }
-            else
-            {
-                prodsDTO = (List<ProductImportedDTO>) MemoryCache.Default.Get("prodsDTO");
-            }
-
+            var avalableList = CacheSetting.ProductsAvalable();
+            var prodsDTO = CacheSetting.GetProducts();
             var categories = new List<CategoryDTO>();
-
-            if (MemoryCache.Default.Get("categories") == null)
-            {
-                categories = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer2();
-
-                var categoriesWithOutgnores = new List<CategoryDTO>();
-
-                if (SSettings.IgnoreCategories != null)
-                {
-                    foreach (var category in categories)
-                    {
-                        int k = 0;
-                        foreach (var sIgnore in SSettings.IgnoreCategories)
-                        {
-                            if (category.CategoryName != sIgnore)
-                            {
-                                k++;
-                            }
-                        }
-
-                        if (k == SSettings.IgnoreCategories.Count)
-                        {
-                            categoriesWithOutgnores.Add(category);
-                        }
-                    }
-                }
-
-                categories = categoriesWithOutgnores;
-
-                MemoryCache.Default.AddOrGetExisting("categories", categories, DateTime.Now.AddMinutes(60));
-
-            }
-            else
-            {
-                categories = (List<CategoryDTO>)MemoryCache.Default.Get("categories");
-            }
-
-            inventoryViewModel.Categories = categories;
+            categories = inventoryViewModel.Categories = CacheSetting.GetCategories();
 
             var search = "";
             if (!String.IsNullOrEmpty(id))
@@ -1148,25 +1096,29 @@ namespace Furniture5.Controllers
                     dimensions += prodFull.standardDepth + "D";
                 }
 
-
-
                 var inventoryModel = new InventoryModel
                 {
                     Name = prodFull.alternateDescription3,
-                    Sku = avalableItem.Sku,
+                    //Sku = avalableItem.Sku,
                     Image = prodFull.image,
                     Avalable = avalableItem.Quantity,
                     Price = avalableItem.Price,
                     Dimensions = dimensions,
                     Width = prodFull.standardShippingWidth,
                     Height = prodFull.standardShippingHeight,
-                    Depth = prodFull.standardShippingDepth
+                    Depth = prodFull.standardShippingDepth, 
+                    ComlexSku = prod.ComplexSku
                 };
 
                 if (String.IsNullOrEmpty(inventoryModel.Image) && prodFull.imageSet.Length > 0)
                 {
                     inventoryModel.Image = prodFull.imageSet[0];
                 }
+
+                int changed = (int)new FurnitureDatabase.FDatabase().GetQuantityChanged(avalableItem.Sku).Item2;
+
+                if (changed == 0) inventoryModel.Changed = "";
+                else inventoryModel.Changed = changed > 0 ? " (+" + changed.ToString() + ")" : " (" + changed.ToString() + ")";
 
                 inventoryViewModel.ProductInventoryListAll.Add(inventoryModel);
             }
@@ -1197,15 +1149,7 @@ namespace Furniture5.Controllers
                     }
 
                 }
-
-                /*   if (cat.Length > 1)
-                   {
-                       inventoryViewModel.SubCategoryListLevel1Id = categories5.Where(x => x.CategoryName == cat[1].Trim()).First().CategoryId.ToString();
-                   }
-                   if (cat.Length > 2)
-                   {
-                       inventoryViewModel.SubCategoryListLevel2Id = categories5.Where(x => x.CategoryName == cat[2].Trim()).First().CategoryId.ToString();
-                   }*/
+               
 
                 if (categories.Count > 0)
                 {
@@ -1271,7 +1215,7 @@ namespace Furniture5.Controllers
             if(id == null) return Json("");
             try
             {
-                List<ProductDirect> mains = GetAllProductsDirect();
+                List<ProductDirect> mains = CacheSetting.GetAllProductsDirect();
 
                 var prod = mains.FirstOrDefault(p => p.sku == id.Trim());
 
@@ -1311,7 +1255,7 @@ namespace Furniture5.Controllers
 
                 if (!String.IsNullOrEmpty(searchStr))
                 {
-                    productInventoryListAll = productInventoryListAll.FindAll(element => element.Sku.ToLower().Contains(searchStr.ToLower()) || element.Name.ToLower().Contains(searchStr.ToLower()));
+                    productInventoryListAll = productInventoryListAll.FindAll(element => element.ComlexSku.ToLower().Contains(searchStr.ToLower()) || element.Name.ToLower().Contains(searchStr.ToLower()));
                 }
             }
 
@@ -1344,7 +1288,7 @@ namespace Furniture5.Controllers
 
             if (!String.IsNullOrEmpty(id))
             {
-                productInventoryListAll = productInventoryListAll.FindAll(element => element.Sku.ToLower().Contains(id.ToLower()) || element.Name.ToLower().Contains(id.ToLower()));
+                productInventoryListAll = productInventoryListAll.FindAll(element => element.ComlexSku.ToLower().Contains(id.ToLower()) || element.Name.ToLower().Contains(id.ToLower()));
             }
 
             for (int i = 0; i < productInventoryListAll.ToList().Count; i++)
@@ -1375,7 +1319,7 @@ namespace Furniture5.Controllers
             {
                 if (!String.IsNullOrEmpty(id))
                 {
-                    productInventoryListAll = productInventoryListAll.FindAll(element => element.Sku.ToLower().Contains(id.ToLower()) || element.Name.ToLower().Contains(id.ToLower()));
+                    productInventoryListAll = productInventoryListAll.FindAll(element => element.ComlexSku.ToLower().Contains(id.ToLower()) || element.Name.ToLower().Contains(id.ToLower()));
                 }
 
                 for (int i = 0; i < productInventoryListAll.Take(50).ToList().Count; i++)
