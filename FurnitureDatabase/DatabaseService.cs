@@ -644,11 +644,22 @@ namespace FurnitureDatabase
                     {
                         if (string.IsNullOrEmpty(componentProductDirect.ComplexSku))
                         {
-                            var complexValue = GetComplexSkuAndNameByProductData(products, componentProductDirect);                            
-                            componentProductDirect.ComplexSku = complexValue.ComplexSKU;
-                            componentProductDirect.friendlyDescription = complexValue.ProductName;
-                        }
+                            var complexValue = GetComplexSkuAndNameByProductData(products, componentProductDirect);
+                            if (!string.IsNullOrEmpty(complexValue.ComplexSKU))
+                            {
+                                componentProductDirect.ComplexSku = complexValue.ComplexSKU;
+                                componentProductDirect.friendlyDescription = complexValue.ProductName;
+                            }
+                            else
+                            {
+                                componentProductDirect.ComplexSku = componentProductDirect.sku;
+                            }
+                        }                        
                         componentSku = componentProductDirect.ComplexSku;
+
+                        sku += componentProductDirect.ComplexSku + "/";
+                        newProductName = newProductName + componentProductDirect.friendlyDescription + ", ";
+                        continue;
                     }
                     
                     if (oldSeria != componentProductDirect.seriesID)
@@ -656,6 +667,8 @@ namespace FurnitureDatabase
                         oldSeria = componentProductDirect.seriesID;
                         sku += oldSeria + "/";
                     }
+                    skuForAdding = componentSku;
+
                     if (componentSku.StartsWith(componentProductDirect.seriesID) && componentSku.Length > componentProductDirect.seriesID.Length)
                     {
                         skuForAdding = componentSku.Substring(componentProductDirect.seriesID.Length);//* - 1);
