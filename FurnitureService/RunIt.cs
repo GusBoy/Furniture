@@ -55,12 +55,12 @@ namespace FurnitureService
 
 
 
-            //var productsAll = db.GetProductFullAll();
-            //var testProduct = productsAll.FirstOrDefault(x => x.sku == "PKG002921");
-            //if (testProduct != null)
-            //{
-            //    var complex = db.GetComplexSkuAndNameByProductData(productsAll, testProduct);
-            //}
+           /* var productsAll = db.GetProductFullAll();
+            var testProduct = productsAll.FirstOrDefault(x => x.sku == "1000616");
+            if (testProduct != null)
+            {
+                var complex = db.GetComplexSkuAndNameByProductData(productsAll, testProduct);
+            }*/
 
             //  new ImportProducts().FillComplexSku();
 
