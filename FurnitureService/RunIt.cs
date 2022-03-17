@@ -176,6 +176,28 @@ namespace FurnitureService
                         case "ExportBigCommerce":
                             taskExportBigCommerce.Execute(null, null);
                             break;
+
+                        case "FillComplexSku":
+                            Program.LogIt(Program.LogType.Info, "Try FillComplexSku");
+                            (new ImportProducts()).FillComplexSku();
+                            Program.LogIt(Program.LogType.Info, "End FillComplexSku");
+                            break;
+
+                        case "AutomapCategories":
+                            try
+                            {
+                                Program.LogIt(Program.LogType.Info, "Try automap categories");
+
+                                db.AutomapCategoriesToWondersignCategories().Wait();
+
+                                Program.LogIt(Program.LogType.Info, "End automap categories");
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "apiByItem2Direct");
+                            }
+
+                            break;
                     }
 
                 }

@@ -295,7 +295,6 @@ namespace FurnitureService
                                     if (insert.status != "Discontinued")
                                     {
                                        
-
                                         var jsonPrice = api.GetPackagePriceBySkuJson(insert.id).Result;
 
                                         Program.LogIt(Program.LogType.Info, "s:" + insert.id + " " + insert.status, "apiPackByPage");
