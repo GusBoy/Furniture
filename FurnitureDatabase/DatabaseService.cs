@@ -1235,7 +1235,7 @@ namespace FurnitureDatabase
             using (var cn = new SqlConnection(ashleysql))
             {
                 prodsDTO = cn.ExecuteQuery<ProductImportedDTO>("Select " +
-                    "pd.[Sku],pd.[Data],pd.[LastUpdate],pd.[FullData]," +
+                    "pd.[Sku],pd.[Data],pd.[LastUpdate],pd.[FullData], pd.[ProductName]," +
                     "pd.[LastUpdateFull],pd.[SeriesId],pd.[Category],pd.[Status], pd.BrandName from ProductImported " +
                     " pd   where pd.status in ('C','N','T') ");
                
@@ -1275,7 +1275,7 @@ namespace FurnitureDatabase
             {
                 prodsDTO = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "pd.[Sku],pd.[Data],pd.[LastUpdate],pd.[FullData]," +
-                    "pd.[LastUpdateFull],pd.[SeriesId],pd.[Category],pd.[Status], pd.BrandName from ProductImported " +
+                    "pd.[LastUpdateFull],pd.[SeriesId],pd.[Category],pd.[Status],pd.ProductName, pd.BrandName from ProductImported " +
                     " pd inner join[ProductImportedAPI] pa ON pd.sku = pa.sku where pa.lastupdate > pd.[LastUpdateFull]  and pa.status in ('Current','New','Tentative') ");
                
             }
