@@ -299,7 +299,7 @@ namespace FurnitureService
                 var rDetectLeftRight = new Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
 
 
-                var testing = new[] { "PKG007557" };
+                var testing = new[] { "5160115" };
                 List<MainProductDirect> tempMains = new List<MainProductDirect>();
 
                 foreach (var test in testing)
@@ -466,6 +466,7 @@ namespace FurnitureService
 
                     if (ex.ToString().Contains("Too Many Requests."))
                     {
+                        Program.LogIt(Program.LogType.Info, "pause="+ SSettings.ExportBigCommercePause/1000+" sec", "BigCom");
                         System.Threading.Thread.Sleep(SSettings.ExportBigCommercePause);
                         goto TooManyRequests;
                     }
@@ -876,7 +877,7 @@ namespace FurnitureService
                 brand = "Ashley";
             }
 
-            var ProductTitle = brand + " " + p.Info.seriesName + " " + p.Info.ProductName.Replace(p.Info.seriesName,"");
+            var ProductTitle =( brand + " " + p.Info.seriesName + " " + p.Info.ProductName.Replace(p.Info.seriesName,"")).Trim();
 
             Product prod = new Product();
             bool? FoundBySku = null;

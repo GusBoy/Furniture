@@ -55,14 +55,14 @@ namespace FurnitureService
 
 
 
-            var productsAll = db.GetProductFullAll();
-            var testProduct = productsAll.FirstOrDefault(x => x.sku == "PKG002921");
+           var productsAll = db.GetProductFullAll();
+            var testProduct = productsAll.FirstOrDefault(x => x.sku == "PKG003402");
             if (testProduct != null)
             {
                 var complex = db.GetComplexSkuAndNameByProductData(productsAll, testProduct);
             }
-
-             //  new ImportProducts().FillComplexSku();
+           */
+          //  new ImportProducts().FillComplexSku();
 
 
 
@@ -175,6 +175,28 @@ namespace FurnitureService
                             break;
                         case "ExportBigCommerce":
                             taskExportBigCommerce.Execute(null, null);
+                            break;
+
+                        case "FillComplexSku":
+                            Program.LogIt(Program.LogType.Info, "Try FillComplexSku");
+                            (new ImportProducts()).FillComplexSku();
+                            Program.LogIt(Program.LogType.Info, "End FillComplexSku");
+                            break;
+
+                        case "AutomapCategories":
+                            try
+                            {
+                                Program.LogIt(Program.LogType.Info, "Try automap categories");
+
+                                db.AutomapCategoriesToWondersignCategories().Wait();
+
+                                Program.LogIt(Program.LogType.Info, "End automap categories");
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "apiByItem2Direct");
+                            }
+
                             break;
                     }
 

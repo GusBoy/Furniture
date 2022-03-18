@@ -381,8 +381,8 @@ namespace FurnitureDatabase
 
             using (var cn = new SqlConnection(ashleysql))
             {
-                //  var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [CategoryWondersign] As CategoryName, Category as CategoryAshley  from ProductImported order by 1");
-                var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [Category] As CategoryName, Category as CategoryAshley  from ProductImported order by 1");
+                  var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [CategoryWondersign] As CategoryName, Category as CategoryAshley  from ProductImported order by 1");
+                //var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [Category] As CategoryName, Category as CategoryAshley  from ProductImported order by 1");
 
                 if (categories != null)
                 {
@@ -611,14 +611,26 @@ namespace FurnitureDatabase
                         where CategoryWondersign = '' OR CategoryWondersign is null;
                         
                         UPDATE ProductImported
-                        SET ProductImported.categoryWondersign = SUBSTRING(ProductImported.categoryWondersign,13, Len(ProductImported.categoryWondersign)-13 ) 
+                        SET ProductImported.categoryWondersign = SUBSTRING(ProductImported.categoryWondersign,13, Len(ProductImported.categoryWondersign)-13 +1) 
                         WHERE (ProductImported.categoryWondersign LIKE 'Furniture - %');
 
             ";
             using (var cn = new SqlConnection(ashleysql))
             {
-                await cn.ExecuteNonQueryAsync(sql, new {  });
+                await cn.ExecuteNonQueryAsync(sql);
             }
+        }
+
+        private string checkAndCleanSeriaInSKU(string componentSku, string oldSeria)
+        {
+            string returnValue = componentSku;
+            if (componentSku.StartsWith(oldSeria) && componentSku.Length > oldSeria.Length)
+            {
+                returnValue = componentSku.Substring(oldSeria.Length);//* - 1);
+                if (returnValue.StartsWith("-")) returnValue = returnValue.Substring(1);
+                if (returnValue.StartsWith("/")) returnValue = returnValue.Substring(1);
+            }
+            return returnValue;
         }
 
         public ComplexSkuAndName GetComplexSkuAndNameByProductData(List<ProductDirect> products, ProductDirect product)
@@ -642,39 +654,47 @@ namespace FurnitureDatabase
 
                     if (componentProductDirect.itemComponentQuantities != null && componentProductDirect.itemComponentQuantities.Length > 0)
                     {
+                        var seriaComplex = "";
+                        var componentComplexSku = "";
+                        var componentFriendlyDescription = "";
                         if (string.IsNullOrEmpty(componentProductDirect.ComplexSku))
                         {
                             var complexValue = GetComplexSkuAndNameByProductData(products, componentProductDirect);
                             if (!string.IsNullOrEmpty(complexValue.ComplexSKU))
                             {
-                                componentProductDirect.ComplexSku = complexValue.ComplexSKU;
-                                componentProductDirect.friendlyDescription = complexValue.ProductName;
+                                //componentProductDirect.ComplexSku = complexValue.ComplexSKU;
+                                //componentProductDirect.friendlyDescription = complexValue.ProductName;
+                                componentComplexSku = complexValue.ComplexSKU;
+                                componentFriendlyDescription = complexValue.ProductName;
+                                seriaComplex = complexValue.SeriaId;
                             }
                             else
                             {
-                                componentProductDirect.ComplexSku = componentProductDirect.sku;
+                                //componentProductDirect.ComplexSku = componentProductDirect.sku;
+                                componentComplexSku = componentProductDirect.sku;
+                                componentFriendlyDescription = componentProductDirect.friendlyDescription;
                             }
                         }                        
-                        componentSku = componentProductDirect.ComplexSku;
-
-                        sku += componentProductDirect.ComplexSku + "/";
-                        newProductName = newProductName + componentProductDirect.friendlyDescription + ", ";
+                        
+                        sku += checkAndCleanSeriaInSKU(componentComplexSku, oldSeria) + "/";
+                        newProductName = newProductName + componentFriendlyDescription + ", ";
+                        if (!string.IsNullOrEmpty(seriaComplex))
+                        {
+                            oldSeria = seriaComplex;
+                        }
                         continue;
                     }
                     
                     if (oldSeria != componentProductDirect.seriesID)
                     {
                         oldSeria = componentProductDirect.seriesID;
-                        sku += oldSeria + "/";
+                        if (componentSku.StartsWith(componentProductDirect.seriesID))
+                        {
+                            sku += oldSeria + "/";
+                        }
                     }
-                    skuForAdding = componentSku;
-
-                    if (componentSku.StartsWith(componentProductDirect.seriesID) && componentSku.Length > componentProductDirect.seriesID.Length)
-                    {
-                        skuForAdding = componentSku.Substring(componentProductDirect.seriesID.Length);//* - 1);
-                        if (skuForAdding.StartsWith("-")) skuForAdding = skuForAdding.Substring(1);
-                        if (skuForAdding.StartsWith("/")) skuForAdding = skuForAdding.Substring(1);
-                    }
+                    skuForAdding = checkAndCleanSeriaInSKU(componentSku, oldSeria);
+                    
                     int qnty;
                     if (Int32.TryParse(component.quantity, out qnty) && qnty > 1)
                     {
@@ -702,6 +722,7 @@ namespace FurnitureDatabase
                 {
                     simpleReturn.ComplexSKU = sku;
                     simpleReturn.ProductName = newProductName;
+                    simpleReturn.SeriaId = oldSeria;
                 }
             }
             return simpleReturn;
@@ -1235,9 +1256,9 @@ namespace FurnitureDatabase
             using (var cn = new SqlConnection(ashleysql))
             {
                 prodsDTO = cn.ExecuteQuery<ProductImportedDTO>("Select " +
-                    "pd.[Sku],pd.[Data],pd.[LastUpdate],pd.[FullData]," +
-                    "pd.[LastUpdateFull],pd.[SeriesId],pd.[Category],pd.[Status], pd.BrandName from ProductImported " +
-                    " pd   where pd.status in ('C','N','T') ");
+                    "pd.[Sku],pd.[Data],pd.[LastUpdate],pd.[FullData], pd.[ProductName]," +
+                    "pd.[LastUpdateFull],pd.[SeriesId],pd.[Category],pd.[Status], pd.BrandName from ProductImported pd "); 
+                    // + " pd   where pd.status in ('C','N','T') ");
                
             }
             int cnt = 0;
@@ -1275,8 +1296,8 @@ namespace FurnitureDatabase
             {
                 prodsDTO = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "pd.[Sku],pd.[Data],pd.[LastUpdate],pd.[FullData]," +
-                    "pd.[LastUpdateFull],pd.[SeriesId],pd.[Category],pd.[Status], pd.BrandName from ProductImported " +
-                    " pd inner join[ProductImportedAPI] pa ON pd.sku = pa.sku where pa.lastupdate > pd.[LastUpdateFull]  and pa.status in ('Current','New','Tentative') ");
+                    "pd.[LastUpdateFull],pd.[SeriesId],pd.[Category],pd.[Status],pd.ProductName, pd.BrandName from ProductImported  pd "); 
+                    //+ " inner join[ProductImportedAPI] pa ON pd.sku = pa.sku where pa.lastupdate > pd.[LastUpdateFull]  and pa.status in ('Current','New','Tentative') ");
                
             }
             int cnt = 0;
