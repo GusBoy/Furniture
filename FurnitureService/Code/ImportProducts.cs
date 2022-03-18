@@ -193,30 +193,28 @@ namespace FurnitureService
             {
                 Program.LogIt(Program.LogType.Info, "Try rename complex skus and name", "apiByItem2Direct");
 
-                var products = db.GetProductAllLastUpdated();
-                var productsAll = db.GetProductFullAll();
-
-               // products = products.FindAll(c => c.sku == "PKG003438");
-
-
-                Parallel.ForEach(products, new ParallelOptions() { MaxDegreeOfParallelism = 1 }, insert =>
+                //var products = db.GetProductAllLastUpdated();
+                var products = db.GetProductFullAll();
+                
+                Parallel.ForEach(products, new ParallelOptions() { MaxDegreeOfParallelism = 1 }, insert =>              
                 {
-                    
                     try
                     {
-                        var complex = db.GetComplexSkuAndNameByProductData(productsAll, insert);
+                        var complex = db.GetComplexSkuAndNameByProductData(products, insert);
+                        var productName = insert.ProductName;
+                        if (!string.IsNullOrEmpty(complex.ProductName?.Trim()))
+                        {
+                            productName = " " + complex.ProductName;
+                        }
 
-                        insert.ProductName = " " + complex.ProductName;
-                         
-                        db.ProductDirectUpdateComplexSkuName(insert.sku, complex.ComplexSKU, insert.ProductName);
-                        Program.LogIt(Program.LogType.Info, insert.sku+" to "+complex.ComplexSKU, "apiByItem2Direct");
+                        db.ProductDirectUpdateComplexSkuName(insert.sku, complex.ComplexSKU, productName);
+                        Program.LogIt(Program.LogType.Info, insert.sku + " to " + complex.ComplexSKU, "apiByItem2Direct");
                     }
                     catch (Exception exx)
                     {
                         Program.LogIt(Program.LogType.Error, exx.ToString(), "apiByItem2Direct");
-                    }
-
-                });//Parallel
+                    }                
+                });
 
 
                 Program.LogIt(Program.LogType.Info, "End rename complex skus and name", "apiByItem2Direct");
