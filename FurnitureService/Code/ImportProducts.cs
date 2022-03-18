@@ -202,7 +202,7 @@ namespace FurnitureService
                     {
                         var complex = db.GetComplexSkuAndNameByProductData(products, insert);
                         var productName = insert.ProductName;
-                        if (!string.IsNullOrEmpty(complex.ProductName))
+                        if (!string.IsNullOrEmpty(complex.ProductName?.Trim()))
                         {
                             productName = " " + complex.ProductName;
                         }
