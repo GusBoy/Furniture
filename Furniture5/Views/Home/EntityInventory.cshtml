@@ -1466,12 +1466,12 @@
                     dataType: 'json',
                     data: { id: $(e).find("#skuId").val() },
                     success: function (subcategories) {
-                        alert(subcategories);
+                       // alert(subcategories);
                         $('.spinner').css('display', 'none');
 
                         $("#nameId").text(subcategories.alternateDescription3)
-                       // alert(subcategories.complexSku);
-                        $("#skuDetailsId").text(subcategories.complexSku)
+                     //  alert(subcategories.ComplexSku);
+                        $("#skuDetailsId").text(subcategories.ComplexSku)
                         $("#colorId").text(subcategories.color)
                         $("#styleId").text(subcategories.style)
 
