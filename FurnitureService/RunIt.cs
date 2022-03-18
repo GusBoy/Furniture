@@ -62,7 +62,7 @@ namespace FurnitureService
                 var complex = db.GetComplexSkuAndNameByProductData(productsAll, testProduct);
             }
            */
-            new ImportProducts().FillComplexSku();
+          //  new ImportProducts().FillComplexSku();
 
 
 

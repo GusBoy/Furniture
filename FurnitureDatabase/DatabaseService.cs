@@ -381,8 +381,8 @@ namespace FurnitureDatabase
 
             using (var cn = new SqlConnection(ashleysql))
             {
-                //  var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [CategoryWondersign] As CategoryName, Category as CategoryAshley  from ProductImported order by 1");
-                var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [Category] As CategoryName, Category as CategoryAshley  from ProductImported order by 1");
+                  var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [CategoryWondersign] As CategoryName, Category as CategoryAshley  from ProductImported order by 1");
+                //var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [Category] As CategoryName, Category as CategoryAshley  from ProductImported order by 1");
 
                 if (categories != null)
                 {
@@ -611,13 +611,13 @@ namespace FurnitureDatabase
                         where CategoryWondersign = '' OR CategoryWondersign is null;
                         
                         UPDATE ProductImported
-                        SET ProductImported.categoryWondersign = SUBSTRING(ProductImported.categoryWondersign,13, Len(ProductImported.categoryWondersign)-13 ) 
+                        SET ProductImported.categoryWondersign = SUBSTRING(ProductImported.categoryWondersign,13, Len(ProductImported.categoryWondersign)-13 +1) 
                         WHERE (ProductImported.categoryWondersign LIKE 'Furniture - %');
 
             ";
             using (var cn = new SqlConnection(ashleysql))
             {
-                await cn.ExecuteNonQueryAsync(sql, new {  });
+                await cn.ExecuteNonQueryAsync(sql);
             }
         }
 
