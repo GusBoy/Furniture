@@ -386,8 +386,26 @@ namespace FurnitureDatabase
 
                 if (categories != null)
                 {
+                    foreach(var c in categories)
+                    {
+                        if(c!=null)
+                        {
+                            if(c.CategoryName.Contains(';'))
+                            {
+                                    var arcs = c.CategoryName.Split(';');
 
-                    categoryDTOs.AddRange(categories);
+                                    foreach(var cc in arcs)
+                                    {
+                                    categoryDTOs.Add(new CategoryDTO() { CategoryName=cc });
+
+                                    }   
+                            }else
+                            {
+                                categoryDTOs.Add(c);
+                            }
+                        }
+                    }
+                    
                 }
             }
             return categoryDTOs;
@@ -436,15 +454,19 @@ namespace FurnitureDatabase
                 {
                     continue;
                 }
+
                 if (ignoreCats != null)
                 {
                     bool bIgnore = false;
                     foreach (var catIgnore in ignoreCats)
                     {
-                        if (s.CategoryAshley.StartsWith(catIgnore))
+                        if (s.CategoryAshley != null)
                         {
-                            bIgnore = true;
-                            break;
+                            if (s.CategoryAshley.StartsWith(catIgnore))
+                            {
+                                bIgnore = true;
+                                break;
+                            }
                         }
                     }
                     if (bIgnore) continue;
@@ -484,7 +506,17 @@ namespace FurnitureDatabase
                             if (r3 == null)
                             {
                                 r3 = new CategoryDTO() { CategoryName = catArray[3].Trim(), CategoryId=i++, CategoryLeveledName = r2.CategoryLeveledName + " - " + catArray[3].Trim(), ParentId = r2.CategoryId };
-                                r2.Childs.Add(r2);
+                                r2.Childs.Add(r3);
+                            }
+
+                            if (catArray.Length > 4)
+                            {
+                                var r4 = r3.Childs.FirstOrDefault(c4 => c4.CategoryName == catArray[4].Trim());
+                                if (r4 == null)
+                                {
+                                    r4 = new CategoryDTO() { CategoryName = catArray[4].Trim(), CategoryId = i++, CategoryLeveledName = r3.CategoryLeveledName + " - " + catArray[3].Trim(), ParentId = r3.CategoryId };
+                                    r3.Childs.Add(r4);
+                                }
                             }
                         }
                     }

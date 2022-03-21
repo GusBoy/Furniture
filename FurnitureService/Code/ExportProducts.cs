@@ -299,7 +299,7 @@ namespace FurnitureService
                 var rDetectLeftRight = new Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
 
 
-                var testing = new[] { "5160115" };
+                var testing = new[] { "1900306" };
                 List<MainProductDirect> tempMains = new List<MainProductDirect>();
 
                 foreach (var test in testing)
@@ -1006,8 +1006,17 @@ namespace FurnitureService
             }
 
             int? perentid1 = 0;
-            var category1 = GetLeveledName(new List<Category>(bigCategories), p.Info.CategoryWondersign, ref perentid1);
-            prod.categories = new int[] { category1.id };
+
+            var catsIds = new List<int>();
+
+            var cts = p.Info.CategoryWondersign.Split(';');
+            foreach (var ct in cts)
+            {
+                var category1 = GetLeveledName(new List<Category>(bigCategories), ct, ref perentid1);
+                catsIds.Add(category1.id);
+            }
+            // new int[] { category1.id };
+            prod.categories = catsIds.ToArray();
             prod.type = "physical";
             if (ProdExist != null)
             {
@@ -1588,9 +1597,24 @@ namespace FurnitureService
             {
                 prod.description += "<b>Features</b><br/>" + p.features + "<br/>";
             }
-            prod.description +="<b>Dimensions</b><br/>" + "<ul><li>Depth: " + p.standardDepth + "</li> "+
-                "<li>Width: " + p.standardWidth + "</li>" +
-                "<li>Heigth: " + p.standardHeight + "</li></ul>";
+
+            if (p.productDetails != null && p.productDetails?.Length > 0)
+            {
+                prod.description += "<ul>";
+                foreach (var detail in p.productDetails)
+                {
+                    prod.description += "<li>" + detail + "</li>";
+                }
+                    prod.description += "</ul>";
+            }
+            
+            if ((p.standardDepth + p.standardWidth + p.standardHeight) != 0)
+            {
+                prod.description += "<b>Dimensions</b><br/>" + "<ul><li>Depth: " + p.standardDepth + "</li> " +
+                    "<li>Width: " + p.standardWidth + "</li>" +
+                    "<li>Heigth: " + p.standardHeight + "</li></ul>";
+            }
+
 
             //prod.primary_image = new ProductImage() { image_url = p.image };
              List<ProductImage> pimages = new List<ProductImage>();

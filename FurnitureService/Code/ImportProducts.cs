@@ -139,7 +139,7 @@ namespace FurnitureService
                             }
                             string statusCode = (result.Product.statusCode != null) ? (result.Product.statusCode) : (result.Product.statusDescription?.Substring(0, 1));
 
-                            // var complexSkuAndName = db.GetComplexSkuAndNameByProductData(null, result.Product);
+                           
 
 
                             db.ProductUpdateOrInsertDirectFull(availProd, result.Json, result.Product.defaultNavigableCategory,
@@ -207,7 +207,7 @@ namespace FurnitureService
                             productName = " " + complex.ProductName;
                         }
 
-                        db.ProductDirectUpdateComplexSkuName(insert.sku, complex.ComplexSKU, productName);
+                        db.ProductDirectUpdateComplexSkuName(insert.sku, complex.ComplexSKU, complex.ProductName);
                         Program.LogIt(Program.LogType.Info, insert.sku + " to " + complex.ComplexSKU, "apiByItem2Direct");
                     }
                     catch (Exception exx)
@@ -290,7 +290,7 @@ namespace FurnitureService
                                         }
                                     }
 
-                                    if (insert.status != "Discontinued")
+                                    if (!insert.status.StartsWith("D") )
                                     {
                                        
                                         var jsonPrice = api.GetPackagePriceBySkuJson(insert.id).Result;
@@ -323,17 +323,17 @@ namespace FurnitureService
                                             }
                                         }
 
-
+                                        
                                      // var skuAndName =  db.GetComplexSkuAndNameByPackageData(skusCatalog, insert.id, insert.alternatePackageName, insert.packageItemQuantity);
 
 
-                                        db.PackageUpdateOrInsertApi(insert, shortData, packFullInfo, brandName,""/*skuAndName.ComplexSKU*/,""/*skuAndName.ProductName*/).Wait();
+                                        db.PackageUpdateOrInsertApi(insert, shortData, packFullInfo, brandName,""/*skuAndName.ComplexSKU*/,insert.packageName).Wait();
 
 
                                     }else
                                     {
                                         Program.LogIt(Program.LogType.Info, "s:" + insert.id + " " + insert.status, "apiPackByPage");
-                                        db.PackageUpdateOrInsertApi(insert, api.Serialize(insert), "",null,null,null).Wait();
+                                        db.PackageUpdateOrInsertApi(insert, api.Serialize(insert), "",null,null, insert.packageName).Wait();
                                     }
 
                                 }catch(Exception ex)

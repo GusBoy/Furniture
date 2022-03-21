@@ -299,7 +299,6 @@
     <Content Include="Scripts\site.js" />
     <Content Include="NLog.config" />
     <Content Include="App_Data\WonderProd.csv" />
-    <Content Include="Import\GregProducts.csv" />
     <None Include="NLog.xsd">
       <SubType>Designer</SubType>
     </None>
