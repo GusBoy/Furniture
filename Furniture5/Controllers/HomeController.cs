@@ -1007,7 +1007,7 @@ namespace Furniture5.Controllers
 
             bool isAll = id == "All - All - All";
 
-            if (String.IsNullOrEmpty(id)) id = "Furniture";
+            if (String.IsNullOrEmpty(id)) id = "Bedroom";
             InventoryViewModel inventoryViewModel;
 
             if (ViewBag.CategoryType != null)
@@ -1031,7 +1031,7 @@ namespace Furniture5.Controllers
                 search = id.Replace(" - All", "").Replace("All -", "").Replace("All", "");
                 if (!string.IsNullOrEmpty(search))
                 {
-                    prodsDTO = prodsDTO.Where(x => x.Category.StartsWith(search)).ToList();
+                    prodsDTO = prodsDTO.Where(x => x.Category.Contains(search)).ToList();
                 }
             }
 
@@ -1215,7 +1215,7 @@ namespace Furniture5.Controllers
 
             bool isAll = id == "All - All - All";
 
-            if (String.IsNullOrEmpty(id)) id = "Furniture";
+            if (String.IsNullOrEmpty(id)) id = "Bedroom";
             InventoryViewModel inventoryViewModel;
 
             if (ViewBag.CategoryType != null)
@@ -1239,7 +1239,7 @@ namespace Furniture5.Controllers
                 search = id.Replace(" - All", "").Replace("All -", "").Replace("All", "");
                 if (!string.IsNullOrEmpty(search))
                 {
-                    prodsDTO = prodsDTO.Where(x => x.Category.StartsWith(search)).ToList();
+                    prodsDTO = prodsDTO.Where(x => x.Category.Contains(search)).ToList();
                 }
             }
 
