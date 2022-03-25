@@ -20,6 +20,8 @@ using AvalableModel;
 using BigCommerceAPI.Data;
 using RepoDb.Extensions;
 using Furniture5.Import;
+using System.Net.Mail;
+using System.Net;
 
 namespace Furniture5.Controllers
 {
@@ -1031,7 +1033,10 @@ namespace Furniture5.Controllers
                 search = id.Replace(" - All", "").Replace("All -", "").Replace("All", "");
                 if (!string.IsNullOrEmpty(search))
                 {
-                    prodsDTO = prodsDTO.Where(x => x.Category.Contains(search)).ToList();
+                    var searchWintoutSpase = search.Replace(" - ", "-");
+
+                    prodsDTO = prodsDTO.Where(x => x.CategoryWondersign.Replace("  ", " ").Contains(search)
+                    || x.CategoryWondersign.Replace("  ", " ").Contains(searchWintoutSpase)).ToList();
                 }
             }
 
@@ -1073,52 +1078,78 @@ namespace Furniture5.Controllers
                 }
             }
 
+            List<ProductDirect> mains = CacheSetting.GetAllProductsDirect();
             foreach (var prod in prodsDTO)
             {
                 var prodFull = AshleyApi.AshleyApiClient.Deserialize<ProductDirect>(prod.FullData);
                 var avalableItem = avalableList.Where(x => x.Sku == prod.Sku).First();
 
                 var dimensions = "";
-                        //26.5W x 4.5H x 14.25D
+                //26.5W x 4.5H x 14.25D
+               
+                var productDirect = mains.Where(x => x.ComplexSku == prod.ComplexSku).First();
 
-                if (prodFull.standardWidth != 0)
-                {
-                    dimensions += prodFull.standardWidth + "W x ";
-                }
-                if (prodFull.standardHeight != 0)
-                {
-                    dimensions += prodFull.standardHeight + "H x ";
-                }
-                if (prodFull.standardDepth != 0)
-                {
-                    dimensions += prodFull.standardDepth + "D";
-                }
+                string outOfStockDate = "";
+                int outOfStockInt = 0;
+                bool isOutOfStock = false;
 
-                var inventoryModel = new InventoryModel
+                if (productDirect != null)
                 {
-                    Name = prodFull.alternateDescription3,
-                    //Sku = avalableItem.Sku,
-                    Image = prodFull.image,
-                    Avalable = avalableItem.Quantity,
-                    Price = avalableItem.Price,
-                    Dimensions = dimensions,
-                    Width = prodFull.standardShippingWidth,
-                    Height = prodFull.standardShippingHeight,
-                    Depth = prodFull.standardShippingDepth, 
-                    ComlexSku = prod.ComplexSku
-                };
+                    if (productDirect.productAvailabilityInfo.Length > 0)
+                    {
+                        outOfStockDate = productDirect.productAvailabilityInfo[0].firstDate.ToString();
+                        outOfStockInt = productDirect.productAvailabilityInfo[0].firstDateQty;
+                        isOutOfStock = productDirect.productAvailabilityInfo[0].isOutOfStock;
 
-                if (String.IsNullOrEmpty(inventoryModel.Image) && prodFull.imageSet.Length > 0)
-                {
-                    inventoryModel.Image = prodFull.imageSet[0];
+                        if (outOfStockDate != "")
+                        {
+
+                        }
+                    }
                 }
 
-                int changed = (int)new FurnitureDatabase.FDatabase().GetQuantityChanged(avalableItem.Sku).Item2;
+                if (!isOutOfStock && Convert.ToDateTime(outOfStockDate) < DateTime.Now)
+                {
 
-                if (changed == 0) inventoryModel.Changed = "";
-                else inventoryModel.Changed = changed > 0 ? " (+" + changed.ToString() + ")" : " (" + changed.ToString() + ")";
+                    if (prodFull.standardWidth != 0)
+                    {
+                        dimensions += prodFull.standardWidth + "W x ";
+                    }
+                    if (prodFull.standardHeight != 0)
+                    {
+                        dimensions += prodFull.standardHeight + "H x ";
+                    }
+                    if (prodFull.standardDepth != 0)
+                    {
+                        dimensions += prodFull.standardDepth + "D";
+                    }
 
-                inventoryViewModel.ProductInventoryListAll.Add(inventoryModel);
+                    var inventoryModel = new InventoryModel
+                    {
+                        Name = prodFull.alternateDescription3,
+                        //Sku = avalableItem.Sku,
+                        Image = prodFull.image,
+                        Avalable = avalableItem.Quantity,
+                        Price = avalableItem.Price,
+                        Dimensions = dimensions,
+                        Width = prodFull.standardShippingWidth,
+                        Height = prodFull.standardShippingHeight,
+                        Depth = prodFull.standardShippingDepth,
+                        ComlexSku = prod.ComplexSku
+                    };
+
+                    if (String.IsNullOrEmpty(inventoryModel.Image) && prodFull.imageSet.Length > 0)
+                    {
+                        inventoryModel.Image = prodFull.imageSet[0];
+                    }
+
+                    int changed = (int)new FurnitureDatabase.FDatabase().GetQuantityChanged(avalableItem.Sku).Item2;
+
+                    if (changed == 0) inventoryModel.Changed = "";
+                    else inventoryModel.Changed = changed > 0 ? " (+" + changed.ToString() + ")" : " (" + changed.ToString() + ")";
+
+                    inventoryViewModel.ProductInventoryListAll.Add(inventoryModel);
+                }
             }
 
             inventoryViewModel.ProductInventoryListAll
@@ -1147,7 +1178,6 @@ namespace Furniture5.Controllers
                     }
 
                 }
-               
 
                 if (categories.Count > 0)
                 {
@@ -1203,12 +1233,40 @@ namespace Furniture5.Controllers
             inventoryViewModel.ProductInventoryList = inventoryViewModel.ProductInventoryListAll.Take(50).ToList();
 
             Session["ProductInventoryListAll"] = inventoryViewModel.ProductInventoryListAll;
-           
             Session["pageId"] = "0";
             return View(inventoryViewModel);
         }
 
-        public ActionResult OutOfStoсkReport(string id)
+        public ActionResult OutOfStockReportToday(string id)
+        {
+              var outOfStock = new Stock.OutOfStock();
+               var t = outOfStock.Today();
+
+               string path = AppDomain.CurrentDomain.BaseDirectory;
+               string template = System.IO.File.ReadAllText(path + "\\Stock\\shopilicious-mailchimp.html");
+               string trTemplate = System.IO.File.ReadAllText(path + "\\Stock\\tr.html");
+
+            using (MailMessage emailMessage = new MailMessage())
+            {
+                emailMessage.From = new MailAddress("usicov@gmail.com", "Igor");
+                emailMessage.To.Add(new MailAddress("usicov@gmail.com", "Igor"));
+                emailMessage.Subject = "SUBJECT";
+                emailMessage.Body = template;
+                emailMessage.IsBodyHtml = true;
+                emailMessage.Priority = MailPriority.Normal;
+
+                using (SmtpClient MailClient = new SmtpClient("smtp.gmail.com", 587))
+                {
+                    MailClient.EnableSsl = true;
+                    MailClient.Credentials = new NetworkCredential("usicov@gmail.com", "dora32dora32!AA");
+                    MailClient.Send(emailMessage);
+                }
+            }
+
+            return View();
+        }
+
+        public ActionResult OutOfStockReport(string id)
         {
             ViewBag.GetLastAshelyUpdateDate = new FurnitureDatabase.FDatabase().GetLastAshelyUpdateDate();
             List<ProductDirect> mains = CacheSetting.GetAllProductsDirect();
@@ -1239,7 +1297,10 @@ namespace Furniture5.Controllers
                 search = id.Replace(" - All", "").Replace("All -", "").Replace("All", "");
                 if (!string.IsNullOrEmpty(search))
                 {
-                    prodsDTO = prodsDTO.Where(x => x.Category.Contains(search)).ToList();
+                    var searchWintoutSpase = search.Replace(" - ", "-");
+
+                    prodsDTO = prodsDTO.Where(x => x.CategoryWondersign.Replace("  ", " ").Contains(search) 
+                    || x.CategoryWondersign.Replace("  ", " ").Contains(searchWintoutSpase)).ToList();
                 }
             }
 
@@ -1338,7 +1399,7 @@ namespace Furniture5.Controllers
                         ComlexSku = prod.ComplexSku,
                         IsOutOfStock = isOutOfStock,
                         FirtsAvalable = outOfStockInt,
-                        FirtsAvalableDate = outOfStockDate
+                        FirtsAvalableDateTime = outOfStockDate
                     };
 
                     if (String.IsNullOrEmpty(inventoryModel.Image) && prodFull.imageSet.Length > 0)
@@ -1356,7 +1417,7 @@ namespace Furniture5.Controllers
             }
 
             inventoryViewModel.ProductInventoryListAll
-                = inventoryViewModel.ProductInventoryListAll.OrderBy(o => o.FirtsAvalableDate).ToList();
+                = inventoryViewModel.ProductInventoryListAll.OrderBy(o => o.FirtsAvalableDateTime).ToList();
 
             List<SelectListItem> items = new List<SelectListItem>();
             ViewBag.CategoryType = inventoryViewModel;

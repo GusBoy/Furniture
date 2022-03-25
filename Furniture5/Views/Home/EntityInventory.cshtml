@@ -204,6 +204,7 @@
 
     .inner2:hover {
         outline: 4px solid #7F8183;
+        cursor: pointer;
     }
 
 
@@ -711,7 +712,7 @@
                     </td>
                     <td style="vertical-align: top; padding:10px;">
                         <h1><label id="nameId"></label></h1> </br></br>
-                        Sku: </br> <label id="skuDetailsId"></label>
+                        SKU: </br> <label id="skuDetailsId"></label>
                         </br>Color: </br> <label id="colorId"></label>
                         </br>Style: </br> <label id="styleId"></label>
                         </br>Available: </br> <label id="avalableDetailsId"></label>
@@ -801,7 +802,7 @@
             <td width="510px;">
                 <div style="background: #EDEFF0; margin-left:-50px; margin-right:-30px; margin-top: -10px; height: 54px; ">
                     <a class="aList" style="color:#B73F58;">Grid View</a>&nbsp&nbsp  <a class="aTable" style="padding-right:10px;">List View</a>
-                    <input id="search" placeholder="Name, Sku" type="search" onkeypress="return checkPhoneKey(event.key);">
+                    <input id="search" placeholder="Name, SKU" type="search" onkeypress="return checkPhoneKey(event.key);">
                     <button type="button" onclick="return searchBotton()">Search</button>
                     <button type="button" onclick="return clearSearch()">Clear Search</button>
 
@@ -820,7 +821,7 @@
                 Image
             </th>
             <th onclick="showDetails(this)" width="20%">
-                Sku
+                SKU
             </th>
             <th onclick="showDetails(this)" width="40%">
                 Name
@@ -879,7 +880,7 @@
                             {
                                 <label class="number" style="color: #EDEFF0">@Html.DisplayFor(modelItem => item.Changed)</label>
                             }<br>
-                            Sku - <label class="number">@Html.DisplayFor(modelItem => item.ComlexSku)</label>&nbsp
+                            SKU - <label class="number">@Html.DisplayFor(modelItem => item.ComlexSku)</label>&nbsp
 
                         </div>
                         <img src="@item.Image" alt="">
@@ -1298,7 +1299,7 @@
                                 if (!products.includes(subcategories.ProductInventoryList[i].ComlexSku)) {
                                     products.push(subcategories.ProductInventoryList[i].ComlexSku);
 
-                                    var y = '<div style="padding:1px;" class="flexmasonry-item c' + (i % 9) + ' wow fadeInUp"><div class="inner ico-spr profile" onclick="showDetails(this)"><div class="inner2"><input type="hidden" id="skuId" name="skuId" value="' + subcategories.ProductInventoryList[i].ComlexSku + ' "><input type="hidden" id="' + subcategories.ProductInventoryList[i].Avalable + '" name="avalableId" value="34"><div style="padding:6px;"><label style="display:inline-block;">' + subcategories.ProductInventoryList[i].Name + '</label><br>Available - <label class="number">' + subcategories.ProductInventoryList[i].Avalable + '</label> <label class="number" style="color: #EDEFF0">' + subcategories.ProductInventoryList[i].Changed + '</label></div><img src="' + subcategories.ProductInventoryList[i].Image + '" alt=""></div></div></div>';
+                                    var y = '<div style="padding:1px;" class="flexmasonry-item c' + (i % 9) + ' wow fadeInUp"><div class="inner ico-spr profile" onclick="showDetails(this)"><div class="inner2"><input type="hidden" id="skuId" name="skuId" value="' + subcategories.ProductInventoryList[i].ComlexSku + ' "><input type="hidden" id="' + subcategories.ProductInventoryList[i].Avalable + '" name="avalableId" value="34"><div style="padding:6px;"><label style="display:inline-block;">' + subcategories.ProductInventoryList[i].Name + '</label><br>Available - <label class="number">' + subcategories.ProductInventoryList[i].Avalable + '</label> <label class="number" style="color: #EDEFF0">' + subcategories.ProductInventoryList[i].Changed + '</label><br><label class="number">SKU - ' + subcategories.ProductInventoryList[i].ComlexSku  + '</label></div><img src="' + subcategories.ProductInventoryList[i].Image + '" alt=""></div></div></div>';
 
                                     items += y;
                                     itemsAll += y;
@@ -1323,12 +1324,12 @@
 
                 search = $('#search').val();
 
-                if (search != "") {
+              //  if (search != "") {
                     $('.spinner').css('display', 'block');
                     $('#search').val('');
                     search = '';
                     searchKey("");
-                }
+              //  }
 
                 return search;
             }
@@ -1337,15 +1338,15 @@
             function checkPhoneKey(key) {
               
                 search = $('#search').val();
-                if (search != "") {
+            //    if (search != "") {
                    
                 
-                    if (key == "Enter" && search != "") {
+                    if (key == "Enter") {
                         $('.spinner').css('display', 'block');
                       //  alert(key);
                         searchKey(search);
                     }
-                }
+       //         }
 
                 return search;
             }
@@ -1354,11 +1355,11 @@
             function searchBotton() {
 
                 search = $('#search').val();
-                if (search != "") {
+           //     if (search != "") {
                     $('.spinner').css('display', 'block');
                    
                     searchKey(search);
-                }
+         //       }
 
                 return search;
             }
@@ -1392,7 +1393,7 @@
 
                         for (let i = 0; i < subcategories.ProductInventoryList.length; i++) { // выведет 0, затем 1, затем 2
 
-                            var y = '<div style="padding:1px;" class="flexmasonry-item c' + (i % 9) + ' wow fadeInUp"><div class="inner ico-spr profile" onclick="showDetails(this)"><div class="inner2"><input type="hidden" id="skuId" name="skuId" value="' + subcategories.ProductInventoryList[i].ComlexSku + ' "><input type="hidden" id="' + subcategories.ProductInventoryList[i].Avalable + '" name="avalableId" value="34"><div style="padding:6px;"><label style="display:inline-block;">' + subcategories.ProductInventoryList[i].Name + '</label><br>Available - <label class="number">' + subcategories.ProductInventoryList[i].Avalable + '</label> <label class="number" style="color: #EDEFF0">' + subcategories.ProductInventoryList[i].Changed + '</label><br><label class="number">' + subcategories.ProductInventoryList[i].ComlexSku +'</label></div><img src="' + subcategories.ProductInventoryList[i].Image + '" alt=""></div></div></div>';
+                            var y = '<div style="padding:1px;" class="flexmasonry-item c' + (i % 9) + ' wow fadeInUp"><div class="inner ico-spr profile" onclick="showDetails(this)"><div class="inner2"><input type="hidden" id="skuId" name="skuId" value="' + subcategories.ProductInventoryList[i].ComlexSku + ' "><input type="hidden" id="' + subcategories.ProductInventoryList[i].Avalable + '" name="avalableId" value="34"><div style="padding:6px;"><label style="display:inline-block;">' + subcategories.ProductInventoryList[i].Name + '</label><br>Available - <label class="number">' + subcategories.ProductInventoryList[i].Avalable + '</label> <label class="number" style="color: #EDEFF0">' + subcategories.ProductInventoryList[i].Changed + '</label><br>SKU - <label class="number">' + subcategories.ProductInventoryList[i].ComlexSku +'</label></div><img src="' + subcategories.ProductInventoryList[i].Image + '" alt=""></div></div></div>';
 
                             items += y;
                         }
@@ -1551,7 +1552,7 @@
             function clearTableListView()
             {
                 $("#listTable").children().remove();
-                var head = '<tr onclick="showDetails(this)"><th onclick="showDetails(this)" width="20%">Image</th><th onclick="showDetails(this)" width="20%">Sku</th><th onclick="showDetails(this)" width="40%">Name</th><th onclick="showDetails(this)" width="30%">Dimensions</th><th onclick="showDetails(this)" width="20%">Price($)</th><th onclick="showDetails(this)" width="20%">Available</th></tr>';
+                var head = '<tr onclick="showDetails(this)"><th onclick="showDetails(this)" width="20%">Image</th><th onclick="showDetails(this)" width="20%">SKU</th><th onclick="showDetails(this)" width="40%">Name</th><th onclick="showDetails(this)" width="30%">Dimensions</th><th onclick="showDetails(this)" width="20%">Price($)</th><th onclick="showDetails(this)" width="20%">Available</th></tr>';
                 $("#listTable").append(head);
             }
 
@@ -1605,7 +1606,7 @@
             $grid.isotope({ sortBy: 'number' })
 
             function addRowHandlers() {
-                alert(dd);
+                //alert(dd);
                 var table = document.getElementById("tableId");
                 var rows = table.getElementsByTagName("tr");
                 for (i = 0; i < rows.length; i++) {

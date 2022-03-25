@@ -12,6 +12,8 @@ using System.Text;
 using System.Threading.Tasks;
 using FurnitureCommon;
 using System.Diagnostics;
+using System.Net.Mail;
+using System.Net;
 
 namespace FurnitureDatabase
 {
@@ -388,7 +390,7 @@ namespace FurnitureDatabase
                 {
                     foreach(var c in categories)
                     {
-                        if(c!=null)
+                        if(c != null && c.CategoryName != null)
                         {
                             if(c.CategoryName.Contains(';'))
                             {
@@ -1423,7 +1425,7 @@ namespace FurnitureDatabase
 
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "[Sku],[Data],[LastUpdate],[FullData]," +
-                    "[LastUpdateFull],[SeriesId],[Category],[Status],[ComplexSku], BrandName from ProductImported where [Status]='C' Or [Status]='N'");
+                    "[LastUpdateFull],[SeriesId],[Category],[Status],[ComplexSku], BrandName, [CategoryWondersign] from ProductImported where [Status]='C' Or [Status]='N'");
                 return res;
             }
         }
@@ -1549,6 +1551,48 @@ namespace FurnitureDatabase
                 var res = cn.ExecuteQuery<ProductImportedDTO>("SELECT piapi.Sku, piapi.Category, piapi.Data FROM ProductImportedAPI as piapi where (select count(*) from ProductImported as pi where pi.sku=piapi.Sku)=0 and (piapi.Status='Current' OR piapi.Status='New') ");
                 return res.ToList();
             }
+        }
+
+        public void GetOutOfStockToDay()
+        {
+            FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+            var prodsDTO = (List<ProductDirect>)db.LoadItemsProductDirect();
+            var products = (List<ProductImportedDTO>)db.GetProductAll();
+
+            foreach (var item in prodsDTO)
+            {
+                var productDirect = prodsDTO.Where(x => x.ComplexSku == item.ComplexSku).First();
+
+                string outOfStockDate = "";
+                int outOfStockInt = 0;
+                bool isOutOfStock = false;
+
+                if (productDirect != null)
+                {
+                    if (productDirect.productAvailabilityInfo.Length > 0)
+                    {
+                        outOfStockDate = productDirect.productAvailabilityInfo[0].firstDate.ToString();
+                        outOfStockInt = productDirect.productAvailabilityInfo[0].firstDateQty;
+                        isOutOfStock = productDirect.productAvailabilityInfo[0].isOutOfStock;
+
+                        if (!isOutOfStock && Convert.ToDateTime(outOfStockDate).Date ==  DateTime.Now.Date)
+                        {
+                           
+                        }
+                    }
+                }
+            }
+
+          
+
+        }
+
+        string GetEmailHtml(string body)
+        {
+            string htmlStart = "<!DOCTYPE html><html><head><title></title></head><body>";
+            string htmlEnd = "</body></html>";
+
+            return htmlStart + body + htmlEnd;
         }
     }
 

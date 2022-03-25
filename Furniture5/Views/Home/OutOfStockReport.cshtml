@@ -711,7 +711,7 @@
                     </td>
                     <td style="vertical-align: top; padding:10px;">
                         <h1><label id="nameId"></label></h1> </br></br>
-                        Sku: </br> <label id="skuDetailsId"></label>
+                        SKU: </br> <label id="skuDetailsId"></label>
                         </br>Color: </br> <label id="colorId"></label>
                         </br>Style: </br> <label id="styleId"></label>
                         </br>Available: </br> <label id="avalableDetailsId"></label>
@@ -801,7 +801,7 @@
             <td width="510px;">
                 <div style="background: #EDEFF0; margin-left:-50px; margin-right:-30px; margin-top: -10px; height: 54px; ">
                     <a class="aList" style="color:#B73F58;">Grid View</a>&nbsp&nbsp  <a class="aTable" style="padding-right:10px;">List View</a>
-                    <input id="search" placeholder="Name, Sku" type="search" onkeypress="return checkPhoneKey(event.key);">
+                    <input id="search" placeholder="Name, SKU" type="search" onkeypress="return checkPhoneKey(event.key);">
                     <button type="button" onclick="return searchBotton()">Search</button>
                     <button type="button" onclick="return clearSearch()">Clear Search</button>
 
@@ -820,7 +820,10 @@
                 Image
             </th>
             <th onclick="showDetails(this)" width="20%">
-                Sku
+                SKU
+            </th>
+            <th onclick="showDetails(this)" width="20%">
+                Start Date
             </th>
             <th onclick="showDetails(this)" width="40%">
                 Name
@@ -832,34 +835,37 @@
                 Price($)
             </th>
             <th onclick="showDetails(this)" width="20%">
-                Available
+                Will be Available
             </th>
         </tr>
 
         @foreach (var item in Model.ProductInventoryListAll)
         {
-            <tr class="trClick">
-                <td>
-                    <img src="@item.Image" style="height:100px; width:100px;" alt="">
-                </td>
-                <td>
-                    <label style="padding-top:30px;" class="number">@Html.DisplayFor(modelItem => item.ComlexSku)</label>
-                </td>
-                <td>
-                    <label style="display: inline-block; padding-top:30px;">@Html.DisplayFor(modelItem => item.Name)</label><br>
-                    <input type="hidden" id="skuId" name="skuId" value="@item.ComlexSku">
-                    <input type="hidden" id="avalableId" name="avalableId" value="@item.Avalable">
-                </td>
-                <td>
-                    <label style="padding-top:30px;" class="number">@Html.DisplayFor(modelItem => item.Dimensions)</label>
-                </td>
-                <td>
-                    <label style="padding-top:30px;" class="number">@Html.DisplayFor(modelItem => item.Price)</label>
-                </td>
-                <td>
-                    <label style="padding-top:30px;" class="number">@Html.DisplayFor(modelItem => item.Avalable)</label>
-                </td>
-            </tr>
+    <tr class="trClick">
+        <td>
+            <img src="@item.Image" style="height:100px; width:100px;" alt="">
+        </td>
+        <td>
+            <label style="padding-top:30px;" class="number">@Html.DisplayFor(modelItem => item.ComlexSku)</label>
+        </td>
+        <td>
+            <label style="padding-top:30px;" class="number">@Html.DisplayFor(modelItem => item.FirtsAvalableDate)</label>
+        </td>
+        <td>
+            <label style="display: inline-block; padding-top:30px;">@Html.DisplayFor(modelItem => item.Name)</label><br>
+            <input type="hidden" id="skuId" name="skuId" value="@item.ComlexSku">
+            <input type="hidden" id="avalableId" name="avalableId" value="@item.Avalable">
+        </td>
+        <td>
+            <label style="padding-top:30px;" class="number">@Html.DisplayFor(modelItem => item.Dimensions)</label>
+        </td>
+        <td>
+            <label style="padding-top:30px;" class="number">@Html.DisplayFor(modelItem => item.Price)</label>
+        </td>
+        <td>
+            <label style="padding-top:30px;" class="number">@Html.DisplayFor(modelItem => item.Avalable)</label>
+        </td>
+    </tr>
         }
 
     </table>
@@ -874,14 +880,14 @@
                         <input type="hidden" id="avalableId" name="avalableId" value="@item.Avalable">
                         <div style="padding:6px;">
                             <label style="display:inline-block;">@Html.DisplayFor(modelItem => item.Name)</label><br>
-                            Firts Avalable - <label class="number">@Html.DisplayFor(modelItem => item.FirtsAvalable)</label>&nbsp<br>
-                            Firts Date - <label class="number">@Html.DisplayFor(modelItem => item.FirtsAvalableDate)</label>&nbsp
+                            Will be Available - <label class="number">@Html.DisplayFor(modelItem => item.FirtsAvalable)</label>&nbsp<br>
+                            Start Date - <label class="number">@Html.DisplayFor(modelItem => item.FirtsAvalableDate)</label>&nbsp
                             <!--   @if (item.Changed != "0")
-       {
-           <label class="number" style="color: #EDEFF0">@Html.DisplayFor(modelItem => item.Changed)</label>
-       }-->
+                            {
+                                <label class="number" style="color: #EDEFF0">@Html.DisplayFor(modelItem => item.Changed)</label>
+                            }-->
                             <br>
-                            Sku - <label class="number">@Html.DisplayFor(modelItem => item.ComlexSku)</label>&nbsp
+                            SKU - <label class="number">@Html.DisplayFor(modelItem => item.ComlexSku)</label>&nbsp
 
                         </div>
                         <img src="@item.Image" alt="">
@@ -1016,7 +1022,7 @@
 
             $('.aaf').on("click", function () {
                 var caegoryName = $(this).attr("name");
-
+             //   alert(caegoryName)
                 $('.spinner').css('display', 'block');
 
                 window.location.href = "/HOME/OutOfStoсkReport/" + caegoryName;
@@ -1305,9 +1311,9 @@
                                         + subcategories.ProductInventoryList[i].ComlexSku + ' "><input type="hidden" id="'
                                         + subcategories.ProductInventoryList[i].Avalable + '" name="avalableId" value="34"><div style="padding:6px;">'
                                         + '<label style="display:inline-block;">' + subcategories.ProductInventoryList[i].Name + '</label><br>'
-                                        + 'Firts Avalable - <label class="number">' + subcategories.ProductInventoryList[i].FirtsAvalable + '</label><br>'
-                                        + 'Firts Date - <label class="number">' + subcategories.ProductInventoryList[i].FirtsAvalableDate + '</label><br>'
-                                        + 'Sku - <label class="number">' + subcategories.ProductInventoryList[i].ComlexSku + '</label>'
+                                        + 'Will be Available - <label class="number">' + subcategories.ProductInventoryList[i].FirtsAvalable + '</label><br>'
+                                        + 'Start Date - <label class="number">' + subcategories.ProductInventoryList[i].FirtsAvalableDate + '</label><br>'
+                                        + 'SKU - <label class="number">' + subcategories.ProductInventoryList[i].ComlexSku + '</label>'
                                         + '</div > <img src="' + subcategories.ProductInventoryList[i].Image + '" alt=""></div></div></div>';
 
                                     items += y;
@@ -1333,12 +1339,12 @@
 
                 search = $('#search').val();
 
-                if (search != "") {
+             //   if (search != "") {
                     $('.spinner').css('display', 'block');
                     $('#search').val('');
                     search = '';
                     searchKey("");
-                }
+           //     }
 
                 return search;
             }
@@ -1347,15 +1353,15 @@
             function checkPhoneKey(key) {
 
                 search = $('#search').val();
-                if (search != "") {
+          //      if (search != "") {
 
 
-                    if (key == "Enter" && search != "") {
+                    if (key == "Enter") {
                         $('.spinner').css('display', 'block');
                       //  alert(key);
                         searchKey(search);
                     }
-                }
+           //     }
 
                 return search;
             }
@@ -1364,11 +1370,11 @@
             function searchBotton() {
 
                 search = $('#search').val();
-                if (search != "") {
+              //  if (search != "") {
                     $('.spinner').css('display', 'block');
 
                     searchKey(search);
-                }
+            //    }
 
                 return search;
             }
@@ -1561,7 +1567,7 @@
             function clearTableListView()
             {
                 $("#listTable").children().remove();
-                var head = '<tr onclick="showDetails(this)"><th onclick="showDetails(this)" width="20%">Image</th><th onclick="showDetails(this)" width="20%">Sku</th><th onclick="showDetails(this)" width="40%">Name</th><th onclick="showDetails(this)" width="30%">Dimensions</th><th onclick="showDetails(this)" width="20%">Price($)</th><th onclick="showDetails(this)" width="20%">Available</th></tr>';
+                var head = '<tr onclick="showDetails(this)"><th onclick="showDetails(this)" width="20%">Image</th><th onclick="showDetails(this)" width="20%">SKU</th><th onclick="showDetails(this)" width="40%">Name</th><th onclick="showDetails(this)" width="30%">Dimensions</th><th onclick="showDetails(this)" width="20%">Price($)</th><th onclick="showDetails(this)" width="20%">Available</th></tr>';
                 $("#listTable").append(head);
             }
 
