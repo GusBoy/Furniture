@@ -69,7 +69,8 @@
         {
         <tr>
             <td>
-                @Html.DisplayFor(modelItem => item.Info.ProductName)
+                @Html.Raw(FurnitureCommon.Utils.CreateProductName4Export(item))
+                @*@Html.DisplayFor(modelItem => item.Info.ProductName)*@
             </td>
 
             <td>

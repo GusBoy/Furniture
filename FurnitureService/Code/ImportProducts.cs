@@ -174,7 +174,9 @@ namespace FurnitureService
             {
                 Program.LogIt(Program.LogType.Info, "Try automap categories");
 
-                db.AutomapCategoriesToWondersignCategories().Wait();
+                db.AutomapCategoriesToWondersignCategories();//.Wait();
+
+
 
                 Program.LogIt(Program.LogType.Info, "End automap categories");
             }
@@ -393,6 +395,8 @@ namespace FurnitureService
                     int i = StateDTO.PageLoadProductAPI, sum = (i-1) * SSettings.AshleyGetItems;
                     DateTime start = DateTime.Now;
 
+                    var dbProducts = db.GetProductAllLastUpdated();
+
                      lastImported = db.GetLastProductImportedDesc();
                     
                     do
@@ -441,10 +445,11 @@ namespace FurnitureService
                                         return;
                                        }
                                     }
-                                        
 
 
-                                    db.ProductUpdateOrInsertApi(insert, api.Serialize(insert),insert.sku, insert.itemName, i).Wait();
+                                   
+                                     db.ProductUpdateOrInsertApi(insert, api.Serialize(insert), insert.sku, insert.itemName, i).Wait();
+                                
                                
                              });//ParallelForeach
                                 //}//foreach

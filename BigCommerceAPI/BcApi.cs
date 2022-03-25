@@ -72,6 +72,13 @@ namespace BigCommerceAPI
         public HttpStatusCode Status;
        
         public string Result = "";
+
+        public int xRateLimitRequestsLeft { get; set; }
+        public int xRateLimitTimeResetMs { get; set; }
+
+        public int xRateLimitRequestsQuota { get; set; }
+
+        public int xRateLimitTimeWindowMs { get; set; }
     }
 
     public class BcApi
@@ -138,7 +145,7 @@ namespace BigCommerceAPI
         }
         private ResultJson GetRequest(string url, string jsonData, string method = "GET")
         {
-
+             string dataApi="";
             ResultJson result = new ResultJson();
             try
             {
@@ -163,10 +170,15 @@ namespace BigCommerceAPI
 
                 using (var resp = (HttpWebResponse)req.GetResponse())
                 {
+                   result.xRateLimitRequestsLeft = Int32.Parse(resp.Headers["x-rate-limit-requests-left"]);
+                   result.xRateLimitTimeResetMs = Int32.Parse(resp.Headers["x-rate-limit-time-reset-ms"]);
+                   result.xRateLimitRequestsQuota = Int32.Parse(resp.Headers["x-rate-limit-requests-quota"]);
+                   result.xRateLimitTimeWindowMs = Int32.Parse( resp.Headers["x-rate-limit-time-window-ms"]);
+
+
                     using (var str = resp.GetResponseStream())
                     using (var gsr = new GZipStream(str, CompressionMode.Decompress))
                     using (var sr = new StreamReader(gsr))
-
                     {
                         string responseText = sr.ReadToEnd();
                         result.Result = responseText;
@@ -179,10 +191,18 @@ namespace BigCommerceAPI
             }
             catch (WebException e)
             {
+                
                 try
                 {
+                    
                     using (WebResponse response = e.Response)
                     {
+                        dataApi = response.Headers["x-rate-limit-requests-left"] + "/" +
+                    response.Headers["x-rate-limit-time-reset-ms"] + "/" +
+                    response.Headers["x-rate-limit-requests-quota"] + "/" +
+                    response.Headers["x-rate-limit-time-window-ms"];
+
+
                         HttpWebResponse resp = (HttpWebResponse)response;
                         using (var str = resp.GetResponseStream())
                         using (var gsr = new GZipStream(str, CompressionMode.Decompress))
@@ -201,14 +221,14 @@ namespace BigCommerceAPI
                     }
                 }catch(Exception exx)
                 {
-                    throw new Exception("WebException:" + e.ToString() + "\r\n" + exx.ToString());
+                    throw new Exception("WebException:" + e.ToString() + "\r\n" + exx.ToString()+"\r\n"+ dataApi);
                 }
             }
             catch (Exception ex)
             {
 
                 result.errors = new Dictionary<string, string>();
-                result.errors.Add("exception", ex.Message );
+                result.errors.Add("exception", ex.Message+" "+dataApi );
 
 
             }
@@ -676,7 +696,13 @@ namespace BigCommerceAPI
 
             return result.data;
         }
-        public void VariantsDelete(ProductVariant variant)
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="variant"></param>
+        /// <returns>error</returns>
+        public string VariantsDelete(ProductVariant variant)
         {
            
 
@@ -694,11 +720,21 @@ namespace BigCommerceAPI
                 {
                     str = String.Join(",", data.errors);
                 }
+        
+                if(str.Contains("No variants with id") && str.Contains("found for product id"))
+                {
+                    return str;
+                    //ignore
+
+                }else
+                {
+                    throw new Exception("HttpStatus:" + (int)data.Status + " " + data.title + str);
+                }
 
                 
-                throw new Exception("HttpStatus:" + (int)data.Status + " " +data.title+str );
+             
             }
-
+            return null;
             
         }
 

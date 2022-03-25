@@ -14,8 +14,27 @@ namespace FurnitureCommon
 
     public  class GroupProducts
     {
+        private void GroupAdd(ref List<MainProductDirect> Product2Show,ref MainProductDirect MainInfoKpg,bool ready4Export)
+        {
+            if (ready4Export)
+            {
+                foreach(var ent in MainInfoKpg.Entities )
+                {
+                    if(ent.Sync2BCdate < ent.LastUpdateFull  || ent.Sync2BCdate==null)
+                    {
+                        Product2Show.Add(MainInfoKpg);
+                        break;
+                    }
+                }
+                
+            }
+            else
+            {
+                Product2Show.Add(MainInfoKpg);
+            }
+        }
 
-        public List<MainProductDirect> Convert(List<MainProductDirect> mains)
+        public List<MainProductDirect> Convert(List<MainProductDirect> mains, bool ready4Export = false)
         {
             var Product2Show = new List<MainProductDirect>();
 
@@ -24,35 +43,21 @@ namespace FurnitureCommon
 
             foreach (var main in mains)
             {
-              
-
+               
                 if (main.Entities.Count > 1)
                 {
-                    //foreach (var ent in main.Entities.FindAll(cc => cc.sku.StartsWith("PKG")))
+                    //foreach (var ent in main.Entities.FindAll(cc => cc.itemComponentQuantities.Length > 0))
                     //{
                     //    cnt++;
 
                     //    var MainInfoKpg = new MainProductDirect() { Info = ent };
                     //    MainInfoKpg.Info.ProductName += " " + ent.color;
                     //    MainInfoKpg.OptionSelected = "Product";
-                        
-                    //    Product2Show.Add(MainInfoKpg);
+
+                    //    GroupAdd(ref Product2Show, ref MainInfoKpg, ready4Export);
                     //}
-                    //main.Entities.RemoveAll(p=>p.sku.StartsWith("PKG"));
 
-
-                    foreach (var ent in main.Entities.FindAll(cc => cc.itemComponentQuantities.Length>0))
-                    {
-                        cnt++;
-
-                        var MainInfoKpg = new MainProductDirect() { Info = ent };
-                        MainInfoKpg.Info.ProductName += " " + ent.color;
-                        MainInfoKpg.OptionSelected = "Product";
-
-                        Product2Show.Add(MainInfoKpg);
-                    }
-
-                    main.Entities.RemoveAll(p => p.itemComponentQuantities.Length>0);
+                    //main.Entities.RemoveAll(p => p.itemComponentQuantities.Length > 0);
 
 
 
@@ -68,17 +73,15 @@ namespace FurnitureCommon
                         if (groupWithEqualName.Entities.Count> 1 )// C одинаковым именем много продуктов.
                         {
                             var prodG = groupWithEqualName.Entities.FirstOrDefault();
-                           
-                          
-
+                            
                             if (groupWithEqualName.Entities.Select(c => c.color).Distinct().Count() == 1)// один цвет у всех
                             {
 
                                 cnt++;
                                 FillProductWithPictures(groupWithEqualName, prodG);
                                 var MainInfo = new MainProductDirect() { Info = prodG };
-                                Product2Show.Add(MainInfo);
-
+                                
+                                GroupAdd(ref Product2Show,ref MainInfo, ready4Export);
 
                                 prodG.Side = IsLeft(rDetectLeftRight, prodG);
 
@@ -174,13 +177,15 @@ namespace FurnitureCommon
                                 {
                                     FillProductWithPictures(MainInfoOption.Entities, MainInfoOption.Info);
 
-                                    Product2Show.Add(MainInfoOption);
+                                     
+                                    GroupAdd(ref Product2Show,ref MainInfoOption, ready4Export);
                                 }
 
                                 if (MainInfoColor.Info != null)
                                 {
                                     FillProductWithPictures(MainInfoColor.Entities, MainInfoColor.Info);
-                                    Product2Show.Add(MainInfoColor);
+                            
+                                    GroupAdd(ref Product2Show,ref MainInfoColor, ready4Export);
                                 }
 
                             }
@@ -198,7 +203,8 @@ namespace FurnitureCommon
                             //one product
                             var MainInfo = new MainProductDirect() { Info = groupWithEqualName.Entities.FirstOrDefault() };
                             MainInfo.OptionSelected = "Product";
-                            Product2Show.Add(MainInfo);
+                          
+                            GroupAdd(ref Product2Show,ref MainInfo, ready4Export);
 
                         }
                     }
@@ -210,7 +216,8 @@ namespace FurnitureCommon
                     var MainInfo = new MainProductDirect() { Info = main.Info };
                     MainInfo.OptionSelected = "Product";
 
-                    Product2Show.Add(MainInfo);
+                    
+                    GroupAdd(ref Product2Show,ref MainInfo, ready4Export);
                 }
 
             }
@@ -232,8 +239,11 @@ namespace FurnitureCommon
 
 
 
+
             return Product2Show;
         }
+
+       
 
         private  string IsLeft(System.Text.RegularExpressions.Regex rDetectLeftRight, ProductDirect prodG)
         {
