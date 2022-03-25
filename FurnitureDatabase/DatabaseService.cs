@@ -764,57 +764,68 @@ namespace FurnitureDatabase
             }
         }
 
-        public async Task AutomapCategoriesToWondersignCategories()
+        public void AutomapCategoriesToWondersignCategories()
         {
-            var sql = @"
-                        UPDATE ProductImported  SET 
-                        CategoryWondersign = '';
+           var db1 = new FurnitureDatabase.FDatabase();
 
-                        UPDATE ProductImported  SET 
-                        CategoryWondersign = (select Category from WonderProd1 where WonderProd1.sku = ProductImported.Sku);
+            List<ProductDirect> listSaved = db1.LoadItemsProductDirect();
+            var mapCats = db1.GetListMapCategoryDTO();
 
-                        UPDATE ProductImported  SET 
-                        CategoryWondersign = (SElECT top 1 WonderProd1.Category from WonderProd1 where WonderProd1.sku = SUBSTRING(ProductImported.ComplexSku,0, CHARINDEX ('/', ProductImported.ComplexSku)) )
-                        where CategoryWondersign = '' OR CategoryWondersign is null;
-
-                        UPDATE ProductImported  SET 
-                        CategoryWondersign = (SELECT top 1 p.CategoryWondersign from ProductImported p where p.Category = ProductImported.category and p.CategoryWondersign<>'' and not p.CategoryWondersign is null)
-                        where CategoryWondersign = '' OR CategoryWondersign is null;
-
-                        UPDATE ProductImported  SET 
-                        CategoryWondersign = Category WHERE
-                        (ProductImported.CategoryWondersign = '' OR ProductImported.CategoryWondersign is NULL)
-                        and (ProductImported.Category LIKE 'Furniture - %'  OR ProductImported.Category='Furniture');
-
-                        UPDATE ProductImported  SET 
-                        CategoryWondersign = (select top 1 category from WonderProd1 where category LIKE '%mattres%')
-                         WHERE
-                        (ProductImported.CategoryWondersign = '' OR ProductImported.CategoryWondersign is NULL)
-                        and Category Like '%mattres%';
-
-                        UPDATE ProductImported  SET 
-                        CategoryWondersign = 'Furniture > Kids & Teens > Beds > Bunk Beds & Loft Beds'
-                         WHERE
-                        (ProductImported.CategoryWondersign = '' OR ProductImported.CategoryWondersign is NULL)
-                        and Category = 'Kids - Furniture - Bunk Beds';
-
-                        UPDATE ProductImported  SET 
-                        CategoryWondersign = '' where CategoryWondersign is null;
-    
-                        UPDATE ProductImported SET CategoryWondersign = Replace(CategoryWondersign, '>', '-');
-    
-                        UPDATE ProductImported SET CategoryWondersign = Category
-                        where CategoryWondersign = '' OR CategoryWondersign is null;
-                        
-                        UPDATE ProductImported
-                        SET ProductImported.categoryWondersign = SUBSTRING(ProductImported.categoryWondersign,13, Len(ProductImported.categoryWondersign)-13 +1) 
-                        WHERE (ProductImported.categoryWondersign LIKE 'Furniture - %');
-
-            ";
-            using (var cn = new SqlConnection(ashleysql))
+            foreach (var prod in listSaved)
             {
-                await cn.ExecuteNonQueryAsync(sql);
+                db1.ProductMapCategoryToSize(prod, mapCats);
             }
+
+
+            //var sql = @"
+            //            UPDATE ProductImported  SET 
+            //            CategoryWondersign = '';
+
+            //            UPDATE ProductImported  SET 
+            //            CategoryWondersign = (select Category from WonderProd1 where WonderProd1.sku = ProductImported.Sku);
+
+            //            UPDATE ProductImported  SET 
+            //            CategoryWondersign = (SElECT top 1 WonderProd1.Category from WonderProd1 where WonderProd1.sku = SUBSTRING(ProductImported.ComplexSku,0, CHARINDEX ('/', ProductImported.ComplexSku)) )
+            //            where CategoryWondersign = '' OR CategoryWondersign is null;
+
+            //            UPDATE ProductImported  SET 
+            //            CategoryWondersign = (SELECT top 1 p.CategoryWondersign from ProductImported p where p.Category = ProductImported.category and p.CategoryWondersign<>'' and not p.CategoryWondersign is null)
+            //            where CategoryWondersign = '' OR CategoryWondersign is null;
+
+            //            UPDATE ProductImported  SET 
+            //            CategoryWondersign = Category WHERE
+            //            (ProductImported.CategoryWondersign = '' OR ProductImported.CategoryWondersign is NULL)
+            //            and (ProductImported.Category LIKE 'Furniture - %'  OR ProductImported.Category='Furniture');
+
+            //            UPDATE ProductImported  SET 
+            //            CategoryWondersign = (select top 1 category from WonderProd1 where category LIKE '%mattres%')
+            //             WHERE
+            //            (ProductImported.CategoryWondersign = '' OR ProductImported.CategoryWondersign is NULL)
+            //            and Category Like '%mattres%';
+
+            //            UPDATE ProductImported  SET 
+            //            CategoryWondersign = 'Furniture > Kids & Teens > Beds > Bunk Beds & Loft Beds'
+            //             WHERE
+            //            (ProductImported.CategoryWondersign = '' OR ProductImported.CategoryWondersign is NULL)
+            //            and Category = 'Kids - Furniture - Bunk Beds';
+
+            //            UPDATE ProductImported  SET 
+            //            CategoryWondersign = '' where CategoryWondersign is null;
+    
+            //            UPDATE ProductImported SET CategoryWondersign = Replace(CategoryWondersign, '>', '-');
+    
+            //            UPDATE ProductImported SET CategoryWondersign = Category
+            //            where CategoryWondersign = '' OR CategoryWondersign is null;
+                        
+            //            UPDATE ProductImported
+            //            SET ProductImported.categoryWondersign = SUBSTRING(ProductImported.categoryWondersign,13, Len(ProductImported.categoryWondersign)-13 +1) 
+            //            WHERE (ProductImported.categoryWondersign LIKE 'Furniture - %');
+
+            //";
+            //using (var cn = new SqlConnection(ashleysql))
+            //{
+            //    await cn.ExecuteNonQueryAsync(sql);
+            //}
         }
 
         private string checkAndCleanSeriaInSKU(string componentSku, string oldSeria)

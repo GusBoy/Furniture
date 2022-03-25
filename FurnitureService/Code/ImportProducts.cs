@@ -174,7 +174,9 @@ namespace FurnitureService
             {
                 Program.LogIt(Program.LogType.Info, "Try automap categories");
 
-                db.AutomapCategoriesToWondersignCategories().Wait();
+                db.AutomapCategoriesToWondersignCategories();//.Wait();
+
+
 
                 Program.LogIt(Program.LogType.Info, "End automap categories");
             }

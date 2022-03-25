@@ -403,6 +403,26 @@ namespace FurnitureCommon
         }
 
 
+        public static string  CreateProductName4Export(MainProductDirect item)
+        {
+            var brand =  CleanString(item.Info.BrandName) + "";
+            if (brand.Contains("Ashley"))
+            {
+                brand = "Ashley";
+            }
+
+            return (brand + " " + item.Info.seriesName + " " + item.Info.ProductName.Replace(item.Info.seriesName, "") + " " + item.Info.color).Trim();
+        }
+
+        public static string CleanString(string inp)
+        {
+            if (inp == null) return "";
+
+            return new String(inp.Where(Char.IsLetterOrDigit).ToArray());
+
+            //return inp.Replace(" ", "").Replace("(", "").Replace(")", "").Replace(",", "").Replace("&","").Replace("®", "");
+        }
+
         public  static string UrlWellFormed(string url)
         {
             //https://www.ashleydirect.com/Graphics/NMI_II_A1000590_Q2 JUN 2021_BIG.jpg

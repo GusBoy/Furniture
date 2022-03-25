@@ -14,14 +14,7 @@ namespace FurnitureService
     {
 
         
-        private string CleanString (string inp)
-        {
-            if (inp == null) return "";
-
-            return new String(inp.Where(Char.IsLetterOrDigit).ToArray());
-
-            //return inp.Replace(" ", "").Replace("(", "").Replace(")", "").Replace(",", "").Replace("&","").Replace("®", "");
-        }
+        
 
         public Category GetLeveledName(List<Category> bcats, string leveledName, ref int? parentId)
         {
@@ -81,7 +74,7 @@ namespace FurnitureService
                         {
                             meta_keywords = new string[] { brand.BrandName },
                             name = brand.BrandName,
-                            custom_url = new Custom_Url() { url = "/" + CleanString(brand.BrandName) + "/", is_customized = false }
+                            custom_url = new Custom_Url() { url = "/" +Utils.CleanString(brand.BrandName) + "/", is_customized = false }
                         };
 
                         try
@@ -154,7 +147,7 @@ namespace FurnitureService
                             layout_file = "category_with_facets.html",
                             meta_keywords = new string[] { cat.CategoryName },
                             name = cat.CategoryName,
-                            custom_url = new Custom_Url() { url = "/" + CleanString(cat.CategoryLeveledName) + "/", is_customized = false }
+                            custom_url = new Custom_Url() { url = "/" + Utils.CleanString(cat.CategoryLeveledName) + "/", is_customized = false }
                         };
                         
                         catNew.parent_id = ParentId==null?(0):(ParentId);
@@ -267,15 +260,10 @@ namespace FurnitureService
         {
             var db1 = new FurnitureDatabase.FDatabase();
 
-            List<ProductDirect> listSaved =   db1.LoadItemsProductDirect();
-            var mapCats = db1.GetListMapCategoryDTO();
 
-            foreach(var prod in listSaved)
-            {
-                db1.ProductMapCategoryToSize(prod,mapCats);
-            }
+            db1.AutomapCategoriesToWondersignCategories();//.Wait();
 
-
+            db1 = null;
 
             DeleteDiscontinuedProducts();
 
@@ -904,13 +892,8 @@ namespace FurnitureService
 
         private ProductReturn AddProductOrUpdateV2(BcApi bcapi, List<Category> bigCategories, MainProductDirect p, List<Brand> bigBrands)
         {
-            string brand = CleanString(p.Info.BrandName)+"";
-            if(brand.Contains("Ashley"))
-            {
-                brand = "Ashley";
-            }
 
-            var ProductTitle =( brand + " " + p.Info.seriesName + " " + p.Info.ProductName.Replace(p.Info.seriesName,"")+" "+ p.Info.color).Trim();
+            var ProductTitle = Utils.CreateProductName4Export(p);
 
             Product prod = new Product();
             bool? FoundBySku = null;

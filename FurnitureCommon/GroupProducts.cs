@@ -45,19 +45,19 @@ namespace FurnitureCommon
             {
                
                 if (main.Entities.Count > 1)
-                { 
-                    foreach (var ent in main.Entities.FindAll(cc => cc.itemComponentQuantities.Length>0))
-                    {
-                        cnt++;
+                {
+                    //foreach (var ent in main.Entities.FindAll(cc => cc.itemComponentQuantities.Length > 0))
+                    //{
+                    //    cnt++;
 
-                        var MainInfoKpg = new MainProductDirect() { Info = ent };
-                        MainInfoKpg.Info.ProductName += " " + ent.color;
-                        MainInfoKpg.OptionSelected = "Product";
+                    //    var MainInfoKpg = new MainProductDirect() { Info = ent };
+                    //    MainInfoKpg.Info.ProductName += " " + ent.color;
+                    //    MainInfoKpg.OptionSelected = "Product";
 
-                        GroupAdd(ref Product2Show,ref MainInfoKpg,ready4Export);
-                    }
+                    //    GroupAdd(ref Product2Show, ref MainInfoKpg, ready4Export);
+                    //}
 
-                    main.Entities.RemoveAll(p => p.itemComponentQuantities.Length>0);
+                    //main.Entities.RemoveAll(p => p.itemComponentQuantities.Length > 0);
 
 
 
