@@ -542,24 +542,27 @@ namespace FurnitureDatabase
         public List<CategoryDTO> GetListCategoriesDirect()
         {
             List<CategoryDTO> categoryDTOs = new List<CategoryDTO>();
-
+            int cnt = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
                   var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [CategoryWondersign] As CategoryName, Category as CategoryAshley  from ProductImported where not CategoryWondersign is null  order by 1");
                 //var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [Category] As CategoryName, Category as CategoryAshley  from ProductImported order by 1");
-
+                
                 if (categories != null)
                 {
                     foreach(var c in categories)
                     {
+                        cnt++;
                         if(c!=null)
                         {
-                            if(c.CategoryName.Contains(';'))
+                            c.CategoryName = c.CategoryName.Replace("\n", ""); //"Direct to your Door-Bedroom;Bedroom-Beds;\n\n\n"
+                            if (c.CategoryName.Contains(';'))
                             {
-                                    var arcs = c.CategoryName.Split(';');
+                                    var arcs = c.CategoryName.TrimEnd(';').Split(';');
 
                                     foreach(var cc in arcs)
                                     {
+
                                     categoryDTOs.Add(new CategoryDTO() { CategoryName=cc });
 
                                     }   
@@ -766,6 +769,7 @@ namespace FurnitureDatabase
 
         public void AutomapCategoriesToWondersignCategories()
         {
+            
            var db1 = new FurnitureDatabase.FDatabase();
 
             List<ProductDirect> listSaved = db1.LoadItemsProductDirect();

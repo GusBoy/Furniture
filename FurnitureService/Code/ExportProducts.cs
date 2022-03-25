@@ -258,12 +258,21 @@ namespace FurnitureService
 
         public async Task ExportToBigCommerceV2()
         {
-            var db1 = new FurnitureDatabase.FDatabase();
+            try
+            {
+                var db1 = new FurnitureDatabase.FDatabase();
 
+                Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Start AutomapCategories categories", "BigCom");
 
-            db1.AutomapCategoriesToWondersignCategories();//.Wait();
+                db1.AutomapCategoriesToWondersignCategories();//.Wait();
 
-            db1 = null;
+                db1 = null;
+                Program.LogIt(Program.LogType.Info, "ExportToBigCommerce End AutomapCategories categories", "BigCom");
+            }catch(Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, ""+ex.ToString(), "BigCom");
+                return;
+            }
 
             DeleteDiscontinuedProducts();
 
