@@ -381,7 +381,7 @@ namespace FurnitureDatabase
 
             using (var cn = new SqlConnection(ashleysql))
             {
-                  var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [CategoryWondersign] As CategoryName, Category as CategoryAshley  from ProductImported order by 1");
+                  var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [CategoryWondersign] As CategoryName, Category as CategoryAshley  from ProductImported where not CategoryWondersign is null  order by 1");
                 //var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [Category] As CategoryName, Category as CategoryAshley  from ProductImported order by 1");
 
                 if (categories != null)
