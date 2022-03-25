@@ -15,6 +15,6 @@ namespace FurnitureDatabase.Model
 
         public string GregCategory { get; set; }
 
-         
+        public bool? CheckForSize { get; set; }
     }
 }

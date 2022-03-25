@@ -262,8 +262,21 @@ namespace FurnitureService
         }
 
 
+
         public async Task ExportToBigCommerceV2()
         {
+            var db1 = new FurnitureDatabase.FDatabase();
+
+            List<ProductDirect> listSaved =   db1.LoadItemsProductDirect();
+            var mapCats = db1.GetListMapCategoryDTO();
+
+            foreach(var prod in listSaved)
+            {
+                db1.ProductMapCategoryToSize(prod,mapCats);
+            }
+
+
+
             DeleteDiscontinuedProducts();
 
             SyncBrandsBigCommerce();

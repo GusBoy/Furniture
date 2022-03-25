@@ -49,10 +49,7 @@ namespace FurnitureDatabase
                             prodFull.CategoryWondersign = prod.CategoryWondersign;
                             prodFull.LastUpdateFull = prod.LastUpdateFull;
 
-                            
-                          
-
-
+                             
                             prodDetailList.Add(prodFull);
                             cnt++;
                     }
@@ -103,6 +100,114 @@ namespace FurnitureDatabase
             }
 
             return conditionCheck;
+        }
+
+
+        public string ProductMapCategoryToSize(ProductDirect product,List<MapCategoryDTO> mapCategories)
+        {
+            string productName = product.ProductName.ToLower();
+
+            string sizeName = string.Empty;
+            if (productName.Contains("king ")|| productName.Contains(" king "))
+            {
+                sizeName = "King";
+            }else if (productName.Contains("twin ") || productName.Contains(" twin "))
+            {
+                sizeName = "Twin";
+            }
+            else
+                if (productName.Contains("queen ") || productName.Contains(" queen "))
+            {
+                sizeName = "Queen";
+            }
+            else
+                if (productName.Contains("cal king ") || productName.Contains(" cal king "))
+            {
+                sizeName = "California King";
+            }
+            else if (productName.Contains("california king ") || productName.Contains(" california king "))
+            {
+                sizeName = "California King";
+            }
+            else if (productName.Contains("full ") || productName.Contains(" full "))
+            {
+                sizeName = "Full";
+            }
+            else if (productName.Contains("twin xl ") || productName.Contains(" twin xl "))
+            {
+                sizeName = "Twin XL";
+            }
+
+           
+
+            if(product.CategoryWondersign==null)
+            {
+                var catWonders = mapCategories.FirstOrDefault(c => c.AshleyCategory == product.defaultNavigableCategory);
+                product.CategoryWondersign = catWonders.GregCategory;
+
+                using (var cn = new SqlConnection(ashleysql))
+                {
+                    _ = cn.ExecuteNonQuery("UPDATE ProductImported SET CategoryWondersign=@Category Where sku=@Sku;", new { Sku = product.sku, Category = product.CategoryWondersign });
+                }
+            }
+
+            if (sizeName == string.Empty)
+            {
+                return string.Empty;
+            }
+
+            var categories = product.CategoryWondersign.Split(';');
+            List<string> newcats = new List<string>();
+
+            foreach(var cat in categories)
+            {
+                if (cat.Trim() == string.Empty) continue;
+
+                if(cat.Contains("Direct to your Door"))
+                {
+                    newcats.Add(cat);
+                }
+                else
+                {
+
+                    if (cat.EndsWith(sizeName))
+                    {
+                        newcats.Add(cat);
+                    }
+                    else
+                    {
+                       
+                        var exist = mapCategories.FirstOrDefault(c => c.AshleyCategory == product.defaultNavigableCategory && c.CheckForSize==true);
+                        if (exist != null)
+                        {
+                            newcats.Add(cat + " - " + sizeName);
+                        }else
+                        {
+                            newcats.Add(cat);
+                        }
+                    }
+
+
+
+                }
+            }
+
+            string changed= String.Join(";", newcats);
+
+            if (product.CategoryWondersign != changed)
+            {
+                product.CategoryWondersign = changed;
+
+                using (var cn = new SqlConnection(ashleysql))
+                {
+                    _ = cn.ExecuteNonQuery("UPDATE ProductImported SET CategoryWondersign=@Category Where sku=@Sku;", new { Sku = product.sku, Category = product.CategoryWondersign });
+                }
+            }
+
+
+
+            return product.CategoryWondersign;
+
         }
 
          
@@ -408,7 +513,7 @@ namespace FurnitureDatabase
             List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
             using (var cn = new SqlConnection(ashleysql))
             {
-                var categories = cn.ExecuteQuery<MapCategoryDTO>("SELECT  [MapCategoryId],[AshleyCategory],[GregCategory] FROM [MapCategory]");
+                var categories = cn.ExecuteQuery<MapCategoryDTO>("SELECT  [MapCategoryId],[AshleyCategory],[GregCategory],CheckForSize FROM [MapCategory]");
 
                 categoryDTOs.AddRange(categories);
             }
@@ -416,16 +521,17 @@ namespace FurnitureDatabase
             return categoryDTOs;
         }
 
-        public async Task<int> MapCategoryUpdate(int id, string gregCategory)
+        public async Task<int> MapCategoryUpdate(int id, string gregCategory,bool CheckForSize=false)
         {
             List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
             
             using (var cn = new SqlConnection(ashleysql))
             {
 
-              _= await cn.ExecuteNonQueryAsync("UPDATE MapCategory SET GregCategory=@GregCategory WHERE MapCategoryId=@Id; ", new { GregCategory = gregCategory, Id=id });
+              _= await cn.ExecuteNonQueryAsync("UPDATE MapCategory SET GregCategory=@GregCategory,CheckForSize=@CheckForSize WHERE MapCategoryId=@Id; ", new { GregCategory = gregCategory, Id=id, CheckForSize= CheckForSize });
 
-              return await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET CategoryWondersign= @GregCategory where Category = (Select top 1 AshleyCategory from MapCategory WHERE MapCategoryId=@Id) ", new { GregCategory = gregCategory, Id = id });
+              
+                return await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET CategoryWondersign= @GregCategory where Category = (Select top 1 AshleyCategory from MapCategory WHERE MapCategoryId=@Id) ", new { GregCategory = gregCategory, Id = id });
 
             }
 

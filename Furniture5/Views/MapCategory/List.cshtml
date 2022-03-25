@@ -10,19 +10,20 @@
     $(document).ready(function () {
 
         $("a.recupdate").click(Update);
+
     });
 
     function Update(evt) {
 
         var id = $(this).data("id");
-        var cat = ($("#GregCategory" + id).val() + "").replace("&","%26")
+        var cat = ($("#GregCategory" + id).val() + "").replace("&", "%26");
+        var check = $('#c' + id).is(":checked") ? ('&checksize=true') : ('&checksize=false');
+
         $.post({
             url: "/MapCategory/UpdateCat",
-            data: 'id='+id+'&cat='+ cat,
+            data: 'id=' + id + '&cat=' + cat + check,
             success: function (result) {
-                
                 $('#s' + id).html("saved");
-                //$("#weather-temp").html("<strong>" + result + "</strong> degrees");
             }
         });
 
@@ -58,8 +59,10 @@
         <td width="200">
             @Html.DisplayFor(modelItem => item.AshleyCategory)
         </td>
-        <td>
-            @Html.TextAreaFor(modelItem => item.GregCategory, 2, 700, new{@id= "GregCategory" + item.MapCategoryId, @style="min-width:100%",  @class = "form-control"   })
+        <td align="right">
+            @Html.TextAreaFor(modelItem => item.GregCategory, 2, 700, new { @id = "GregCategory" + item.MapCategoryId, @style = "min-width:100%", @class = "form-control" })
+
+            @Html.Raw("<div  ><input id='c" + item.MapCategoryId + "' "+(item.CheckForSize==true?("checked='checked'"):("")) +"' type='checkbox' /> Generate additional categories for site </div>")
         </td>
         <td>
             @Html.ActionLink("Update", "Update",null, new Dictionary<string, object> {{ "class", "recupdate" },{ "data-id", item.MapCategoryId } } )
