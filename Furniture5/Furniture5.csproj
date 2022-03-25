@@ -273,6 +273,8 @@
     <Compile Include="Models\SeriesListViewModel.cs" />
     <Compile Include="Models\WondersignData.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Stock\IsStock.cs" />
+    <Compile Include="Stock\OutOfStock.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\bootstrap-theme.css" />
@@ -319,6 +321,8 @@
     <Content Include="Scripts\modernizr-2.8.3.js" />
     <Content Include="Scripts\siteMenu.js" />
     <Content Include="Scripts\style.css" />
+    <Content Include="Stock\shopilicious-mailchimp.html" />
+    <Content Include="Stock\tr.html" />
     <Content Include="Web.config" />
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
@@ -356,6 +360,7 @@
     <Content Include="Views\Home\EntityWondersignSave.cshtml" />
     <Content Include="Views\Home\GregImport.cshtml" />
     <Content Include="Views\Home\EntityInventory2.cshtml" />
+    <Content Include="Views\Home\OutOfStockReport.cshtml" />
     <Content Include="Views\MapCategory\List.cshtml" />
   </ItemGroup>
   <ItemGroup>
@@ -389,7 +394,9 @@
       <Name>FurnitureDatabase</Name>
     </ProjectReference>
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <Folder Include="Views\Home\Inventory\" />
+  </ItemGroup>
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
     <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>

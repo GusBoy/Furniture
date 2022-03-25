@@ -28,5 +28,25 @@ namespace Furniture5.Models
         public float Height { get; set; }
         public float Depth { get; set; }
         public string Changed { get; set; }
+        public int? FirtsAvalable { get; set; }
+        public string FirtsAvalableDateTime { get; set; }
+        
+        public string FirtsAvalableDate 
+        {
+            get 
+            { 
+                if(FirtsAvalableDateTime != "")
+                {
+                    var date = Convert.ToDateTime(FirtsAvalableDateTime).Date;
+
+                    return date.Month + "/" + date.Day + "/" + date.Year;
+                }
+
+                return "";
+            }
+        }
+
+        public bool IsOutOfStock { get; set; }
+
     }
 }
