@@ -167,6 +167,7 @@
     <Compile Include="Model\BrandDTO.cs" />
     <Compile Include="Model\ColorSwatchURL.cs" />
     <Compile Include="Model\ComplexSkuAndName.cs" />
+    <Compile Include="Model\MapCategory.cs" />
     <Compile Include="Model\ProdoctShortData.cs" />
     <Compile Include="Model\SkuCategory.cs" />
     <Compile Include="Model\CategoryDTO.cs" />
