@@ -43,11 +43,15 @@ namespace FurnitureDatabase
                             prodFull.ProductName = prod.ProductName;
                             prodFull.SyncError = prod.SyncError;
                             prodFull.Sync2BC = prod.Sync2BC;
+                            prodFull.Sync2BCdate = prod.Sync2BCdate;
                             prodFull.BrandName = prod.BrandName;
                             prodFull.Cnt = cnt;
-                            prodFull.Sync2BC = prod.Sync2BC;
-                            prodFull.SyncError = prod.SyncError;
                             prodFull.CategoryWondersign = prod.CategoryWondersign;
+                            prodFull.LastUpdateFull = prod.LastUpdateFull;
+
+                            
+                          
+
 
                             prodDetailList.Add(prodFull);
                             cnt++;
@@ -120,7 +124,22 @@ namespace FurnitureDatabase
                     {
                         if (m.imageSet.Count() > 0)
                         {
-                            m.image = m.imageSet.First();
+                            if (m.imageSet.Length > 1)
+                            {
+                                if (m.imageSet[1].Contains("SWATCH"))
+                                {
+                                    m.image = m.imageSet[0];
+                                }else
+                                {
+                                    m.image = m.imageSet[1];
+                                }
+                                
+                            }
+                            else
+                            {
+                                m.image = m.imageSet.First();
+                            }
+
                         }else
                         if (m.itemKnockout != null)
                         {
@@ -152,6 +171,15 @@ namespace FurnitureDatabase
                    
                         m.statusDescription = "Ignore";
                         continue;
+                    }
+
+                   if (m.imageSet.Length > 1)
+                    {
+                        if (!m.imageSet[1].Contains("SWATCH"))
+                        { 
+                            m.image = m.imageSet[1];
+                        }
+
                     }
                 }
 
@@ -374,6 +402,36 @@ namespace FurnitureDatabase
             }
             return retVal;
         }
+
+        public List<MapCategoryDTO> GetListMapCategoryDTO()
+        {
+            List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var categories = cn.ExecuteQuery<MapCategoryDTO>("SELECT  [MapCategoryId],[AshleyCategory],[GregCategory] FROM [MapCategory]");
+
+                categoryDTOs.AddRange(categories);
+            }
+            
+            return categoryDTOs;
+        }
+
+        public async Task<int> MapCategoryUpdate(int id, string gregCategory)
+        {
+            List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
+            
+            using (var cn = new SqlConnection(ashleysql))
+            {
+
+              _= await cn.ExecuteNonQueryAsync("UPDATE MapCategory SET GregCategory=@GregCategory WHERE MapCategoryId=@Id; ", new { GregCategory = gregCategory, Id=id });
+
+              return await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET CategoryWondersign= @GregCategory where Category = (Select top 1 AshleyCategory from MapCategory WHERE MapCategoryId=@Id) ", new { GregCategory = gregCategory, Id = id });
+
+            }
+
+            
+        }
+
 
         public List<CategoryDTO> GetListCategoriesDirect()
         {
@@ -1169,7 +1227,7 @@ namespace FurnitureDatabase
 
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "[Sku],[FullData],[LastUpdateFull], " +
-                    " [SeriesId],[Category],[Status],[BrandName],ProductName,[ComplexSku],[Sync2BC],[SyncError],[CategoryWondersign] from ProductImported Where Status in ('N','C') order by SeriesId");
+                    " [SeriesId],[Category],[Status],[BrandName],ProductName,[ComplexSku],[Sync2BC],[SyncError],[CategoryWondersign],Sync2BCdate from ProductImported Where Status in ('N','C') order by SeriesId");
                 return res;
             }
         }

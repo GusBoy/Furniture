@@ -283,13 +283,16 @@ namespace FurnitureService
 
                 var mains = db.GetGroupedProductsDirect("by3All", SSettings.IgnoreSkusExport, SSettings.IgnoreCategoriesExport);//.FindAll(mm=>mm.Info.seriesID== "19202" || mm.Info.seriesID== "24401");
 
-           
 
-                mains = new GroupProducts().Convert(mains);
 
-               // mains = mains.FindAll(cc => cc.Info.SyncError!=null);
+               mains = new GroupProducts().Convert(mains, ready4Export: true) ;
+               // mains = new GroupProducts().Convert(mains, ready4Export: false);
 
-                var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
+
+
+                // mains = mains.FindAll(cc => cc.Info.SyncError!=null);
+
+               var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
 
                 var bigCategories = bcapi.CategoryGetAll().data.ToList();
                 var bigBrands = bcapi.BrandGetAll().data.ToList();
@@ -299,18 +302,18 @@ namespace FurnitureService
                 var rDetectLeftRight = new Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
 
 
-                var testing = new[] { "1900306" };
-                List<MainProductDirect> tempMains = new List<MainProductDirect>();
+                //var testing = new[] { "Q721003K" };
+                //List<MainProductDirect> tempMains = new List<MainProductDirect>();
 
-                foreach (var test in testing)
-                {
-                    var obj = mains.FirstOrDefault(t => t.Info.sku == test || t.Entities.Exists(tt => tt.sku == test));
-                    if (obj != null)
-                    {
-                        tempMains.Add(obj);
-                    }
-                }
-                mains = tempMains;
+                //foreach (var test in testing)
+                //{
+                //    var obj = mains.FirstOrDefault(t => t.Info.sku == test || t.Entities.Exists(tt => tt.sku == test));
+                //    if (obj != null)
+                //    {
+                //        tempMains.Add(obj);
+                //    }
+                //}
+                //mains = tempMains;
 
 
                 int cnt = -1;  
@@ -442,7 +445,12 @@ namespace FurnitureService
                     {
                         if (ProductReturn1.sku != item.sku)
                         {
-                            bcapi.VariantsDelete(item);
+                          string str_error=   bcapi.VariantsDelete(item);
+
+                            if(!string.IsNullOrEmpty(str_error))
+                            {
+                                Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Variant Delete=" + str_error, "BigCom");
+                            }
                         }
                     }
 
@@ -805,17 +813,28 @@ namespace FurnitureService
                 {
                     continue;
                 }
-
+                //(
                 var optValue = OptionReturn.option_values.FirstOrDefault(vv => vv.label == "Option " + ii);
                 if (optValue != null)
                 {
-                    ProductVariant v = new ProductVariant()
+                    bool find = false;
+                    foreach(var v in variants.data)
                     {
-                        product_id = ProductReturn.id,
-                        sku = gVar.ComplexSku,
-                        image_url = Utils.UrlWellFormed(gVar.image)
-                        ,
-                        option_values = new OptionValue[1] {
+                        if(v.option_values.FirstOrDefault(l=>l.label== "Option " + ii)!=null)
+                        {
+                            find = true;
+                            break;
+                        }
+                    }
+                    if(!find)
+                    { 
+                        ProductVariant v = new ProductVariant()
+                        {
+                            product_id = ProductReturn.id,
+                            sku = gVar.ComplexSku,
+                            image_url = Utils.UrlWellFormed(gVar.image)
+                            ,
+                            option_values = new OptionValue[1] {
                                         new OptionValue()
                                         {
                                             id=optValue.id,
@@ -824,12 +843,13 @@ namespace FurnitureService
                                             option_display_name="Option"
                                         } }
 
-                    };
-                    foreach (var pri in gVar.priceInfo)
-                    {
-                        v.price = RoundDownToNintyNine((pri.itemPrice * SSettings.ExportPriceMultiplier));
+                        };
+                        foreach (var pri in gVar.priceInfo)
+                        {
+                            v.price = RoundDownToNintyNine((pri.itemPrice * SSettings.ExportPriceMultiplier));
+                        }
+                        vars.Add(v);
                     }
-                    vars.Add(v);
                 } 
             }
         }
@@ -877,7 +897,7 @@ namespace FurnitureService
                 brand = "Ashley";
             }
 
-            var ProductTitle =( brand + " " + p.Info.seriesName + " " + p.Info.ProductName.Replace(p.Info.seriesName,"")).Trim();
+            var ProductTitle =( brand + " " + p.Info.seriesName + " " + p.Info.ProductName.Replace(p.Info.seriesName,"")+" "+ p.Info.color).Trim();
 
             Product prod = new Product();
             bool? FoundBySku = null;
@@ -957,17 +977,19 @@ namespace FurnitureService
             //prod.primary_image = new ProductImage() { image_url = p.image };
             List<ProductImage> pimages = new List<ProductImage>();
 
-            bool isThumbnail = true;
+            int isThumbnail = 0;
             foreach (var im in p.Info.imageSet)
             {
+                isThumbnail++;
+
                 if (ProdExist == null)
                 {
                     pimages.Add(new ProductImage()
                     {
-                        is_thumbnail = isThumbnail,
+                        is_thumbnail = isThumbnail==2,
                         image_url = Utils.UrlWellFormed(im)
                     });
-                    isThumbnail = false;
+
                 }
                 else
                 {
@@ -990,13 +1012,14 @@ namespace FurnitureService
                     {
                         pimages.Add(new ProductImage()
                         {
-                            is_thumbnail = isThumbnail,
+                            is_thumbnail = isThumbnail == 2,
                             image_url = Utils.UrlWellFormed(im)
                         });
-                        isThumbnail = false;
+                        
                     }
                 }
             }
+
             prod.images = pimages.ToArray();
 
             foreach (var pri in p.Info.priceInfo)
@@ -1013,7 +1036,18 @@ namespace FurnitureService
             foreach (var ct in cts)
             {
                 var category1 = GetLeveledName(new List<Category>(bigCategories), ct, ref perentid1);
-                catsIds.Add(category1.id);
+                
+                if( ct.Contains("Direct to your Door") )
+                {
+                    catsIds.Add(category1.id);
+
+                }
+                else
+                {
+                    catsIds.Add(category1.id);
+                }
+
+                
             }
             // new int[] { category1.id };
             prod.categories = catsIds.ToArray();

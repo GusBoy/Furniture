@@ -47,6 +47,7 @@
   <ItemGroup>
     <Compile Include="CategoryDirect.cs" />
     <Compile Include="GroupProducts.cs" />
+    <Compile Include="MapCategory.cs" />
     <Compile Include="PackageApiFull.cs" />
     <Compile Include="PackageApiPaged.cs" />
     <Compile Include="EntityList.cs" />

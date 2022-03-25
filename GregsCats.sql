@@ -1,3 +1,23 @@
+CREATE TABLE dbo.MapCategory
+	(
+	MapCategoryId int NOT NULL IDENTITY (1, 1),
+	AshleyCategory nvarchar(500) NULL,
+	GregCategory nvarchar(500) NULL
+	)  ON [PRIMARY]
+GO
+ALTER TABLE dbo.MapCategory ADD CONSTRAINT
+	PK_MapCategory PRIMARY KEY CLUSTERED 
+	(
+	MapCategoryId
+	) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+
+INSERT INTO MAPCategory (AshleyCategory)
+SELECT DISTinct Category from ProductImported order by 1
+
+UPDATE MapCategory  SET GregCategory = (select top 1  CategoryWondersign from ProductImported pi where  pi.Category=MapCategory.AshleyCategory );
+
+
+
 						UPDATE ProductImported  SET 
                         CategoryWondersign = '';
 

@@ -1,0 +1,39 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Web;
+using System.Web.Mvc;
+
+namespace Furniture5.Controllers
+{
+    public class MapCategoryController : Controller
+    {
+        // GET: MapCategory
+        public ActionResult Index()
+        {
+
+            return View();
+        }
+
+        public ActionResult List()
+        {
+            FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+
+
+
+            return View(db.GetListMapCategoryDTO());
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> UpdateCat(int id, string cat)
+        {
+
+            FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+
+            await db.MapCategoryUpdate(id, cat);
+
+            return Json("ok");
+        }
+    }
+}

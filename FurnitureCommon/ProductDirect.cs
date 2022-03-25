@@ -312,6 +312,11 @@ namespace FurnitureCommon
         public string SyncError { get; set; }
 
         [JsonIgnore]
+        public DateTime? Sync2BCdate { get; set; }
+        [JsonIgnore]
+        public DateTime? LastUpdateFull { get; set; }
+
+        [JsonIgnore]
         public string DateAvail
         {
             get
