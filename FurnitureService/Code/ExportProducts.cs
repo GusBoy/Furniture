@@ -136,6 +136,9 @@ namespace FurnitureService
                      
 
                     int? ParentId = null;
+                    
+                    
+
                     var ifExist = GetLeveledName(new List<Category>(bigCategories), cat.CategoryLeveledName,ref ParentId);
                     if (ifExist == null)
                     { 
@@ -258,21 +261,10 @@ namespace FurnitureService
 
         public async Task ExportToBigCommerceV2()
         {
-            try
-            {
-                var db1 = new FurnitureDatabase.FDatabase();
 
-                Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Start AutomapCategories categories", "BigCom");
 
-                db1.AutomapCategoriesToWondersignCategories();//.Wait();
-
-                db1 = null;
-                Program.LogIt(Program.LogType.Info, "ExportToBigCommerce End AutomapCategories categories", "BigCom");
-            }catch(Exception ex)
-            {
-                Program.LogIt(Program.LogType.Error, ""+ex.ToString(), "BigCom");
-                return;
-            }
+            new ImportProducts().AutoMapCustomCategory();
+           
 
             DeleteDiscontinuedProducts();
 
@@ -295,8 +287,8 @@ namespace FurnitureService
 
 
 
-               mains = new GroupProducts().Convert(mains, ready4Export: true) ;
-               // mains = new GroupProducts().Convert(mains, ready4Export: false);
+              // mains = new GroupProducts().Convert(mains, ready4Export: true) ;
+                mains = new GroupProducts().Convert(mains, ready4Export: false);
 
 
 
@@ -346,7 +338,7 @@ namespace FurnitureService
                     mains.RemoveRange(0, cnt);
                 }
           
-            Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism =1 }, main =>
+            Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism =SSettings.ExportBigCommerceThreadCount }, main =>
             {  
                 cnt++;
 
@@ -364,7 +356,11 @@ namespace FurnitureService
 
                     var ProductReturn1 = AddProductOrUpdateV2(bcapi, bigCategories, main,bigBrands);
 
-                    Program.LogIt(Program.LogType.Info, "Saved " + main.Info.sku);
+                    Program.LogIt(Program.LogType.Info, "Saved " + main.Info.sku+" Left:"
+                        +bcapi.LastJsonRequest.xRateLimitRequestsLeft+" Quota:"
+                        +bcapi.LastJsonRequest.xRateLimitRequestsQuota + " TimeResetMs:" 
+                        +bcapi.LastJsonRequest.xRateLimitTimeResetMs + " TimeWindowMs:" 
+                        +bcapi.LastJsonRequest.xRateLimitTimeWindowMs );
 
                     VariantArrayResponse variants = new VariantArrayResponse();
                     List<ProductVariant> vars = new List<ProductVariant>();

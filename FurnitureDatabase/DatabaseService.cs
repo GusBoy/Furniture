@@ -182,7 +182,7 @@ namespace FurnitureDatabase
                         var exist = mapCategories.FirstOrDefault(c => c.AshleyCategory == product.defaultNavigableCategory && c.CheckForSize==true);
                         if (exist != null)
                         {
-                            newcats.Add(cat + " - " + sizeName);
+                            newcats.Add(cat + "-" + sizeName);
                         }else
                         {
                             newcats.Add(cat);
@@ -655,7 +655,7 @@ namespace FurnitureDatabase
                     var r1 = r.Childs.FirstOrDefault(c1 => c1.CategoryName == catArray[1].Trim());
                     if (r1 == null)
                     {
-                        r1 = new CategoryDTO() { CategoryName = catArray[1].Trim(),CategoryId=i++,CategoryLeveledName= r.CategoryLeveledName+" - "+catArray[1].Trim(), ParentId =r.CategoryId, Childs = new List<CategoryDTO>() };
+                        r1 = new CategoryDTO() { CategoryName = catArray[1].Trim(),CategoryId=i++,CategoryLeveledName= r.CategoryLeveledName+"-"+catArray[1].Trim(), ParentId =r.CategoryId, Childs = new List<CategoryDTO>() };
                         r.Childs.Add(r1);
                     }
 
@@ -664,7 +664,7 @@ namespace FurnitureDatabase
                         var r2 = r1.Childs.FirstOrDefault(c2 => c2.CategoryName == catArray[2].Trim());
                         if (r2 == null)
                         {
-                            r2 = new CategoryDTO() { CategoryName = catArray[2].Trim(),CategoryId=i++, CategoryLeveledName = r1.CategoryLeveledName + " - " + catArray[2].Trim(), ParentId =r1.CategoryId, Childs = new List<CategoryDTO>() };
+                            r2 = new CategoryDTO() { CategoryName = catArray[2].Trim(),CategoryId=i++, CategoryLeveledName = r1.CategoryLeveledName + "-" + catArray[2].Trim(), ParentId =r1.CategoryId, Childs = new List<CategoryDTO>() };
                             r1.Childs.Add(r2);
                         }
 
@@ -673,7 +673,7 @@ namespace FurnitureDatabase
                             var r3 = r2.Childs.FirstOrDefault(c3 => c3.CategoryName == catArray[3].Trim());
                             if (r3 == null)
                             {
-                                r3 = new CategoryDTO() { CategoryName = catArray[3].Trim(), CategoryId=i++, CategoryLeveledName = r2.CategoryLeveledName + " - " + catArray[3].Trim(), ParentId = r2.CategoryId };
+                                r3 = new CategoryDTO() { CategoryName = catArray[3].Trim(), CategoryId=i++, CategoryLeveledName = r2.CategoryLeveledName + "-" + catArray[3].Trim(), ParentId = r2.CategoryId };
                                 r2.Childs.Add(r3);
                             }
 
@@ -682,7 +682,7 @@ namespace FurnitureDatabase
                                 var r4 = r3.Childs.FirstOrDefault(c4 => c4.CategoryName == catArray[4].Trim());
                                 if (r4 == null)
                                 {
-                                    r4 = new CategoryDTO() { CategoryName = catArray[4].Trim(), CategoryId = i++, CategoryLeveledName = r3.CategoryLeveledName + " - " + catArray[3].Trim(), ParentId = r3.CategoryId };
+                                    r4 = new CategoryDTO() { CategoryName = catArray[4].Trim(), CategoryId = i++, CategoryLeveledName = r3.CategoryLeveledName + "-" + catArray[3].Trim(), ParentId = r3.CategoryId };
                                     r3.Childs.Add(r4);
                                 }
                             }
@@ -771,15 +771,7 @@ namespace FurnitureDatabase
         public void AutomapCategoriesToWondersignCategories()
         {
             
-           var db1 = new FurnitureDatabase.FDatabase();
-
-            List<ProductDirect> listSaved = db1.LoadItemsProductDirect();
-            var mapCats = db1.GetListMapCategoryDTO();
-
-            foreach (var prod in listSaved)
-            {
-                db1.ProductMapCategoryToSize(prod, mapCats);
-            }
+         
 
 
             //var sql = @"

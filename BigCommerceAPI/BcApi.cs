@@ -90,6 +90,9 @@ namespace BigCommerceAPI
 
         private string baseUrl = "";
 
+
+        public ResultJson LastJsonRequest { get; set; }
+
         public BcApi(string clientId, string storeId, string accessToken)
         {
 
@@ -232,6 +235,9 @@ namespace BigCommerceAPI
 
 
             }
+            
+            LastJsonRequest = result;
+
 
             return result;
         }

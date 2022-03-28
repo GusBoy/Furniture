@@ -183,14 +183,11 @@ namespace FurnitureService
                             Program.LogIt(Program.LogType.Info, "End FillComplexSku");
                             break;
 
-                        case "AutomapCategories":
+                           case "AutomapCategories":
                             try
                             {
-                                Program.LogIt(Program.LogType.Info, "Try automap categories");
+                                new ImportProducts().AutoMapCustomCategory();
 
-                                db.AutomapCategoriesToWondersignCategories();//.Wait();
-
-                                Program.LogIt(Program.LogType.Info, "End automap categories");
                             }
                             catch (Exception ex)
                             {
