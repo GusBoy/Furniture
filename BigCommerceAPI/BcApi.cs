@@ -676,11 +676,11 @@ namespace BigCommerceAPI
         {
             if (data.errors == null)
             {
-                throw new Exception("HttpStatus:" + (int)data.Status +"\r\n"+ data?.Result);
+                throw new Exception("HttpStatus:" + (int)data.Status+" "+ data?.title + "\r\n"+ data?.Result );
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + data?.title + " " + String.Join(",", data.errors));
             }
         }
 

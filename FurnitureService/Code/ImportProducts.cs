@@ -32,9 +32,12 @@ namespace FurnitureService
 
             foreach (var prod in listSaved)
             {
-                db1.ProductMapCategoryToSize(prod, mapCats);
-                
-                Program.LogIt(Program.LogType.Info, prod.sku+" "+prod.CategoryWondersign, "automap");
+                    if (String.IsNullOrEmpty(prod.CategoryWondersign))
+                    {
+                        db1.ProductMapCategoryToSize(prod, mapCats);
+
+                        Program.LogIt(Program.LogType.Info, prod.sku + " " + prod.CategoryWondersign, "automap");
+                    }
             }
 
                 Program.LogIt(Program.LogType.Info, "EndAutoMap", "automap");
@@ -129,8 +132,9 @@ namespace FurnitureService
                         if (result != null)
                         {
 
-                            var availProd = new FurnitureDatabase.Model.ProductAvailableDTO();
+                            var availProd = new ProductAvailableDTO();
                             availProd.Sku = result.Product.sku;
+
                             if (result.Product.priceInfo != null)
                             {
                                 availProd.Price = result.Product.priceInfo.FirstOrDefault().itemPrice;

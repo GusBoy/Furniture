@@ -65,6 +65,11 @@ namespace FurnitureCommon
                     //var GroupsWithDiffName = main.Entities.GroupBy(e => e.alternateDescription3).ToList();//
                     var GroupsWithDiffName = from ent in main.Entities group ent by ent.alternateDescription3 into g select new GroupProd { Key = g.Key, Entities = g.ToList() };
 
+                    Dictionary<string, int> countOpt = new Dictionary<string, int>();
+
+                    countOpt.Add("L", 0);
+                    countOpt.Add("R", 0);
+
                     foreach (var groupWithEqualName in GroupsWithDiffName)
                     {
                          
@@ -100,6 +105,7 @@ namespace FurnitureCommon
 
                                 if (prodG.Side == "L")
                                 {
+                                  
                                     MainInfo.OptionSelected = "Left/Right";
                                     foreach (var gVar in groupWithEqualName.Entities)
                                     {
@@ -110,6 +116,7 @@ namespace FurnitureCommon
                                 }
                                 if (prodG.Side == "R" )
                                 {
+                                  
                                     MainInfo.OptionSelected = "Right/Left";
                                     foreach (var gVar in groupWithEqualName.Entities)
                                     {
@@ -153,6 +160,8 @@ namespace FurnitureCommon
                                         {
                                             if (cProd.Side == "L")
                                             {
+                                                countOpt["L"] = countOpt["L"] + 1;
+
                                                 if (MainInfoOption.Info == null) MainInfoOption.Info = cProd;
 
                                                 if (MainInfoOption!=null) MainInfoOption.OptionSelected = "Left/Right-Colors";
@@ -161,6 +170,8 @@ namespace FurnitureCommon
                                                
                                             }else
                                             {
+                                                countOpt["R"] = countOpt["R"] + 1;
+
                                                 if (MainInfoOption.Info == null) MainInfoOption.Info = cProd;
 
                                                 if (MainInfoOption != null)  MainInfoOption.OptionSelected = "Right/Left-Colors";
@@ -172,7 +183,13 @@ namespace FurnitureCommon
                                     }
 
                                 }
-                                
+
+                                if (countOpt["L"] > 1 || countOpt["R"]>1)
+                                {
+                                    MainInfoOption.OptionSelected = "Options";
+                                }
+
+
                                 if (MainInfoOption.Info!=null)
                                 {
                                     FillProductWithPictures(MainInfoOption.Entities, MainInfoOption.Info);
