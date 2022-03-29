@@ -12,6 +12,8 @@ using System.Text;
 using System.Threading.Tasks;
 using FurnitureCommon;
 using System.Diagnostics;
+using System.Net.Mail;
+using System.Net;
 
 namespace FurnitureDatabase
 {
@@ -180,7 +182,7 @@ namespace FurnitureDatabase
                         var exist = mapCategories.FirstOrDefault(c => c.AshleyCategory == product.defaultNavigableCategory && c.CheckForSize==true);
                         if (exist != null)
                         {
-                            newcats.Add(cat + " - " + sizeName);
+                            newcats.Add(cat + "-" + sizeName);
                         }else
                         {
                             newcats.Add(cat);
@@ -542,24 +544,26 @@ namespace FurnitureDatabase
         public List<CategoryDTO> GetListCategoriesDirect()
         {
             List<CategoryDTO> categoryDTOs = new List<CategoryDTO>();
-
+            int cnt = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
                   var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [CategoryWondersign] As CategoryName, Category as CategoryAshley  from ProductImported where not CategoryWondersign is null  order by 1");
                 //var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [Category] As CategoryName, Category as CategoryAshley  from ProductImported order by 1");
-
+                
                 if (categories != null)
                 {
                     foreach(var c in categories)
                     {
-                        if(c!=null)
+                        if(c != null && c.CategoryName != null)
                         {
-                            if(c.CategoryName.Contains(';'))
+                            c.CategoryName = c.CategoryName.Replace("\n", ""); //"Direct to your Door-Bedroom;Bedroom-Beds;\n\n\n"
+                            if (c.CategoryName.Contains(';'))
                             {
-                                    var arcs = c.CategoryName.Split(';');
+                                    var arcs = c.CategoryName.TrimEnd(';').Split(';');
 
                                     foreach(var cc in arcs)
                                     {
+
                                     categoryDTOs.Add(new CategoryDTO() { CategoryName=cc });
 
                                     }   
@@ -651,7 +655,7 @@ namespace FurnitureDatabase
                     var r1 = r.Childs.FirstOrDefault(c1 => c1.CategoryName == catArray[1].Trim());
                     if (r1 == null)
                     {
-                        r1 = new CategoryDTO() { CategoryName = catArray[1].Trim(),CategoryId=i++,CategoryLeveledName= r.CategoryLeveledName+" - "+catArray[1].Trim(), ParentId =r.CategoryId, Childs = new List<CategoryDTO>() };
+                        r1 = new CategoryDTO() { CategoryName = catArray[1].Trim(),CategoryId=i++,CategoryLeveledName= r.CategoryLeveledName+"-"+catArray[1].Trim(), ParentId =r.CategoryId, Childs = new List<CategoryDTO>() };
                         r.Childs.Add(r1);
                     }
 
@@ -660,7 +664,7 @@ namespace FurnitureDatabase
                         var r2 = r1.Childs.FirstOrDefault(c2 => c2.CategoryName == catArray[2].Trim());
                         if (r2 == null)
                         {
-                            r2 = new CategoryDTO() { CategoryName = catArray[2].Trim(),CategoryId=i++, CategoryLeveledName = r1.CategoryLeveledName + " - " + catArray[2].Trim(), ParentId =r1.CategoryId, Childs = new List<CategoryDTO>() };
+                            r2 = new CategoryDTO() { CategoryName = catArray[2].Trim(),CategoryId=i++, CategoryLeveledName = r1.CategoryLeveledName + "-" + catArray[2].Trim(), ParentId =r1.CategoryId, Childs = new List<CategoryDTO>() };
                             r1.Childs.Add(r2);
                         }
 
@@ -669,7 +673,7 @@ namespace FurnitureDatabase
                             var r3 = r2.Childs.FirstOrDefault(c3 => c3.CategoryName == catArray[3].Trim());
                             if (r3 == null)
                             {
-                                r3 = new CategoryDTO() { CategoryName = catArray[3].Trim(), CategoryId=i++, CategoryLeveledName = r2.CategoryLeveledName + " - " + catArray[3].Trim(), ParentId = r2.CategoryId };
+                                r3 = new CategoryDTO() { CategoryName = catArray[3].Trim(), CategoryId=i++, CategoryLeveledName = r2.CategoryLeveledName + "-" + catArray[3].Trim(), ParentId = r2.CategoryId };
                                 r2.Childs.Add(r3);
                             }
 
@@ -678,7 +682,7 @@ namespace FurnitureDatabase
                                 var r4 = r3.Childs.FirstOrDefault(c4 => c4.CategoryName == catArray[4].Trim());
                                 if (r4 == null)
                                 {
-                                    r4 = new CategoryDTO() { CategoryName = catArray[4].Trim(), CategoryId = i++, CategoryLeveledName = r3.CategoryLeveledName + " - " + catArray[3].Trim(), ParentId = r3.CategoryId };
+                                    r4 = new CategoryDTO() { CategoryName = catArray[4].Trim(), CategoryId = i++, CategoryLeveledName = r3.CategoryLeveledName + "-" + catArray[3].Trim(), ParentId = r3.CategoryId };
                                     r3.Childs.Add(r4);
                                 }
                             }
@@ -766,15 +770,8 @@ namespace FurnitureDatabase
 
         public void AutomapCategoriesToWondersignCategories()
         {
-           var db1 = new FurnitureDatabase.FDatabase();
-
-            List<ProductDirect> listSaved = db1.LoadItemsProductDirect();
-            var mapCats = db1.GetListMapCategoryDTO();
-
-            foreach (var prod in listSaved)
-            {
-                db1.ProductMapCategoryToSize(prod, mapCats);
-            }
+            
+         
 
 
             //var sql = @"
@@ -1600,7 +1597,7 @@ namespace FurnitureDatabase
 
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "[Sku],[Data],[LastUpdate],[FullData]," +
-                    "[LastUpdateFull],[SeriesId],[Category],[Status],[ComplexSku], BrandName from ProductImported where [Status]='C' Or [Status]='N'");
+                    "[LastUpdateFull],[SeriesId],[Category],[Status],[ComplexSku], BrandName, [CategoryWondersign] from ProductImported where [Status]='C' Or [Status]='N'");
                 return res;
             }
         }
@@ -1726,6 +1723,48 @@ namespace FurnitureDatabase
                 var res = cn.ExecuteQuery<ProductImportedDTO>("SELECT piapi.Sku, piapi.Category, piapi.Data FROM ProductImportedAPI as piapi where (select count(*) from ProductImported as pi where pi.sku=piapi.Sku)=0 and (piapi.Status='Current' OR piapi.Status='New') ");
                 return res.ToList();
             }
+        }
+
+        public void GetOutOfStockToDay()
+        {
+            FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+            var prodsDTO = (List<ProductDirect>)db.LoadItemsProductDirect();
+            var products = (List<ProductImportedDTO>)db.GetProductAll();
+
+            foreach (var item in prodsDTO)
+            {
+                var productDirect = prodsDTO.Where(x => x.ComplexSku == item.ComplexSku).First();
+
+                string outOfStockDate = "";
+                int outOfStockInt = 0;
+                bool isOutOfStock = false;
+
+                if (productDirect != null)
+                {
+                    if (productDirect.productAvailabilityInfo.Length > 0)
+                    {
+                        outOfStockDate = productDirect.productAvailabilityInfo[0].firstDate.ToString();
+                        outOfStockInt = productDirect.productAvailabilityInfo[0].firstDateQty;
+                        isOutOfStock = productDirect.productAvailabilityInfo[0].isOutOfStock;
+
+                        if (!isOutOfStock && Convert.ToDateTime(outOfStockDate).Date ==  DateTime.Now.Date)
+                        {
+                           
+                        }
+                    }
+                }
+            }
+
+          
+
+        }
+
+        string GetEmailHtml(string body)
+        {
+            string htmlStart = "<!DOCTYPE html><html><head><title></title></head><body>";
+            string htmlEnd = "</body></html>";
+
+            return htmlStart + body + htmlEnd;
         }
     }
 

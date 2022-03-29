@@ -18,6 +18,33 @@ namespace FurnitureService
         {
             db = new FurnitureDatabase.FDatabase();
         }
+
+
+        public void AutoMapCustomCategory()
+        {
+            try
+            {
+                Program.LogIt(Program.LogType.Info,"BeginAutoMap", "automap");
+                var db1 = new FurnitureDatabase.FDatabase();
+
+            List<ProductDirect> listSaved = db1.LoadItemsProductDirect();
+            var mapCats = db1.GetListMapCategoryDTO();
+
+            foreach (var prod in listSaved)
+            {
+                db1.ProductMapCategoryToSize(prod, mapCats);
+                
+                Program.LogIt(Program.LogType.Info, prod.sku+" "+prod.CategoryWondersign, "automap");
+            }
+
+                Program.LogIt(Program.LogType.Info, "EndAutoMap", "automap");
+            }
+            catch (Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, ex.ToString(), "automap");
+            }
+        }
+
         public async Task<string> GetPrices(string sku)
         {
             using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
