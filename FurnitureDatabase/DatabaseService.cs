@@ -839,7 +839,7 @@ namespace FurnitureDatabase
 
         public ComplexSkuAndName GetComplexSkuAndNameByProductData(List<ProductDirect> products, ProductDirect product)
         {
-            var simpleReturn = new ComplexSkuAndName() { ComplexSKU = product.sku, ProductName = product.ProductName };
+            var simpleReturn = new ComplexSkuAndName() { ComplexSKU = product.sku, ProductName = product.ProductName, Products = new List<FurnitureCommon.ProductDirect>() };
             if(product.itemComponentQuantities!=null && product.itemComponentQuantities.Length > 0)
             {
                 string sku = "";
@@ -878,6 +878,7 @@ namespace FurnitureDatabase
                                 componentComplexSku = componentProductDirect.sku;
                                 componentFriendlyDescription = componentProductDirect.friendlyDescription;
                             }
+                            simpleReturn.Products.AddRange(complexValue.Products);
                         }                        
                         
                         sku += checkAndCleanSeriaInSKU(componentComplexSku, oldSeria) + "/";
@@ -913,6 +914,7 @@ namespace FurnitureDatabase
                     {
                         newProductName = newProductName + componentProductDirect.friendlyDescription + ", ";
                     }
+                    simpleReturn.Products.Add(componentProductDirect);
                 }
                 if (sku.EndsWith("/"))
                 {
