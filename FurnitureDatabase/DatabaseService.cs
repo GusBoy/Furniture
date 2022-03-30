@@ -515,22 +515,20 @@ namespace FurnitureDatabase
             List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
             using (var cn = new SqlConnection(ashleysql))
             {
-                var categories = cn.ExecuteQuery<MapCategoryDTO>("SELECT  [MapCategoryId],[AshleyCategory],[GregCategory],CheckForSize FROM [MapCategory]");
-
+                var categories = cn.ExecuteQuery<MapCategoryDTO>("SELECT [MapCategoryId], [AshleyCategory], [GregCategory], SubCategoryRules, CheckForSize FROM [MapCategory]");
                 categoryDTOs.AddRange(categories);
-            }
-            
+            }            
             return categoryDTOs;
         }
 
-        public async Task<int> MapCategoryUpdate(int id, string gregCategory,bool CheckForSize=false)
+        public async Task<int> MapCategoryUpdate(int id, string gregCategory, string rules, bool CheckForSize=false)
         {
             List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
             
             using (var cn = new SqlConnection(ashleysql))
             {
 
-              _= await cn.ExecuteNonQueryAsync("UPDATE MapCategory SET GregCategory=@GregCategory,CheckForSize=@CheckForSize WHERE MapCategoryId=@Id; ", new { GregCategory = gregCategory, Id=id, CheckForSize= CheckForSize });
+              _= await cn.ExecuteNonQueryAsync("UPDATE MapCategory SET GregCategory=@GregCategory, SubCategoryRules=@SubCategoryRules, CheckForSize=@CheckForSize WHERE MapCategoryId=@Id; ", new { GregCategory = gregCategory, Id=id, SubCategoryRules=rules, CheckForSize = CheckForSize });
 
               
                 return await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET CategoryWondersign= @GregCategory where Category = (Select top 1 AshleyCategory from MapCategory WHERE MapCategoryId=@Id) ", new { GregCategory = gregCategory, Id = id });

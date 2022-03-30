@@ -26,12 +26,12 @@ namespace Furniture5.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> UpdateCat(int id, string cat,string checksize)
+        public async Task<ActionResult> UpdateCat(int id, string cat, string rules, string checksize)
         {
 
             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
 
-            await db.MapCategoryUpdate(id, cat, checksize=="true");
+            await db.MapCategoryUpdate(id, cat, rules, checksize=="true");
 
             return Json("ok");
         }

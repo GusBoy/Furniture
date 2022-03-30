@@ -17,11 +17,12 @@
 
         var id = $(this).data("id");
         var cat = ($("#GregCategory" + id).val() + "").replace("&", "%26");
+        var catrules = ($("#SubCategoryRules" + id).val() + "").replace("&", "%26");
         var check = $('#c' + id).is(":checked") ? ('&checksize=true') : ('&checksize=false');
 
         $.post({
             url: "/MapCategory/UpdateCat",
-            data: 'id=' + id + '&cat=' + cat + check,
+            data: 'id=' + id + '&cat=' + cat + "&rules=" + catrules + check,
             success: function (result) {
                 $('#s' + id).html("saved");
             }
@@ -34,7 +35,16 @@
 
 
 <h2>Map Category</h2>
+<script type="text/javascript">
+    function showHide(mapId) {
 
+        if ($('#c' + mapId).prop('checked')) {
+            $('#SubCategoryRules' + mapId).show();
+        } else {
+            $('#SubCategoryRules' + mapId).hide();
+        }
+    }
+</script>
  
 <table class="table">
     <tr>
@@ -62,7 +72,12 @@
         <td align="right">
             @Html.TextAreaFor(modelItem => item.GregCategory, 2, 700, new { @id = "GregCategory" + item.MapCategoryId, @style = "min-width:100%", @class = "form-control" })
 
-            @Html.Raw("<div  ><input id='c" + item.MapCategoryId + "' "+(item.CheckForSize==true?("checked='checked'"):("")) +"' type='checkbox' /> Generate additional categories for site </div>")
+            @Html.Raw("<div  ><input id='c" + item.MapCategoryId + "' " + (item.CheckForSize == true ? ("checked='checked'") : ("")) + "' type='checkbox' "+
+             " onclick='showHide("+ item.MapCategoryId + ")' /> Generate additional categories for site </div>")
+
+            @Html.TextAreaFor(modelItem => item.SubCategoryRules, 2, 700, new { @id = "SubCategoryRules" + item.MapCategoryId, @style = "min-width:100%;" +
+           (item.CheckForSize == true ? ("") : ("display:none;")), @class = "form-control" })
+            
         </td>
         <td>
             @Html.ActionLink("Update", "Update",null, new Dictionary<string, object> {{ "class", "recupdate" },{ "data-id", item.MapCategoryId } } )
