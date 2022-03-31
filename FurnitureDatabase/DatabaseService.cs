@@ -132,7 +132,7 @@ namespace FurnitureDatabase
                     if (String.IsNullOrEmpty(rule + "".Trim())) continue;
 
                     var pair = rule.Split('=');
-                    if (pair[0] == NO_KEY_WORD)
+                    if (pair[0] == "NO_KEY_WORD")
                     {
                         NO_KEY_WORD = pair[1];
                     }
@@ -157,7 +157,10 @@ namespace FurnitureDatabase
 
 
                 var categories = mapProdCategories.GregCategory.Split(';');
-                
+
+
+               
+
 
                 foreach (var cat in categories)
                 {
@@ -171,7 +174,13 @@ namespace FurnitureDatabase
                     else
                     {
                         bool changedCat = false;
-                         
+                        if (subCategoryKeys.Count == 0 && !String.IsNullOrEmpty(NO_KEY_WORD))
+                        {
+                            if (!newcats.Contains(cat + "-" + NO_KEY_WORD))
+                                newcats.Add(cat + "-" + NO_KEY_WORD);
+                            continue;
+                        }
+
                         foreach (var subcatKey in subCategoryKeys)
                         {
                             string subcat = dicRules[subcatKey];
@@ -201,7 +210,10 @@ namespace FurnitureDatabase
 
                             if (!changedCat)
                             {
-                                newcats.Add(cat);
+                               
+                                    newcats.Add(cat);
+                               
+                             
                                 changedCat = false;
                             }
 

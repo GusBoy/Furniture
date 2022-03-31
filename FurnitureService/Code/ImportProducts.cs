@@ -30,7 +30,7 @@ namespace FurnitureService
             List<ProductDirect> listSaved = db1.LoadItemsProductDirect();
             var mapCats = db1.GetListMapCategoryDTO();
 
-            
+                listSaved = listSaved.FindAll(c=>c.defaultNavigableCategory== "Bedding - Comforter Sets");
 
             foreach (var prod in listSaved)
             {
