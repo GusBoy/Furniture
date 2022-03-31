@@ -1471,7 +1471,7 @@ namespace FurnitureDatabase
                 }
             }
         }
-        
+
         public List<FurnitureCommon.ProductDirect> GetProductFullAll()
         {
             List<FurnitureCommon.ProductDirect> prodDetailList = new List<FurnitureCommon.ProductDirect>();
@@ -1482,9 +1482,9 @@ namespace FurnitureDatabase
             {
                 prodsDTO = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "pd.[Sku],pd.[Data],pd.[LastUpdate],pd.[FullData], pd.[ProductName]," +
-                    "pd.[LastUpdateFull],pd.[SeriesId],pd.[Category],pd.[Status], pd.BrandName from ProductImported pd "); 
-                    // + " pd   where pd.status in ('C','N','T') ");
-               
+                    "pd.[LastUpdateFull],pd.[SeriesId],pd.[Category],pd.[Status], pd.BrandName from ProductImported pd ");
+                // + " pd   where pd.status in ('C','N','T') ");
+
             }
             int cnt = 0;
             foreach (var prod in prodsDTO)
@@ -1509,6 +1509,9 @@ namespace FurnitureDatabase
             return prodDetailList;
 
         }
+
+
+        
 
 
         public List<FurnitureCommon.ProductDirect> GetProductAllLastUpdated()

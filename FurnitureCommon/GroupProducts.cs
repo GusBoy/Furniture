@@ -249,9 +249,16 @@ namespace FurnitureCommon
                     }
                     p.Description += "</ul>";
                 }
-                foreach (var dim in p.Entities)
+                if (p.Entities != null && p.Entities?.Count > 0)
                 {
-                  p.Description += dim.Dimensions;
+                    foreach (var dim in p.Entities)
+                    {
+                        p.Description += dim.Dimensions;
+                    }
+                }
+                else
+                {
+                    p.Description += p.Info.Dimensions;
                 }
 
             }

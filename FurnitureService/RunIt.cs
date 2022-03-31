@@ -195,6 +195,19 @@ namespace FurnitureService
                             }
 
                             break;
+
+                            case "SyncCategory":
+                            try
+                            {
+                                new ExportProducts().SyncCategoryBigCommerce();
+
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "FillPictureCategory");
+                            }
+
+                            break;
                     }
 
                 }
