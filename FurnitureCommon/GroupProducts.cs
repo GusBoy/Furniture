@@ -189,15 +189,7 @@ namespace FurnitureCommon
                                     MainInfoOption.OptionSelected = "Options";
                                 }
 
-
-                                if (MainInfoOption.Info!=null)
-                                {
-                                    FillProductWithPictures(MainInfoOption.Entities, MainInfoOption.Info);
-
-                                     
-                                    GroupAdd(ref Product2Show,ref MainInfoOption, ready4Export);
-                                }
-
+                              
                                 if (MainInfoColor.Info != null)
                                 {
                                     FillProductWithPictures(MainInfoColor.Entities, MainInfoColor.Info);
@@ -248,9 +240,19 @@ namespace FurnitureCommon
                     p.Description += "<b>Features</b><br/>" + p.Info.features + "<br/>";
                 }
 
-                p.Description += "<b>Dimensions</b><br/>" + "<ul><li>Depth: " + p.Info.standardDepth + "&quot;</li> " +
-                      "<li>Width: " + p.Info.standardWidth + "&quot;</li>" +
-                      "<li>Heigth: " + p.Info.standardHeight + "&quot;</li></ul>";
+                if (p.Info.productDetails != null && p.Info.productDetails?.Length > 0)
+                {
+                    p.Description += "<ul>";
+                    foreach (var detail in p.Info.productDetails)
+                    {
+                        p.Description += "<li>" + detail + "</li>";
+                    }
+                    p.Description += "</ul>";
+                }
+                foreach (var dim in p.Entities)
+                {
+                  p.Description += dim.Dimensions;
+                }
 
             }
 

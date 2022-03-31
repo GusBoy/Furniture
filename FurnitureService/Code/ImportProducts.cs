@@ -170,9 +170,7 @@ namespace FurnitureService
                             }
                             string statusCode = (result.Product.statusCode != null) ? (result.Product.statusCode) : (result.Product.statusDescription?.Substring(0, 1));
 
-                           
-
-
+                             
                             db.ProductUpdateOrInsertDirectFull(availProd, result.Json, result.Product.defaultNavigableCategory,
                                 statusCode, result.Product.seriesID, skuCat.BrandName, skuCat.ComplexSku, result.Product.alternateDescription3).Wait();
 
@@ -226,9 +224,12 @@ namespace FurnitureService
             {
                 Program.LogIt(Program.LogType.Info, "Try rename complex skus and name", "apiByItem2Direct");
 
-                //var products = db.GetProductAllLastUpdated();
-                var products = db.GetProductFullAll();
                 
+                var products = db.GetProductFullAll();
+                var api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
+                SSettings.AshleyClientId, SSettings.AshleyUserPassword,
+                SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress);
+
                 Parallel.ForEach(products, new ParallelOptions() { MaxDegreeOfParallelism = 1 }, insert =>              
                 {
                     try
@@ -240,7 +241,47 @@ namespace FurnitureService
                             productName = " " + complex.ProductName;
                         }
 
-                        db.ProductDirectUpdateComplexSkuName(insert.sku, complex.ComplexSKU, complex.ProductName);
+                        string dimensions = "";
+                        if (complex.Products.Count>0)
+                        {
+                            foreach (var comProd in complex.Products)
+                            { 
+                                    if ((comProd.standardDepth + comProd.standardWidth + comProd.standardHeight) != 0.0)
+                                    {
+                                        dimensions += "<br/><b>" + complex.ProductName + "</b><br/>"
+                                    + comProd.standardWidth + "W x " + comProd.standardDepth + "D x " + comProd.standardHeight + "H " + comProd.standardShippingWeight.ToString("0.0") + " lbs";
+                                    }
+                            }
+                        }else
+                        {
+                                if ((insert.standardDepth + insert.standardWidth + insert.standardHeight) != 0.0)
+                                {
+                                    dimensions += "<br/><b>" + complex.ProductName + "</b><br/>"
+                                + insert.standardWidth + "W x " + insert.standardDepth + "D x " + insert.standardHeight + "H " + insert.standardShippingWeight.ToString("0.0") + " lbs";
+                                }
+                        }
+
+                        //if (insert.itemDescription != null)
+                        //{
+                        //    if (insert.itemDescription.IndexOf("<p") != -1)
+                        //    {
+                        //        insert.itemDescription = insert.itemDescription.Substring(0, insert.itemDescription.IndexOf("<p"));
+
+                        //        db.ProductUpdateFullDirect(insert.sku, api.Serialize(insert)).Wait();
+                        //    }
+                        //}
+                        
+                        if (string.IsNullOrEmpty(dimensions))
+                        {
+                            db.ProductDirectUpdateComplexSkuName(insert.sku, complex.ComplexSKU, complex.ProductName, null);
+                        }
+                        else
+                        {
+                            db.ProductDirectUpdateComplexSkuName(insert.sku, complex.ComplexSKU, complex.ProductName, dimensions);
+                            
+                        }
+
+
                         Program.LogIt(Program.LogType.Info, insert.sku + " to " + complex.ComplexSKU, "apiByItem2Direct");
                     }
                     catch (Exception exx)

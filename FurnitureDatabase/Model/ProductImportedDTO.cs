@@ -32,6 +32,8 @@ namespace FurnitureDatabase.Model
 
         public DateTime? Sync2BCdate { get; set; }
 
-    public string CategoryWondersign { get; set; }
+        public string CategoryWondersign { get; set; }
+        
+        public string Dimensions { get; set; }
     }
 }

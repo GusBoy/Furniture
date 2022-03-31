@@ -358,6 +358,9 @@ namespace FurnitureCommon
         [JsonIgnore]
         public string CategoryWondersign { get; set; }
 
+        [JsonIgnore]
+        public string Dimensions { get; set; }
+
         public string sku { get; set; }
         public string seriesID { get; set; }
         public bool isDead { get; set; }

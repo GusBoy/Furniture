@@ -286,7 +286,7 @@ namespace FurnitureService
                 var mains = db.GetGroupedProductsDirect("by3All", SSettings.IgnoreSkusExport, SSettings.IgnoreCategoriesExport);//.FindAll(mm=>mm.Info.seriesID== "19202" || mm.Info.seriesID== "24401");
                  
               // mains = new GroupProducts().Convert(mains, ready4Export: true) ;
-                mains = new GroupProducts().Convert(mains, ready4Export: false);
+                 mains = new GroupProducts().Convert(mains, ready4Export: false);
 
 
 
@@ -302,19 +302,19 @@ namespace FurnitureService
                 var rDetectLeftRight = new Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
 
 
-                var testing = new[] { "PKG001795" };
+                //var testing = new[] { "PKG001795" };
 
-                List<MainProductDirect> tempMains = new List<MainProductDirect>();
+                //List<MainProductDirect> tempMains = new List<MainProductDirect>();
 
-                foreach (var test in testing)
-                {
-                    var obj = mains.FirstOrDefault(t => t.Info.sku == test || t.Entities.Exists(tt => tt.sku == test));
-                    if (obj != null)
-                    {
-                        tempMains.Add(obj);
-                    }
-                }
-                mains = tempMains;
+                //foreach (var test in testing)
+                //{
+                //    var obj = mains.FirstOrDefault(t => t.Info.sku == test || t.Entities.Exists(tt => tt.sku == test));
+                //    if (obj != null)
+                //    {
+                //        tempMains.Add(obj);
+                //    }
+                //}
+                //mains = tempMains;
 
 
                 int cnt = -1;  
@@ -560,7 +560,7 @@ namespace FurnitureService
                 {
                     ov.label = ov.label + " " + cnts;
                 }
-                ProductLabel.Add(gVar.sku, ov.label);
+                ProductLabel.Add(gVar.ComplexSku, ov.label);
                 optionsValues.Add(ov);
 
 
@@ -603,12 +603,12 @@ namespace FurnitureService
                     continue;
                 }
 
-                if(! ProductLabel.ContainsKey(gVar.sku))
+                if(! ProductLabel.ContainsKey(gVar.ComplexSku))
                 {
                     continue;
                 }
 
-                var oOption = OptionReturn.option_values.FirstOrDefault(vv => vv.label == ProductLabel[gVar.sku]);
+                var oOption = OptionReturn.option_values.FirstOrDefault(vv => vv.label == ProductLabel[gVar.ComplexSku]);
 
 
                 ProductVariant v = new ProductVariant()
@@ -970,17 +970,10 @@ namespace FurnitureService
 
             prod.name = ProductTitle;
             prod.sku = pMain.Info.ComplexSku;
-            prod.weight = Convert.ToInt32(pMain.Info.standardShippingWeight);
+            prod.weight = Convert.ToDouble(pMain.Info.standardShippingWeight);
             prod.description = pMain.Description;
             prod.upc = pMain.Info.upc;
-
-            if ((pMain.Info.standardDepth + pMain.Info.standardWidth + pMain.Info.standardHeight) != 0.0)
-            {
-                prod.description += "<b>Dimensions "+ prod.sku + "</b><br/>" + "<ul><li>Depth: " + pMain.Info.standardDepth + "</li> " +
-                    "<li>Width: " + pMain.Info.standardWidth + "</li>" +
-                    "<li>Heigth: " + pMain.Info.standardHeight + "</li></ul>";
-            }
-
+             
 
             //prod.primary_image = new ProductImage() { image_url = p.image };
             List<ProductImage> pimages = new List<ProductImage>();

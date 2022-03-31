@@ -68,7 +68,7 @@ namespace FurnitureService
 
             #region FillByDirect
             // Ashley Direct Search
-            FSTask taskAshleyDirect = FSTask.Create(SSettings.AshleyDirectUpdateByPageTime);
+             FSTask taskAshleyDirect = FSTask.Create(SSettings.AshleyDirectUpdateByPageTime);
             taskAshleyDirect.action = new Action(async () =>
             {
 
