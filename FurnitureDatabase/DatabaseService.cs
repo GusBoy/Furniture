@@ -107,94 +107,117 @@ namespace FurnitureDatabase
 
         public string ProductMapCategoryToSize(ProductDirect product,List<MapCategoryDTO> mapCategories)
         {
-            string productName = product.ProductName.ToLower();
-
-            string sizeName = string.Empty;
-            if (productName.Contains("king ")|| productName.Contains(" king "))
-            {
-                sizeName = "King";
-            }else if (productName.Contains("twin ") || productName.Contains(" twin "))
-            {
-                sizeName = "Twin";
-            }
-            else
-                if (productName.Contains("queen ") || productName.Contains(" queen "))
-            {
-                sizeName = "Queen";
-            }
-            else
-                if (productName.Contains("cal king ") || productName.Contains(" cal king "))
-            {
-                sizeName = "California King";
-            }
-            else if (productName.Contains("california king ") || productName.Contains(" california king "))
-            {
-                sizeName = "California King";
-            }
-            else if (productName.Contains("full ") || productName.Contains(" full "))
-            {
-                sizeName = "Full";
-            }
-            else if (productName.Contains("twin xl ") || productName.Contains(" twin xl "))
-            {
-                sizeName = "Twin XL";
-            }
-
-           
-
-            if( String.IsNullOrEmpty( product.CategoryWondersign))
-            {
-                var catWonders = mapCategories.FirstOrDefault(c => c.AshleyCategory == product.defaultNavigableCategory);
-                product.CategoryWondersign = catWonders.GregCategory;
-
-                using (var cn = new SqlConnection(ashleysql))
-                {
-                    _ = cn.ExecuteNonQuery("UPDATE ProductImported SET CategoryWondersign=@Category Where sku=@Sku;", new { Sku = product.sku, Category = product.CategoryWondersign });
-                }
-            }
-
-            if (sizeName == string.Empty)
-            {
-                return string.Empty;
-            }
-
-            var categories = product.CategoryWondersign.Split(';');
             List<string> newcats = new List<string>();
 
-            foreach(var cat in categories)
+            string productName = product.ProductName.ToLower();
+            //King=King;Twin=Twin;Queen=Queen;cal king=California King;California King=California King;Full=Full;Twin XL=Twin XL;
+            //keyword=subcategory   NO_KEY_WORD=subcategory и не одна не совпала, тогда сюда
+            string NO_KEY_WORD = string.Empty;
+            var mapProdCategories = mapCategories.FirstOrDefault(c => c.AshleyCategory == product.defaultNavigableCategory);
+
+            if(string.IsNullOrEmpty(mapProdCategories.SubCategoryRules))
             {
-                if (cat.Trim() == string.Empty) continue;
-
-                if(cat.Contains("Direct to your Door"))
+                newcats.Add( mapProdCategories.GregCategory);
+            }else
+            if (string.IsNullOrEmpty(mapProdCategories.SubCategoryRules) && mapProdCategories.CheckForSize == false)
+            {
+                newcats.Add(mapProdCategories.GregCategory);
+            }
+            else
+            {
+                var pairsRules = mapProdCategories.SubCategoryRules.Split(';');
+                Dictionary<string, string> dicRules = new Dictionary<string, string>();
+                foreach(var rule in pairsRules)
                 {
-                    newcats.Add(cat);
-                }
-                else
-                {
+                    if (String.IsNullOrEmpty(rule + "".Trim())) continue;
 
-                    if (cat.EndsWith(sizeName))
+                    var pair = rule.Split('=');
+                    if (pair[0] == NO_KEY_WORD)
                     {
-                        newcats.Add(cat);
+                        NO_KEY_WORD = pair[1];
                     }
                     else
                     {
-                       
-                        var exist = mapCategories.FirstOrDefault(c => c.AshleyCategory == product.defaultNavigableCategory && c.CheckForSize==true);
-                        if (exist != null)
-                        {
-                            newcats.Add(cat + "-" + sizeName);
-                        }else
-                        {
-                            newcats.Add(cat);
-                        }
+                        dicRules.Add(pair[0], pair[1]);
                     }
-
-
-
                 }
+               
+                List<string> subCategoryKeys = new List<string>();
+
+               foreach(var key in dicRules.Keys)
+               {
+                   var keyLower = key.ToLower();
+                   
+                   if(productName.Contains(keyLower + " ") || productName.Contains(" "+ keyLower + " "))
+                   {
+                        subCategoryKeys.Add(key);
+                   }
+               }
+
+
+
+                var categories = mapProdCategories.GregCategory.Split(';');
+                
+
+                foreach (var cat in categories)
+                {
+                    if (cat.Trim() == string.Empty) continue;
+
+                    if (cat.Contains("Direct to your Door"))
+                    {
+                        newcats.Add(cat);
+                        continue;
+                    }
+                    else
+                    {
+                        bool changedCat = false;
+                         
+                        foreach (var subcatKey in subCategoryKeys)
+                        {
+                            string subcat = dicRules[subcatKey];
+                            if (cat.EndsWith(subcat))
+                            {
+                                changedCat = true;
+                                newcats.Add(cat);
+                            }
+                            else
+                            {
+
+                                var exist = mapCategories.FirstOrDefault(c => c.AshleyCategory == product.defaultNavigableCategory && c.CheckForSize == true);
+                                if (exist != null)
+                                {
+                                    changedCat = true;
+                                    newcats.Add(cat + "-" + subcat);
+                                }
+                                else
+                                {
+                                    changedCat = true;
+                                    newcats.Add(cat);
+                                }
+                            }
+
+
+
+
+                            if (!changedCat)
+                            {
+                                newcats.Add(cat);
+                                changedCat = false;
+                            }
+
+
+                        }
+
+                        
+
+
+
+                    }
+                }
+                 
             }
 
-            string changed= String.Join(";", newcats);
+            string changed = String.Join(";", newcats);
 
             if (product.CategoryWondersign != changed)
             {
@@ -205,6 +228,57 @@ namespace FurnitureDatabase
                     _ = cn.ExecuteNonQuery("UPDATE ProductImported SET CategoryWondersign=@Category Where sku=@Sku;", new { Sku = product.sku, Category = product.CategoryWondersign });
                 }
             }
+
+
+            //
+
+            #region old
+            //string sizeName = string.Empty;
+            //if (productName.Contains("king ")|| productName.Contains(" king "))
+            //{
+            //    sizeName = "King";
+            //}else if (productName.Contains("twin ") || productName.Contains(" twin "))
+            //{
+            //    sizeName = "Twin";
+            //}
+            //else
+            //    if (productName.Contains("queen ") || productName.Contains(" queen "))
+            //{
+            //    sizeName = "Queen";
+            //}
+            //else
+            //    if (productName.Contains("cal king ") || productName.Contains(" cal king "))
+            //{
+            //    sizeName = "California King";
+            //}
+            //else if (productName.Contains("california king ") || productName.Contains(" california king "))
+            //{
+            //    sizeName = "California King";
+            //}
+            //else if (productName.Contains("full ") || productName.Contains(" full "))
+            //{
+            //    sizeName = "Full";
+            //}
+            //else if (productName.Contains("twin xl ") || productName.Contains(" twin xl "))
+            //{
+            //    sizeName = "Twin XL";
+            //}
+            #endregion
+
+
+
+            //using (var cn = new SqlConnection(ashleysql))
+            //{
+            //        _ = cn.ExecuteNonQuery("UPDATE ProductImported SET CategoryWondersign=@Category Where sku=@Sku;", new { Sku = product.sku, Category = product.CategoryWondersign });
+            //}
+
+
+
+
+
+
+
+
 
 
 
