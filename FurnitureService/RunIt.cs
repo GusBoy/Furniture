@@ -140,6 +140,14 @@ namespace FurnitureService
                 taskExportBigCommerce.StartTimer();
             });
 
+            FSTask taskExportRemap = FSTask.Create(SSettings.ExportBigCommerceTime);
+            taskExportRemap.action = new Action(async () =>
+            {
+                await new ExportProducts().ExportRemapV2();
+
+                taskExportRemap.StartTimer();
+            });
+
             #endregion
 
 
@@ -196,7 +204,19 @@ namespace FurnitureService
 
                             break;
 
-                            case "SyncCategory":
+                            case "ExportRemap":
+                            try
+                            {
+                                taskExportRemap.Execute(null, null);
+
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "Remap");
+                            }
+                            break;
+
+                        case "SyncCategory":
                             try
                             {
                                 new ExportProducts().SyncCategoryBigCommerce();

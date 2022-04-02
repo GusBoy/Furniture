@@ -20,7 +20,7 @@ namespace FurnitureService
         }
 
 
-        public void AutoMapCustomCategory()
+        public void AutoMapCustomCategory(string filterCategory=null,string filterSku=null)
         {
             try
             {
@@ -30,9 +30,16 @@ namespace FurnitureService
             List<ProductDirect> listSaved = db1.LoadItemsProductDirect();
             var mapCats = db1.GetListMapCategoryDTO();
 
-                listSaved = listSaved.FindAll(c=>c.defaultNavigableCategory== "Bedding - Comforter Sets");
+                if( !String.IsNullOrEmpty(filterCategory))
+                {
+                    listSaved = listSaved.FindAll(c => c.defaultNavigableCategory == filterCategory);
+                }
+                if (!String.IsNullOrEmpty(filterSku))
+                {
+                    listSaved = listSaved.FindAll(c => c.sku == filterSku);
+                }
 
-            foreach (var prod in listSaved)
+                foreach (var prod in listSaved)
             {
                     if (String.IsNullOrEmpty(prod.CategoryWondersign))
                     {

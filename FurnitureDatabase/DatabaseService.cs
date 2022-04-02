@@ -138,7 +138,17 @@ namespace FurnitureDatabase
                     }
                     else
                     {
-                        dicRules.Add(pair[0], pair[1]);
+
+                        if (dicRules.ContainsKey(pair[0]))
+                        {
+                            dicRules[pair[0]]= dicRules[pair[0]]+"|" +pair[1];
+                        }
+                        else
+                        {
+                            dicRules.Add(pair[0], pair[1]);
+                        }
+
+                        
                     }
                 }
                
@@ -148,7 +158,7 @@ namespace FurnitureDatabase
                {
                    var keyLower = key.ToLower();
                    
-                   if(productName.Contains(keyLower + " ") || productName.Contains(" "+ keyLower + " "))
+                   if(productName.StartsWith(keyLower + " ") || productName.Contains(" "+ keyLower + " ")|| productName.EndsWith(" "+keyLower ))
                    {
                         subCategoryKeys.Add(key);
                    }
@@ -157,18 +167,15 @@ namespace FurnitureDatabase
 
 
                 var categories = mapProdCategories.GregCategory.Split(';');
-
-
-               
-
-
+                 
                 foreach (var cat in categories)
                 {
                     if (cat.Trim() == string.Empty) continue;
 
                     if (cat.Contains("Direct to your Door"))
                     {
-                        newcats.Add(cat);
+                       if (!newcats.Contains("Direct to your Door"))
+                            newcats.Add(cat);
                         continue;
                     }
                     else
@@ -180,41 +187,47 @@ namespace FurnitureDatabase
                                 newcats.Add(cat + "-" + NO_KEY_WORD);
                             continue;
                         }
-
+                        if (subCategoryKeys.Count == 0 && String.IsNullOrEmpty(NO_KEY_WORD))
+                        {
+                            if (!newcats.Contains(cat))
+                                newcats.Add(cat);
+                            continue;
+                        }
                         foreach (var subcatKey in subCategoryKeys)
                         {
-                            string subcat = dicRules[subcatKey];
-                            if (cat.EndsWith(subcat))
-                            {
-                                changedCat = true;
-                                newcats.Add(cat);
-                            }
-                            else
-                            {
+                            string subcatComplex = dicRules[subcatKey];
 
-                                var exist = mapCategories.FirstOrDefault(c => c.AshleyCategory == product.defaultNavigableCategory && c.CheckForSize == true);
-                                if (exist != null)
+                            string[] asubcats = subcatComplex.Split('|');
+
+                            foreach (var subcat in asubcats)
+                            {
+                                if (cat.EndsWith(subcat))
                                 {
                                     changedCat = true;
-                                    newcats.Add(cat + "-" + subcat);
+                                    if(!newcats.Contains(cat)) newcats.Add(cat);
                                 }
                                 else
                                 {
-                                    changedCat = true;
-                                    newcats.Add(cat);
+
+                                    var exist = mapCategories.FirstOrDefault(c => c.AshleyCategory == product.defaultNavigableCategory && c.CheckForSize == true);
+                                    if (exist != null)
+                                    {
+                                        changedCat = true;
+                                        if (!newcats.Contains(cat + "-" + subcat)) newcats.Add(cat + "-" + subcat);
+                                    }
+                                    else
+                                    {
+                                        changedCat = true;
+
+                                        if (!newcats.Contains(cat)) newcats.Add(cat);
+                                    }
                                 }
-                            }
 
-
-
-
-                            if (!changedCat)
-                            {
-                               
-                                    newcats.Add(cat);
-                               
-                             
-                                changedCat = false;
+                                if (!changedCat)
+                                {
+                                    if (!newcats.Contains(cat)) newcats.Add(cat);
+                                    changedCat = false;
+                                }
                             }
 
 
@@ -617,7 +630,7 @@ namespace FurnitureDatabase
               _= await cn.ExecuteNonQueryAsync("UPDATE MapCategory SET GregCategory=@GregCategory, SubCategoryRules=@SubCategoryRules, CheckForSize=@CheckForSize WHERE MapCategoryId=@Id; ", new { GregCategory = gregCategory, Id=id, SubCategoryRules=rules, CheckForSize = CheckForSize });
 
               
-                return await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET CategoryWondersign= @GregCategory where Category = (Select top 1 AshleyCategory from MapCategory WHERE MapCategoryId=@Id) ", new { GregCategory = gregCategory, Id = id });
+                return await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET CategoryWondersign= null where Category = (Select top 1 AshleyCategory from MapCategory WHERE MapCategoryId=@Id) ", new {  Id = id });
 
             }
 
