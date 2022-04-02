@@ -159,6 +159,27 @@ namespace FurnitureService
             }
         }
 
+        private static TimeSpan? ashleyNewProductToday;
+        public static TimeSpan AshleyNewProductToday
+        {
+            get
+            {
+
+                if (ashleyNewProductToday == null)
+                {
+                    string s = ConfigurationManager.AppSettings["AshleyNewProductToday"] + "";
+                    if (string.IsNullOrEmpty(s))
+                    {
+                        return TimeSpan.MaxValue;
+                    }
+
+                    ashleyNewProductToday = TimeSpan.Parse(s);
+                }
+
+                return ashleyNewProductToday.Value;
+            }
+        }
+
         private static TimeSpan? ashleyUpdateByItemTime;
         public static TimeSpan AshleyUpdateByItemTime
         {

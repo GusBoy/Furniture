@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Furniture5.Stock;
+using System;
 using System.ComponentModel;
 using System.Linq;
 using System.Web.Http.SelfHost;
@@ -129,6 +130,16 @@ namespace FurnitureService
                 new ImportProducts().FillDirectItemFullDataByApisSku();
                 taskDirectDetailsByApi.StartTimer();
             });
+
+            // ashley New Product
+            FSTask taskAshleyNewProductToday = FSTask.Create(SSettings.AshleyNewProductToday);
+
+            taskAshleyNewProductToday.action = new Action(() =>
+            {
+                new OutOfStock().SendEmails();
+                taskAshleyNewProductToday.StartTimer();
+            });
+
 
             #region ExportBigCommerce
 

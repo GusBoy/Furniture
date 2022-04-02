@@ -222,6 +222,8 @@
     <Compile Include="FurnitureServiceBase.Designer.cs">
       <DependentUpon>FurnitureServiceBase.cs</DependentUpon>
     </Compile>
+    <Compile Include="Stock\IsStock.cs" />
+    <Compile Include="Stock\OutOfStock.cs" />
     <Compile Include="Task.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -260,7 +262,35 @@
     </None>
     <None Include="packages.config" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <Content Include="Stock\EmailTemplate\beefree\beefree.html" />
+    <Content Include="Stock\EmailTemplate\beefree\images\1.gif" />
+    <Content Include="Stock\EmailTemplate\beefree\images\1.png" />
+    <Content Include="Stock\EmailTemplate\beefree\images\15c5893e-385f-48fe-a79d-dcfd1a2bd623.png" />
+    <Content Include="Stock\EmailTemplate\beefree\images\2.gif" />
+    <Content Include="Stock\EmailTemplate\beefree\images\3.gif" />
+    <Content Include="Stock\EmailTemplate\beefree\images\30067864-2fe0-4343-bef4-b061d2e7053d.png" />
+    <Content Include="Stock\EmailTemplate\beefree\images\4.png" />
+    <Content Include="Stock\EmailTemplate\beefree\images\5.png" />
+    <Content Include="Stock\EmailTemplate\beefree\images\afe2df71-0490-429b-96b0-e470c76b42eb.png" />
+    <Content Include="Stock\EmailTemplate\beefree\images\bee.png" />
+    <Content Include="Stock\EmailTemplate\beefree\images\Bottomhero.jpg" />
+    <Content Include="Stock\EmailTemplate\beefree\images\Bottom_divider.png" />
+    <Content Include="Stock\EmailTemplate\beefree\images\eda7485b-41ee-43ec-9c3c-750aa1d814a8.png" />
+    <Content Include="Stock\EmailTemplate\beefree\images\facebook2x.png" />
+    <Content Include="Stock\EmailTemplate\beefree\images\goodluck.png" />
+    <Content Include="Stock\EmailTemplate\beefree\images\happy_stpatrick.gif" />
+    <Content Include="Stock\EmailTemplate\beefree\images\instagram2x.png" />
+    <Content Include="Stock\EmailTemplate\beefree\images\linkedin2x.png" />
+    <Content Include="Stock\EmailTemplate\beefree\images\Luckmaith_logo.png" />
+    <Content Include="Stock\EmailTemplate\beefree\images\Luckmaith_logo_white.png" />
+    <Content Include="Stock\EmailTemplate\beefree\images\stpatrick_bottombg.jpg" />
+    <Content Include="Stock\EmailTemplate\beefree\images\Top_divider.png" />
+    <Content Include="Stock\EmailTemplate\beefree\images\twitter2x.png" />
+    <Content Include="Stock\shopilicious-mailchimp.html" />
+    <Content Include="Stock\tr.html" />
+    <Content Include="Stock\tr1.html" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\AshleyApi\AshleyApi.csproj">
       <Project>{90d30689-f999-4218-bba5-7b44a87c74ce}</Project>
