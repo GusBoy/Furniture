@@ -90,6 +90,9 @@ namespace BigCommerceAPI
 
         private string baseUrl = "";
 
+
+        public ResultJson LastJsonRequest { get; set; }
+
         public BcApi(string clientId, string storeId, string accessToken)
         {
 
@@ -212,8 +215,10 @@ namespace BigCommerceAPI
                             string responseText = sr.ReadToEnd();
 
                             result = JsonConvert.DeserializeObject<ResultJson>(responseText);
-
-                            result.Status = resp.StatusCode;
+                            if (result != null)
+                            {
+                                result.Status = resp.StatusCode;
+                            }
 
 
                         }
@@ -232,6 +237,9 @@ namespace BigCommerceAPI
 
 
             }
+            
+            LastJsonRequest = result;
+
 
             return result;
         }
@@ -441,6 +449,24 @@ namespace BigCommerceAPI
             return productReturn;
         }
 
+        public ProductReturnByCategoryResponse ProductGetAllByCategory(int page, int limit,int idcategory)
+        {
+            ProductReturnByCategoryResponse result = null;
+
+            ResultJson data = GetRequest("v3/catalog/products?include=variants,options,images&categories:in="+idcategory+"&page=" + page + "&limit=" + limit, null, "GET");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<ProductReturnByCategoryResponse>(data.Result);
+
+            }
+            else
+            {
+                ExceptionThrow(data);
+            }
+
+            return result;
+        }
         public ProductResponse ProductGetAll(int page, int limit)
         {
             ProductResponse result = null;
@@ -670,11 +696,11 @@ namespace BigCommerceAPI
         {
             if (data.errors == null)
             {
-                throw new Exception("HttpStatus:" + (int)data.Status +"\r\n"+ data?.Result);
+                throw new Exception("HttpStatus:" + (int)data.Status+" "+ data?.title + "\r\n"+ data?.Result );
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + data?.title + " " + String.Join(",", data.errors));
             }
         }
 
@@ -824,6 +850,26 @@ namespace BigCommerceAPI
             if (data.Status == HttpStatusCode.OK)
             {
                 returnObj = JsonConvert.DeserializeObject<CategoryResponse>(data.Result);
+
+            }
+            else
+            {
+                ExceptionThrow(data);
+            }
+
+            return returnObj;
+        }
+
+        public CategoryReturn CategoryUpdate(Category category)
+        {
+            CategoryReturn returnObj = null;
+
+            string jsonData = Serialize(category);
+            // jsonData = "{\"name\": \"Bath\", \"parent_id\":0,  \"description\": \"<p>We offer a wide variety of products perfect for relaxing</p>\", \"views\": 1050,  \"sort_order\": 3, \"meta_keywords\": [], \"layout_file\": \"category.html\", \"is_visible\": true,\"default_product_sort\": \"use_store_settings\", \"image_url\": \"https://cdn8.bigcommerce.com/s-123456/product_images/d/fakeimage.png\",  \"custom_url\": { \"url\": \"/bath/\",  \"is_customized\": false  }}";
+            ResultJson data = GetRequest("v3/catalog/categories/"+category.id, jsonData, "PUT");
+            if (data.Status == HttpStatusCode.OK)
+            {
+                returnObj = JsonConvert.DeserializeObject<CategoryReturn>(data.Result);
 
             }
             else

@@ -7,7 +7,19 @@ using System.Web;
 namespace FurnitureService
 {
     public static class SSettings
-    { 
+    {  private static int? exportBigCommerceThreadCount;
+        public static int ExportBigCommerceThreadCount
+        {
+            get
+            {
+                if (exportBigCommerceThreadCount == null)
+                {
+                    exportBigCommerceThreadCount = Int32.Parse(ConfigurationManager.AppSettings["ExportBigCommerceThreadCount"] +"");
+                }
+
+                return exportBigCommerceThreadCount.Value;
+            }
+        }
         private static int? exportBigCommercePause;
         public static int ExportBigCommercePause
         {

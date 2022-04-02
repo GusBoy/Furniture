@@ -284,7 +284,7 @@ namespace FurnitureCommon
                     brand = "Ashley";
                 }
                 
-                var ProductTitle = brand + " " + seriesName + " " + ProductName.Replace(seriesName, ""); 
+                var ProductTitle = brand + " " + seriesName + " " + ProductName.Replace(seriesName, "")+" "+color; 
                 
                 return Utils.CustomNameUrlFormed(ProductTitle);
             }
@@ -357,6 +357,9 @@ namespace FurnitureCommon
 
         [JsonIgnore]
         public string CategoryWondersign { get; set; }
+
+        [JsonIgnore]
+        public string Dimensions { get; set; }
 
         public string sku { get; set; }
         public string seriesID { get; set; }

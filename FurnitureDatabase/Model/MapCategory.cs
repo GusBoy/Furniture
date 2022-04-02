@@ -14,6 +14,7 @@ namespace FurnitureDatabase.Model
         public string AshleyCategory { get; set; }
 
         public string GregCategory { get; set; }
+        public string SubCategoryRules { get; set; }
 
         public bool? CheckForSize { get; set; }
     }

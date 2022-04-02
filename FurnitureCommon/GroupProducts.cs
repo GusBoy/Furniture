@@ -65,6 +65,11 @@ namespace FurnitureCommon
                     //var GroupsWithDiffName = main.Entities.GroupBy(e => e.alternateDescription3).ToList();//
                     var GroupsWithDiffName = from ent in main.Entities group ent by ent.alternateDescription3 into g select new GroupProd { Key = g.Key, Entities = g.ToList() };
 
+                    Dictionary<string, int> countOpt = new Dictionary<string, int>();
+
+                    countOpt.Add("L", 0);
+                    countOpt.Add("R", 0);
+
                     foreach (var groupWithEqualName in GroupsWithDiffName)
                     {
                          
@@ -100,6 +105,7 @@ namespace FurnitureCommon
 
                                 if (prodG.Side == "L")
                                 {
+                                  
                                     MainInfo.OptionSelected = "Left/Right";
                                     foreach (var gVar in groupWithEqualName.Entities)
                                     {
@@ -110,6 +116,7 @@ namespace FurnitureCommon
                                 }
                                 if (prodG.Side == "R" )
                                 {
+                                  
                                     MainInfo.OptionSelected = "Right/Left";
                                     foreach (var gVar in groupWithEqualName.Entities)
                                     {
@@ -153,6 +160,8 @@ namespace FurnitureCommon
                                         {
                                             if (cProd.Side == "L")
                                             {
+                                                countOpt["L"] = countOpt["L"] + 1;
+
                                                 if (MainInfoOption.Info == null) MainInfoOption.Info = cProd;
 
                                                 if (MainInfoOption!=null) MainInfoOption.OptionSelected = "Left/Right-Colors";
@@ -161,6 +170,8 @@ namespace FurnitureCommon
                                                
                                             }else
                                             {
+                                                countOpt["R"] = countOpt["R"] + 1;
+
                                                 if (MainInfoOption.Info == null) MainInfoOption.Info = cProd;
 
                                                 if (MainInfoOption != null)  MainInfoOption.OptionSelected = "Right/Left-Colors";
@@ -172,15 +183,13 @@ namespace FurnitureCommon
                                     }
 
                                 }
-                                
-                                if (MainInfoOption.Info!=null)
-                                {
-                                    FillProductWithPictures(MainInfoOption.Entities, MainInfoOption.Info);
 
-                                     
-                                    GroupAdd(ref Product2Show,ref MainInfoOption, ready4Export);
+                                if (countOpt["L"] > 1 || countOpt["R"]>1)
+                                {
+                                    MainInfoOption.OptionSelected = "Options";
                                 }
 
+                              
                                 if (MainInfoColor.Info != null)
                                 {
                                     FillProductWithPictures(MainInfoColor.Entities, MainInfoColor.Info);
@@ -231,9 +240,26 @@ namespace FurnitureCommon
                     p.Description += "<b>Features</b><br/>" + p.Info.features + "<br/>";
                 }
 
-                p.Description += "<b>Dimensions</b><br/>" + "<ul><li>Depth: " + p.Info.standardDepth + "&quot;</li> " +
-                      "<li>Width: " + p.Info.standardWidth + "&quot;</li>" +
-                      "<li>Heigth: " + p.Info.standardHeight + "&quot;</li></ul>";
+                if (p.Info.productDetails != null && p.Info.productDetails?.Length > 0)
+                {
+                    p.Description += "<ul>";
+                    foreach (var detail in p.Info.productDetails)
+                    {
+                        p.Description += "<li>" + detail + "</li>";
+                    }
+                    p.Description += "</ul>";
+                }
+                if (p.Entities != null && p.Entities?.Count > 0)
+                {
+                    foreach (var dim in p.Entities)
+                    {
+                        p.Description += dim.Dimensions;
+                    }
+                }
+                else
+                {
+                    p.Description += p.Info.Dimensions;
+                }
 
             }
 

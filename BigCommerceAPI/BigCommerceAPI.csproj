@@ -49,6 +49,7 @@
     <Compile Include="Data\Brand.cs" />
     <Compile Include="Data\Category.cs" />
     <Compile Include="Data\Product.cs" />
+    <Compile Include="Data\ProductResponseWithCat.cs" />
     <Compile Include="Data\ProductReturn.cs" />
     <Compile Include="Data\ProductVariant.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

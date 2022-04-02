@@ -213,7 +213,7 @@
 
                                     <td>
                                         @Html.ActionLink(it.sku, "BigCommerceListDetails", "Home", new { id = it.sku }, new { target = "_blank" })
-                                        <br />@item.Info.ComplexSku
+                                        <br />@it.ComplexSku
                                         <br />
                                         @if (it.SyncError != null)
                                         {

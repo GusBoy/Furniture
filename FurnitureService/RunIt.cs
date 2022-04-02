@@ -56,20 +56,20 @@ namespace FurnitureService
 
 
 
-          // var productsAll = db.GetProductFullAll();
-          //  var testProduct = productsAll.FirstOrDefault(x => x.sku == "PKG003402");
-          //  if (testProduct != null)
-          //  {
-          //      var complex = db.GetComplexSkuAndNameByProductData(productsAll, testProduct);
-          //  }
-          //// */
+           var productsAll = db.GetProductFullAll();
+            var testProduct = productsAll.FirstOrDefault(x => x.sku == "PKG003402");
+            if (testProduct != null)
+            {
+                var complex = db.GetComplexSkuAndNameByProductData(productsAll, testProduct);
+            }
+          
           //  new ImportProducts().FillComplexSku();
 
 
 
             #region FillByDirect
             // Ashley Direct Search
-            FSTask taskAshleyDirect = FSTask.Create(SSettings.AshleyDirectUpdateByPageTime);
+             FSTask taskAshleyDirect = FSTask.Create(SSettings.AshleyDirectUpdateByPageTime);
             taskAshleyDirect.action = new Action(async () =>
             {
 
@@ -194,18 +194,28 @@ namespace FurnitureService
                             Program.LogIt(Program.LogType.Info, "End FillComplexSku");
                             break;
 
-                        case "AutomapCategories":
+                           case "AutomapCategories":
                             try
                             {
-                                Program.LogIt(Program.LogType.Info, "Try automap categories");
+                                new ImportProducts().AutoMapCustomCategory();
 
-                                db.AutomapCategoriesToWondersignCategories();//.Wait();
-
-                                Program.LogIt(Program.LogType.Info, "End automap categories");
                             }
                             catch (Exception ex)
                             {
                                 Program.LogIt(Program.LogType.Error, ex, "apiByItem2Direct");
+                            }
+
+                            break;
+
+                            case "SyncCategory":
+                            try
+                            {
+                                new ExportProducts().SyncCategoryBigCommerce();
+
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "FillPictureCategory");
                             }
 
                             break;
