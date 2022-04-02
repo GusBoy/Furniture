@@ -651,7 +651,7 @@ namespace FurnitureDatabase
                 {
                     foreach(var c in categories)
                     {
-                        if(c != null && c.CategoryName != null)
+                        if(c != null && !String.IsNullOrEmpty(c.CategoryName))
                         {
                             c.CategoryName = c.CategoryName.Replace("\n", ""); //"Direct to your Door-Bedroom;Bedroom-Beds;\n\n\n"
                             if (c.CategoryName.Contains(';'))
@@ -1379,6 +1379,18 @@ namespace FurnitureDatabase
             return res;
         }
 
+        public int ProductAvalableSubscribeUpdate(string sku)
+        {
+            bool isSubscribed = GetSubscribed(sku);
+
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = cn.ExecuteNonQuery("UPDATE ProductImported SET Subscribe =@Subscribe  where  Sku =@Sku; ", new { Subscribe = !isSubscribed, Sku =  sku});
+            }
+            return res;
+        }
+
 
         public  async Task<int> ProductUpdateFullDirect(ProductAvailableDTO product, string dataFulljson,string category,string status, string seriesId)
         {
@@ -1397,9 +1409,6 @@ namespace FurnitureDatabase
                 new { Sku = product.Sku, Quantity = product.Quantity, Price = product.Price, IsOutOfStock = product.IsOutOfStock, Unavailable = product.Unavailable, Warehouse = product.Warehouse });
 
             }
-
-
-
             return res;
         }
       
@@ -1416,6 +1425,7 @@ namespace FurnitureDatabase
                     product = res.FirstOrDefault();
                 }
             }
+
             return product;
         }
 
@@ -1489,6 +1499,46 @@ namespace FurnitureDatabase
             return (0, 0);
         }
 
+        public bool GetSubscribed(string sku)
+        {
+           
+                ProductImportedDTO product = null;
+
+                using (var cn = new SqlConnection(ashleysql))
+                {
+                    var res = cn.ExecuteQuery<ProductImportedDTO>("Select top 1 [Subscribe] from ProductImported where sku=@Sku", new { Sku = sku });
+                    if (res != null)
+                    {
+                        product = res.FirstOrDefault();
+                    }
+                } 
+
+                return product.Subscribe == null ? false : (bool)product.Subscribe;
+        }
+
+
+        public int GetQuantity(string sku)
+        {
+            string q = "SELECT TOP(2) [Quantity]" +
+             "FROM ProductAvailable where sku=@Sku order by [LastUpdate] desc";
+
+
+            using (var cn = new SqlConnection(ashleysql))
+            {
+
+                var res = cn.ExecuteQuery<ProductAvailableDTO>(q, new { Sku = sku }).ToList();
+                if (res != null)
+                {
+                    if (res.Count == 2)
+                    {
+                       // int? updaedQuantity = - res[0].Quantity;
+                        return (int)res[1].Quantity;
+                    }
+                }
+            }
+
+            return 0;
+        }
 
         #endregion
 
@@ -1715,10 +1765,9 @@ namespace FurnitureDatabase
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "[Sku],[Data],[LastUpdate],[FullData]," +
-                    "[LastUpdateFull],[SeriesId],[Category],[Status],[ComplexSku], BrandName, [CategoryWondersign] from ProductImported where [Status]='C' Or [Status]='N'");
+                    "[LastUpdateFull],[SeriesId],[Category],[Status],[ComplexSku], BrandName, [CategoryWondersign], [Subscribe] from ProductImported where [Status]='C' Or [Status]='N'");
                 return res;
             }
         }
