@@ -35,7 +35,6 @@ namespace FurnitureDatabase.Model
         public string CategoryWondersign { get; set; }
         
         public string Dimensions { get; set; }
-        public bool? Subscribe { get; set; }
-        public string CategoryWondersign { get; set; }
+        public bool? Subscribe { get; set; }     
     }
 }
