@@ -32,7 +32,11 @@ namespace FurnitureService
                 {
                     if (c0.name == laTrim)
                     {
-                        FindCat = new Category() { id = c0.id, parent_id = c0.parent_id, name = c0.name };
+                        FindCat = new Category() { id = c0.id, parent_id = c0.parent_id, 
+                                                   name = c0.name, 
+                                                   image_url=c0.image_url, 
+                                                   custom_url=c0.custom_url 
+                                                 };
                         parentId = FindCat.id;
                         break;
                     }
@@ -206,10 +210,10 @@ namespace FurnitureService
                             default_product_sort = "use_store_settings",
                             //image_url
                             is_visible = true,
-                            layout_file = "category_with_facets.html",
+                           // layout_file = "category_with_facets.html",
                             meta_keywords = new string[] { cat.CategoryName },
                             name = cat.CategoryName,
-                            custom_url = new Custom_Url() { url = "/" + Utils.CleanString(cat.CategoryLeveledName) + "/", is_customized = false }
+                            custom_url = new Custom_Url() { url = "/" + Utils.CleanString(cat.CategoryLeveledName.Replace("-","/")) + "/", is_customized = false }
                         };
                         
                         catNew.parent_id = ParentId==null?(0):(ParentId);
@@ -231,23 +235,39 @@ namespace FurnitureService
                         Program.LogIt(Program.LogType.Info, "Category skip " + cat.CategoryLeveledName);
                         try
                         {
-                            if ( string.IsNullOrEmpty(ifExist.image_url))
-                        {
-                             var  returnProd  = bcapi.ProductGetAllByCategory(1, 1, ifExist.id);
-                            if (returnProd.data.Length > 0)
-                            {
-                                var image = returnProd.data[0].images.FirstOrDefault(c => c.is_thumbnail == true);
-                                if (image != null)
-                                {
-                                    ifExist.image_url = image.url_standard?.Replace("?c=1","");
-                                    CategoryReturn catReturn = bcapi.CategoryUpdate(ifExist);
+                            bool changed = false;
 
-                                  Program.LogIt(Program.LogType.Info, "Category Update Image URL (" + cat.CategoryLeveledName + ")", "BigCom");
+                            if (string.IsNullOrEmpty(ifExist.image_url))
+                            {
+                                var returnProd = bcapi.ProductGetAllByCategory(1, 1, ifExist.id);
+                                if (returnProd.data.Length > 0)
+                                {
+                                    var image = returnProd.data[0].images.FirstOrDefault(c => c.is_thumbnail == true);
+                                    if (image != null)
+                                    {
+                                        ifExist.image_url = image.url_standard?.Replace("?c=1", "");
+                                        changed = true;
+                                        Program.LogIt(Program.LogType.Info, "Category Update Image URL (" + cat.CategoryLeveledName + ")", "BigCom");
+                                    }
+                                }
+                            }
+                            string urlExist = ifExist.custom_url.url;
+
+                            if (!urlExist.Trim('/').Contains("/"))
+                            {
+                                string url = Utils.CleanString(cat.CategoryLeveledName.Replace("-", "/"));
+                                if (url.Contains("/"))
+                                {
+                                    ifExist.custom_url.url = "/" + url + "/";
+                                    changed = true;
+                                    Program.LogIt(Program.LogType.Info, "Category Update  URL (" + cat.CategoryLeveledName + ")", "BigCom");
                                 }
                             }
 
-                        }
-
+                            if (changed)
+                            {
+                                CategoryReturn catReturn = bcapi.CategoryUpdate(ifExist);
+                            }
                         }
                         catch (Exception ex)
                         {

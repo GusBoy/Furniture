@@ -447,7 +447,7 @@ namespace FurnitureCommon
         {
             if (inp == null) return "";
 
-            return new String(inp.Where(Char.IsLetterOrDigit).ToArray());
+            return new String(inp.Where(c => Char.IsLetterOrDigit(c) || c=='/').ToArray());
 
             //return inp.Replace(" ", "").Replace("(", "").Replace(")", "").Replace(",", "").Replace("&","").Replace("®", "");
         }
