@@ -109,7 +109,7 @@ namespace BigCommerceAPI.Data
         public ProductVariant[] variants { get; set; }
 
         public ProductImage primary_image { get; set; }
-        public object[] videos { get; set; }
+        public video[] videos { get; set; }
         public object[] custom_fields { get; set; }
         public object[] bulk_pricing_rules { get; set; }
         public object[] reviews { get; set; }
@@ -117,7 +117,28 @@ namespace BigCommerceAPI.Data
         public object[] modifiers { get; set; }
         public object[] parent_relations { get; set; }
 
+
     }
 
+    public class VideoResponse
+    {
+        public video data { get; set; }
+        public Meta meta {get;set;}
+}
+    public class video
+    {
+        public video()
+        {
+            type = "youtube";
+        }
 
+        public int? id { get; set; }
+        public string type { get; set; }
+        public string video_id { get; set; }
+        public int? product_id { get; set; }
+        public int? sort_order { get; set; }
+        public string title { get; set; }
+        public string description { get; set; }
+        public string length { get; set; }
+    }
 }

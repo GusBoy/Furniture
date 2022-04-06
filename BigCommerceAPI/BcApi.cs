@@ -321,6 +321,26 @@ namespace BigCommerceAPI
 
             return prod;
         }
+        public video VideoCreate(video video)
+        {
+            video prod = null;
+
+            string jsonData = Serialize(video);
+
+            ResultJson data = GetRequest("v3/catalog/products/"+video.product_id+"/videos", jsonData, "POST");
+            if (data.Status == HttpStatusCode.OK)
+            {
+                var resp = JsonConvert.DeserializeObject<VideoResponse>(data.Result);
+                prod = resp.data;
+            }
+            else
+            {
+                ExceptionThrow(data);
+            }
+
+            return prod;
+        }
+
 
         public ProductResponse ProductCreate(string jsonData)
         {
@@ -395,7 +415,7 @@ namespace BigCommerceAPI
         {
             ProductArrayResponse result = null;
 
-            ResultJson data = GetRequest("v3/catalog/products?include=variants,options,images&sku:in=" + sku, null, "GET");
+            ResultJson data = GetRequest("v3/catalog/products?include=variants,options,videos,images&sku:in=" + sku, null, "GET");
 
             if (data.Status == HttpStatusCode.OK)
             {
@@ -410,7 +430,7 @@ namespace BigCommerceAPI
             ProductReturn productReturn = null;
            foreach (var p in  result.data)
             {
-                if(p.sku.ToLower()==sku.ToLower())
+                if(p.sku.ToLower()==sku.Replace("%2F","/").ToLower())
                 {
                     productReturn = p;
                     break;

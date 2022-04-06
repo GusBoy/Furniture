@@ -124,7 +124,7 @@ namespace BigCommerceAPI.Data
 
 
         //public ProductImage primary_image { get; set; }
-        public object[] videos { get; set; }
+        public video[] videos { get; set; }
         public object[] custom_fields { get; set; }
         public object[] bulk_pricing_rules { get; set; }
         public object[] reviews { get; set; }
