@@ -1712,6 +1712,24 @@ namespace FurnitureDatabase
             }
         }
 
+        public string ConvertComplexSkuToList(string complexSKU)
+        {
+            var retVal = "";
+            var list = complexSKU.Split('/').OrderBy(q => q).ToList();
+            foreach (var s in list)
+            {
+                if (!string.IsNullOrEmpty(s))
+                {
+                    retVal += s + "-";
+                }
+            }
+            return retVal;
+        }
+        public bool IsEqualSKUs(string sku1, string sku2)
+        {
+            return ConvertComplexSkuToList(sku1) == ConvertComplexSkuToList(sku2);
+        }
+
         #endregion
 
         public List<ProdoctShortData> GetSKUsWithNoImages()
