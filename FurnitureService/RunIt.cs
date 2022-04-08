@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Furniture5.Stock;
+using System;
 using System.ComponentModel;
 using System.Linq;
 using System.Web.Http.SelfHost;
@@ -132,6 +133,16 @@ namespace FurnitureService
                 taskDirectDetailsByApi.StartTimer();
             });
 
+            // ashley New Product
+            FSTask taskAshleyNewProductToday = FSTask.Create(SSettings.AshleyNewProductToday);
+
+            taskAshleyNewProductToday.action = new Action(() =>
+            {
+                new OutOfStock().SendEmails();
+                taskAshleyNewProductToday.StartTimer();
+            });
+
+
             #region ExportBigCommerce
 
             FSTask taskExportBigCommerce = FSTask.Create(SSettings.ExportBigCommerceTime);
@@ -140,6 +151,14 @@ namespace FurnitureService
                 await new ExportProducts().ExportToBigCommerceV2();
 
                 taskExportBigCommerce.StartTimer();
+            });
+
+            FSTask taskExportRemap = FSTask.Create(SSettings.ExportBigCommerceTime);
+            taskExportRemap.action = new Action(async () =>
+            {
+                await new ExportProducts().ExportRemapV2();
+
+                taskExportRemap.StartTimer();
             });
 
             #endregion
@@ -194,6 +213,31 @@ namespace FurnitureService
                             catch (Exception ex)
                             {
                                 Program.LogIt(Program.LogType.Error, ex, "apiByItem2Direct");
+                            }
+
+                            break;
+
+                            case "ExportRemap":
+                            try
+                            {
+                                taskExportRemap.Execute(null, null);
+
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "Remap");
+                            }
+                            break;
+
+                        case "SyncCategory":
+                            try
+                            {
+                                new ExportProducts().SyncCategoryBigCommerce();
+
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "FillPictureCategory");
                             }
 
                             break;

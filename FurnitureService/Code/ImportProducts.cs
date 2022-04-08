@@ -20,7 +20,7 @@ namespace FurnitureService
         }
 
 
-        public void AutoMapCustomCategory()
+        public void AutoMapCustomCategory(string filterCategory=null,string filterSku=null)
         {
             try
             {
@@ -30,7 +30,16 @@ namespace FurnitureService
             List<ProductDirect> listSaved = db1.LoadItemsProductDirect();
             var mapCats = db1.GetListMapCategoryDTO();
 
-            foreach (var prod in listSaved)
+                if( !String.IsNullOrEmpty(filterCategory))
+                {
+                    listSaved = listSaved.FindAll(c => c.defaultNavigableCategory == filterCategory);
+                }
+                if (!String.IsNullOrEmpty(filterSku))
+                {
+                    listSaved = listSaved.FindAll(c => c.sku == filterSku);
+                }
+
+                foreach (var prod in listSaved)
             {
                     if (String.IsNullOrEmpty(prod.CategoryWondersign))
                     {
@@ -248,7 +257,7 @@ namespace FurnitureService
                             { 
                                     if ((comProd.standardDepth + comProd.standardWidth + comProd.standardHeight) != 0.0)
                                     {
-                                        dimensions += "<br/><b>" + complex.ProductName + "</b><br/>"
+                                        dimensions += "<br/><b>" + comProd.alternateDescription3 + "</b><br/>"
                                     + comProd.standardWidth + "W x " + comProd.standardDepth + "D x " + comProd.standardHeight + "H " + comProd.standardShippingWeight.ToString("0.0") + " lbs";
                                     }
                             }
@@ -256,7 +265,7 @@ namespace FurnitureService
                         {
                                 if ((insert.standardDepth + insert.standardWidth + insert.standardHeight) != 0.0)
                                 {
-                                    dimensions += "<br/><b>" + complex.ProductName + "</b><br/>"
+                                    dimensions += "<br/><b>" + insert.alternateDescription3 + "</b><br/>"
                                 + insert.standardWidth + "W x " + insert.standardDepth + "D x " + insert.standardHeight + "H " + insert.standardShippingWeight.ToString("0.0") + " lbs";
                                 }
                         }

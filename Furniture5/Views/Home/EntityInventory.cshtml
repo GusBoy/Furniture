@@ -751,6 +751,8 @@
 
             @foreach (var item in Model.Categories)
             {
+                if (item.CategoryLeveledName != "")
+                {
                 <li>
                     <a href="#" class="aaf" name="@item.CategoryLeveledName"><i class="fa fa-envelope"></i> @item.CategoryName</a>
                     @if (item.Childs.Count > 0)
@@ -771,6 +773,7 @@
                         </ul>
                     }
                 </li>
+                }
             }
 
         </ul>
@@ -1017,8 +1020,9 @@
                 var caegoryName = $(this).attr("name");
 
                 $('.spinner').css('display', 'block');
+               // alert(caegoryName);
 
-                window.location.href = "/HOME/EntityInventory/" + caegoryName;
+                window.location.href = "/HOME/EntityInventory/" + caegoryName.replace("&", "xxx");
 
                 //post code
             })

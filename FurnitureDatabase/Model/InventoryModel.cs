@@ -4,11 +4,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 
-namespace Furniture5.Models
+namespace FurnitureDatabase.Model
 {
     public class InventoryModel
     {
-        //public string Sku { get; set; }
+        public string Sku { get; set; }
         public string ComlexSku { get; set; }
         public string Data { get; set; }
         public string Name { get; set; }
@@ -29,8 +29,10 @@ namespace Furniture5.Models
         public float Depth { get; set; }
         public string Changed { get; set; }
         public int? FirtsAvalable { get; set; }
+        public bool Subscribe { get; set; }
         public string FirtsAvalableDateTime { get; set; }
         
+
         public string FirtsAvalableDate 
         {
             get 

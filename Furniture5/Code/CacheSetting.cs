@@ -68,8 +68,8 @@ namespace Furniture5.Code
           
             var categories = new List<CategoryDTO>();
 
-            if (categories == null || IsUpdated())
-            {
+       //     if (categories == null || IsUpdated())
+        //    {
                 categories = db.GetHierarchyCategoriesDirectVer2();
 
                 var categoriesWithOutgnores = new List<CategoryDTO>();
@@ -95,12 +95,12 @@ namespace Furniture5.Code
                 }
 
                 categories = categoriesWithOutgnores;
-                System.Runtime.Caching.MemoryCache.Default["categories"] = categories;
-            }
+            //    System.Runtime.Caching.MemoryCache.Default["categories"] = categories;
+        /*    }
             else
             {
                 categories = (List<CategoryDTO>)System.Runtime.Caching.MemoryCache.Default["categories"];
-            }
+            }*/
 
             return categories;
         }
