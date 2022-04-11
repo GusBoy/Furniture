@@ -1031,6 +1031,63 @@ namespace FurnitureDatabase
             }
             return simpleReturn;
         }
+        class ProductAPIQuantity
+        {
+            public ProductImportedDTO product { get; set; }
+            public int quantity { get; set; }
+        }
+        public double? GetPriceForComplexSku(List<ProductImportedDTO> products, string complexSku)
+        {
+            // B128/31/36/77/74/98/92(2)
+            //B128/31/36/77/B859/74/98/92(2)
+            //B446/63/52/50/B100-11(1)
+            Dictionary<string, List<ProductAPIQuantity>> processedDict = new Dictionary<string, List<ProductAPIQuantity>>();
+            string oldSeriaId = "";
+            foreach(string skuComplex in complexSku.Split('/'))
+            {
+                if (string.IsNullOrEmpty(skuComplex)) continue;
+
+                var quantity = 1;
+                var sku = skuComplex;
+                if (skuComplex.Contains("("))
+                {
+                    sku = skuComplex.Substring(0, skuComplex.IndexOf("("));
+                    string quantityStr = skuComplex.Substring(skuComplex.IndexOf("("));
+                    quantityStr = quantityStr.Trim(new char[] { ')','('});
+                    quantity = Int32.Parse(quantityStr);
+                }
+                
+                var isProduct = products.FirstOrDefault(x => x.Sku == sku);
+                if (isProduct != null)
+                {
+                    var addProduct = new ProductAPIQuantity() { product = isProduct, quantity = quantity };
+                    processedDict.Add(isProduct.SeriesId, new List<ProductAPIQuantity>() { addProduct });
+                    continue;
+                }
+                if(products.FirstOrDefault(x => x.SeriesId == sku) != null)
+                {
+                    oldSeriaId = sku;
+                    processedDict.Add(oldSeriaId, new List<ProductAPIQuantity>() {  });
+                    continue;
+                }
+                var productInSeria = products.FirstOrDefault(x => x.SeriesId == oldSeriaId && x.Sku.EndsWith(sku));
+                if (productInSeria == null) return null;
+                
+                processedDict[oldSeriaId].Add(new ProductAPIQuantity() { product = productInSeria, quantity = quantity });
+            }
+            double retPrice = 0;
+            foreach(var productList in processedDict.Values)
+            {
+                foreach(var prod in productList)
+                {
+                    var jsonProd = Newtonsoft.Json.Linq.JObject.Parse(prod.product.Data);
+                    if(jsonProd["status"] + "" == "Discontinued") { return null; }
+
+                    retPrice += Double.Parse(jsonProd["fobBasePrice"] + "") * prod.quantity;                    
+                }                
+            }
+            return retPrice;
+        }
             public ComplexSkuAndName GetComplexSkuAndNameByPackageData(List<ProductAPI> products, string packageSku, string alternatePackageName, string packageItemQuantity)
         {
             var simpleReturn = new ComplexSkuAndName() { ComplexSKU = packageSku, ProductName = alternatePackageName };

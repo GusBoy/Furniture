@@ -58,12 +58,20 @@ namespace FurnitureService
             
 
 
-           var productsAll = db.GetProductFullAll();
-            var testProduct = productsAll.FirstOrDefault(x => x.sku == "PKG003402");
-            if (testProduct != null)
+           var productsAll = db.GetProductAllApi().ToList();
+           foreach(var prod in productsAll)
             {
-                var complex = db.GetComplexSkuAndNameByProductData(productsAll, testProduct);
+                prod.SeriesId = Newtonsoft.Json.Linq.JObject.Parse(prod.Data)["seriesId"]+"";
             }
+
+           var retVal =  db.GetPriceForComplexSku(productsAll, "B211/31/36/46/58/56/160/B100-14/92(2)");
+            
+
+            //var testProduct = productsAll.FirstOrDefault(x => x.sku == "PKG003402");
+            //if (testProduct != null)
+            //{
+            //    var complex = db.GetComplexSkuAndNameByProductData(productsAll, testProduct);
+            //}
           
           //  new ImportProducts().FillComplexSku();
 
