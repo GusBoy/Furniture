@@ -491,7 +491,7 @@ namespace FurnitureService
 
                             string resultJson = await api.GetProductAllApiJson(i, SSettings.AshleyGetItems, lastImported);
                             result = JsonConvert.DeserializeObject<EntityList>(resultJson);
-
+                        if (result.entities == null) break;
                           
 
                             Program.LogIt(Program.LogType.Info, "Loaded page:" + i + " seconds:" + (DateTime.Now - startUrl).TotalSeconds, "apiByPage");

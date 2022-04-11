@@ -367,17 +367,17 @@ namespace FurnitureService
 
               DeleteDiscontinuedProducts();
 
-            //SyncBrandsBigCommerce();
+             SyncBrandsBigCommerce();
 
 
 
-            //var bigCats = SyncCategoryBigCommerce();
+            var bigCats = SyncCategoryBigCommerce();
 
-            //if (bigCats == null)
-            //{
-            //    Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Can't find categories", "BigCom");
-            //    return;
-            //}
+            if (bigCats == null)
+            {
+                Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Can't find categories", "BigCom");
+                return;
+            }
             try
             {
                 var db = new FurnitureDatabase.FDatabase();
@@ -403,40 +403,7 @@ namespace FurnitureService
                 var bigBrands = bcapi.BrandGetAll().data.ToList();
 
                 var state = db.GetState();
-
-
-
-                //
-                // foreach(var pMain in mains )
-                //{
-                //    var prod = bcapi.ProductGetSku(pMain.Info.ComplexSku);
-                //    if (prod != null)
-                //    {
-                //        bcapi.ProductDelete(prod.id);
-                //        Program.LogIt(Program.LogType.Info, "" + pMain.Info.ComplexSku + " deleted");
-
-                //    }else
-                //    {
-                //        Program.LogIt(Program.LogType.Info, "" + pMain.Info.ComplexSku + " skip");
-                //    }
-                //}
-                //
-                //var testing = new[] { "2010225" };
-
-                //List<MainProductDirect> tempMains = new List<MainProductDirect>();
-
-                //foreach (var test in testing)
-                //{
-                //    var obj = mains.FirstOrDefault(t => t.Info.sku == test || t.Entities.Exists(tt => tt.sku == test));
-                //    if (obj != null)
-                //    {
-                //        tempMains.Add(obj);
-                //    }
-                //}
-                //mains = tempMains;
-
-                //bcapi.VariantsGetAll();
-
+ 
                 int cnt = -1;
                 var mainsCount = mains.Count;
                 if (state.LastBigCommerceUploadSku != null)
@@ -538,12 +505,11 @@ namespace FurnitureService
         {
 
 
-            //new ImportProducts().AutoMapCustomCategory();
+             //new ImportProducts().AutoMapCustomCategory();
 
+             //DeleteDiscontinuedProducts();
 
-             DeleteDiscontinuedProducts();
-
-            SyncBrandsBigCommerce();
+             //SyncBrandsBigCommerce();
             
 
            
@@ -566,12 +532,12 @@ namespace FurnitureService
                 //mains = mains.FindAll(pp => pp.Info.imageSet.Length == 1);
 
                 //var arr = new string[]{
-                //"B128/62/63/82"
+                //"A3000325"
                 //};
 
-                //             mains = mains.FindAll(c => arr.Contains(c.Info.ComplexSku));
+                mains = mains.FindAll(c => c.Info.ComplexSku== "EB2120-156");
 
-                // mains = mains.FindAll(cc => cc.Info.SyncError!=null);
+                mains = mains.FindAll(cc => cc.Info.SyncError != null);
 
                 var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
 
@@ -1340,7 +1306,7 @@ namespace FurnitureService
 
             Product prod = new Product();
             bool? FoundBySku = null;
-
+            bool ProductChanged = false;
             ProductReturn ProdExist = null;
             try
             {
@@ -1370,11 +1336,11 @@ namespace FurnitureService
                     prod.id = ProdExist.id;
 
                     //update images for reorder
-                    for(int i =0;i<ProdExist.images.Length;i++)
-                    {
-                        ProdExist.images[i].sort_order = pMain.Info.imageSet.Length+1;
-                        bcapi.ProductImageUpdate(ProdExist.images[i]);
-                    }
+                    //for(int i =0;i<ProdExist.images.Length;i++)
+                    //{
+                    //    ProdExist.images[i].sort_order = pMain.Info.imageSet.Length+1;
+                    //    bcapi.ProductImageUpdate(ProdExist.images[i]);
+                    //}
 
                 }
             }
@@ -1386,11 +1352,19 @@ namespace FurnitureService
                 var brandObj = bigBrands.FirstOrDefault(pp => pp.name == "Direct Express by Ashley");
                 if (brandObj != null)
                 {
-                    prod.brand_id = brandObj.id;
+                    if (prod.brand_id != brandObj.id)
+                    {
+                        prod.brand_id = brandObj.id;
+                        ProductChanged = true;
+                    }
                 }
                 else
                 {
-                    prod.brand_id = 0;
+                    if (prod.brand_id != 0)
+                    {
+                        prod.brand_id = 0;
+                        ProductChanged = true;
+                    }
                 }
             }
             else
@@ -1398,21 +1372,54 @@ namespace FurnitureService
                 var brandObj = bigBrands.FirstOrDefault(pp => pp.name == pMain.Info.BrandName);
                 if (brandObj != null)
                 {
-                    prod.brand_id = brandObj.id;
+                    if (prod.brand_id != brandObj.id)
+                    {
+                        prod.brand_id = brandObj.id;
+                        ProductChanged = true;
+                    }
                 }
                 else
                 {
-                    prod.brand_id = 0;
+                    if (prod.brand_id != 0)
+                    {
+                        prod.brand_id = 0;
+                        ProductChanged = true;
+                    }
                 }
             }
             #endregion
 
-            prod.name = ProductTitle;
-            prod.sku = pMain.Info.ComplexSku;
-            prod.weight = Convert.ToDouble(pMain.Info.standardShippingWeight);
-            prod.description = pMain.Description;
-            prod.upc = pMain.Info.upc;
-           
+            if (prod.name != ProductTitle)
+            {
+                prod.name = ProductTitle;
+                ProductChanged = true;
+            }
+
+            if (prod.sku != pMain.Info.ComplexSku)
+            {
+                prod.sku = pMain.Info.ComplexSku;
+                ProductChanged = true;
+            }
+
+            double weight = Convert.ToDouble(pMain.Info.standardShippingWeight);
+            if (prod.weight != weight)
+            {
+                prod.weight = weight;
+                ProductChanged = true;
+            }
+
+            if(prod.description != pMain.Description)
+            {
+                prod.description = pMain.Description;
+                ProductChanged = true;
+            }
+            
+            if(prod.upc != pMain.Info.upc)
+            {
+                prod.upc = pMain.Info.upc;
+                ProductChanged = true;
+            }
+
 
             //prod.primary_image = new ProductImage() { image_url = p.image };
             List<ProductImage> pimages = new List<ProductImage>();
@@ -1424,6 +1431,7 @@ namespace FurnitureService
 
                 if (ProdExist == null)
                 {
+                    ProductChanged = true;
                     pimages.Add(new ProductImage()
                     {
                         is_thumbnail = isThumbnail==2 || pMain.Info.imageSet.Length==1,

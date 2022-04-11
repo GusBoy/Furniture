@@ -1753,9 +1753,14 @@ namespace FurnitureDatabase
             using (var cn = new SqlConnection(ashleysql))
             {
 
+                if(!String.IsNullOrEmpty(statusin))
+                {
+                    statusin = " and([Status] in (" + statusin + ")) ";
+                }
+
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "[Sku],[Data],[LastUpdate],[FullData]," +
-                    "[LastUpdateFull],[SeriesId],[Category],[Status] from ProductImportedApi where sku  like 'PKG%' and ([Status] in ("+statusin+"))");
+                    "[LastUpdateFull],[SeriesId],[Category],[Status] from ProductImportedApi where sku  like 'PKG%' "+statusin);
 
                 return res;
             }
