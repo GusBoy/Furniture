@@ -423,8 +423,8 @@ namespace FurnitureService
                 {
                     mains.RemoveRange(0, cnt);
                 }
-
-                Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, main =>
+                int threadsCnt = SSettings.ExportBigCommerceThreadCount;
+                Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism = threadsCnt }, main =>
                 {
                     cnt++;
 
@@ -505,21 +505,21 @@ namespace FurnitureService
         {
 
 
-             //new ImportProducts().AutoMapCustomCategory();
+             new ImportProducts().AutoMapCustomCategory();
 
-             //DeleteDiscontinuedProducts();
+              DeleteDiscontinuedProducts();
 
-             //SyncBrandsBigCommerce();
+              SyncBrandsBigCommerce();
             
 
            
              var bigCats = SyncCategoryBigCommerce();
 
-            //if (bigCats == null)
-            //{
-            //    Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Can't find categories", "BigCom");
-            //    return;
-            //}
+            if (bigCats == null)
+            {
+                Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Can't find categories", "BigCom");
+                return;
+            }
             try
             {
                 var db = new FurnitureDatabase.FDatabase();

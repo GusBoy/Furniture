@@ -40,14 +40,17 @@ namespace FurnitureService
                 }
 
                 foreach (var prod in listSaved)
-            {
+                {
                     if (String.IsNullOrEmpty(prod.CategoryWondersign))
                     {
-                        db1.ProductMapCategoryToSize(prod, mapCats);
+                        if (!string.IsNullOrEmpty(prod.ProductName))
+                        {
+                            db1.ProductMapCategoryToSize(prod, mapCats);
+                        }
 
                         Program.LogIt(Program.LogType.Info, prod.sku + " " + prod.CategoryWondersign, "automap");
                     }
-            }
+                }
 
                 Program.LogIt(Program.LogType.Info, "EndAutoMap", "automap");
             }
@@ -88,7 +91,7 @@ namespace FurnitureService
                 int sum = skusCats.Count();
                 int i = 1;
                 //For(int j = 0; j < sum;)
-                Parallel.For(0, sum, new ParallelOptions() { MaxDegreeOfParallelism = 5 }, (j, state) =>
+                Parallel.For(0, sum, new ParallelOptions() { MaxDegreeOfParallelism = 20 }, (j, state) =>
                 {
 
                     try

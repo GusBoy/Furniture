@@ -175,6 +175,7 @@
     <Compile Include="Model\ProductAvailable.cs" />
     <Compile Include="Model\ProductImportedDTO.cs" />
     <Compile Include="Model\StateDTO.cs" />
+    <Compile Include="Model\WondersignProduct.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

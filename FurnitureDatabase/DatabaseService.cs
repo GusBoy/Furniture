@@ -1064,13 +1064,20 @@ namespace FurnitureDatabase
                     processedDict.Add(isProduct.SeriesId, new List<ProductAPIQuantity>() { addProduct });
                     continue;
                 }
+                
+                if (sku == "B188") sku = "B188Y";
+                 if (sku == "B328") sku = "B328Y";
+
                 if(products.FirstOrDefault(x => x.SeriesId == sku) != null)
                 {
+                    if (sku == "B188Y") sku = "B188";
+                      if (sku == "B328Y") sku = "B328";
                     oldSeriaId = sku;
                     processedDict.Add(oldSeriaId, new List<ProductAPIQuantity>() {  });
                     continue;
                 }
-                var productInSeria = products.FirstOrDefault(x => x.SeriesId == oldSeriaId && x.Sku.EndsWith(sku));
+
+                var productInSeria = products.FirstOrDefault(x =>((x.Sku==oldSeriaId+sku) || (x.Sku==oldSeriaId+"-"+sku) || (x.Sku==oldSeriaId+" "+sku)));
                 if (productInSeria == null) return null;
                 
                 processedDict[oldSeriaId].Add(new ProductAPIQuantity() { product = productInSeria, quantity = quantity });
@@ -1088,7 +1095,7 @@ namespace FurnitureDatabase
             }
             return retPrice;
         }
-            public ComplexSkuAndName GetComplexSkuAndNameByPackageData(List<ProductAPI> products, string packageSku, string alternatePackageName, string packageItemQuantity)
+        public ComplexSkuAndName GetComplexSkuAndNameByPackageData(List<ProductAPI> products, string packageSku, string alternatePackageName, string packageItemQuantity)
         {
             var simpleReturn = new ComplexSkuAndName() { ComplexSKU = packageSku, ProductName = alternatePackageName };
             if (packageSku.StartsWith("PKG") && !string.IsNullOrEmpty(packageItemQuantity))
@@ -1199,7 +1206,20 @@ namespace FurnitureDatabase
                 await cn.ExecuteNonQueryAsync("TRUNCATE TABLE WonderProd1");
             }
         }
-        
+
+         public List<WondersignProduct> ProductSelectWondersign()
+        {
+            string sql = "select brand,sku ,name ,category,upc from WonderProd1";
+
+            IEnumerable<WondersignProduct> res = null;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res =  cn.ExecuteQuery<WondersignProduct>(sql);
+            }
+
+            return new List<WondersignProduct>( res);
+        }
+
         public async Task<int> ProductInsertWondersign(string sku, string brand, string name,  string category, string upc)
         {
             string sql = "Insert into WonderProd1 (brand ,sku ,name ,category,upc, updatedAt) " +
