@@ -64,7 +64,7 @@ namespace FurnitureService
                 prod.SeriesId = Newtonsoft.Json.Linq.JObject.Parse(prod.Data)["seriesId"]+"";
             }
 
-           var retVal =  db.GetPriceForComplexSku(productsAll, "B211/31/36/46/58/56/160/B100-14/92(2)");
+         //  var retVal =  db.GetPriceForComplexSku(productsAll, "B211/31/36/46/58/56/160/B100-14/92(2)");
             
 
             //var testProduct = productsAll.FirstOrDefault(x => x.sku == "PKG003402");

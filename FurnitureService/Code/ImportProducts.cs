@@ -27,8 +27,8 @@ namespace FurnitureService
                 Program.LogIt(Program.LogType.Info,"BeginAutoMap", "automap");
                 var db1 = new FurnitureDatabase.FDatabase();
 
-            List<ProductDirect> listSaved = db1.LoadItemsProductDirect();
-            var mapCats = db1.GetListMapCategoryDTO();
+                List<ProductDirect> listSaved = db1.LoadItemsProductDirect();
+                var mapCats = db1.GetListMapCategoryDTO();
 
                 if( !String.IsNullOrEmpty(filterCategory))
                 {

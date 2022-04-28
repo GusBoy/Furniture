@@ -440,7 +440,7 @@ namespace FurnitureCommon
                 brand = "Ashley";
             }
 
-            return (brand + " " + item.Info.seriesName + " " + item.Info.ProductName+"".Replace(item.Info.seriesName, "") + " " + item.Info.color).Trim();
+            return (brand + " " + item.Info.seriesName + " " + (item.Info.ProductName+"").Replace(item.Info.seriesName, "") + " " + item.Info.color).Trim();
         }
 
         public static string CleanString(string inp)

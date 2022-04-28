@@ -97,7 +97,6 @@ namespace FurnitureCommon
                                     MainInfo.OptionSelected = "Options";
                                     foreach (var gVar in groupWithEqualName.Entities)
                                     {
-
                                         cnt++;
                                         MainInfo.Entities.Add(gVar);
                                     }

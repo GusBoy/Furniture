@@ -51,7 +51,18 @@ namespace FurnitureDatabase
                             prodFull.CategoryWondersign = prod.CategoryWondersign;
                             prodFull.LastUpdateFull = prod.LastUpdateFull;
                             prodFull.Dimensions = prod.Dimensions;
-                             
+                                
+                            if(prodFull.unitOfMeasure=="EA")
+                            {
+                               if (prodFull.qtyPerBox > 1)
+                              {
+                                foreach (var pri in prodFull.priceInfo)
+                                {
+                                pri.itemPrice = pri.itemPrice * prodFull.qtyPerBox;
+                                }
+                              }
+                            }
+                    
                             prodDetailList.Add(prodFull);
                             cnt++;
                     }
@@ -1036,7 +1047,7 @@ namespace FurnitureDatabase
             public ProductImportedDTO product { get; set; }
             public int quantity { get; set; }
         }
-        public double? GetPriceForComplexSku(List<ProductImportedDTO> products, string complexSku)
+        public double? GetPriceForComplexSku(List<ProductImportedDTO> products, string complexSku,ref string log)
         {
             // B128/31/36/77/74/98/92(2)
             //B128/31/36/77/B859/74/98/92(2)
@@ -1090,7 +1101,23 @@ namespace FurnitureDatabase
                     var jsonProd = Newtonsoft.Json.Linq.JObject.Parse(prod.product.Data);
                     if(jsonProd["status"] + "" == "Discontinued") { return null; }
 
-                    retPrice += Double.Parse(jsonProd["fobBasePrice"] + "") * prod.quantity;                    
+                    //  int perCase = 1;
+                    //try
+                    //{
+                    //    string itemPer = jsonProd["itemsPerCase"] + "";
+                    //    if (!string.IsNullOrEmpty(itemPer))
+                    //    {
+                    //        perCase = Int32.Parse(itemPer);
+
+                    //        if (perCase != 1)
+                    //        {
+                    //            log += prod.product.ComplexSku + "," + perCase;
+                    //        }
+                    //    }
+                    //}
+                    //catch { }
+
+                    retPrice += Double.Parse(jsonProd["fobBasePrice"] + "") * prod.quantity;// *perCase;                    
                 }                
             }
             return retPrice;
