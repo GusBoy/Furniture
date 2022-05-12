@@ -126,6 +126,23 @@ namespace FurnitureDatabase
             string NO_KEY_WORD = string.Empty;
             var mapProdCategories = mapCategories.FirstOrDefault(c => c.AshleyCategory == product.defaultNavigableCategory);
 
+            //  "Living Room-Entertainment;Direct to your Door-Living Room"
+            if (!product.isExpressShip && mapProdCategories.GregCategory.Contains("Direct to your Door"))
+            {
+                List<string> tempCats = new List<string>();
+                var catsArray = mapProdCategories.GregCategory.Split(';');
+                foreach(var ct in catsArray)
+                {
+                    if(!ct.Contains("Direct to your Door"))
+                    {
+                        tempCats.Add(ct);
+                    }
+                }
+                mapProdCategories.GregCategory = string.Join(";",tempCats);
+            }  
+
+
+
             if(string.IsNullOrEmpty(mapProdCategories.SubCategoryRules))
             {
                 newcats.Add( mapProdCategories.GregCategory);
@@ -143,12 +160,23 @@ namespace FurnitureDatabase
                     if (String.IsNullOrEmpty(rule + "".Trim())) continue;
 
                     var pair = rule.Split('=');
+                    if(pair.Length!=2)
+                    {
+                        continue;
+                    }
+
+                    for(int i=0;i<pair.Length;i++)
+                    {
+                        pair[i] = pair[i].Trim();
+                    }
+
                     if (pair[0] == "NO_KEY_WORD")
                     {
                         NO_KEY_WORD = pair[1];
                     }
                     else
                     {
+                        if (pair[0] == string.Empty||pair[1] == string.Empty) continue;
 
                         if (dicRules.ContainsKey(pair[0]))
                         {
@@ -156,7 +184,13 @@ namespace FurnitureDatabase
                         }
                         else
                         {
-                            dicRules.Add(pair[0], pair[1]);
+                            try
+                            {
+                                dicRules.Add(pair[0], pair[1]);
+                            }catch(Exception exx)
+                            {
+                                throw  exx;
+                            }
                         }
 
                         
@@ -185,8 +219,11 @@ namespace FurnitureDatabase
 
                     if (cat.Contains("Direct to your Door"))
                     {
-                       if (!newcats.Contains("Direct to your Door"))
-                            newcats.Add(cat);
+                        if (product.isExpressShip)
+                        {
+                            if (!newcats.Contains("Direct to your Door"))
+                                newcats.Add(cat);
+                        }
                         continue;
                     }
                     else
@@ -648,6 +685,29 @@ namespace FurnitureDatabase
             
         }
 
+        public int MapCategoryInsert(string ashleyCategory,string newCategory, string rules)
+        {
+            List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
+            decimal? result = 0;            
+            using (var cn = new SqlConnection(ashleysql))
+            {
+              result = cn.ExecuteScalar<decimal?>("INSERT MapCategory(AshleyCategory,GregCategory,SubCategoryRules) values(@AshleyCategory,@Category, @SubCategoryRules);select @@IDENTITY;", new {  Category = newCategory,AshleyCategory=ashleyCategory, SubCategoryRules=rules });
+            }
+
+            return result==null?0:Convert.ToInt32(result.Value);
+        }
+
+        public async Task<int> MapCategoryInsertAsync(string ashleyCategory,string newCategory, string rules)
+        {
+            List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
+            decimal? result = 0;            
+            using (var cn = new SqlConnection(ashleysql))
+            {
+              result = await cn.ExecuteScalarAsync<decimal?>("INSERT MapCategory(AshleyCategory,GregCategory,SubCategoryRules) values(@AshleyCategory,@Category, @SubCategoryRules);select @@IDENTITY;", new { Category = newCategory,AshleyCategory=ashleyCategory, SubCategoryRules=rules });
+            }
+            
+          return result==null?0:Convert.ToInt32(result.Value);
+        }
 
         public List<CategoryDTO> GetListCategoriesDirect()
         {
@@ -1021,7 +1081,7 @@ namespace FurnitureDatabase
                                         
                     if (!string.IsNullOrEmpty(componentProductDirect.friendlyDescription))
                     {
-                        newProductName = newProductName + componentProductDirect.friendlyDescription + ", ";
+                        newProductName = newProductName+ componentProductDirect.friendlyDescription +((qnty>1)?(" ("+qnty+")"):"") + ", ";
                     }
                     simpleReturn.Products.Add(componentProductDirect);
                 }

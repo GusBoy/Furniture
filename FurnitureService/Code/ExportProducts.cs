@@ -71,7 +71,8 @@ namespace FurnitureService
                 {
                     if (String.IsNullOrEmpty(brand.BrandName)) return;
 
-                    var ifExist = bigBrands.FirstOrDefault(x => x.name == brand.BrandName);
+                    string brandCmp =  "/" +Utils.CleanString(brand.BrandName)+"/";
+                    var ifExist = bigBrands.FirstOrDefault(x => x.custom_url.url == brandCmp);
                     if (ifExist == null)
                     {
                         var brandNew = new Brand()
@@ -90,7 +91,7 @@ namespace FurnitureService
                         }
                         catch (Exception ex)
                         {
-                            Program.LogIt(Program.LogType.Error, "SyncBrandsBigCommerce " + ex.ToString());
+                            Program.LogIt(Program.LogType.Error, "SyncBrandsBigCommerce "+brandNew.name+" "+ ex.ToString());
                         }
                     }
                     else
@@ -387,15 +388,15 @@ namespace FurnitureService
                 // mains = new GroupProducts().Convert(mains, ready4Export: true) ;
                 mains = new GroupProducts().Convert(mains, ready4Export: false);
 
-                //mains = mains.FindAll(pp => pp.Info.imageSet.Length == 1);
 
-                //                var arr = new string []{
-                //"A3000325",
-                //"Q721003K"};
 
-                //               mains = mains.FindAll(c => arr.Contains(c.Info.ComplexSku));
+                //var arr = new string[]{
+                //"B476/66/69/95",
+                //};
 
-               // mains = mains.FindAll(cc => cc.Info.SyncError!=null);
+                //mains = mains.FindAll(c => arr.Contains(c.Info.ComplexSku));
+
+                //mains = mains.FindAll(cc => cc.Info.SyncError != null);
 
                 var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken);
 
@@ -438,31 +439,31 @@ namespace FurnitureService
 
                         Product prod = new Product();
 
-                        Program.LogIt(Program.LogType.Info, "Try Save " + main.Info.sku);
+                        Program.LogIt(Program.LogType.Info, "Try Save " + main.Info.sku,"Remap");
 
                         var ProductReturn1 = ProductRemapV2(bcapi, bigCategories, main, bigBrands);
 
                         if (ProductReturn1 == null)
                         {
-                            Program.LogIt(Program.LogType.Error, "Skip :" + main.Info.sku + "  " + main.Info.ComplexSku + "  " + bcapi.LastJsonRequest.xRateLimitRequestsLeft + " Quota:"
-                                + bcapi.LastJsonRequest.xRateLimitRequestsQuota + " TimeResetMs:"
-                                + bcapi.LastJsonRequest.xRateLimitTimeResetMs + " TimeWindowMs:"
-                                + bcapi.LastJsonRequest.xRateLimitTimeWindowMs, "Remap");
+                            Program.LogIt(Program.LogType.Info, "Skip :" + main.Info.sku + "  " + main.Info.ComplexSku +" cats="+main.Info.CategoryWondersign+ "  " + bcapi.LastJsonRequest?.xRateLimitRequestsLeft + " Quota:"
+                                + bcapi.LastJsonRequest?.xRateLimitRequestsQuota + " TimeResetMs:"
+                                + bcapi.LastJsonRequest?.xRateLimitTimeResetMs + " TimeWindowMs:"
+                                + bcapi.LastJsonRequest?.xRateLimitTimeWindowMs, "Remap");
                         }
                         else
                         {
-                            Program.LogIt(Program.LogType.Info, "Saved " + main.Info.sku + " Left:"
-                                + bcapi.LastJsonRequest.xRateLimitRequestsLeft + " Quota:"
-                                + bcapi.LastJsonRequest.xRateLimitRequestsQuota + " TimeResetMs:"
-                                + bcapi.LastJsonRequest.xRateLimitTimeResetMs + " TimeWindowMs:"
-                                + bcapi.LastJsonRequest.xRateLimitTimeWindowMs);
+                            Program.LogIt(Program.LogType.Info, "Saved " + main.Info.sku +" "+main.Info.ComplexSku+" cats="+main.Info.CategoryWondersign+ " Left:"
+                                + bcapi.LastJsonRequest?.xRateLimitRequestsLeft + " Quota:"
+                                + bcapi.LastJsonRequest?.xRateLimitRequestsQuota + " TimeResetMs:"
+                                + bcapi.LastJsonRequest?.xRateLimitTimeResetMs + " TimeWindowMs:"
+                                + bcapi.LastJsonRequest?.xRateLimitTimeWindowMs, "RemapSaved");
                             _ = locDb.StateLastBigCommerceUploadUpdate(main.Info.sku, ProductReturn1.id).Result;
                         }
                     }
                     catch (Exception ex)
                     {
 
-                        Program.LogIt(Program.LogType.Error, "sku:" + main.Info.sku + "  " + ex.ToString(), "Remap");
+                        Program.LogIt(Program.LogType.Error, "sku:" + main.Info.sku + "  " +main.Info.ComplexSku +" "+ ex.ToString(), "Remap");
 
 
                         if (ex.Message.Length > 600)
@@ -526,16 +527,14 @@ namespace FurnitureService
 
                 var mains = db.GetGroupedProductsDirect("by3All", SSettings.IgnoreSkusExport, SSettings.IgnoreCategoriesExport);//.FindAll(mm=>mm.Info.seriesID== "19202" || mm.Info.seriesID== "24401");
                  
-                mains = new GroupProducts().Convert(mains, ready4Export: true) ;
-                // mains = new GroupProducts().Convert(mains, ready4Export: false);
+                //mains = new GroupProducts().Convert(mains, ready4Export: true) ;
+                 mains = new GroupProducts().Convert(mains, ready4Export: false);
 
-                //mains = mains.FindAll(pp => pp.Info.imageSet.Length == 1);
+              //  mains = mains.FindAll(pp => pp.Info.imageSet.Length == 1);
 
-                //var arr = new string[]{
-                //"A3000325"
-                //};
+               
 
-              //  mains = mains.FindAll(c => c.Info.ComplexSku== "EB2120-156");
+              //  mains = mains.FindAll(c => c.Info.ComplexSku == "Q420003F");
 
              //   mains = mains.FindAll(cc => cc.Info.SyncError != null);
 
@@ -549,21 +548,31 @@ namespace FurnitureService
                 var rDetectLeftRight = new Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
 
                 //
-                // foreach(var pMain in mains )
+                //foreach (var pMain in mains)
                 //{
                 //    var prod = bcapi.ProductGetSku(pMain.Info.ComplexSku);
                 //    if (prod != null)
                 //    {
                 //        bcapi.ProductDelete(prod.id);
                 //        Program.LogIt(Program.LogType.Info, "" + pMain.Info.ComplexSku + " deleted");
-
-                //    }else
+                //        continue;
+                //    }   
+                //    else
                 //    {
+                //         var ProductTitle = Utils.CreateProductName4Export(pMain);
+                //         prod = bcapi.ProductGetByName(ProductTitle);
+                //         if (prod != null)
+                //         {
+
+                //            bcapi.ProductDelete(prod.id);
+                //            Program.LogIt(Program.LogType.Info, "" + pMain.Info.ComplexSku + " deleted");
+                //            continue;
+                //         }   
                 //        Program.LogIt(Program.LogType.Info, "" + pMain.Info.ComplexSku + " skip");
                 //    }
                 //}
-                //
-                //var testing = new[] { "2010225" };
+
+                //var testing = new[] {  "5900538","EB2120-156","EB2120-157","Q721003K","B446/65/21/26/46/91","T891/2(2)","P802/838/835" };
 
                 //List<MainProductDirect> tempMains = new List<MainProductDirect>();
 
@@ -578,7 +587,7 @@ namespace FurnitureService
                 //mains = tempMains;
 
 
-              int cnt = -1;  
+                int cnt = -1;  
                 var mainsCount = mains.Count;
                 if (state.LastBigCommerceUploadSku != null)
                 {
@@ -617,10 +626,10 @@ namespace FurnitureService
                     var ProductReturn1 = AddProductOrUpdateV2(bcapi, bigCategories, main,bigBrands);
 
                     Program.LogIt(Program.LogType.Info, "Saved " + main.Info.sku+" Left:"
-                        +bcapi.LastJsonRequest.xRateLimitRequestsLeft+" Quota:"
-                        +bcapi.LastJsonRequest.xRateLimitRequestsQuota + " TimeResetMs:" 
-                        +bcapi.LastJsonRequest.xRateLimitTimeResetMs + " TimeWindowMs:" 
-                        +bcapi.LastJsonRequest.xRateLimitTimeWindowMs );
+                        +bcapi.LastJsonRequest?.xRateLimitRequestsLeft+" Quota:"
+                        +bcapi.LastJsonRequest?.xRateLimitRequestsQuota + " TimeResetMs:" 
+                        +bcapi.LastJsonRequest?.xRateLimitTimeResetMs + " TimeWindowMs:" 
+                        +bcapi.LastJsonRequest?.xRateLimitTimeWindowMs );
 
                     VariantArrayResponse variants = new VariantArrayResponse();
                     List<ProductVariant> vars = new List<ProductVariant>();
@@ -1223,6 +1232,8 @@ namespace FurnitureService
                     prod.price = ProdExist.price;
                     prod.categories = ProdExist.categories;
                     prod.variants = ProdExist.variants;
+                    prod.brand_id = ProdExist.brand_id;
+                    prod.sku = ProdExist.sku;
                 }
 
             }
@@ -1230,28 +1241,74 @@ namespace FurnitureService
             {
 
             }
-            var changedProduct = false;
+            var changedProduct = new List<string>();
 
             if (ProdExist != null)
             {
                 prod.id = ProdExist.id;
 
+                  #region UpdateBrand
+
+
+            if (pMain.Info.isExpressShip == true)  //
+            {
+                var brandObj = bigBrands.FirstOrDefault(pp => pp.name == "Direct Express by Ashley");
+                if (brandObj != null)
+                {
+                    if (prod.brand_id != brandObj.id)
+                    {
+                        prod.brand_id = brandObj.id;
+                        changedProduct.Add("BrandExpress");
+                    }
+                }
+                else
+                {
+                    if (prod.brand_id != 0)
+                    {
+                        prod.brand_id = 0;
+                        changedProduct.Add("Brand "+prod.brand_id);
+                    }
+                }
+            }
+            else
+            {
+                var brandObj = bigBrands.FirstOrDefault(pp => pp.name == pMain.Info.BrandName);
+                if (brandObj != null)
+                {
+                    if (prod.brand_id != brandObj.id)
+                    {
+                        prod.brand_id = brandObj.id;
+                       changedProduct.Add("Brand "+brandObj.id);
+                    }
+                }
+                else
+                {
+                    if (prod.brand_id != 0)
+                    {
+                        prod.brand_id = 0;
+                         changedProduct.Add("Brand "+brandObj.id);
+                    }
+                }
+            }
+            #endregion
+
+
                 if( prod.name != ProductTitle)
                 {
                     prod.name = ProductTitle;
-                    changedProduct = true;
+                    changedProduct.Add("Name "+prod.name);
                 }
 
                 if(prod.description != pMain.Description)
                 {
                     prod.description = pMain.Description;
-                    changedProduct = true;
-                }
+                    changedProduct.Add("Desc");
+                } 
 
-                if (prod.upc != pMain.Info.upc)
+                if ( (prod.upc+"") != (pMain.Info.upc+""))
                 {
                     prod.upc = pMain.Info.upc;
-                    changedProduct = true;
+                   changedProduct.Add("upc");
                 }
 
                 foreach (var pri in pMain.Info.priceInfo)
@@ -1259,8 +1316,9 @@ namespace FurnitureService
                     string sPrice = "" + RoundDownToNintyNine(pri.itemPrice * SSettings.ExportPriceMultiplier);
                     if (prod.price != sPrice)
                     {
+                        changedProduct.Add("price "+prod.price+"="+sPrice);
                         prod.price = sPrice;
-                        changedProduct = true;
+                      
                     }
                 }
 
@@ -1276,7 +1334,10 @@ namespace FurnitureService
 
                     if (ct.Contains("Direct to your Door"))
                     {
-                        catsIds.Add(category1.id);
+                        if (pMain.Info.isExpressShip)
+                        {
+                            catsIds.Add(category1.id);
+                        }
 
                     }
                     else
@@ -1288,8 +1349,8 @@ namespace FurnitureService
 
                 if (catsIds.Count != prod.categories.Length)
                 {
-                    changedProduct = true;
                     prod.categories = catsIds.ToArray();
+                    changedProduct.Add("cats "+String.Join(",",prod.categories ));
                 }
                 else
                 {
@@ -1298,8 +1359,8 @@ namespace FurnitureService
                     {
                         if (!prod.categories.Contains(prodCat))
                         {
-                            changedProduct = true;
                             prod.categories = catsIds.ToArray();
+                             changedProduct.Add("cats "+String.Join(",",prod.categories ));
                         }
                     }
                 }
@@ -1308,7 +1369,7 @@ namespace FurnitureService
                 
                 prod.type = "physical";
                 
-               
+                
 
                 foreach(var v in prod.variants)
                 {
@@ -1317,18 +1378,15 @@ namespace FurnitureService
                     var entity = pMain.Entities.FirstOrDefault(e => e.ComplexSku == v.sku);
                     if (entity != null)
                     {
-                        if (v.upc != entity.upc)
-                        {
-                            v.upc = entity.upc;
-                            changedVariant = false;
-                        }
-
                         foreach (var pri in entity.priceInfo)
                         {
-                            if( v.price != RoundDownToNintyNine(pri.itemPrice * SSettings.ExportPriceMultiplier))
+                            double newprice = RoundDownToNintyNine(pri.itemPrice * SSettings.ExportPriceMultiplier);
+                            if( v.price != newprice)
                             {
-                                v.price = RoundDownToNintyNine(pri.itemPrice * SSettings.ExportPriceMultiplier);
+                                changedProduct.Add("changedVariantPrice "+v.price+"="+newprice);
+                                v.price = newprice;
                                 changedVariant = true;
+                               
                             }
                         }
                     }
@@ -1339,9 +1397,12 @@ namespace FurnitureService
 
                 }
 
-                if (changedProduct)
+                if (changedProduct.Count>0)
                 {
+                     Program.LogIt(Program.LogType.Info,prod.sku+ " Changed fields: " + String.Join(",",changedProduct),"Remap");
+
                     var prodReturn = bcapi.ProductUpdate(prod);
+                    return prodReturn;
                 }
 
 
@@ -1358,7 +1419,7 @@ namespace FurnitureService
             var ProductTitle = Utils.CreateProductName4Export(pMain);
 
             Product prod = new Product();
-            bool? FoundBySku = null;
+           
             bool ProductChanged = false;
             ProductReturn ProdExist = null;
             try
@@ -1370,7 +1431,7 @@ namespace FurnitureService
             }
             if (ProdExist != null)
             {
-                FoundBySku = true;
+               
             }
             else
             {
@@ -1385,7 +1446,7 @@ namespace FurnitureService
 
             if (ProdExist != null)
             {
-                FoundBySku = false;
+               
                 prod.sku = ProdExist.sku;
                 prod.name = ProdExist.name;
                 prod.description = ProdExist.description;
@@ -1395,12 +1456,13 @@ namespace FurnitureService
                 prod.categories = ProdExist.categories;
                 prod.variants = ProdExist.variants;
                 prod.brand_id = ProdExist.brand_id;
-
-                for (int i = 0; i < ProdExist.images.Length; i++)
-                    {
-                        ProdExist.images[i].sort_order = pMain.Info.imageSet.Length + 1;
-                        bcapi.ProductImageUpdate(ProdExist.images[i]);
-                    }
+                prod.meta_keywords = ProdExist.name?.Split(',');
+                prod.meta_description = ProdExist.description;
+                //for (int i = 0; i < ProdExist.images.Length; i++)
+                //    {
+                //        ProdExist.images[i].sort_order = pMain.Info.imageSet.Length + 1;
+                //        bcapi.ProductImageUpdate(ProdExist.images[i]);
+                //    }
 
             }
 
@@ -1553,9 +1615,12 @@ namespace FurnitureService
             {
                 var category1 = GetLeveledName(new List<Category>(bigCategories), ct, ref perentid1);
                 
-                if( ct.Contains("Direct to your Door") )
+                if( ct.Contains("Direct to your Door")  )
                 {
-                    catsIds.Add(category1.id);
+                    if (pMain.Info.isExpressShip)
+                    {
+                        catsIds.Add(category1.id);
+                    }
 
                 }
                 else
@@ -1593,7 +1658,7 @@ namespace FurnitureService
                 {
                     if (v.video_id != null && ProdExist.videos.FirstOrDefault(c => c.video_id == v.video_id) == null)
                     {
-                        bcapi.VideoCreate(new video() { video_id = v.video_id, product_id = productReturn.id });
+                        bcapi.VideoCreate(new video() { video_id = v.video_id, product_id = ProdExist.id });
                     }
                 }
                 if(productReturn==null)

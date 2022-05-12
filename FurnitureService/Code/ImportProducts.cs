@@ -38,17 +38,36 @@ namespace FurnitureService
                 {
                     listSaved = listSaved.FindAll(c => c.sku == filterSku);
                 }
-
+               
                 foreach (var prod in listSaved)
                 {
                     if (String.IsNullOrEmpty(prod.CategoryWondersign))
                     {
                         if (!string.IsNullOrEmpty(prod.ProductName))
                         {
-                            db1.ProductMapCategoryToSize(prod, mapCats);
+                            
+                            var mapProdCategories = mapCats.FirstOrDefault(c => c.AshleyCategory == prod.defaultNavigableCategory);
+                            if (mapProdCategories != null)
+                            {
+                                db1.ProductMapCategoryToSize(prod, mapCats);
+                            }else
+                            {
+                                string catNew = prod.defaultNavigableCategory.Replace(" - ", "-");
+                                 Program.LogIt(Program.LogType.Error, "Not found category "+ prod.defaultNavigableCategory, "automapNew");
+                               _= db1.MapCategoryInsert(prod.defaultNavigableCategory,catNew , "");
+                                mapCats.Add(new MapCategoryDTO() { AshleyCategory = prod.defaultNavigableCategory, GregCategory = catNew });
+
+                            }
                         }
 
-                        Program.LogIt(Program.LogType.Info, prod.sku + " " + prod.CategoryWondersign, "automap");
+                        if (string.IsNullOrEmpty(prod.CategoryWondersign))
+                        {
+                            Program.LogIt(Program.LogType.Info, prod.sku + " not found category" , "automap");
+                        }else
+                        {
+                           Program.LogIt(Program.LogType.Info, prod.sku + " " + prod.CategoryWondersign, "automap");
+                        }
+
                     }
                 }
 

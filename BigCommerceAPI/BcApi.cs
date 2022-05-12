@@ -148,6 +148,7 @@ namespace BigCommerceAPI
         }
         private ResultJson GetRequest(string url, string jsonData, string method = "GET")
         {
+           
              string dataApi="";
             ResultJson result = new ResultJson();
             try
@@ -173,10 +174,14 @@ namespace BigCommerceAPI
 
                 using (var resp = (HttpWebResponse)req.GetResponse())
                 {
-                   result.xRateLimitRequestsLeft = Int32.Parse(resp.Headers["x-rate-limit-requests-left"]);
-                   result.xRateLimitTimeResetMs = Int32.Parse(resp.Headers["x-rate-limit-time-reset-ms"]);
-                   result.xRateLimitRequestsQuota = Int32.Parse(resp.Headers["x-rate-limit-requests-quota"]);
-                   result.xRateLimitTimeWindowMs = Int32.Parse( resp.Headers["x-rate-limit-time-window-ms"]);
+                    try
+                    {
+                        result.xRateLimitRequestsLeft = Int32.Parse(resp.Headers["x-rate-limit-requests-left"]);
+                        result.xRateLimitTimeResetMs = Int32.Parse(resp.Headers["x-rate-limit-time-reset-ms"]);
+                        result.xRateLimitRequestsQuota = Int32.Parse(resp.Headers["x-rate-limit-requests-quota"]);
+                        result.xRateLimitTimeWindowMs = Int32.Parse(resp.Headers["x-rate-limit-time-window-ms"]);
+                    }
+                    catch { }
 
 
                     using (var str = resp.GetResponseStream())
@@ -197,7 +202,10 @@ namespace BigCommerceAPI
                 
                 try
                 {
-                    
+                    if(e.Response==null)
+                    {
+                             throw new Exception("WebException:" + e.ToString() + "\r\n");
+                    }
                     using (WebResponse response = e.Response)
                     {
                         dataApi = response.Headers["x-rate-limit-requests-left"] + "/" +
@@ -239,7 +247,10 @@ namespace BigCommerceAPI
             }
             
             LastJsonRequest = result;
-
+            if (result == null)
+            {
+                result = new ResultJson();
+            }
 
             return result;
         }
@@ -316,6 +327,7 @@ namespace BigCommerceAPI
             }
             else
             {
+
                 ExceptionThrow(data);
             }
 

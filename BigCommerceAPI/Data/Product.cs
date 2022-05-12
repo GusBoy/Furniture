@@ -97,7 +97,7 @@ namespace BigCommerceAPI.Data
         public int order_quantity_minimum { get; set; }
         public int order_quantity_maximum { get; set; }
         public string page_title { get; set; }
-        public object[] meta_keywords { get; set; }
+        public string [] meta_keywords { get; set; }
         public string meta_description { get; set; }
        
         [JsonConverter(typeof(CustomDateTimeConverter))]
