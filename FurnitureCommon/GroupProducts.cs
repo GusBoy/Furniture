@@ -46,23 +46,7 @@ namespace FurnitureCommon
                
                 if (main.Entities.Count > 1)
                 {
-                    //foreach (var ent in main.Entities.FindAll(cc => cc.itemComponentQuantities.Length > 0))
-                    //{
-                    //    cnt++;
 
-                    //    var MainInfoKpg = new MainProductDirect() { Info = ent };
-                    //    MainInfoKpg.Info.ProductName += " " + ent.color;
-                    //    MainInfoKpg.OptionSelected = "Product";
-
-                    //    GroupAdd(ref Product2Show, ref MainInfoKpg, ready4Export);
-                    //}
-
-                    //main.Entities.RemoveAll(p => p.itemComponentQuantities.Length > 0);
-
-
-
-
-                    //var GroupsWithDiffName = main.Entities.GroupBy(e => e.alternateDescription3).ToList();//
                     var GroupsWithDiffName = from ent in main.Entities group ent by ent.alternateDescription3 into g select new GroupProd { Key = g.Key, Entities = g.ToList() };
 
                     Dictionary<string, int> countOpt = new Dictionary<string, int>();

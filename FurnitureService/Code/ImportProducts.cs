@@ -501,9 +501,12 @@ namespace FurnitureService
                     var dbProducts = db.GetProductAllLastUpdated();
 
                      lastImported = db.GetLastProductImportedDesc();
-                    
+
+                    string lastResultJson = "";
+
                     do
                     {
+
                         try
                         {
                             Program.LogIt(Program.LogType.Info, "Try Load page:" + i, "apiByPage");
@@ -511,8 +514,10 @@ namespace FurnitureService
                             
                             
 
-                            string resultJson = await api.GetProductAllApiJson(i, SSettings.AshleyGetItems, lastImported);
-                            result = JsonConvert.DeserializeObject<EntityList>(resultJson);
+                            lastResultJson = await api.GetProductAllApiJson(i, SSettings.AshleyGetItems, lastImported);
+                            result = JsonConvert.DeserializeObject<EntityList>(lastResultJson);
+
+
                         if (result.entities == null) break;
                           
 
@@ -570,12 +575,21 @@ namespace FurnitureService
                         }
                         catch (Exception ex)
                         {
-                            Program.LogIt(Program.LogType.Error, ex, "apiByPage");
-                         
+                            Program.LogIt(Program.LogType.Error,lastResultJson+"\r\n"+ ex.ToString(), "apiByPage");
+                        if (result == null) break;
+                        else
+                        {
                             continue;
                         }
+                        }
 
-                        if (result.entities.Count() < SSettings.AshleyGetItems) break;
+                       if (result==null)
+                       {
+                         Program.LogIt(Program.LogType.Error,"No data result==null "+lastResultJson, "apiByPage");
+                          break;
+                       }
+
+                       //if (result.entities.Count() < SSettings.AshleyGetItems) break;
 
                     } while (result.entities.Count() <= SSettings.AshleyGetItems);
 

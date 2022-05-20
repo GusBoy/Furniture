@@ -14,6 +14,7 @@ using FurnitureCommon;
 using System.Diagnostics;
 using System.Net.Mail;
 using System.Net;
+using System.Text.RegularExpressions;
 
 namespace FurnitureDatabase
 {
@@ -1081,7 +1082,8 @@ namespace FurnitureDatabase
                                         
                     if (!string.IsNullOrEmpty(componentProductDirect.friendlyDescription))
                     {
-                        newProductName = newProductName+ componentProductDirect.friendlyDescription +((qnty>1)?(" ("+qnty+")"):"") + ", ";
+                        newProductName = newProductName+ componentProductDirect.friendlyDescription +((qnty>1)?(" (sku of "+qnty+")"):"") + ", ";
+                        newProductName = Regex.Replace(newProductName, @"\(\d+\/CN\)", "");  
                     }
                     simpleReturn.Products.Add(componentProductDirect);
                 }
@@ -1468,11 +1470,11 @@ namespace FurnitureDatabase
             {
                 if (dontupdatestate)
                 {
-                    res = await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET Sync2BCdate=GETDATE(),Sync2BC=@ID,SyncError=null where Sku=@LastBigCommerceUpload; ", new { LastBigCommerceUpload = sku, ID = idbc });
+                    res = await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET Sync2BCdate=GETDATE(),Sync2BC=@ID,SyncError=null where ComplexSku=@LastBigCommerceUpload; ", new { LastBigCommerceUpload = sku, ID = idbc });
                 }
                 else
                 {
-                    res = await cn.ExecuteNonQueryAsync("UPDATE [STATE] SET LastBigCommerceUploadSku=@LastBigCommerceUpload;UPDATE ProductImported SET Sync2BCdate=GETDATE(),Sync2BC=@ID,SyncError=null where Sku=@LastBigCommerceUpload; ", new { LastBigCommerceUpload = sku, ID = idbc });
+                    res = await cn.ExecuteNonQueryAsync("UPDATE [STATE] SET LastBigCommerceUploadSku=@LastBigCommerceUpload;UPDATE ProductImported SET Sync2BCdate=GETDATE(),Sync2BC=@ID,SyncError=null where ComplexSku=@LastBigCommerceUpload; ", new { LastBigCommerceUpload = sku, ID = idbc });
                 }
             }
 

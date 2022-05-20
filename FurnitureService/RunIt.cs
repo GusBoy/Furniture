@@ -246,6 +246,17 @@ namespace FurnitureService
                             catch (Exception ex)
                             {
                                 Program.LogIt(Program.LogType.Error, ex, "FillPictureCategory");
+                            }break;
+
+                            case "DeleteProducts":
+                            try
+                            {
+                               _= new ExportProducts().ExportToDeleteProductsV2();
+
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "FillPictureCategory");
                             }
 
                             break;

@@ -14,9 +14,11 @@ namespace FurnitureCommon
         public static string Encode(string str)
         {
             var charClass = String.Format("0-9a-zA-Z{0}", Regex.Escape("-_.!~*'()"));
-            return Regex.Replace(str,
+            string res = Regex.Replace(str,
                 String.Format("[^{0}]", charClass),
                 new MatchEvaluator(EncodeEvaluator));
+            
+            return res;
         }
 
         public static string EncodeEvaluator(Match match)
@@ -439,8 +441,13 @@ namespace FurnitureCommon
             {
                 brand = "Ashley";
             }
+            string perBox = string.Empty;
+            if(item.Info.qtyPerBox>1)
+            {
+                perBox = " (Set of " + item.Info.qtyPerBox + ")";
+            }
 
-            return (brand + " " + item.Info.seriesName + " " + (item.Info.ProductName+"").Replace(item.Info.seriesName, "") + " " + item.Info.color).Trim();
+            return (brand + " " + item.Info.seriesName + " " + (item.Info.ProductName+"").Replace(item.Info.seriesName, "") + " " + item.Info.color.Replace("/"," ")+perBox).Trim();
         }
 
         public static string CleanString(string inp)

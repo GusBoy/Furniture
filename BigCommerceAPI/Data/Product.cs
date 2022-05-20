@@ -54,18 +54,19 @@ namespace BigCommerceAPI.Data
         public string sku { get; set; }
         public string description { get; set; }
      
-        public int width { get; set; }
-        public int depth { get; set; }
-        public int height { get; set; }
+        public double width { get; set; }
+        public double depth { get; set; }
+        public double height { get; set; }
      
-        public int cost_price { get; set; }
-        public int retail_price { get; set; }
-        public int sale_price { get; set; }
-        public int map_price { get; set; }
+        public float? cost_price { get; set; }
+        public float? retail_price { get; set; }
+        public float? sale_price { get; set; }
+        public float? map_price { get; set; }
         public int tax_class_id { get; set; }
         public string product_tax_code { get; set; }
-        public float calculated_price { get; set; }
-       
+        public float? calculated_price { get; set; }
+        public float? fixed_cost_shipping_price { get; set; }
+
         public int brand_id { get; set; }
         public int? option_set_id { get; set; }
         public string option_set_display { get; set; }
@@ -75,7 +76,7 @@ namespace BigCommerceAPI.Data
         public int reviews_rating_sum { get; set; }
         public int reviews_count { get; set; }
         public int total_sold { get; set; }
-        public int fixed_cost_shipping_price { get; set; }
+        
         public bool is_free_shipping { get; set; }
         public bool is_visible { get; set; }
         public bool is_featured { get; set; }

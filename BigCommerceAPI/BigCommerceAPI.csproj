@@ -45,6 +45,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="BcApi.cs" />
+    <Compile Include="Data\CustomField.cs" />
     <Compile Include="Data\ProductImage.cs" />
     <Compile Include="Data\Brand.cs" />
     <Compile Include="Data\Category.cs" />

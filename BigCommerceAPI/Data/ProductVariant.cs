@@ -42,12 +42,12 @@ namespace BigCommerceAPI.Data
         public Single? map_price { get; set; }
 
 
-        public float? weight { get; set; }
-        public int? width { get; set; }
-        public int? height { get; set; }
-        public int? depth { get; set; }
+        public double? weight { get; set; }
+        public float? width { get; set; }
+        public float? height { get; set; }
+        public float? depth { get; set; }
         public bool? is_free_shipping { get; set; }
-        public int? fixed_cost_shipping_price { get; set; }
+        public float? fixed_cost_shipping_price { get; set; }
         public float? calculated_weight { get; set; }
         public bool? purchasing_disabled { get; set; }
         public string purchasing_disabled_message { get; set; }

@@ -303,6 +303,21 @@ namespace FurnitureService
                 return ignoreCategories;
             }
         }
+        
+        private static string exceptDeleteProductSkusPath;
+        public static string ExceptDeleteProductSkusPath
+        {
+            get
+            {
+                if (exceptDeleteProductSkusPath == null)
+                {
+                    exceptDeleteProductSkusPath = ConfigurationManager.AppSettings["ExceptDeleteProductSkusPath"] + "";
+                }
+
+                return exceptDeleteProductSkusPath;
+            }
+        }
+
         private static string bigCommmerceAccessToken;
         public static string BigCommmerceAccessToken
         {

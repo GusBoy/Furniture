@@ -89,11 +89,11 @@ namespace BigCommerceAPI
         private string AccessToken = "";
 
         private string baseUrl = "";
-
-
+        private int pauseTime = 0;
+        private Action pauseMessage;
         public ResultJson LastJsonRequest { get; set; }
 
-        public BcApi(string clientId, string storeId, string accessToken)
+        public BcApi(string clientId, string storeId, string accessToken, int pauseTime, Action pauseMessage = null)
         {
 
             // https://api.bigcommerce.com/stores/v6qnks6i43/v3}
@@ -101,6 +101,8 @@ namespace BigCommerceAPI
             ClientId = clientId;
             StoreId = storeId;
             AccessToken = accessToken;
+            this.pauseTime = pauseTime;
+            this.pauseMessage = pauseMessage;
         }
        
         private string Serialize(object obj)
@@ -148,7 +150,7 @@ namespace BigCommerceAPI
         }
         private ResultJson GetRequest(string url, string jsonData, string method = "GET")
         {
-           
+           tooManyRequest:
              string dataApi="";
             ResultJson result = new ResultJson();
             try
@@ -160,7 +162,7 @@ namespace BigCommerceAPI
                 req.ContentType = "application/json";
                 req.Headers["X-Auth-Token"] = AccessToken;
                 req.Headers["Language"] = "en-US";
-            
+                
 
                 req.Headers.Add(HttpRequestHeader.AcceptEncoding, "gzip, deflate");
 
@@ -226,8 +228,17 @@ namespace BigCommerceAPI
                             if (result != null)
                             {
                                 result.Status = resp.StatusCode;
+                            }else
+                            {
+                                result = new ResultJson() { Status = resp.StatusCode, title = e.Message };
                             }
 
+                            if( ((int)result.Status)==429)
+                            {
+                                this.pauseMessage.Invoke();
+                                System.Threading.Thread.Sleep(pauseTime);
+                                goto tooManyRequest;
+                            }
 
                         }
 
@@ -377,15 +388,15 @@ namespace BigCommerceAPI
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        public ProductReturn ProductGetById(int id)
+        public ProductReturn ProductGetById(int id,string include="variants,options,images,videos")
         {
-            ProductReturn result = null;
+            ProductResponse result = null;
 
-            ResultJson data = GetRequest("v3/catalog/products/" + id + "?include=variants,options,images", null, "GET");
+            ResultJson data = GetRequest("v3/catalog/products/" + id + "?include="+include, null, "GET");
 
             if (data.Status == HttpStatusCode.OK)
             {
-                result = JsonConvert.DeserializeObject<ProductReturn>(data.Result);
+                result = JsonConvert.DeserializeObject<ProductResponse>(data.Result);
 
             }
             else
@@ -393,7 +404,8 @@ namespace BigCommerceAPI
                 ExceptionThrow(data);
             }
 
-            return result;
+
+            return result?.data;
         }
         public ProductReturn ProductGetByName(string name)
         {
@@ -427,7 +439,7 @@ namespace BigCommerceAPI
         {
             ProductArrayResponse result = null;
 
-            ResultJson data = GetRequest("v3/catalog/products?include=variants,options,videos,images&sku:in=" + sku, null, "GET");
+            ResultJson data = GetRequest("v3/catalog/products?include=variants,options,videos,images&sku=" + sku, null, "GET"); //&sku:in
 
             if (data.Status == HttpStatusCode.OK)
             {
@@ -452,39 +464,7 @@ namespace BigCommerceAPI
             return productReturn;
         }
 
-        public ProductReturn ProductGetName(string name)
-        {
-            ProductArrayResponse result = null;
-
-            ResultJson data = GetRequest("v3/catalog/products?name=" +  name + "&include=variants,options,images", null, "GET");
-            if( data == null )
-            {
-                return null;
-
-            }
-
-            if (data.Status == HttpStatusCode.OK)
-            {
-                result = JsonConvert.DeserializeObject<ProductArrayResponse>(data.Result);
-
-            }
-            else
-            {
-                ExceptionThrow(data);
-            }
-
-            ProductReturn productReturn = null;
-            foreach (var p in result.data)
-            {
-                if (p.name.ToLower() == name.ToLower())
-                {
-                    productReturn = p;
-                    break;
-                }
-            }
-
-            return productReturn;
-        }
+        
 
         public ProductReturnByCategoryResponse ProductGetAllByCategory(int page, int limit,int idcategory)
         {
@@ -536,6 +516,102 @@ namespace BigCommerceAPI
                 ExceptionThrow(data);
             }
         }
+           public void CustomFieldDeleteByProduct(int productid, CustomField custField)
+           {
+           
+
+            ResultJson data = GetRequest("v3/catalog/products/" + productid + "/custom-fields/"+custField.id, null, "DELETE");
+
+           if (data.Status == HttpStatusCode.NoContent)
+            {
+             
+            }
+            else
+            {
+                ExceptionThrow(data);
+            }
+
+        }
+           public CustomFieldReturn CustomFieldUpdateByProduct(int productid, CustomField custField)
+        {
+            CustomFieldReturn result = null;
+
+            string jsonData = Serialize(custField);
+
+            ResultJson data = GetRequest("v3/catalog/products/" + productid + "/custom-fields/"+custField.id, jsonData, "PUT");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<CustomFieldReturn>(data.Result);
+            }
+            else
+            {
+                string s = string.Empty;
+                if (data.errors != null)
+                {
+                    s = String.Join(",", data.errors);
+                };
+
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + data.title + " " + s);
+            }
+
+            return result;
+        }
+        public CustomFieldReturn CustomFieldCreateByProduct(int productid, CustomField custField)
+        {
+            CustomFieldReturn result = null;
+
+            string jsonData = Serialize(custField);
+
+            ResultJson data = GetRequest("v3/catalog/products/" + productid + "/custom-fields/", jsonData, "POST");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<CustomFieldReturn>(data.Result);
+            }
+            else
+            {
+                string s = string.Empty;
+                if (data.errors != null)
+                {
+                    s = String.Join(",", data.errors);
+                };
+
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + data.title + " " + s);
+            }
+
+            return result;
+        }
+
+         public List<CustomField> CustomFieldGetByProduct(int productid)
+        {
+            CustomFieldResponse result = null;
+             
+            ResultJson data = GetRequest("v3/catalog/products/" + productid + "/custom-fields/", null, "GET");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<CustomFieldResponse>(data.Result);
+            }
+            else
+            {
+                string s = string.Empty;
+                if (data.errors != null)
+                {
+                    s = String.Join(",", data.errors);
+                };
+
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + data.title + " " + s);
+            }
+            if(result!=null)
+            {
+                return new List<CustomField>(result.data);
+            }
+             
+            return new List<CustomField>();
+        }
+
+
 
         public void OptionsDeleteById(int productid, Options options)
         {
@@ -618,7 +694,7 @@ namespace BigCommerceAPI
 
             return result;
         }
-
+     
         public OptionReturn OptionsUpdateByProduct(int productid, Options options)
         {
             OptionReturn result = null;
