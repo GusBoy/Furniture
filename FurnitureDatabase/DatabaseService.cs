@@ -1082,7 +1082,7 @@ namespace FurnitureDatabase
                                         
                     if (!string.IsNullOrEmpty(componentProductDirect.friendlyDescription))
                     {
-                        newProductName = newProductName+ componentProductDirect.friendlyDescription +((qnty>1)?(" (sku of "+qnty+")"):"") + ", ";
+                        newProductName = newProductName+ componentProductDirect.friendlyDescription +((qnty>1)?(" (set of "+qnty+")"):"") + ", ";
                         newProductName = Regex.Replace(newProductName, @"\(\d+\/CN\)", "");  
                     }
                     simpleReturn.Products.Add(componentProductDirect);

@@ -1487,8 +1487,16 @@ namespace FurnitureService
 
         private ProductReturn AddProductOrUpdateV2(BcApi bcapi, List<Category> bigCategories, MainProductDirect pMain, List<Brand> bigBrands)
         {
+            string sMetaDescr = SSettings.MetaDescription;
+            string pageTitle = SSettings.PageTitle;
+            string sDesc = SSettings.BottomDescription;
+            List<string> listKeywords = SSettings.MetaKeywords;
+
 
             var ProductTitle = Utils.CreateProductName4Export(pMain);
+
+             
+            listKeywords.InsertRange(0,ProductTitle.Split(',') );
 
             Product prod = new Product();
            
@@ -1541,8 +1549,11 @@ namespace FurnitureService
                 prod.categories = ProdExist.categories;
                 prod.variants = ProdExist.variants;
                 prod.brand_id = ProdExist.brand_id;
-                prod.meta_keywords = ProdExist.name?.Split(',');
-                prod.meta_description = ProdExist.description;
+                
+                
+                prod.meta_description =  ProdExist.name + sMetaDescr;
+                prod.page_title = ProdExist.name + pageTitle;
+
                 //for (int i = 0; i < ProdExist.images.Length; i++)
                 //    {
                 //        ProdExist.images[i].sort_order = pMain.Info.imageSet.Length + 1;
@@ -1555,6 +1566,8 @@ namespace FurnitureService
 
             if (pMain.Info.isExpressShip == true)  //
             {
+                prod.fixed_cost_shipping_price = SSettings.FixedPriceShipping;
+
                 var brandObj = bigBrands.FirstOrDefault(pp => pp.name == "Direct Express by Ashley");
                 if (brandObj != null)
                 {
@@ -1595,6 +1608,26 @@ namespace FurnitureService
             }
             #endregion
 
+       
+
+            if(prod.meta_keywords.ItemsEqual(listKeywords.ToArray())  !=true)
+            {
+                     prod.meta_keywords = listKeywords.ToArray();
+                 ProductChanged = true;
+            }
+           
+            if (prod.page_title != (ProductTitle+pageTitle))
+            {
+                prod.page_title = ProductTitle+pageTitle;
+                ProductChanged = true;
+            }
+
+            if (prod.meta_description != (ProductTitle+sMetaDescr))
+            {
+                prod.meta_description = ProductTitle+sMetaDescr;
+                ProductChanged = true;
+            }
+
             if (prod.name != ProductTitle)
             {
                 prod.name = ProductTitle;
@@ -1614,13 +1647,13 @@ namespace FurnitureService
                 ProductChanged = true;
             }
 
-            if(prod.description != pMain.Description)
+            if(prod.description != (pMain.Description+sDesc))
             {
-                prod.description = pMain.Description;
+                prod.description = pMain.Description+sDesc;
                 ProductChanged = true;
             }
             
-            if(prod.upc != pMain.Info.upc)
+            if(prod.upc != (pMain.Info.upc+""))
             {
                 prod.upc = pMain.Info.upc;
                 ProductChanged = true;
@@ -1692,9 +1725,6 @@ namespace FurnitureService
             }
              
           
-
-
-
             int? perentid1 = 0;
 
             var catsIds = new List<int>();

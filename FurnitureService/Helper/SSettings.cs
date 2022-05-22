@@ -7,7 +7,8 @@ using System.Web;
 namespace FurnitureService
 {
     public static class SSettings
-    {  private static int? exportBigCommerceThreadCount;
+    {  
+        private static int? exportBigCommerceThreadCount;
         public static int ExportBigCommerceThreadCount
         {
             get
@@ -456,5 +457,84 @@ namespace FurnitureService
                 return ashleyShipToAddress;
             }
         }
+
+
+     
+        public static string MetaDescription = " at Bargains and Buyouts, serving Tri-County, West Chester and Winton Woods in Cincinnati, OH;";
+        
+        public static string PageTitle = " on sale at Bargains and Buyouts, serving Tri-County, West Chester and Winton Woods in Cincinnati, OH";
+       
+        public static string BottomDescription = "<br/><br/><b>Bargains and Buyouts on Eswin St in Greenhills, Cincinnati. Proudly serving the Tri-County, West Chester and Winton Woods areas in Cincinnati, OH areas since 2004.</b>";
+       
+        public static  List<string> MetaKeywords= new List<string>()
+        {
+                "Interior design Cincinnati",
+				" Interior design",
+				" Furniture",
+				" High End Furniture",
+				" area rugs",
+				" Cincinnati",
+				" Cincinnati Valley",
+				" furniture",
+				" Couch",
+				" Sofa",
+				" Loveseat",
+				" Ashley Furniture",
+				" Ashley Furniture Cincinnati",
+				" Ashley Furniture,Cincinnati Valley",
+				" Bedroom furniture",
+				" Dining furniture",
+				" Entertainment Centers",
+				" High End furniture Cincinnati Ohio",
+				" High End furniture‚Cincinnati Valley",
+				" Home Accessories",
+				" Accessories",
+				" Bedroom Sets",
+				" Interior design‚ Cincinnati Valley",
+				" Furniture Cincinnati",
+				" Furniture‚ Cincinnati Valley",
+				" area rugs‚ Cincinnati Valley",
+				" Couch‚ Cincinnati Valley",
+				" Sofa‚ Cincinnati Valley",
+				" Loveseat‚ Cincinnati Valley",
+				" Bedroom furniture, Cincinnati Valley",
+				" Dining furniture ‚ Cincinnati Valley",
+				" Entertainment Centers, Cincinnati Valley",
+				" Home Accessories ‚ Cincinnati Valley",
+				" Accessories ‚ Cincinnati Valley",
+				" Bedroom Sets ‚ Cincinnati Valley",
+				" Furniture Cincinnati",
+				" Couch Cincinnati",
+				" Sofa Cincinnati",
+				" Loveseat Cincinnati",
+				" Bedroom furniture Cincinnati",
+				" Dining furniture Cincinnati",
+				" Entertainment Centers Cincinnati",
+				" Home Accessories Cincinnati",
+				" Accessories Cincinnati",
+				" Bedroom Sets Cincinnati",
+				" Mattresses Cincinnati",
+				" Mattresses‚ Cincinnati Valley",
+				" College Furniture",
+				" Xavier University",
+				" University of Cincinnati",
+				" Cincinnati State Technical and Community College",
+				" Dorm Furniture",
+				" Apartment Furniture Cincinnati",
+				" Apartment furniture‚Cincinnati Valley",
+				" TV Stands",
+				" Artisan Furniture",
+				" Rustic Furniture",
+				" Rustic Furniture Cincinnati",
+				" Rustic Furniture‚Cincinnati Valley",
+				" Barn wood Furniture",
+				" Furniture online",
+				" Furniture online‚ Cincinnati",
+				" home furniture",
+				" Ohio"
+            };
+
+        public static float FixedPriceShipping = 50;
+
     }
 }

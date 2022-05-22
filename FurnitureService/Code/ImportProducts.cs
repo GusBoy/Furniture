@@ -265,12 +265,17 @@ namespace FurnitureService
                 {
                     try
                     {
+
+                        
+
                         var complex = db.GetComplexSkuAndNameByProductData(products, insert);
-                        var productName = insert.ProductName;
-                        if (!string.IsNullOrEmpty(complex.ProductName?.Trim()))
-                        {
-                            productName = " " + complex.ProductName;
-                        }
+                       
+
+                        //if (insert.sku.StartsWith("PKG"))
+                        //{
+                        //    complex.ProductName = insert.BrandName + " " + insert.seriesName + " " + insert.friendlyDescription;
+
+                        //}
 
                         string dimensions = "";
                         if (complex.Products.Count>0)
