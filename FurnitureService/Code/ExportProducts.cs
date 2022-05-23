@@ -846,16 +846,23 @@ namespace FurnitureService
                         {
                             try
                             {
-
-                                if (exceptSkus != null && Array.IndexOf(exceptSkus, prod.sku) >= 0)
+                               
+                                if (exceptSkus != null && Array.IndexOf(exceptSkus, prod.sku) >= 0  )
                                 {
                                     Program.LogIt(Program.LogType.Info, prod.sku + " skip " + cat.name, "deleted");
-
                                 }
                                 else
                                 {
-                                    bcapi.ProductDelete(prod.id);
-                                    Program.LogIt(Program.LogType.Info, prod.sku + " deleted in " + cat.name, "deleted");
+                                    if (Regex.Match(prod.sku, @"\d{12}").Success == true)
+                                    {
+                                        Program.LogIt(Program.LogType.Info, prod.sku + " skip " + cat.name, "deleted");
+                                    }
+                                    else
+                                    {
+                                        bcapi.ProductDelete(prod.id);
+                                        Program.LogIt(Program.LogType.Info, prod.sku + " deleted in " + cat.name, "deleted");
+                                    }
+
                                 }
                             }
                             catch(Exception exx)
@@ -1552,7 +1559,15 @@ namespace FurnitureService
                 
                 
                 prod.meta_description =  ProdExist.name + sMetaDescr;
-                prod.page_title = ProdExist.name + pageTitle;
+                string stitle = (ProductTitle + pageTitle);
+                if(stitle.Length>200)
+                {
+                    prod.page_title = stitle.Substring(0,200);
+                }else
+                {
+                    prod.page_title = stitle;
+                }
+                
 
                 //for (int i = 0; i < ProdExist.images.Length; i++)
                 //    {
@@ -1616,9 +1631,15 @@ namespace FurnitureService
                  ProductChanged = true;
             }
            
-            if (prod.page_title != (ProductTitle+pageTitle))
+            string stitle1 = (ProductTitle + pageTitle);
+            if(stitle1.Length>200)
             {
-                prod.page_title = ProductTitle+pageTitle;
+                stitle1 = stitle1.Substring(0, 200);
+            }
+
+            if (prod.page_title != stitle1)
+            {
+                prod.page_title =stitle1;
                 ProductChanged = true;
             }
 
