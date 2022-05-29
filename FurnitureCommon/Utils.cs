@@ -436,19 +436,25 @@ namespace FurnitureCommon
 
         public static string  CreateProductName4Export(MainProductDirect item)
         {
-            var brand =  CleanString(item.Info.BrandName) + "";
+            return CreateProductName4ExportDirect(item.Info);
+        }
+
+         public static string  CreateProductName4ExportDirect(ProductDirect item)
+        {
+            var brand =  CleanString(item.BrandName) + "";
             if (brand.Contains("Ashley"))
             {
                 brand = "Ashley";
             }
             string perBox = string.Empty;
-            if(item.Info.qtyPerBox>1)
+            if(item.qtyPerBox>1)
             {
-                perBox = " (Set of " + item.Info.qtyPerBox + ")";
+                perBox = " (Set of " + item.qtyPerBox + ")";
             }
-
-            return (brand + " " + item.Info.seriesName + " " + (item.Info.ProductName+"").Replace(item.Info.seriesName, "") + " " + item.Info.color.Replace("/"," ")+perBox).Trim();
+            string colorOrStyle = item.color != null ? item.color.Replace("/", " ") : item.style;
+            return (brand + " " + item.seriesName + " "+colorOrStyle+" "+(item.alternateDescription3 +"").Replace(item.seriesName, "") + " " +perBox).Replace("  "," ").Trim();
         }
+
 
         public static string CleanString(string inp)
         {

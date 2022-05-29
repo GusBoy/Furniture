@@ -252,7 +252,317 @@ namespace FurnitureCommon
             return Product2Show;
         }
 
-       
+        private bool? ConditionCheck( FurnitureCommon.ProductDirect ent, FurnitureCommon.ProductDirect prev)
+        {
+            bool conditionCheck = false;
+          
+                if (ent.statusCode != "C" && ent.statusCode != "N")
+                {
+                    return null;
+                }
+
+                if (prev == null) return true;
+
+                //var shortPrevSeriaId = prev.seriesID.ToLower().Substring(0, 3);
+                //var shorSeriaId = ent.seriesID.ToLower().Substring(0, 3);
+              
+          //  conditionCheck = shortPrevSeriaId == shorSeriaId && ent.alternateDescription3==prev.alternateDescription3; //&& prev.itemClass == ent.itemClass;
+                conditionCheck = ent.alternateDescription3==prev.alternateDescription3; //&& prev.itemClass == ent.itemClass;
+
+            return conditionCheck;
+        }
+
+         public List<MainProductDirect> GroupByAll2All(List<MainProductDirect> mainsIntro)
+        {
+            List<MainProductDirect> mainsGroups = new List<MainProductDirect>();
+            FurnitureCommon.MainProductDirect prev = null;
+               var rDetectLeftRight = new System.Text.RegularExpressions.Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
+
+            //  var mainsIntroGroup = mainsIntro.GroupBy( x=>x.Info.alternateDescription3 ).ToList();
+            mainsIntro = mainsIntro.OrderByDescending(x => x.Info.alternateDescription3).ToList();
+            int cnt = 0;
+
+            foreach (var ent in mainsIntro)
+            {
+                RepairProductSwatch(ent);
+
+                #region recalculate weight
+                if (ent.Info.itemComponentQuantities!=null && ent.Info.itemComponentQuantities.Length>0 && ent.Info.standardShippingWeight==0)
+                {
+                    float sumWeight = 0;
+
+                    foreach (var it in ent.Info.itemComponentQuantities)
+                    {
+                        var found = mainsIntro.FirstOrDefault(s => s.Info.sku == it.sku);
+                        if (found != null)
+                        {
+                            sumWeight += found.Info.standardShippingWeight;
+                        }
+
+                    }
+
+                    ent.Info.standardShippingWeight = sumWeight;
+                }
+                #endregion
+
+                cnt++;
+
+                if (prev == null)
+                { 
+                    var m = new MainProductDirect();
+                    m.Info = ent.Info;
+                    m.OptionSelected = ent.OptionSelected;
+                    m.Entities.Add(ent.Info);
+                    mainsGroups.Add(m);
+                    prev = ent;
+
+                    continue;
+                }
+
+                bool? conditionCheck = ConditionCheck( ent.Info, prev.Info);
+
+                if (conditionCheck == null) continue;
+                 
+
+                if (conditionCheck == true)
+                {
+                    var last = mainsGroups.Last();
+                    if (last.Entities.FirstOrDefault(s => s.sku == ent.Info.sku) == null)
+                    {
+                        last.Entities.Add(ent.Info);
+                    }
+
+                }
+                else
+                {
+
+                    var m = new MainProductDirect();
+                    m.Info = ent.Info;
+                    m.OptionSelected = ent.OptionSelected;
+                    m.Entities.Add(ent.Info);
+                    mainsGroups.Add(m);
+                    prev = ent;
+                }
+            }
+
+              Dictionary<string, int> countOpt = new Dictionary<string, int>();
+            
+              countOpt.Add("L", 0);
+              countOpt.Add("R", 0);
+            cnt = 0;
+
+            foreach(var groupWithEqualName  in mainsGroups)
+            {
+                cnt++;
+
+                if (groupWithEqualName.Entities.Count == 0) continue;
+
+                 if (groupWithEqualName.Entities.Select(c => c.color).Distinct().Count() == 1)// один цвет у всех
+                            {
+
+                       
+                                FillProductWithPictures(groupWithEqualName.Entities, groupWithEqualName.Info);
+                              
+                                
+                               // GroupAdd(ref Product2Show,ref MainInfo, ready4Export);
+
+                                 groupWithEqualName.Info.Side = IsLeft(rDetectLeftRight,  groupWithEqualName.Info);
+
+                                if (groupWithEqualName.Info.Side == null)
+                                {
+                                    //diff options 
+                                  
+                                    groupWithEqualName.OptionSelected = "Options";
+                                     
+                                }
+
+                                if (groupWithEqualName.Info.Side == "L")
+                                {
+                                  
+                                    groupWithEqualName.OptionSelected = "Left/Right";
+                                    foreach (var gVar in groupWithEqualName.Entities)
+                                    {
+                                        gVar.Side = IsLeft(rDetectLeftRight, gVar);
+
+                                        
+                                    }
+                                }
+                                if (groupWithEqualName.Info.Side == "R" )
+                                {
+                                  
+                                    groupWithEqualName.OptionSelected = "Right/Left";
+                                    
+                                }
+
+                            }
+                            else //multicolors
+                            {
+                               var colorsGroup = groupWithEqualName.Entities.GroupBy(c => new { c.color ,c.groupingID }).ToList();
+
+                                var MainInfoColor = new MainProductDirect();// { Info = prodG1 };
+
+                                var MainInfoOption = new MainProductDirect();
+
+                                
+                                foreach (var cGProd in colorsGroup)
+                                {
+                                   
+
+                                    foreach (var cProd in cGProd)
+                                    {
+                                        cProd.Side = IsLeft(rDetectLeftRight, cProd);
+
+                                        if (cProd.Side == null)
+                                        {
+                                            //diff options 
+                                            MainInfoColor.OptionSelected = "Colors";
+                                            
+                                            if (MainInfoColor.Info == null) MainInfoColor.Info = cProd;
+
+                                            MainInfoColor.Entities.Add(cProd);
+                                            
+                                        }
+                                        else
+                                        {
+                                            if (cProd.Side == "L")
+                                            {
+                                                countOpt["L"] = countOpt["L"] + 1;
+
+                                                if (MainInfoOption.Info == null) MainInfoOption.Info = cProd;
+
+                                                if (MainInfoOption!=null) MainInfoOption.OptionSelected = "Left/Right-Colors";
+
+                                                MainInfoOption.Entities.Add(cProd);
+                                               
+                                            }else
+                                            {
+                                                countOpt["R"] = countOpt["R"] + 1;
+
+                                                if (MainInfoOption.Info == null) MainInfoOption.Info = cProd;
+
+                                                if (MainInfoOption != null)  MainInfoOption.OptionSelected = "Right/Left-Colors";
+
+                                                MainInfoOption.Entities.Add(cProd);
+                                               
+                                            }
+                                        }
+                                    }
+
+                                }
+
+                                if (countOpt["L"] > 1 || countOpt["R"]>1)
+                                {
+                                    MainInfoOption.OptionSelected = "Options";
+                                }
+
+                              
+                                if (MainInfoColor.Info != null)
+                                {
+                                    FillProductWithPictures(MainInfoColor.Entities, MainInfoColor.Info);
+                                    groupWithEqualName.OptionSelected = MainInfoColor.OptionSelected;
+                                   // GroupAdd(ref Product2Show,ref MainInfoColor, ready4Export);
+                                }
+
+                            }
+
+                
+
+            }
+             
+
+
+            foreach(var m in mainsIntro)
+            {
+                var groupVar = mainsGroups.FirstOrDefault(p => p.Entities.Exists(pp => pp.sku == m.Info.sku));
+                if (groupVar != null)
+                {
+                    if(groupVar.Entities.Count<=1)
+                    {
+                        m.OptionSelected = "Product";
+                    }else
+                    {
+                        m.OptionSelected = groupVar.OptionSelected;
+                    }
+                    
+                    foreach (var v in groupVar.Entities)
+                    {
+                        if (v.sku != m.Info.sku)
+                        {
+                            m.Entities.Add(v);
+
+                        }
+                    }
+
+                     FillProductWithPictures(groupVar.Entities, m.Info);
+                }
+
+
+            }
+             
+            return mainsIntro;
+        }
+
+
+         public List<MainProductDirect> FillSingleProduct(List<MainProductDirect> mains, bool ready4Export = false,List<string> IgnoreCategoriesExport=null)
+        {
+            var Product2Show = new List<MainProductDirect>();
+
+            //var rDetectLeftRight = new System.Text.RegularExpressions.Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
+           
+            foreach (var main in mains)
+            {
+                bool Ignore = false;
+                if(!String.IsNullOrEmpty(  main.Info.defaultNavigableCategory))
+                {
+                    if (IgnoreCategoriesExport != null)
+                    {
+                        foreach (var sIgnore in IgnoreCategoriesExport)
+                        {
+                            if (main.Info.defaultNavigableCategory.StartsWith(sIgnore))
+                            {
+                                Ignore = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                if (!Ignore)
+                {
+                    var MainInfo = new MainProductDirect() { Info = main.Info };
+                    MainInfo.OptionSelected = "Product";
+                    GroupAdd(ref Product2Show, ref MainInfo, ready4Export);
+                }
+            }
+
+
+            foreach (var p in  Product2Show)
+            {
+              //  p.Info.ProductName = Utils.CreateProductName4ExportDirect(p.Info);
+
+                p.Description ="<div class=\"descbox\" data-prod=\""+p.Info.ProductName+"\" data-sku=\""+p.Info.ComplexSku+"\">"+ p.Info.itemDescription + "<br/>";
+                if (!string.IsNullOrEmpty(p.Info.features))
+                {
+                    p.Description += "<b>Features</b><br/>" + p.Info.features + "<br/>";
+                }
+
+                if (p.Info.productDetails != null && p.Info.productDetails?.Length > 0)
+                {
+                    p.Description += "<ul>";
+                    foreach (var detail in p.Info.productDetails)
+                    {
+                        p.Description += "<li>" + detail + "</li>";
+                    }
+                    p.Description += "</ul>";
+                }
+             
+                p.Description += "</div><div class=\"dimbox\"><b>"+p.Info.ProductName+"</b><br/>"+p.Info.Dimensions+"</div>";
+            }
+
+            return Product2Show;
+        }
+
+
 
         private  string IsLeft(System.Text.RegularExpressions.Regex rDetectLeftRight, ProductDirect prodG)
         {
@@ -264,6 +574,22 @@ namespace FurnitureCommon
             }
 
             return isLeftSide;
+        }
+
+         private  void RepairProductSwatch( MainProductDirect  prodRepair)
+        {
+       
+                if (String.IsNullOrEmpty(prodRepair.Info.itemColorSwatch))
+                {
+                    foreach (var im in prodRepair.Info.imageSet)
+                    {
+                        if (im.Contains("SWATCH"))
+                        {
+                            prodRepair.Info.itemColorSwatch = im;
+                        }
+                    }
+              
+            }
         }
 
         private  void RepairProductSwatch( GroupProd  groupWithEqualName)
@@ -285,6 +611,11 @@ namespace FurnitureCommon
         private void FillProductWithPictures(List<ProductDirect> groupWithEqualName, ProductDirect prodG)
         {
             List<string> imList = new List<string>();
+            foreach (var im in prodG.imageSet)
+            {
+                imList.Add(im);
+            }
+
             foreach (var groupProd in groupWithEqualName)
             {
                 if (groupProd.imageSet != null && groupProd.imageSet.Count() > 0)
@@ -298,6 +629,7 @@ namespace FurnitureCommon
                     }
                 }
             }
+
             prodG.imageSet = imList.ToArray();
         }
         private  void FillProductWithPictures(GroupProd groupWithEqualName, ProductDirect prodG)

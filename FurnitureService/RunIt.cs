@@ -156,7 +156,7 @@ namespace FurnitureService
             FSTask taskExportBigCommerce = FSTask.Create(SSettings.ExportBigCommerceTime);
             taskExportBigCommerce.action = new Action(async () =>
             {
-                await new ExportProducts().ExportToBigCommerceV2();
+                await new ExportProducts().ExportToBigCommerceV3();
 
                 taskExportBigCommerce.StartTimer();
             });
@@ -202,9 +202,12 @@ namespace FurnitureService
                         case "ApiDetails":
                             taskAshleyApiFillProducts.Execute(null, null);
                             break;
+
                         case "ExportBigCommerce":
                             taskExportBigCommerce.Execute(null, null);
                             break;
+                         
+                      
 
                         case "FillComplexSku":
                             Program.LogIt(Program.LogType.Info, "Try FillComplexSku");
@@ -225,6 +228,30 @@ namespace FurnitureService
 
                             break;
 
+                            case "RenameProducts":
+                            try
+                            {
+                              _=  new ExportProducts().ExportRenameProducts();
+
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "Rename");
+                            }
+                            break;
+
+                            case "DeleteVariants":
+                            try
+                            {
+                               new ExportProducts().ExportToDeleteVariantsV2();
+
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "VARdelete");
+                            }
+
+                            break;
                             case "ExportRemap":
                             try
                             {

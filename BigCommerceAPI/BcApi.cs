@@ -504,9 +504,22 @@ namespace BigCommerceAPI
         }
       
 
-        public void ProductDelete(int id)
+        public void ProductDeleteBySku(string skus)
         {
-            ResultJson data = GetRequest("v3/catalog/products?id:in=" + id, null, "DELETE");
+            ResultJson data = GetRequest("v3/catalog/products?sku:in=" + skus, null, "DELETE");
+            if (data.Status == HttpStatusCode.NoContent) //204 No Content
+            {
+
+            }
+            else
+            {
+                ExceptionThrow(data);
+            }
+        }
+
+        public void ProductDelete(string ids)
+        {
+            ResultJson data = GetRequest("v3/catalog/products?id:in=" + ids, null, "DELETE");
             if (data.Status == HttpStatusCode.NoContent) //204 No Content
             {
 

@@ -662,27 +662,37 @@ namespace Furniture5.Controllers
             
             ViewBag.ShowErrors = (showerrors!="0")?"1":"0";
 
-            List<FurnitureCommon.MainProductDirect> mains = null;
+            List<FurnitureCommon.MainProductDirect> mains1 = null;
             object omains = MemoryCache.Default.Get("BigCommerceList" + id);
 
             if (omains == null)
             {
-                mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, SSettings.IgnoreCategories);
+                //mains1 = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, SSettings.IgnoreCategories);
+                //mains1 = new FurnitureCommon.GroupProducts().Convert(mains);
+                
+                  var db = new FurnitureDatabase.FDatabase();
 
-                mains = new FurnitureCommon.GroupProducts().Convert(mains);
+                    mains1 = db.GetProductsDirectDateAvailable( SSettings.IgnoreSKUs);// SSettings.IgnoreCategoriesExport
+                 
+                    mains1 = new GroupProducts().FillSingleProduct(mains1, ready4Export: false, SSettings.IgnoreCategories);
+                   
+                    mains1 = new GroupProducts().GroupByAll2All(mains1);
 
-                MemoryCache.Default.AddOrGetExisting("BigCommerceList" + id, mains, DateTime.Now.AddMinutes(60));
+                
+                MemoryCache.Default.AddOrGetExisting("BigCommerceList" + id, mains1, DateTime.Now.AddMinutes(60));
+
+
             }
             else
             {
-                mains = omains as List<FurnitureCommon.MainProductDirect>;
+                mains1 = omains as List<FurnitureCommon.MainProductDirect>;
             }
             
             if (showerrors=="1")
             {
                 List<FurnitureCommon.MainProductDirect> mainserrors = new List<MainProductDirect>();
 
-                foreach(var m in mains)
+                foreach(var m in mains1)
                 {
                     if(m.Entities.Where(pp=>pp.SyncError!=null).Count()>0)
                     {
@@ -693,13 +703,13 @@ namespace Furniture5.Controllers
                         mainserrors.Add(m);
                     }
                 }
-                mains = mainserrors;
+                mains1 = mainserrors;
             }
             if (showerrors == "2")
             {
                 List<FurnitureCommon.MainProductDirect> mainserrors = new List<MainProductDirect>();
 
-                foreach (var m in mains)
+                foreach (var m in mains1)
                 {
                     if (m.Entities.Where(pp => pp.SyncError != null).Count() > 0)
                     {
@@ -728,15 +738,15 @@ namespace Furniture5.Controllers
                     }
                 }
 
-                mains = mainserrors;
+                mains1 = mainserrors;
             }
 
 
-            var pv = new PageViewModel(mains.Count, 0, 99999);
+            var pv = new PageViewModel(mains1.Count, 0, 99999);
 
             var model = new ProductDirectListViewModel
             {
-                EntityList = mains,
+                EntityList = mains1,
                 PageViewModel = pv
             };
              

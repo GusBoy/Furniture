@@ -361,6 +361,167 @@ namespace FurnitureDatabase
         }
 
          
+        public List<MainProductDirect> GetProductsDirectDateAvailable( List<string> IgnoreSkus=null, List<string> ignoreCategories =null)
+        { 
+            DateTime now = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day).AddDays(1);
+           
+            List<ProductDirect> listSaved = LoadItemsProductDirect();
+          
+            bool checkDateAvail = true;
+          
+            #region filter
+            foreach (var m in listSaved)
+            {
+                if (String.IsNullOrEmpty(m.image) )
+                {
+                    if (m.imageSet != null)
+                    {
+                        if (m.imageSet.Count() > 0)
+                        {
+                            if (m.imageSet.Length > 1)
+                            {
+                                if (m.imageSet[1].Contains("SWATCH"))
+                                {
+                                    m.image = m.imageSet[0];
+                                }else
+                                {
+                                    m.image = m.imageSet[1];
+                                }
+                                
+                            }
+                            else
+                            {
+                                m.image = m.imageSet.First();
+                            }
+
+                        }else
+                        if (m.itemKnockout != null)
+                        {
+                            m.image = m.itemKnockout;
+                        }
+                        else
+                        {
+                          
+                            m.statusDescription = "Ignore";
+                            continue;
+                        }
+                    }else if (m.itemKnockout!=null)
+                    {
+                        m.image = m.itemKnockout;
+                    }
+
+                }
+                else
+                {
+                    if (m.image.Contains("NOIMAGEAVAILABLE"))
+                    {
+                      
+                        m.statusDescription = "Ignore";
+                        continue;
+                    }
+
+                    if (m.image.Contains("noimage.jpg"))
+                    {
+                   
+                        m.statusDescription = "Ignore";
+                        continue;
+                    }
+
+                   if (m.imageSet.Length > 1)
+                    {
+                        if (!m.imageSet[1].Contains("SWATCH"))
+                        { 
+                            m.image = m.imageSet[1];
+                        }
+
+                    }
+                }
+
+                if(!String.IsNullOrEmpty( m.defaultNavigableCategory))
+                {
+                    if (ignoreCategories != null)
+                    {
+                        foreach (var sIgnore in ignoreCategories)
+                        {
+                            if (m.defaultNavigableCategory.StartsWith(sIgnore))
+                            {
+                                m.statusDescription = "Ignore";
+                                break;
+                            }
+                        }
+                    }
+
+                }
+
+                if(IgnoreSkus!=null)
+                {
+                    foreach (var sIgnore in IgnoreSkus)
+                    {
+                        if (m.sku.StartsWith(sIgnore))
+                        {
+                            m.statusDescription = "Ignore";
+                            break;
+                        }
+                    }
+                }
+
+                if (checkDateAvail)
+                {
+                    if (m.productAvailabilityInfo != null)
+                    {
+                        var availInfo = m.productAvailabilityInfo.FirstOrDefault();
+                        if (availInfo != null)
+                        {
+                            if (availInfo.firstDate != null)
+                            {
+                                if (availInfo.firstDate > now)
+                                {
+                                    m.statusDescription = "Ignore";
+                                }
+                            }
+                        }
+                    }
+                }
+
+            }
+            #endregion
+
+             
+            List<MainProductDirect> mains = new List<MainProductDirect>();
+          
+            foreach (var ent in listSaved)
+            {
+                if (ent.statusDescription == "Ignore")
+                {
+
+                    continue;
+                }
+
+                if (ent.itemComponentQuantities != null && ent.itemComponentQuantities.Length > 0 && ent.standardShippingWeight == 0)
+                {
+                    float sumWeight = 0;
+
+                    foreach (var it in ent.itemComponentQuantities)
+                    {
+                        var found = listSaved.FirstOrDefault(s => s.sku == it.sku);
+                        if (found != null)
+                        {
+                            sumWeight += found.standardShippingWeight;
+                        }
+
+                    }
+
+                    ent.standardShippingWeight = sumWeight;
+                }
+
+                 var m = new MainProductDirect();
+                     m.Info = ent;
+                     mains.Add(m);
+            }
+             
+            return mains;
+        }
+
 
         public List<MainProductDirect> GetGroupedProductsDirect(string variant, List<string> IgnoreSkus=null, List<string> ignoreCategories =null)
         { 
@@ -1102,6 +1263,7 @@ namespace FurnitureDatabase
                     simpleReturn.SeriaId = oldSeria;
                 }
             }
+
             return simpleReturn;
         }
         class ProductAPIQuantity
@@ -1533,6 +1695,7 @@ namespace FurnitureDatabase
             }
             return res;
         }
+
 
         public async Task<int> ProductUpdateFullDirect(string sku, string dataFulljson)
         {

@@ -266,10 +266,17 @@ namespace FurnitureService
                     try
                     {
 
-                        
-
                         var complex = db.GetComplexSkuAndNameByProductData(products, insert);
-                       
+
+                        //if (complex.Products.Count==0)
+                        //{
+                        //    complex.ProductName = Utils.CreateProductName4ExportDirect(insert);
+                        //}
+                        //else
+                        //{
+                        //    insert.alternateDescription3 = complex.ProductName;
+                        //    complex.ProductName = Utils.CreateProductName4ExportDirect(insert);
+                        //}
 
                         //if (insert.sku.StartsWith("PKG"))
                         //{
@@ -284,16 +291,16 @@ namespace FurnitureService
                             { 
                                     if ((comProd.standardDepth + comProd.standardWidth + comProd.standardHeight) != 0.0)
                                     {
-                                        dimensions += "<br/><b>" + comProd.alternateDescription3 + "</b><br/>"
-                                    + comProd.standardWidth + "W x " + comProd.standardDepth + "D x " + comProd.standardHeight + "H " + comProd.standardShippingWeight.ToString("0.0") + " lbs";
+                                       // dimensions += "<br/><b>" + comProd.ProductName + "</b><br/>"
+                                    dimensions=comProd.standardWidth + "W x " + comProd.standardDepth + "D x " + comProd.standardHeight + "H " + comProd.standardShippingWeight.ToString("0.0") + " lbs";
                                     }
                             }
                         }else
                         {
                                 if ((insert.standardDepth + insert.standardWidth + insert.standardHeight) != 0.0)
                                 {
-                                    dimensions += "<br/><b>" + insert.alternateDescription3 + "</b><br/>"
-                                + insert.standardWidth + "W x " + insert.standardDepth + "D x " + insert.standardHeight + "H " + insert.standardShippingWeight.ToString("0.0") + " lbs";
+                                    //dimensions += "<br/><b>" + insert.ProductName + "</b><br/>"
+                                 dimensions= insert.standardWidth + "W x " + insert.standardDepth + "D x " + insert.standardHeight + "H " + insert.standardShippingWeight.ToString("0.0") + " lbs";
                                 }
                         }
 
