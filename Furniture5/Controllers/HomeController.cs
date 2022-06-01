@@ -675,6 +675,8 @@ namespace Furniture5.Controllers
                     mains1 = db.GetProductsDirectDateAvailable( SSettings.IgnoreSKUs);// SSettings.IgnoreCategoriesExport
                  
                     mains1 = new GroupProducts().FillSingleProduct(mains1, ready4Export: false, SSettings.IgnoreCategories);
+
+                    
                    
                     mains1 = new GroupProducts().GroupByAll2All(mains1);
 

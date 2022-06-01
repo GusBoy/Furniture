@@ -239,7 +239,17 @@ namespace FurnitureService
                                 Program.LogIt(Program.LogType.Error, ex, "Rename");
                             }
                             break;
+                             case "DeleteFbt-Product":
+                            try
+                            {
+                                new ExportProducts().ExportToDeleteCustomFields("Fbt-Product");
 
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "Rename");
+                            }
+                            break;
                             case "DeleteVariants":
                             try
                             {

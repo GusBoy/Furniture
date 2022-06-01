@@ -468,9 +468,9 @@ namespace BigCommerceAPI
 
         public ProductReturnByCategoryResponse ProductGetAllByCategory(int page, int limit,int idcategory)
         {
-            ProductReturnByCategoryResponse result = null;
+            ProductReturnByCategoryResponse result = null;//custom_fields
 
-            ResultJson data = GetRequest("v3/catalog/products?include=variants,options,images&categories:in="+idcategory+"&page=" + page + "&limit=" + limit, null, "GET");
+            ResultJson data = GetRequest("v3/catalog/products?include=variants,options,custom_fields,images&categories:in="+idcategory+"&page=" + page + "&limit=" + limit, null, "GET");
 
             if (data.Status == HttpStatusCode.OK)
             {
@@ -576,7 +576,7 @@ namespace BigCommerceAPI
 
             string jsonData = Serialize(custField);
 
-            ResultJson data = GetRequest("v3/catalog/products/" + productid + "/custom-fields/", jsonData, "POST");
+            ResultJson data = GetRequest("v3/catalog/products/" + productid + "/custom-fields", jsonData, "POST");
 
             if (data.Status == HttpStatusCode.OK)
             {
@@ -600,7 +600,7 @@ namespace BigCommerceAPI
         {
             CustomFieldResponse result = null;
              
-            ResultJson data = GetRequest("v3/catalog/products/" + productid + "/custom-fields/", null, "GET");
+            ResultJson data = GetRequest("v3/catalog/products/" + productid + "/custom-fields", null, "GET");
 
             if (data.Status == HttpStatusCode.OK)
             {
@@ -662,17 +662,54 @@ namespace BigCommerceAPI
             return result;
         }      
         
-        public OptionValue OptionValuesCreateByProduct(int productid,Options options)
+         public void OptionValuesDeleteProduct(int productid,int options_id,int optionvalueid)
         {
-            OptionValue result = null;
-            
-            string jsonData = Serialize(options);
+             
+            ResultJson data = GetRequest("v3/catalog/products/"+ productid + "/options/"+ options_id + "/values/"+optionvalueid, null, "DELETE");
 
-            ResultJson data = GetRequest("v3/catalog/products/"+ productid + "/options/"+ options.id + "/values", jsonData, "POST");
+         
+           if (data.Status == HttpStatusCode.NoContent)
+            {
+             
+            }
+            else
+            {
+                ExceptionThrow(data);
+            }
+ 
+        }
+
+        public OptionValueReturn OptionValuesUpdateProduct(int productid,int options_id,OptionValue optionvalue)
+        {
+            OptionValueReturn result = null;
+            
+            string jsonData = Serialize(optionvalue);
+
+            ResultJson data = GetRequest("v3/catalog/products/"+ productid + "/options/"+ options_id + "/values/"+optionvalue.id, jsonData, "PUT");
 
             if (data.Status == HttpStatusCode.OK)
             {
-                result = JsonConvert.DeserializeObject<OptionValue>(data.Result);
+                result = JsonConvert.DeserializeObject<OptionValueReturn>(data.Result);
+            }
+            else
+            {
+                ExceptionThrow(data);
+            }
+
+            return result;
+        }
+
+        public OptionValueReturn OptionValuesCreateByProduct(int productid,int options_id,OptionValue optionvalue)
+        {
+            OptionValueReturn result = null;
+            
+            string jsonData = Serialize(optionvalue);
+
+            ResultJson data = GetRequest("v3/catalog/products/"+ productid + "/options/"+ options_id + "/values", jsonData, "POST");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<OptionValueReturn>(data.Result);
             }
             else
             {
@@ -688,17 +725,15 @@ namespace BigCommerceAPI
         /// <param name="productid"></param>
         /// <param name="options"></param>
         /// <returns></returns>
-        public OptionValue OptionValuesGetByProduct(int productid, Options options)
+        public ResponseReturnOptionValue OptionValuesGetByProduct(int productid,int optionsid)
         {
-            OptionValue result = null;
+            ResponseReturnOptionValue result = null;
 
-            string jsonData = Serialize(options);
-
-            ResultJson data = GetRequest("v3/catalog/products/" + productid + "/options/" + options.id + "/values", jsonData, "GET");
+            ResultJson data = GetRequest("v3/catalog/products/" + productid + "/options/" + optionsid + "/values", null, "GET");
 
             if (data.Status == HttpStatusCode.OK)
             {
-                result = JsonConvert.DeserializeObject<OptionValue>(data.Result);
+                result = JsonConvert.DeserializeObject<ResponseReturnOptionValue>(data.Result);
             }
             else
             {

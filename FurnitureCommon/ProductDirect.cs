@@ -278,14 +278,7 @@ namespace FurnitureCommon
         public string CustomBCUrl { 
             get
             {
-                string brand = BrandName+"";
-                if (brand.Contains("Ashley"))
-                {
-                    brand = "Ashley";
-                }
-                
-                var ProductTitle = brand + " " + seriesName + " " + ProductName.Replace(seriesName, "")+" "+color; 
-                
+                var ProductTitle = Utils.CreateProductName4ExportDirect(this);
                 return Utils.CustomNameUrlFormed(ProductTitle);
             }
         }
