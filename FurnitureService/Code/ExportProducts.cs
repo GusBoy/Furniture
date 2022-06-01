@@ -720,7 +720,9 @@ namespace FurnitureService
 
                         if (main.OptionSelected == "Options")
                         {
-                            CreateOrUpdateOptionsV3(bcapi, main.Entities, ProductReturn1, out variants, out vars);
+                               CreateOrUpdateColorOptionsV3(bcapi, main, ProductReturn1);
+                            return;
+                           // CreateOrUpdateOptionsV3(bcapi, main.Entities, ProductReturn1, out variants, out vars);
                         }else
 
                         if (main.OptionSelected.Contains("Left/Right"))
@@ -1614,10 +1616,14 @@ namespace FurnitureService
 
         }
      
-         private void CreateOrUpdateColorOptionsV3(BcApi bcapi,MainProductDirect mainProduct, ProductReturn ProductReturn)
+         private void CreateOrUpdateColorOptionsV3(BcApi bcapi,MainProductDirect mainProduct, ProductReturn ProductReturn,string[] arrayValue)
         {
             string log = "BigCom";
             string OptionsName = mainProduct.OptionSelected;
+            
+            //string priority = arrayValue[0].Substring(0,1);
+            //string first = arrayValue[0];
+            //string second = arrayValue[1];
 
             //, out VariantArrayResponse variants, out List<ProductVariant> vars
             List<ProductDirect> groupWithEqualName = mainProduct.Entities;
@@ -1652,23 +1658,39 @@ namespace FurnitureService
                     option_display_name = OptionsName
                 };
 
-
-                if (gVar.itemColorSwatch != null)
+                if (OptionsName == "Colors")
                 {
-                    ov.value_data = new { image_url = image_url };
-                }
-                else
-                {
-                    string color = Utils.HexColor(gVar.color);
-                    if (color != null)
+                    if (gVar.itemColorSwatch != null)
                     {
-                        ov.value_data = new { colors = new string[] { color } };
+                        if (!gVar.image.Contains("image-not-found.png"))
+                        {
+                            ov.value_data = new { image_url = image_url };
+                        }
+                        else
+                        {
+                            //nothing
+                        }
                     }
                     else
                     {
-                        Program.LogIt(Program.LogType.Error, "CreateOrUpdateColorOptions:358 " + gVar.color, "HexColor");
-                        ov.value_data = new { colors = new string[] { "#ffffff" } };
+                        string color = Utils.HexColor(gVar.color);
+                        if (color != null)
+                        {
+                            ov.value_data = new { colors = new string[] { color } };
+                        }
+                        else
+                        {
+                            Program.LogIt(Program.LogType.Error, "CreateOrUpdateColorOptions:358 " + gVar.color, "HexColor");
+                            ov.value_data = new { colors = new string[] { "#ffffff" } };
+                        }
                     }
+                }else
+                    if(OptionsName=="Options")
+                {
+                     if (!gVar.image.Contains("image-not-found.png"))
+                    {
+                     ov.value_data = new { image_url = image_url };
+                     }
                 }
 
 
@@ -1698,19 +1720,22 @@ namespace FurnitureService
 
             Options newOptions = new Options()
             {
-                display_name = "Color",
-                name = "SelectColor" + Guid.NewGuid().ToString(),
+                display_name = OptionsName,
+                name = "Options" + Guid.NewGuid().ToString(),
                 product_id = ProductReturn.id,
                 type = "swatch",
                 option_values = newOptionsValues.ToArray()
             };
 
-
+            if(OptionsName=="Options")
+            {
+                newOptions.type = "rectangles";
+            }
 
             var ArrayOptionsOriginal = bcapi.OptionsGetByProduct(ProductReturn.id);
 
 
-            var OptionOriginal = ArrayOptionsOriginal.data.FirstOrDefault(nn => nn.display_name == "Color");
+            var OptionOriginal = ArrayOptionsOriginal.data.FirstOrDefault(nn => nn.display_name == OptionsName);
 
             if (OptionOriginal == null)
             {
@@ -1965,147 +1990,147 @@ namespace FurnitureService
         }
 
 
-        private void CreateOrUpdateColorOptionsV3(BcApi bcapi,MainProductDirect mainProduct, ProductReturn ProductReturn, out VariantArrayResponse variants, out List<ProductVariant> vars)
-        {
-            List<ProductDirect> groupWithEqualName = mainProduct.Entities;
+    //    private void CreateOrUpdateColorOptionsV3(BcApi bcapi,MainProductDirect mainProduct, ProductReturn ProductReturn, out VariantArrayResponse variants, out List<ProductVariant> vars)
+    //    {
+    //        List<ProductDirect> groupWithEqualName = mainProduct.Entities;
 
-            variants = bcapi.VariantsGetAll(ProductReturn.id);
+    //        variants = bcapi.VariantsGetAll(ProductReturn.id);
 
-            #region OptionValues
-            List<OptionValue> optionsValues = new List<OptionValue>();
+    //        #region OptionValues
+    //        List<OptionValue> optionsValues = new List<OptionValue>();
 
-            bool isDefault = true; Dictionary<string, string> ProductLabel = new Dictionary<string, string>();
-            foreach (var gVar in groupWithEqualName)
-            {
-               string image_url = Utils.UrlWellFormed(gVar.itemColorSwatch);
+    //        bool isDefault = true; Dictionary<string, string> ProductLabel = new Dictionary<string, string>();
+    //        foreach (var gVar in groupWithEqualName)
+    //        {
+    //           string image_url = Utils.UrlWellFormed(gVar.itemColorSwatch);
 
-                if (image_url!=null && !bcapi.CheckImageRequest(image_url))
-                {
-                    var db = new FurnitureDatabase.FDatabase();
-                    db.StateLastBigCommerceUploadUpdateError(gVar.sku,"not found:"+ image_url).Wait();
+    //            if (image_url!=null && !bcapi.CheckImageRequest(image_url))
+    //            {
+    //                var db = new FurnitureDatabase.FDatabase();
+    //                db.StateLastBigCommerceUploadUpdateError(gVar.sku,"not found:"+ image_url).Wait();
 
-                    Program.LogIt(Program.LogType.Error, gVar.sku+ " not found:" + image_url, "BigCom");
+    //                Program.LogIt(Program.LogType.Error, gVar.sku+ " not found:" + image_url, "BigCom");
 
-                    continue;
-                }
+    //                continue;
+    //            }
 
-                var ov = new OptionValue()
-                {
-                    label = gVar.color,
-                    is_default = isDefault,
-                    option_display_name = "Color" 
-                };
+    //            var ov = new OptionValue()
+    //            {
+    //                label = gVar.color,
+    //                is_default = isDefault,
+    //                option_display_name = "Color" 
+    //            };
 
-                if (gVar.itemColorSwatch != null)
-                {
-                    ov.value_data = new { image_url = image_url };
-                }
-                else
-                {
-                    string color = Utils.HexColor(gVar.color);
-                    if (color != null)
-                    {
-                        ov.value_data = new { colors = new string[] { color } };
-                    }
-                    else
-                    {
-                        Program.LogIt(Program.LogType.Error, "CreateOrUpdateColorOptions:358 " + gVar.color, "HexColor");
-                        ov.value_data = new { colors = new string[] { "#ffffff" } };
-                    }
-                }
-
-
-                var cnts = optionsValues.Count(cc => cc.label.Contains(ov.label));
-                if (cnts > 0)
-                {
-                    ov.label = ov.label + " " + cnts;
-                }
-                ProductLabel.Add(gVar.ComplexSku+"["+ProductReturn.id, ov.label);
-                optionsValues.Add(ov);
+    //            if (gVar.itemColorSwatch != null)
+    //            {
+    //                ov.value_data = new { image_url = image_url };
+    //            }
+    //            else
+    //            {
+    //                string color = Utils.HexColor(gVar.color);
+    //                if (color != null)
+    //                {
+    //                    ov.value_data = new { colors = new string[] { color } };
+    //                }
+    //                else
+    //                {
+    //                    Program.LogIt(Program.LogType.Error, "CreateOrUpdateColorOptions:358 " + gVar.color, "HexColor");
+    //                    ov.value_data = new { colors = new string[] { "#ffffff" } };
+    //                }
+    //            }
 
 
-                isDefault = false;
-            }
+    //            var cnts = optionsValues.Count(cc => cc.label.Contains(ov.label));
+    //            if (cnts > 0)
+    //            {
+    //                ov.label = ov.label + " " + cnts;
+    //            }
+    //            ProductLabel.Add(gVar.ComplexSku+"["+ProductReturn.id, ov.label);
+    //            optionsValues.Add(ov);
 
-            Options opt = new Options()
-            {
-                display_name = "Color",
-                name = "SelectColor" + Guid.NewGuid().ToString(),
-                product_id = ProductReturn.id,
-                type = "swatch",
-                option_values = optionsValues.ToArray(),
-            };
 
-            var OptionsResult = bcapi.OptionsGetByProduct(ProductReturn.id);
+    //            isDefault = false;
+    //        }
 
-            var OptionReturn = OptionsResult.data.FirstOrDefault(nn => nn.display_name == "Color");
+    //        Options opt = new Options()
+    //        {
+    //            display_name = "Color",
+    //            name = "SelectColor" + Guid.NewGuid().ToString(),
+    //            product_id = ProductReturn.id,
+    //            type = "swatch",
+    //            option_values = optionsValues.ToArray(),
+    //        };
 
-            if (OptionReturn == null)
-            {
+    //        var OptionsResult = bcapi.OptionsGetByProduct(ProductReturn.id);
+
+    //        var OptionReturn = OptionsResult.data.FirstOrDefault(nn => nn.display_name == "Color");
+
+    //        if (OptionReturn == null)
+    //        {
                 
-                OptionReturn = bcapi.OptionsCreateByProduct(ProductReturn.id, opt).data;
-            }
-            else
-            {
+    //            OptionReturn = bcapi.OptionsCreateByProduct(ProductReturn.id, opt).data;
+    //        }
+    //        else
+    //        {
 
-                //  var optVals = bcapi.OptionValuesGetByProduct(ProductReturn.id, OptionReturn.id.Value);
-                int sort_order = 0;
-                foreach(var vals in opt.option_values)
-                {
-                    sort_order++;
-                    if(OptionReturn.option_values.FirstOrDefault(v=>v.label==vals.label)==null && mainProduct.Info.color!=vals.label  )
-                    {
-                        vals.sort_order = sort_order;
-                        bcapi.OptionValuesCreateByProduct(opt.product_id.Value, OptionReturn.id.Value, vals);
-                    }
-                }
+    //            //  var optVals = bcapi.OptionValuesGetByProduct(ProductReturn.id, OptionReturn.id.Value);
+    //            int sort_order = 0;
+    //            foreach(var vals in opt.option_values)
+    //            {
+    //                sort_order++;
+    //                if(OptionReturn.option_values.FirstOrDefault(v=>v.label==vals.label)==null && mainProduct.Info.color!=vals.label  )
+    //                {
+    //                    vals.sort_order = sort_order;
+    //                    bcapi.OptionValuesCreateByProduct(opt.product_id.Value, OptionReturn.id.Value, vals);
+    //                }
+    //            }
                 
                 
 
 
-            }
-    #endregion
+    //        }
+    //#endregion
 
 
-            vars = new List<ProductVariant>();
-            foreach (var gVar in groupWithEqualName)
-            {
-                if (ProductReturn.sku == gVar.ComplexSku)
-                {
-                    continue;
-                }
+    //        vars = new List<ProductVariant>();
+    //        foreach (var gVar in groupWithEqualName)
+    //        {
+    //            if (ProductReturn.sku == gVar.ComplexSku)
+    //            {
+    //                continue;
+    //            }
 
-                if(! ProductLabel.ContainsKey(gVar.ComplexSku+"["+ProductReturn.id))
-                {
-                    continue;
-                }
+    //            if(! ProductLabel.ContainsKey(gVar.ComplexSku+"["+ProductReturn.id))
+    //            {
+    //                continue;
+    //            }
 
-                var oOption = OptionReturn.option_values.FirstOrDefault(vv => vv.label == ProductLabel[gVar.ComplexSku+"["+ProductReturn.id]);
+    //            var oOption = OptionReturn.option_values.FirstOrDefault(vv => vv.label == ProductLabel[gVar.ComplexSku+"["+ProductReturn.id]);
 
 
-                ProductVariant v = new ProductVariant()
-                {
-                    product_id = ProductReturn.id,
-                    sku = gVar.ComplexSku+"["+ProductReturn.id,
-                    image_url = Utils.UrlWellFormed(gVar.image)
-                    ,
-                    option_values = new OptionValue[1] {
-                                        new OptionValue()
-                                        {
-                                            id=(oOption!=null)?(oOption.id):(0),
-                                            option_id=OptionReturn.id.Value,
-                                            label=gVar.color,
-                                            option_display_name="Color"
-                                        } }
+    //            ProductVariant v = new ProductVariant()
+    //            {
+    //                product_id = ProductReturn.id,
+    //                sku = gVar.ComplexSku+"["+ProductReturn.id,
+    //                image_url = Utils.UrlWellFormed(gVar.image)
+    //                ,
+    //                option_values = new OptionValue[1] {
+    //                                    new OptionValue()
+    //                                    {
+    //                                        id=(oOption!=null)?(oOption.id):(0),
+    //                                        option_id=OptionReturn.id.Value,
+    //                                        label=gVar.color,
+    //                                        option_display_name="Color"
+    //                                    } }
 
-                };
-                foreach (var pri in gVar.priceInfo)
-                {
-                    v.price = RoundDownToNintyNine((pri.itemPrice * SSettings.ExportPriceMultiplier));
-                }
-                vars.Add(v);
-            }
-        }
+    //            };
+    //            foreach (var pri in gVar.priceInfo)
+    //            {
+    //                v.price = RoundDownToNintyNine((pri.itemPrice * SSettings.ExportPriceMultiplier));
+    //            }
+    //            vars.Add(v);
+    //        }
+    //    }
 
         private void CreateOrUpdateSideOptionsV3(string[] arrayValue, BcApi bcapi, List<ProductDirect> groupWithEqualName, ProductReturn ProductReturn, out VariantArrayResponse variants, out List<ProductVariant> vars)
         {
