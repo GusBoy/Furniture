@@ -1696,6 +1696,17 @@ namespace FurnitureDatabase
             return res;
         }
 
+        public async Task<int> ProductDeleteFullDirectAndApi(string complexsku)
+        {
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = await cn.ExecuteNonQueryAsync("BEGIN TRAN \r\n DELETE ProductImportedApi where Sku=(Select top 1 sku from ProductImported where complexsku=@Sku);" +
+                    "DELETE ProductImported where complexsku=@Sku;\r\n COMMIT TRAN", new { Sku = complexsku});
+            }
+
+            return res;
+        }
 
         public async Task<int> ProductUpdateFullDirect(string sku, string dataFulljson)
         {
@@ -2113,6 +2124,15 @@ namespace FurnitureDatabase
                 var res = cn.ExecuteQuery<int>("Select [Sync2BC] from ProductImported where [Status]='D' and Sync2bc is not null ");
 
                 return new List<int>( res );
+            }
+        }
+         public List<string> GetDiscontinuedProductSkuAll()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var res = cn.ExecuteQuery<string>("Select [ComplexSKU] from ProductImported where [Status]='D' ");
+
+                return new List<string>( res );
             }
         }
 

@@ -107,7 +107,7 @@ namespace FurnitureService
                  
                  new ImportProducts().FillDirectItemFullDataByApisSku();
 
-                 new ExportProducts().ExportToBigCommerceV2().Wait();
+                 new ExportProducts().ExportToBigCommerceV3().Wait();
 
                 taskAllProcess.StartTimer();
             });
@@ -247,7 +247,7 @@ namespace FurnitureService
                             }
                             catch (Exception ex)
                             {
-                                Program.LogIt(Program.LogType.Error, ex, "Rename");
+                                Program.LogIt(Program.LogType.Error, ex, "DeleteFbt-Product");
                             }
                             break;
                             case "DeleteVariants":
@@ -258,7 +258,7 @@ namespace FurnitureService
                             }
                             catch (Exception ex)
                             {
-                                Program.LogIt(Program.LogType.Error, ex, "VARdelete");
+                                Program.LogIt(Program.LogType.Error, ex, "DeleteVariants");
                             }
 
                             break;
@@ -282,7 +282,7 @@ namespace FurnitureService
                             }
                             catch (Exception ex)
                             {
-                                Program.LogIt(Program.LogType.Error, ex, "FillPictureCategory");
+                                Program.LogIt(Program.LogType.Error, ex, "SyncCategory");
                             }break;
 
                             case "DeleteProducts":
@@ -293,7 +293,30 @@ namespace FurnitureService
                             }
                             catch (Exception ex)
                             {
-                                Program.LogIt(Program.LogType.Error, ex, "FillPictureCategory");
+                                Program.LogIt(Program.LogType.Error, ex, "DeleteProducts");
+                            }
+
+                            break;
+
+                            case "FillPackageApiByPage":
+                            try
+                            {
+                              new ImportProducts().FillAshleyPackageApiByPage(saveonlypageinfo: true);
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "FillAshleyPackageApiByPage");
+                            }
+
+                            break;
+                            case "DeleteDiscontinued":
+                            try
+                            {
+                                 new ExportProducts().DeleteDiscontinuedProducts();
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "DeleteDiscontinued");
                             }
 
                             break;
