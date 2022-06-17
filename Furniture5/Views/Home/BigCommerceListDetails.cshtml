@@ -94,7 +94,9 @@
         <dd class="col-md-10">
             &nbsp;
             <table>
-                @foreach (ProductavailabilityinfoDirect it in Model.productAvailabilityInfo)
+                @if (Model.productAvailabilityInfo != null)
+                {
+                 foreach (ProductavailabilityinfoDirect it in Model.productAvailabilityInfo)
                 {
                     <tr><td>firstDateQty</td><td>@it.firstDateQty</td></tr>
                     <tr><td>firstDate</td><td>@it.firstDate</td></tr>
@@ -103,7 +105,7 @@
                     <tr><td>itemNumber</td><td>@it.itemNumber</td></tr>
                     <tr><td>unavailable</td><td>@it.unavailable</td></tr>
                 }
-
+                }
             </table>
 
         </dd>

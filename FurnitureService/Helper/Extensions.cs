@@ -18,5 +18,7 @@ static class Extensions
             return false;
         return !array1.Except(array2).Any() && !array2.Except(array1).Any();
     }
+
+    
 }
 }

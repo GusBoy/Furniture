@@ -361,13 +361,11 @@ namespace FurnitureDatabase
         }
 
          
-        public List<MainProductDirect> GetProductsDirectDateAvailable( List<string> IgnoreSkus=null, List<string> ignoreCategories =null)
+        public List<MainProductDirect> GetProductsDirectDateAvailable( List<string> IgnoreSkus=null, List<string> ignoreCategories =null,bool checkDateAvail=true)
         { 
             DateTime now = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day).AddDays(1);
            
             List<ProductDirect> listSaved = LoadItemsProductDirect();
-          
-            bool checkDateAvail = true;
           
             #region filter
             foreach (var m in listSaved)

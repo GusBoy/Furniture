@@ -263,11 +263,11 @@ namespace FurnitureCommon
 
                 if (prev == null) return true;
 
-                //var shortPrevSeriaId = prev.seriesID.ToLower().Substring(0, 3);
-                //var shorSeriaId = ent.seriesID.ToLower().Substring(0, 3);
-              
-          //  conditionCheck = shortPrevSeriaId == shorSeriaId && ent.alternateDescription3==prev.alternateDescription3; //&& prev.itemClass == ent.itemClass;
-                conditionCheck = ent.alternateDescription3==prev.alternateDescription3; //&& prev.itemClass == ent.itemClass;
+            var shortPrevSeriaId = prev.seriesID.ToLower().Substring(0, 3);
+            var shorSeriaId = ent.seriesID.ToLower().Substring(0, 3);
+
+            //  conditionCheck = shortPrevSeriaId == shorSeriaId && ent.alternateDescription3==prev.alternateDescription3; //&& prev.itemClass == ent.itemClass;
+            conditionCheck = ent.alternateDescription3==prev.alternateDescription3 && shortPrevSeriaId == shorSeriaId; //&& prev.itemClass == ent.itemClass;
 
             return conditionCheck;
         }
@@ -535,28 +535,48 @@ namespace FurnitureCommon
                 }
             }
 
-
+            string fullProdName = string.Empty;
             foreach (var p in  Product2Show)
             {
-              //  p.Info.ProductName = Utils.CreateProductName4ExportDirect(p.Info);
+                fullProdName = Utils.CreateProductName4ExportDirect(p.Info);
 
-                p.Description ="<div class=\"descbox\" data-prod=\""+p.Info.ProductName+"\" data-sku=\""+p.Info.ComplexSku+"\">"+ p.Info.itemDescription + "<br/>";
+                p.Description ="<div class=\"descbox\" data-prod=\""+fullProdName+"\" data-sku=\""+p.Info.ComplexSku+"\">" +
+                    "<p>"+ p.Info.itemDescription + "</p>";
                 if (!string.IsNullOrEmpty(p.Info.features))
                 {
-                    p.Description += "<b>Features</b><br/>" + p.Info.features + "<br/>";
+                    p.Description += "<h5>Features</h5><p>" + p.Info.features + "</p>";
                 }
-
+                
                 if (p.Info.productDetails != null && p.Info.productDetails?.Length > 0)
                 {
-                    p.Description += "<ul>";
+                    p.Description += "<h5>Details</h5><p><ul>";
                     foreach (var detail in p.Info.productDetails)
                     {
                         p.Description += "<li>" + detail + "</li>";
                     }
-                    p.Description += "</ul>";
+                    p.Description += "</ul></p>";
                 }
-             
-                p.Description += "</div><div class=\"dimbox\"><b>"+p.Info.ProductName+"</b><br/>"+p.Info.Dimensions+"</div>";
+
+                if(p.Info.itemMfgWarranty!=null )
+                {
+                    int days;
+                    if (int.TryParse(p.Info.itemMfgWarranty, out days))
+                    {
+                         TimeSpan timeSpan = DateTime.Now.AddDays(days+1) - DateTime.Now;
+                         DateTime age = DateTime.MinValue + timeSpan;
+                         int years = age.Year - 1;
+                         int months = age.Month - 1;
+                         string sDate = (years!=0?(years.ToString() + " year/s "):("")) +(months!=0?(months.ToString() + " month/s "):(""));
+                         if (years != 0 || months != 0)
+                         { 
+                            p.Description = p.Description + "<p>Manufacturer’s warranty " + sDate + " </p>";
+                         }
+                    }
+                }
+               
+                p.Description += "</div><div class=\"dimbox\" data-sku=\""+p.Info.ComplexSku+"\"><b>" + fullProdName + "</b><p>" + p.Info.Dimensions+ "</p></div><!--vars--><!--/vars-->";
+
+                
             }
 
             return Product2Show;

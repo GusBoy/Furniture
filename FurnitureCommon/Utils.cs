@@ -445,6 +445,10 @@ namespace FurnitureCommon
             if(item.qtyPerBox>1)
             {
                 perBox = " (Set of " + item.qtyPerBox + ")";
+                 if( item.alternateDescription3.Contains(perBox))
+                {
+                    perBox = "";
+                }
             }
             string colorOrStyle = item.color != null ? item.color.Replace("/", " ") : item.style;
             return (colorOrStyle+" "+(item.alternateDescription3 +"").Replace(item.seriesName, "") + " " +perBox).Replace("  "," ").Trim();
@@ -461,11 +465,24 @@ namespace FurnitureCommon
             if(item.qtyPerBox>1)
             {
                 perBox = " (Set of " + item.qtyPerBox + ")";
+                if( item.alternateDescription3.Contains(perBox))
+                {
+                    perBox = "";
+                }
             }
             string colorOrStyle = item.color != null ? item.color.Replace("/", " ") : item.style;
             return (brand + " " + item.seriesName + " "+colorOrStyle+" "+(item.alternateDescription3 +"").Replace(item.seriesName, "") + " " +perBox).Replace("  "," ").Trim();
         }
 
+        public static string SubString(string str,string strIn)
+        {
+            var indexVar = str.IndexOf(strIn);
+            if (indexVar != -1)
+            {
+                str = str.Substring(0, indexVar);
+            }
+            return str;
+        }
 
         public static string CleanString(string inp)
         {

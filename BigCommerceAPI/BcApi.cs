@@ -1083,6 +1083,25 @@ namespace BigCommerceAPI
         }
 
 
+         public WebHookReturn WebHookCreate(WebHook webhook)
+        {
+            WebHookReturn wbreturn = null;
+
+            string jsonData = Serialize(wbreturn);
+
+            ResultJson data = GetRequest("/v3/hooks", jsonData, "POST");
+            if (data.Status == HttpStatusCode.OK)
+            {
+                wbreturn = JsonConvert.DeserializeObject<WebHookReturn>(data.Result);
+
+            }
+            else
+            {
+                ExceptionThrow(data);
+            }
+
+            return wbreturn;
+        }
 
     }
 }
