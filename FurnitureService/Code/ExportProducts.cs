@@ -638,6 +638,12 @@ namespace FurnitureService
                          {
                              Program.LogIt(Program.LogType.Info, "\t\t\t\t" + cnt + " of " + mainsCount, log);
 
+                             if(main.Info.Sync2BCdate!=null && main.Info.LastUpdateFull<main.Info.Sync2BCdate)
+                             {
+                                 return;
+                             }
+
+
                              var locDb = new FurnitureDatabase.FDatabase();
 
                              Product prod = new Product();
@@ -707,6 +713,11 @@ namespace FurnitureService
                     if(main.Info.Sync2BC==null)
                     {
                          Program.LogIt(Program.LogType.Error, "" + main.Info.ComplexSku+" no Sync2BC",log + "variants");
+                        return;
+                    }
+
+                    if ( main.Info.LastUpdateFull < main.Info.Sync2BCdate)
+                    {
                         return;
                     }
 
@@ -1590,7 +1601,7 @@ namespace FurnitureService
                 }
 
 
-                var title = Utils.CreateProductName4ExportShort(gVar);
+                var title = String.IsNullOrEmpty(gVar.ProductNameCustom)?Utils.CreateProductName4ExportShort(gVar):(gVar.ProductNameCustom);
 
                 var ov = new OptionValue()
                 {
@@ -2760,7 +2771,7 @@ namespace FurnitureService
             string pageTitle = SSettings.PageTitle;
             string sDescBottom = SSettings.BottomDescription;
             List<string> listKeywords = SSettings.MetaKeywords;
-            string ProdName = Utils.CreateProductName4Export(pMain);
+            string ProdName =String.IsNullOrEmpty(pMain.Info.ProductNameCustom)?Utils.CreateProductName4Export(pMain):pMain.Info.ProductNameCustom;
             listKeywords.InsertRange(0,ProdName.Split(new char[] { ',', ' ' },StringSplitOptions.RemoveEmptyEntries) );
 
             Product prod = new Product();
@@ -2791,7 +2802,7 @@ namespace FurnitureService
             {
                 try
                 {
-                    ProdExist = bcapi.ProductGetByName(UrlHelper.Encode(pMain.Info.ProductName));
+                    ProdExist = bcapi.ProductGetByName(UrlHelper.Encode(ProdName));
                 }
                 catch
                 {

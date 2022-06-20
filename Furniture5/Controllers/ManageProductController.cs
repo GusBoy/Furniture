@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.Caching;
+using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
 
@@ -71,6 +72,16 @@ namespace Furniture5.Controllers
              
 
             return View(model);
+        }
+
+
+
+         [HttpPost]
+        public async Task<ActionResult> UpdateProdName(string id, string prodname)
+        {
+            FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+            await db.ProductNameCustomUpdate(id, prodname);
+            return Json("ok");
         }
     }
 }

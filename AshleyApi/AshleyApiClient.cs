@@ -438,7 +438,44 @@ namespace AshleyApi
                 return responseText;
             }
         }
-        public async Task<PackageList> GetPackages(int page, int limit,DateTime? lastImport)
+
+        public PackageList GetPackages(int page, int limit,DateTime? lastImport)
+        {
+            using (var client = new HttpClient())
+            {
+
+                client.DefaultRequestHeaders.Add("Authorization", "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword)));
+                client.DefaultRequestHeaders.Add("Client_Id", ClientId);
+                client.DefaultRequestHeaders.Add("Accept-Language", "en");
+                client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
+
+                string lastImportMod ="";
+                if(lastImport!=null)
+                {
+                    lastImportMod = "&StartUtcLastModifiedDateTime=" + lastImport.Value.ToString("yyyy-MM-ddTHH:mm:ssZ");
+                }
+
+                var request = client.GetAsync(BaseUrl + "productinformation/Packages?Customer=" + Customer +"&Warehouse="+Warehouse+
+                    //"SeriesIds=string&Status=string" +
+                    //"&Warehouse=string&Environment=string" +
+                    //"&Customer=string" +
+                    //"&FilterByParty=string" +
+                    "&ShipTo=" + HttpUtility.UrlEncode(ashleyShipToAddress) +
+                    "&Page=" + page +
+                    "&Limit=" + limit
+                    + lastImportMod  
+                    //"&EndUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z"
+                    ).Result;
+
+                var responseText = request.Content.ReadAsStringAsync().Result;
+
+              var  resultPackageList = JsonConvert.DeserializeObject<PackageList>(responseText);
+
+                return resultPackageList;
+            }
+        }
+
+        public async Task<PackageList> GetPackagesAsync(int page, int limit,DateTime? lastImport)
         {
             //productinformation/Packages?PackageIds=string&ExpressShip=true&SupplierDirectShipOnly=true
             //&Series=string&Status=string&Warehouse=string&Environment=string&Customer=string&ShipTo=string

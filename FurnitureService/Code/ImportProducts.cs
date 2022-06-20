@@ -342,7 +342,7 @@ namespace FurnitureService
             }
         }
 
-        public void FillAshleyPackageApiByPage(bool saveonlypageinfo)
+        public async Task FillAshleyPackageApiByPage(bool saveonlypageinfo)
         {
             using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
                 SSettings.AshleyClientId, SSettings.AshleyUserPassword,
@@ -372,9 +372,10 @@ namespace FurnitureService
                     {
                         Program.LogIt(Program.LogType.Info, "Try Load Pkg page:" + i, "apiPackByPage");
                         DateTime startUrl = DateTime.Now;
-                         result =  api.GetPackages(i, SSettings.AshleyGetItems, lastImport).Result;
+                        result = await  api.GetPackagesAsync(i, SSettings.AshleyGetItems, lastImport);
+                       
                         
-                         Program.LogIt(Program.LogType.Info, "Loaded page:" + i + " seconds:" + (DateTime.Now - startUrl).TotalSeconds, "apiPackByPage");
+                        Program.LogIt(Program.LogType.Info, "Loaded page:" + i + " seconds:" + (DateTime.Now - startUrl).TotalSeconds, "apiPackByPage");
 
 
                         if (result != null && result.entities != null)
@@ -614,9 +615,7 @@ namespace FurnitureService
 
              
 
-            FillAshleyPackageApiByPage(saveonlypageinfo: true);
-            //  FillAshleyPackageApiByPage(saveonlypageinfo:true);
-
+           await FillAshleyPackageApiByPage(saveonlypageinfo: true);
 
         }
 
@@ -845,7 +844,7 @@ namespace FurnitureService
                                 }
                             }
 
-                            string statusCode = (result.Product.statusCode != null) ? (result.Product.statusCode) : (result.Product.statusDescription?.Substring(0, 1));
+                            string statusCode =  String.IsNullOrEmpty(result.Product.statusCode) ? (result.Product.statusDescription?.Substring(0, 1)):(result.Product.statusCode);
 
                             new FurnitureDatabase.FDatabase().ProductUpdateFullDirect(availProd, result.Json, result.Product.defaultNavigableCategory, statusCode, result.Product.seriesID).Wait(0);
 

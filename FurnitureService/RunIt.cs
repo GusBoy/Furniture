@@ -101,13 +101,14 @@ namespace FurnitureService
             // search by list api.
             FSTask taskAllProcess = FSTask.Create(SSettings.AllProcessImportAndExport);
             taskAllProcess.action =
-            taskAllProcess.action = new Action( () =>
+            taskAllProcess.action = new Action(async () =>
             {
-                 new ImportProducts().FillAshleyProductsByPage().Wait();
+                await new ImportProducts().FillAshleyProductsByPage();
                  
-                 new ImportProducts().FillDirectItemFullDataByApisSku();
+                new ImportProducts().FillDirectItemFullDataByApisSku();
 
-                 new ExportProducts().ExportToBigCommerceV3().Wait();
+                await new ExportProducts().ExportToBigCommerceV3();
+
 
                 taskAllProcess.StartTimer();
             });
@@ -301,7 +302,7 @@ namespace FurnitureService
                             case "FillPackageApiByPage":
                             try
                             {
-                              new ImportProducts().FillAshleyPackageApiByPage(saveonlypageinfo: true);
+                             _= new ImportProducts().FillAshleyPackageApiByPage(saveonlypageinfo: true);
                             }
                             catch (Exception ex)
                             {

@@ -21,10 +21,15 @@ namespace FurnitureDatabase
     public class FDatabase
     {
         public string ashleysql = ConfigurationManager.AppSettings.Get("AshleySql");
-
+        private int daysback = -2;
         public FDatabase()
         {
              RepoDb.SqlServerBootstrap.Initialize();
+
+            if(!Int32.TryParse(ConfigurationManager.AppSettings["AshleyDaysBack"] + "",out daysback))
+            {
+                daysback = -2;
+            }
         }
 
         /// <summary>
@@ -42,6 +47,7 @@ namespace FurnitureDatabase
                     if (prod.FullData != null)
                     {
                             var prodFull = JsonConvert.DeserializeObject<FurnitureCommon.ProductDirect>(prod.FullData);
+                            prodFull.ProductNameCustom = prod.ProductNameCustom;
                             prodFull.ComplexSku = prod.ComplexSku;
                             prodFull.ProductName = prod.ProductName;
                             prodFull.SyncError = prod.SyncError;
@@ -63,8 +69,12 @@ namespace FurnitureDatabase
                                 }
                               }
                             }
-                    
+
+                            
                             prodDetailList.Add(prodFull);
+                            
+
+
                             cnt++;
                     }
                 }
@@ -797,7 +807,7 @@ namespace FurnitureDatabase
 
             if (retVal == null)
             {
-                retVal = DateTime.Now.AddMonths(-1);
+                retVal = DateTime.Now.AddDays(daysback);
             }
             return retVal;
         }
@@ -812,7 +822,7 @@ namespace FurnitureDatabase
 
             if(retVal==null)
             {
-                retVal= DateTime.Now.AddMonths(-1);
+                retVal= DateTime.Now.AddDays(daysback);
             }
             return retVal;
         }
@@ -826,6 +836,20 @@ namespace FurnitureDatabase
                 categoryDTOs.AddRange(categories);
             }            
             return categoryDTOs;
+        }
+
+          public async Task<int> ProductNameCustomUpdate(string sku, string custName )
+        {
+            List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
+            
+            using (var cn = new SqlConnection(ashleysql))
+            {
+
+              return await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET ProductNameCustom=@ProductNameCustom Where Sku=@Sku; ", new { ProductNameCustom = custName, Sku=sku });
+
+            }
+
+            
         }
 
         public async Task<int> MapCategoryUpdate(int id, string gregCategory, string rules, bool CheckForSize=false)
@@ -1173,9 +1197,11 @@ namespace FurnitureDatabase
                 string sku = "";
                 string newProductName = "";
                 string oldSeria = "";
+                
                 foreach (var component in product.itemComponentQuantities)
                 {
                     var componentProductDirect = products.FirstOrDefault(x => x.sku == component.sku);
+
                     if(componentProductDirect == null)
                     {
                         simpleReturn.Error = "Not found component product sku:" + component.sku;
@@ -1757,7 +1783,7 @@ namespace FurnitureDatabase
             using (var cn = new SqlConnection(ashleysql))
             {
                 
-               var res = cn.ExecuteQuery<ProductImportedDTO>("Select top 1 sku,[Data],[LastUpdate],FullData],[LastUpdateFull],[SeriesId],Dimensions from ProductImported where sku=@Sku", new { Sku=sku });
+               var res = cn.ExecuteQuery<ProductImportedDTO>("Select top 1 sku,[Data],[LastUpdate],FullData],[LastUpdateFull],[SeriesId],Dimensions,ProductNameCustom from ProductImported where sku=@Sku", new { Sku=sku });
                 if(res!=null)
                 {
                     product = res.FirstOrDefault();
@@ -1786,7 +1812,7 @@ namespace FurnitureDatabase
 
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "[Sku],[Data],[LastUpdate], " +
-                    " [SeriesId],[Category],[STATUS],Dimensions from ProductImported order by SeriesId");
+                    " [SeriesId],[Category],[STATUS],Dimensions,ProductNameCustom from ProductImported order by SeriesId");
                 return res;
             }
         }
@@ -1798,7 +1824,7 @@ namespace FurnitureDatabase
 
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "[Sku],[FullData],[LastUpdateFull], " +
-                    " [SeriesId],[Category],[Status],Dimensions from ProductImported order by SeriesId");
+                    " [SeriesId],[Category],[Status],Dimensions,ProductNameCustom from ProductImported order by SeriesId");
                 return res;
             }
         }
@@ -1806,11 +1832,12 @@ namespace FurnitureDatabase
         {
             using (var cn = new SqlConnection(ashleysql))
             {
+                
+                    var res = cn.ExecuteQuery<ProductImportedDTO>("Select [Sku],[FullData],[LastUpdateFull], " +
+                        " [SeriesId],[Category],[Status],[BrandName],ProductName,[ComplexSku],[Sync2BC],[SyncError],[CategoryWondersign],Sync2BCdate,Dimensions,ProductNameCustom from ProductImported " +
+                        "Where Status in ('N','C') order by SeriesId");
 
-                var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
-                    "[Sku],[FullData],[LastUpdateFull], " +
-                    " [SeriesId],[Category],[Status],[BrandName],ProductName,[ComplexSku],[Sync2BC],[SyncError],[CategoryWondersign],Sync2BCdate,Dimensions from ProductImported Where Status in ('N','C') order by SeriesId");
-                return res;
+                    return res;
             }
         }
 
