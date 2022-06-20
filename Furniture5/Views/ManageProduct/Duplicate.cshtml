@@ -7,13 +7,48 @@
 }
 <script type="text/javascript" src="~/Scripts/site.js"></script>
 <script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<style>
+.d-none{
+    display:none;
+}
+.hduplicates
+{
+cursor:pointer;       
+}
+</style>
 <script>
 
     $(document).ready(function () {
 
         $("a.recupdate").click(Update);
-
+        $("#hideduplicates").click(HideOrShowDuplicates);
+        $("h3.hduplicates").click(HideOrShowTable);
     });
+    function HideOrShowTable(evt) 
+    {
+        var table = $(this).next();
+        if (table.hasClass("d-none")) 
+            table.removeClass("d-none") 
+         else table.addClass("d-none");
+
+            
+      evt.preventDefault();
+    }
+    function HideOrShowDuplicates(evt)
+    {
+        var link = $(this);
+        var isshow = link.data("isshow");
+        if (isshow == "1") {
+            $("table.intdetail").addClass("d-none");
+            link.data("isshow", "0")
+            link.text("Show duplicates");
+        } else {
+            $("table.intdetail").removeClass("d-none");
+            link.data("isshow", "1");
+            link.text("Hide duplicates");
+        }
+        evt.preventDefault();
+    }
 
     function Update(evt) {
 
@@ -23,7 +58,7 @@
             url: "/ManageProduct/UpdateProdName",
             data: 'id=' + id + '&prodname=' + prodname,
             success: function (result) {
-                $('#s' + id).html("saved");
+                $('#s' + id).html("  saved  ");
             }
         });
 
@@ -36,7 +71,10 @@
 </h1>
 
 <p>
-    Products qty: @Model.EntityList.Count  All Products with variants: @countPairs
+    Products qty: @Model.EntityList.Count  All Products with variants: @countPairs    
+
+    <a id="hideduplicates" href="javascript:void(0);" data-isshow="1">Hide duplicates</a>
+
 </p>
 
 <table class="table">
@@ -67,9 +105,7 @@
         @foreach (var item in Model.EntityList)
         {
             <tr>
-
                 <td>
-
                     @Html.DisplayFor(modelItem => item.Info.ProductName)
                 </td>
                 <td style="max-width:100px;white-space:pre-wrap;vertical-align:text-top;"  >
@@ -89,20 +125,30 @@
                     @Html.DisplayFor(modelItem => item.OptionSelected)
                 </td>
 
-                <td nowrap>
+                <td >
                     <table>
                         <tr>
                             <td colspan="2" >
-                                @Html.TextBoxFor(modelItem => item.Info.ProductNameCustom, new { @id = "PNC" + item.Info.sku, @style = "min-width:80%;", @class = "form-control" })
-                                @Html.ActionLink("Update", "Update", null, new Dictionary<string, object> { { "class", "recupdate" }, { "data-id", item.Info.sku } })
-                                @Html.Raw("<div style='color:red;' id='s" + item.Info.sku + "' ></div>")
+                                <table>
+                                    <tr>
+                                        <td>
+                                            @Html.TextBoxFor(modelItem => item.Info.ProductNameCustom, new { @id = "PNC" + item.Info.sku, @style = "min-width:600px;", @class = "form-control" })
+                                        </td>
+                                        <td>
+                                            @Html.ActionLink("  Update  ", "Update", null, new Dictionary<string, object> { { "class", "recupdate" }, { "data-id", item.Info.sku } })
+                                        </td>
+                                        <td>
+                                            @Html.Raw("<div style='color:red;' id='s" + item.Info.sku + "' ></div>")
+                                        </td>
+                                    </tr>
+                                </table>
 
                             </td>
                         </tr>
                         <tr>
                             <td colspan="2">
                                 Category:
-                                <b>@item.Info.CategoryWondersign</b>  &nbsp;  Collection:
+                                <b>@Html.Raw(item.Info.CategoryWondersign.Replace(";","<br/>"))</b>  <br/> Collection:
                                 <b>@item.Info.seriesName</b>
                             </td>
                         </tr>
@@ -120,17 +166,13 @@
 
                                 @if (item.Info.Sync2BC != null)
                                 {
-
-
-                                    <a href='https://orange5.mybigcommerce.com/@item.Info.CustomBCUrl'>BC Link</a>
-
+                                    <a href='https://bargainsandbuyouts.com/@item.Info.CustomBCUrl'>BC Link</a>
                                 }
                                 else
                                 {
 
                                 }
-
-
+                                
                                 Color:@item.Info.color
 
                                 @if (item.Info.itemColorSwatch != null)
@@ -171,8 +213,9 @@
 
                     @if (item.Entities.Count > 0)
                     {
-
-                        <h3> Duplicates</h3>
+                      
+                      
+                        <h3 class="hduplicates">Duplicates</h3>
                         <table class="intdetail">
                             <tr>
                                 <th>Product on site</th>
@@ -207,12 +250,12 @@
 
                                             @if (it.itemColorSwatch != null)
                                             {
-                                                <img width="20" height="20" title="@it.color" src="@it.itemColorSwatch" />
+                                                @it.color <img width="20" height="20" title="@it.color" src="@it.itemColorSwatch" />
                                             }
                                             else
                                             {
                                                 var hexcolor = FurnitureCommon.Utils.HexColor(it.color);
-                                                <span title="@it.color" style="background:@hexcolor">_____</span>
+                                                @it.color <span title="@it.color" style="background:@hexcolor">_____</span>
                                             }
 
                                             @it.Side
@@ -243,6 +286,7 @@
                                 </text>
                             }
                         </table>
+                         
                     }
 
                 </td>
