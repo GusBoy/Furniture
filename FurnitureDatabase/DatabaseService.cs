@@ -839,7 +839,7 @@ namespace FurnitureDatabase
         }
 
           public async Task<int> ProductNameCustomUpdate(string sku, string custName )
-        {
+          {
             List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
             
             using (var cn = new SqlConnection(ashleysql))
