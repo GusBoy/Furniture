@@ -11,9 +11,11 @@ using System.Web.Mvc;
 
 namespace Furniture5.Controllers
 {
+    [Authorize]
     public class ManageProductController : Controller
     {
         // GET: ManageProduct
+        [Authorize]
         public ActionResult Duplicate()
         {
             
@@ -76,7 +78,7 @@ namespace Furniture5.Controllers
 
 
 
-         [HttpPost]
+         [HttpPost][Authorize]
         public async Task<ActionResult> UpdateProdName(string id, string prodname)
         {
             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();

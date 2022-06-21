@@ -22,11 +22,15 @@ using RepoDb.Extensions;
 using Furniture5.Import;
 using System.Net.Mail;
 using System.Net;
+using System.Web.Http;
+using AuthorizeAttribute = System.Web.Http.AuthorizeAttribute;
 
 namespace Furniture5.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
+        [Authorize]
         public ActionResult Index()
         {
             ViewBag.GetLastAshelyUpdateDate = new FurnitureDatabase.FDatabase().GetLastAshelyUpdateDate();
@@ -49,6 +53,7 @@ namespace Furniture5.Controllers
 
 
         #region wondersign
+         [Authorize]
         public ActionResult EntityWondersignDetails(int id)
         {
             List<WondersignDataOriginal> wList = LoadWondersignData();
@@ -56,7 +61,7 @@ namespace Furniture5.Controllers
 
             return View( wList[id]);
         }
-        
+         [Authorize]
         public List<WondersignDataOriginal> LoadWondersignData()
         {
             List<WondersignDataOriginal> wList = null;
@@ -180,7 +185,7 @@ namespace Furniture5.Controllers
 
             return wList;
         }
-
+         [Authorize]
         public async Task<ActionResult> EntityWondersignSave()
         {
             List<WondersignDataOriginal> wList = LoadWondersignData();
@@ -195,13 +200,13 @@ namespace Furniture5.Controllers
             ViewBag.WasSaved = wList.Count;
             return View();
         }
-
+         [Authorize]
         public async Task<ActionResult> GregImport()
         {
             await ImportGreg.LoadAsync();
             return View("");
         }
-
+         [Authorize]
         public ActionResult EntityWondersign(string id = "")
         {
           
@@ -378,6 +383,7 @@ namespace Furniture5.Controllers
             return listSaved;
         }
 
+         [Authorize]
         public ActionResult EntityProductsApi(string id = "")
         {
             List<FurnitureCommon.ProductAPI> listSaved = LoadItemsProductAPI();
@@ -386,6 +392,7 @@ namespace Furniture5.Controllers
             return View(listSaved);
         }
 
+         [Authorize]
         public ActionResult EntityPackageApi(string id = "")
         {
             List<string> errors = new List<string>();
@@ -433,7 +440,7 @@ namespace Furniture5.Controllers
 
             return View(groups);
         }
-
+         [Authorize]
         public ActionResult EntityPackageApiDetails(string id)
         {
             List<string> errors = new List<string>();
@@ -442,7 +449,7 @@ namespace Furniture5.Controllers
             return View(listSaved.FirstOrDefault(c=>c.id==id));
         }
 
-
+         [Authorize]
         public ActionResult EntityProductsApiDetails(int id)
         {
             var listSaved = LoadItemsProductAPI();
@@ -451,7 +458,7 @@ namespace Furniture5.Controllers
             
             return View(listSaved[id]);
         }
-        
+         [Authorize]
         public ActionResult EntityProductsApiBySerial(string id = "")
         {
             ViewBag.id = id;
@@ -521,6 +528,7 @@ namespace Furniture5.Controllers
             return View(model);
         }
       
+         [Authorize]
         public async Task<ActionResult> EntitySeriesAsync(string id = "")
         {
             List<FurnitureCommon.SeriesEntity> listSaved = null;
@@ -599,11 +607,13 @@ namespace Furniture5.Controllers
 
         //    return listSaved;
         //}
+         [Authorize]
         public ActionResult AshelyWithNoImages()
         {   
             return View(new FurnitureDatabase.FDatabase().GetSKUsWithNoImages());
         }
 
+         [Authorize]
         public ActionResult AllColors()
         {
             var database = new FurnitureDatabase.FDatabase();
@@ -619,6 +629,7 @@ namespace Furniture5.Controllers
             return View(model);
         }
 
+         [Authorize]
         public ActionResult BigCommerceListDetails(string id)
         {
             List<FurnitureCommon.MainProductDirect> mains = null;
@@ -655,7 +666,7 @@ namespace Furniture5.Controllers
         }
 
         
-
+         [Authorize]
         public ActionResult BigCommerceList(string id = "by3All",string showerrors="0")
         {
             ViewData["id"] = id;
@@ -753,7 +764,7 @@ namespace Furniture5.Controllers
             return View(model);
         }
 
-
+         [Authorize]
         public ActionResult EntityProductDirect(string id)
         {
             ViewData["id"] = id;
@@ -783,7 +794,7 @@ namespace Furniture5.Controllers
 
             return View(model);
         } 
-
+         [Authorize]
         public ActionResult EntityProductDirectDetails(string id)
         {
             List<FurnitureCommon.MainProductDirect> mains = null;
@@ -820,6 +831,7 @@ namespace Furniture5.Controllers
         /// </summary>
         /// <param name="id">mode</param>
         /// <returns></returns>
+        [Authorize]
         public ActionResult GetFullProductJSONAshleyDirect(string id)
         {
             ViewBag.id = id;
@@ -873,7 +885,7 @@ namespace Furniture5.Controllers
         }
 
         #region Category
-
+         [Authorize]
         public ActionResult CategoryLevel1()
         {
             var inventoryViewModel = new InventoryViewModel();
@@ -892,7 +904,7 @@ namespace Furniture5.Controllers
 
             return View(inventoryViewModel);
         }
-
+         [Authorize]
         public JsonResult SubCategoryLivel1(string id)
         {
             var categories = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer2();
@@ -914,7 +926,7 @@ namespace Furniture5.Controllers
 
             return Json(new SelectList(selectedCategoryLevel2, "Value", "Text"));
         }
-
+        
         public JsonResult SubCategoryLivel2(string id)
         {
             var categories = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer2();
@@ -944,7 +956,7 @@ namespace Furniture5.Controllers
 
             return Json(new SelectList(selectedCategoryLevel2, "Value", "Text"));
         }
-
+         [Authorize]
         public ActionResult CategoryHierarchy()
         {
             var model = new Furniture5.Models.CategoryWithChildrenViewModel();
@@ -953,7 +965,7 @@ namespace Furniture5.Controllers
 
             return View(model);
         }
-
+         [Authorize]
         public ActionResult CategoryHierarchyV2()
         {
             var listCats = new FurnitureDatabase.FDatabase().GetHierarchyCategoriesDirectVer2();
@@ -963,7 +975,7 @@ namespace Furniture5.Controllers
 
         #region Inventory
 
-        
+       
         public ActionResult EntityProductIsotop(string id)
         {
             return View("");
@@ -1014,7 +1026,7 @@ namespace Furniture5.Controllers
 
             return readcrumbList;
         }
-
+         
         public ActionResult EntityInventory(string id)
         {
             ViewBag.GetLastAshelyUpdateDate = new FurnitureDatabase.FDatabase().GetLastAshelyUpdateDate();
@@ -1253,7 +1265,7 @@ namespace Furniture5.Controllers
             Session["pageId"] = "0";
             return View(inventoryViewModel);
         }
-
+    
         public ActionResult OutOfStockReportToday(string id)
         {
               var outOfStock = new Stock.OutOfStock();
@@ -1261,7 +1273,7 @@ namespace Furniture5.Controllers
 
             return View("");
         }
-
+ 
         public ActionResult SendSubscribedToday(string id)
         {
             var outOfStock = new Stock.OutOfStock();
@@ -1275,7 +1287,7 @@ namespace Furniture5.Controllers
               await ImportGreg.LoadAsync();
               return View("");
           }*/
-
+       
         public ActionResult OutOfStockReport(string id)
         {
             ViewBag.GetLastAshelyUpdateDate = new FurnitureDatabase.FDatabase().GetLastAshelyUpdateDate();

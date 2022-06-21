@@ -264,6 +264,7 @@
     <Compile Include="Code\CacheSetting.cs" />
     <Compile Include="Code\SSettings.cs" />
     <Compile Include="Code\Utils.cs" />
+    <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\ManageProductController.cs" />
     <Compile Include="Controllers\MapCategoryController.cs" />
@@ -273,6 +274,7 @@
     <Compile Include="Models\CategoryWithChildrenViewModel.cs" />
     <Compile Include="Models\GroupedPackage.cs" />
     <Compile Include="Models\InventoryViewModel.cs" />
+    <Compile Include="Models\LoginViewModel.cs" />
     <Compile Include="Models\ProductDirectListViewModel.cs" />
     <Compile Include="Models\EntityListViewModel.cs" />
     <Compile Include="Global.asax.cs">
@@ -285,6 +287,7 @@
     <Compile Include="Stock\IsStock.cs" />
     <Compile Include="Stock\OutOfStock.cs" />
     <Content Include="Views\ManageProduct\Duplicate.cshtml" />
+    <Content Include="Views\Account\Login.cshtml" />
     <None Include="Web.ExportToServer.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
