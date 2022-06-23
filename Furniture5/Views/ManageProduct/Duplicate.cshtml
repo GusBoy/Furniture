@@ -57,8 +57,9 @@ cursor:pointer;
         $.post({
             url: "/ManageProduct/UpdateProdName",
             data: 'id=' + id + '&prodname=' + prodname,
-            success: function (result) {
-                $('#s' + id).html("  saved  ");
+            success: function (result)
+            {
+                $('#s' + id).html(result.Message + " " + result.Error + " ");
             }
         });
 
@@ -137,9 +138,11 @@ cursor:pointer;
                                         <td>
                                             @Html.ActionLink("  Update  ", "Update", null, new Dictionary<string, object> { { "class", "recupdate" }, { "data-id", item.Info.sku } })
                                         </td>
-                                        <td>
+                                        <tr>
+                                        <td colspan="2" align="right">
                                             @Html.Raw("<div style='color:red;' id='s" + item.Info.sku + "' ></div>")
                                         </td>
+                                            </tr>
                                     </tr>
                                 </table>
 

@@ -845,7 +845,7 @@ namespace FurnitureDatabase
             using (var cn = new SqlConnection(ashleysql))
             {
 
-              return await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET ProductNameCustom=@ProductNameCustom Where Sku=@Sku; ", new { ProductNameCustom = custName, Sku=sku });
+              return await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET ProductNameCustom=@ProductNameCustom,LastUpdateFull=GetDATE() Where Sku=@Sku; ", new { ProductNameCustom = custName, Sku=sku });
 
             }
 

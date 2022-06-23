@@ -119,7 +119,22 @@ namespace Furniture5.Controllers
 
             }
 
-            return Json("ok");
+            var founds = ManageProducts.FindAll(c => (c.Info.ProductName == prodname || c.Info.ProductNameCustom == prodname) && c.Info.sku!=id);
+            if(founds!=null && founds.Count>0)
+            {
+                List<string> skus = new List<string>();
+                foreach(var f in founds)
+                {
+                  
+                        skus.Add(f.Info.sku);
+                  
+                }
+                
+                return Json(new { Message = "Error", Error = "The products with the same name:"+ String.Join(",", skus) });
+            }
+
+
+            return Json(new { Message="Saved",Error="" });
         }
     }
 }

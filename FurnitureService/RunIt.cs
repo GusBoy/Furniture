@@ -105,6 +105,8 @@ namespace FurnitureService
             {
                 await new ImportProducts().FillAshleyProductsByPage();
                  
+                await new ImportProducts().FillAshleyPackageApiByPage(saveonlypageinfo: true);
+
                 new ImportProducts().FillDirectItemFullDataByApisSku();
 
                 await new ExportProducts().ExportToBigCommerceV3();
