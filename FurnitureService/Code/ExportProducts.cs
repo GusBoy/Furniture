@@ -1902,7 +1902,7 @@ namespace FurnitureService
             listKeywords.InsertRange(0,ProdName.Split(new char[] { ',', ' ' },StringSplitOptions.RemoveEmptyEntries) );
 
             Product prod = new Product();
-
+            prod.sort_order = 1;
    
             bool ProductChanged = false;
             ProductReturn ProdExist = null;
@@ -1954,6 +1954,7 @@ namespace FurnitureService
                 prod.variants = ProdExist.variants;
                 prod.brand_id = ProdExist.brand_id;
                 prod.meta_keywords = ProdExist.meta_keywords;
+                prod.sort_order = ProdExist.sort_order;
                 
                 prod.meta_description =  ProdExist.name + sMetaDescr;
                 string stitle = ProdName+pageTitle;
@@ -2044,6 +2045,12 @@ namespace FurnitureService
             if (prod.meta_description != newMetaDesc)
             {
                 prod.meta_description = newMetaDesc;
+                ProductChanged = true;
+            }
+            
+            if (prod.sort_order == 0)
+            {
+                prod.sort_order = 1;
                 ProductChanged = true;
             }
 
