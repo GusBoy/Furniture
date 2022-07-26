@@ -1034,8 +1034,19 @@ namespace FurnitureDatabase
                                 var r4 = r3.Childs.FirstOrDefault(c4 => c4.CategoryName == catArray[4].Trim());
                                 if (r4 == null)
                                 {
-                                    r4 = new CategoryDTO() { CategoryName = catArray[4].Trim(), CategoryId = i++, CategoryLeveledName = r3.CategoryLeveledName + "-" + catArray[3].Trim(), ParentId = r3.CategoryId };
+                                    r4 = new CategoryDTO() { CategoryName = catArray[4].Trim(), CategoryId = i++, CategoryLeveledName = r3.CategoryLeveledName + "-" + catArray[4].Trim(), ParentId = r3.CategoryId };
                                     r3.Childs.Add(r4);
+                                }
+
+                                if (catArray.Length > 5)
+                                {
+                                    var r5 = r3.Childs.FirstOrDefault(c5 => c5.CategoryName == catArray[5].Trim());
+                                    if (r5 == null)
+                                    {
+                                        r5 = new CategoryDTO() { CategoryName = catArray[5].Trim(), CategoryId = i++, CategoryLeveledName = r4.CategoryLeveledName + "-" + catArray[5].Trim(), ParentId = r4.CategoryId };
+                                        r4.Childs.Add(r5);
+                                    }
+
                                 }
                             }
                         }

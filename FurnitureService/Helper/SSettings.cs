@@ -34,6 +34,23 @@ namespace FurnitureService
                 return exportBigCommercePause.Value;
             }
         }
+        
+        private static string expressCategory;
+        /// <summary>
+        /// Direct to your Door
+        /// </summary>
+        public static string ExpressCategory
+        {
+            get
+            {
+                if (expressCategory == null)
+                {
+                    expressCategory = (ConfigurationManager.AppSettings["ExpressCategory"] +"");
+                }
+
+                return expressCategory;
+            }
+        }
 
         private static string runActionOnStart;
         public static string RunActionOnStart
@@ -443,7 +460,22 @@ namespace FurnitureService
 
                 return directApiClientId;
             }
+        } 
+        
+        private static string bigCommmerceChannel;
+        public static string BigCommmerceChannel
+        {
+            get
+            {
+                if (bigCommmerceChannel == null)
+                {
+                    bigCommmerceChannel = ConfigurationManager.AppSettings["BigCommmerceChannel"] + "";
+                }
+
+                return bigCommmerceChannel;
+            }
         }
+
         private static string ashleyShipToAddress;
         public static string AshleyShipToAddress
         {
@@ -459,82 +491,130 @@ namespace FurnitureService
         }
 
 
+        private static string metaDescription;
+        public static string MetaDescription
+        {
+            get
+            {
+                if (metaDescription == null)
+                {
+                    metaDescription = ConfigurationManager.AppSettings["MetaDescription"] + "";
+                }
+
+                return metaDescription;
+            }
+        }
+         private static string pageTitle;
+         public static string PageTitle
+        {
+            get
+            {
+                if (pageTitle == null)
+                {
+                    pageTitle = ConfigurationManager.AppSettings["PageTitle"] + "";
+                }
+
+                return pageTitle;
+            }
+        }
      
-        public static string MetaDescription = " at Bargains and Buyouts, serving Tri-County, West Chester and Winton Woods in Cincinnati, OH;";
-        
-        public static string PageTitle = " on sale at Bargains and Buyouts, serving Tri-County, West Chester and Winton Woods in Cincinnati, OH";
+         
+         private static string bottomDescription;
+         public static string BottomDescription
+        {
+            get
+            {
+                if (bottomDescription == null)
+                {
+                    bottomDescription = ConfigurationManager.AppSettings["BottomDescription"] + "";
+                    bottomDescription = bottomDescription.Replace("[", "<").Replace("]", ">");
+                }
+
+                return bottomDescription;
+            }
+        }
        
-        public static string BottomDescription = "<br/><br/><b>Bargains and Buyouts on Eswin St in Greenhills, Cincinnati. Proudly serving the Tri-County, West Chester and Winton Woods areas in Cincinnati, OH areas since 2004.</b>";
-       
+        private static List<string> metaKeywords;
+
         public static List<string> MetaKeywords
         {
             get {
-                return new List<string>()
-            {
-                "Interior design Cincinnati",
-                "Interior design",
-                "Furniture",
-                "High End Furniture",
-                "area rugs",
-                "Cincinnati",
-                "Cincinnati Valley",
-                "furniture",
-                "Couch",
-                "Sofa",
-                "Loveseat",
-                "Ashley Furniture",
-                "Ashley Furniture Cincinnati",
-                "Ashley Furniture",
-                "Bedroom furniture",
-                "Dining furniture",
-                "Entertainment Centers",
-                "High End furniture Cincinnati Ohio",
-                "High End furniture Cincinnati Valley",
-                "Home Accessories",
-                "Accessories",
-                "Bedroom Sets",
-                "Interior design  Cincinnati Valley",
-                "Furniture Cincinnati",
-                "Furniture Cincinnati Valley",
-                "Couch Cincinnati Valley",
-                "Sofa Cincinnati Valley",
-                "Loveseat Cincinnati Valley",
-                "Bedroom furniture",
-                "Dining furniture",
-                "Entertainment Centers Cincinnati Valley",
-                "Home Accessories Cincinnati Valley",
-                "Accessories Cincinnati Valley",
-                "Bedroom Sets Cincinnati Valley",
-                "Furniture Cincinnati",
-                "Couch Cincinnati",
-                "Sofa Cincinnati",
-                "Loveseat Cincinnati",
-                "Bedroom furniture Cincinnati",
-                "Dining furniture Cincinnati",
-                "Entertainment Centers Cincinnati",
-                "Home Accessories Cincinnati",
-                "Accessories Cincinnati",
-                "Bedroom Sets Cincinnati",
-                "Mattresses Cincinnati",
-                "Mattresses Cincinnati Valley",
-                "College Furniture",
-                "Xavier University",
-                "University of Cincinnati",
-                "Cincinnati State Technical and Community College",
-                "Dorm Furniture",
-                "Apartment Furniture Cincinnati",
-                "Apartment furniture Cincinnati Valley",
-                "TV Stands",
-                "Artisan Furniture",
-                "Rustic Furniture",
-                "Rustic Furniture Cincinnati",
-                "Rustic Furniture Cincinnati Valley",
-                "Barn wood Furniture",
-                "Furniture online",
-                "Furniture online Cincinnati",
-                "home furniture",
-                "Ohio"
-            };
+
+                string meta=bottomDescription = ConfigurationManager.AppSettings["MetaKeywords"] + "";
+                if(! String.IsNullOrEmpty( meta))
+                {
+                    metaKeywords = new List<string>( meta.Split(','));
+                }else
+                {
+                    metaKeywords = new List<string>(new string[]{ "Furniture" });
+                }
+
+                return metaKeywords;
+            //{
+                //"Interior design Cincinnati",
+                //"Interior design",
+                //"Furniture",
+                //"High End Furniture",
+                //"area rugs",
+                //"Cincinnati",
+                //"Cincinnati Valley",
+                //"furniture",
+                //"Couch",
+                //"Sofa",
+                //"Loveseat",
+                //"Ashley Furniture",
+                //"Ashley Furniture Cincinnati",
+                //"Ashley Furniture",
+                //"Bedroom furniture",
+                //"Dining furniture",
+                //"Entertainment Centers",
+                //"High End furniture Cincinnati Ohio",
+                //"High End furniture Cincinnati Valley",
+                //"Home Accessories",
+                //"Accessories",
+                //"Bedroom Sets",
+                //"Interior design  Cincinnati Valley",
+                //"Furniture Cincinnati",
+                //"Furniture Cincinnati Valley",
+                //"Couch Cincinnati Valley",
+                //"Sofa Cincinnati Valley",
+                //"Loveseat Cincinnati Valley",
+                //"Bedroom furniture",
+                //"Dining furniture",
+                //"Entertainment Centers Cincinnati Valley",
+                //"Home Accessories Cincinnati Valley",
+                //"Accessories Cincinnati Valley",
+                //"Bedroom Sets Cincinnati Valley",
+                //"Furniture Cincinnati",
+                //"Couch Cincinnati",
+                //"Sofa Cincinnati",
+                //"Loveseat Cincinnati",
+                //"Bedroom furniture Cincinnati",
+                //"Dining furniture Cincinnati",
+                //"Entertainment Centers Cincinnati",
+                //"Home Accessories Cincinnati",
+                //"Accessories Cincinnati",
+                //"Bedroom Sets Cincinnati",
+                //"Mattresses Cincinnati",
+                //"Mattresses Cincinnati Valley",
+                //"College Furniture",
+                //"Xavier University",
+                //"University of Cincinnati",
+                //"Cincinnati State Technical and Community College",
+                //"Dorm Furniture",
+                //"Apartment Furniture Cincinnati",
+                //"Apartment furniture Cincinnati Valley",
+                //"TV Stands",
+                //"Artisan Furniture",
+                //"Rustic Furniture",
+                //"Rustic Furniture Cincinnati",
+                //"Rustic Furniture Cincinnati Valley",
+                //"Barn wood Furniture",
+                //"Furniture online",
+                //"Furniture online Cincinnati",
+                //"home furniture",
+                //"Ohio"
+            //};
             }
         }
 

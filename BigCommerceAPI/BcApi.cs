@@ -529,7 +529,7 @@ namespace BigCommerceAPI
                 ExceptionThrow(data);
             }
         }
-           public void CustomFieldDeleteByProduct(int productid, CustomField custField)
+        public void CustomFieldDeleteByProduct(int productid, CustomField custField)
            {
            
 
@@ -545,7 +545,7 @@ namespace BigCommerceAPI
             }
 
         }
-           public CustomFieldReturn CustomFieldUpdateByProduct(int productid, CustomField custField)
+        public CustomFieldReturn CustomFieldUpdateByProduct(int productid, CustomField custField)
         {
             CustomFieldReturn result = null;
 
@@ -942,6 +942,40 @@ namespace BigCommerceAPI
             }
 
             return result;
+        }
+
+        public ChannelResponse ChannelGetAll()
+        {
+            ChannelResponse creturn = null;
+
+            ResultJson data = GetRequest("v3/channels", null, "GET");
+            if (data.Status == HttpStatusCode.OK)
+            {
+                creturn = JsonConvert.DeserializeObject<ChannelResponse>(data.Result);
+
+            }
+            else
+            {
+                ExceptionThrow(data);
+            }
+
+            return creturn;
+        }
+
+        public bool ChannelAssignments(List<ChannelAssignments> channelAssignments)
+        {
+            string jsonData = Serialize(channelAssignments);
+            ResultJson data = GetRequest("v3/catalog/products/channel-assignments",jsonData, "GET");
+            if (data.Status == HttpStatusCode.NoContent)
+            {
+                return true;
+            }
+            else
+            {
+                ExceptionThrow(data);
+            }
+
+            return  true;
         }
 
 

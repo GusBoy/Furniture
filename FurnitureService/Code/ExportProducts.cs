@@ -559,6 +559,9 @@ namespace FurnitureService
                     return;
                 }
 
+                
+
+
                 var db = new FurnitureDatabase.FDatabase();
 
                 var mains = db.GetProductsDirectDateAvailable( SSettings.IgnoreSkusExport);// SSettings.IgnoreCategoriesExport
@@ -579,12 +582,45 @@ namespace FurnitureService
                      })
                     );
 
+                int? ChannelId = null;
+
+                if(!String.IsNullOrEmpty( SSettings.BigCommmerceChannel))
+                {
+                    try
+                    {
+                        ChannelResponse channelResponse = bcapi.ChannelGetAll();
+                        if(channelResponse.data==null)
+                        {
+                              Program.LogIt(Program.LogType.Error, "Channel "+SSettings.BigCommmerceChannel+" not found", log);
+                              return;
+                        }
+
+                        var channel = channelResponse.data.FirstOrDefault(c => c.name == SSettings.BigCommmerceChannel);
+
+                        if(channel==null)
+                        {
+                              Program.LogIt(Program.LogType.Error, "Channel "+SSettings.BigCommmerceChannel+" not found", log);
+                              return;
+                        }
+
+                        ChannelId = channel.id;
+
+                    }catch(Exception ex)
+                    {
+                         Program.LogIt(Program.LogType.Error, "Channel "+SSettings.BigCommmerceChannel+" not found", log);
+                        return;
+                   
+                    }
+
+                }
+
+
                 var bigCategories = bcapi.CategoryGetAll().data.ToList();
                 var bigBrands = bcapi.BrandGetAll().data.ToList();
 
                 var state = db.GetState();
 
-                var rDetectLeftRight = new Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
+                //var rDetectLeftRight = new Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
 
                 //var testing = new[] {  "5900538","EB2120-156","EB2120-157","Q721003K","B446/65/21/26/46/91","T891/2(2)","P802/838/835" };
 
@@ -649,7 +685,7 @@ namespace FurnitureService
 
                              Program.LogIt(Program.LogType.Info, "Try Save " + main.Info.sku, log);
 
-                             var ProductReturn1 = AddProductOrUpdateV3(bcapi, bigCategories, main, bigBrands);
+                             var ProductReturn1 = AddProductOrUpdateV3(bcapi, bigCategories, main, bigBrands,ChannelId);
 
                              Program.LogIt(Program.LogType.Info, "Saved " + main.Info.sku + " Left:"
                                  + bcapi.LastJsonRequest?.xRateLimitRequestsLeft + " Quota:"
@@ -1892,7 +1928,7 @@ namespace FurnitureService
             return null;
         }
 
-         private ProductReturn AddProductOrUpdateV3(BcApi bcapi, List<Category> bigCategories, MainProductDirect pMain, List<Brand> bigBrands)
+         private ProductReturn AddProductOrUpdateV3(BcApi bcapi, List<Category> bigCategories, MainProductDirect pMain, List<Brand> bigBrands,int? ChannelId=null)
         {
             string sMetaDescr = SSettings.MetaDescription;
             string pageTitle = SSettings.PageTitle;
@@ -2226,7 +2262,7 @@ namespace FurnitureService
             {
                 var category1 = GetLeveledName(new List<Category>(bigCategories), ct, ref perentid1);
                 
-                if( ct.Contains("Direct to your Door")  )
+                if( ct.Contains(SSettings.ExpressCategory)  )
                 {
                     if (pMain.Info.isExpressShip)
                     {
@@ -2312,6 +2348,19 @@ namespace FurnitureService
             }
 
             productReturn  = bcapi.ProductCreate(prod).data;
+
+            if (ChannelId != null)
+            {
+                try
+                {
+                    bcapi.ChannelAssignments(new List<ChannelAssignments>() { new ChannelAssignments() { product_id = productReturn.id, channel_id = ChannelId.Value } });
+
+                }catch(Exception ex)
+                {
+                    Program.LogIt(Program.LogType.Error,prod.sku+ "   " + ex.ToString(),"ChannelAssignments");
+                }
+            }
+
 
             if (pMain.Info.color != null)
             {
