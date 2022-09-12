@@ -333,7 +333,7 @@ namespace FurnitureService
                 var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken,SSettings.ExportBigCommercePause);
            
                     
-                Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism = 1 }, mainSku =>
+                Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, mainSku =>
                 {
                        try
                         {
@@ -538,7 +538,11 @@ namespace FurnitureService
             }
 
         }
+         
 
+
+
+         
 
         public async Task ExportToBigCommerceV3()
           {
@@ -868,8 +872,221 @@ namespace FurnitureService
             }
 
         }
+          public async Task ExportAuditProducts(bool justReport=true)
+          {
+             string sfx = "ExportAuditProducts";
+            try
+            { 
+                var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId,
+                    SSettings.BigCommmerceAccessToken,
+                    SSettings.ExportBigCommercePause,
+                     new Action( () =>{
+                       Program.LogIt(Program.LogType.Info, "Pause Req:" +SSettings.ExportBigCommercePause+" Threads:"+SSettings.ExportBigCommerceThreadCount, sfx);
+                     })
+                    );
 
-         
+                var locDb = new FurnitureDatabase.FDatabase();
+           
+                var bigCategories = bcapi.CategoryGetAll().data.ToList();
+                var bigBrands = bcapi.BrandGetAll().data.ToList();
+                int catsAmount = 0;
+
+                var dbproducts=locDb.GetProductDataAllDirect();
+
+                foreach (var cat in bigCategories)
+                {
+                    catsAmount++;
+                    int page = 0;
+                    ProductReturnByCategoryResponse prodResult = null;
+                    do
+                    {
+
+                        prodResult = bcapi.ProductGetAllByCategory(page, BcApi.LimitCategoryProduct, cat.id);
+                        page++;
+                        var products = prodResult.data;
+
+                        Program.LogIt(Program.LogType.Info,"p:"+ page + " of " +  prodResult.meta.pagination.total_pages+" cat:"+catsAmount+" of "+bigCategories.Count, sfx);
+
+                        Parallel.ForEach(products, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, prod =>
+                        {
+                        try
+                        {
+
+                            if (Regex.Match(prod.sku, @"\d{12}").Success == true)
+                            {
+                                Program.LogIt(Program.LogType.Info, prod.sku + " skip " + cat.name, sfx);
+                            }
+                            else
+                            { 
+                                    Product product = new Product();
+                                    product.id = prod.id;
+
+                                    FurnitureDatabase.Model.ProductImportedDTO dbProduct = null;
+
+                                       dbProduct = dbproducts.FirstOrDefault(p=>p.ComplexSku == prod.sku);
+
+                                        if (dbProduct == null)
+                                        {
+                                            if(!justReport)  bcapi.ProductDelete(prod.id + "");
+                                            Program.LogIt(Program.LogType.Info, prod.sku + " Not found Delete in " + cat.custom_url.url, sfx);
+
+                                        }
+                                        else if (dbProduct.Status != "C" && dbProduct.Status != "N")
+                                        {
+                                            if(!justReport) bcapi.ProductDelete(prod.id + "");
+                                            Program.LogIt(Program.LogType.Info, prod.sku + " Delete in " + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
+                                        }
+                                        else
+                                        {
+                                            Program.LogIt(Program.LogType.Info, "Ignore " + prod.sku + "  " + cat.custom_url.url, sfx);
+                                        }
+
+                                    if (prod.variants.Length > 0)
+                                    {
+                                        foreach (var variant in prod.variants)
+                                        {
+                                            string sku = string.Empty;
+                                            int index = variant.sku.IndexOf('[');
+                                            if (index != -1)
+                                            {
+                                                sku = variant.sku.Substring(0, index);
+                                            }
+                                            else
+                                            {
+                                                continue;
+                                            }
+
+                                            dbProduct = dbproducts.FirstOrDefault(p => p.ComplexSku == sku);
+
+                                            if (dbProduct == null)
+                                            {
+                                               if(!justReport)  bcapi.VariantsDelete(variant);
+                                                Program.LogIt(Program.LogType.Info, variant.sku + " Variant Not found Delete in " + cat.custom_url.url, sfx);
+
+                                            }
+                                            else if (dbProduct.Status != "C" && dbProduct.Status != "N")
+                                            {
+                                                if(!justReport) bcapi.ProductDelete(prod.id + "");
+                                                Program.LogIt(Program.LogType.Info, variant.sku + " Variant Delete in " + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
+                                            }
+                                            else
+                                            {
+                                                Program.LogIt(Program.LogType.Info, "Variant Ignore " + variant.sku + "  " + cat.custom_url.url, sfx);
+                                            }
+
+                                        }
+                                    }
+
+                                }
+                            }
+                            catch(Exception exx)
+                            {
+                                 Program.LogIt(Program.LogType.Error, prod.sku + "  " +exx.ToString(), sfx);
+                            }
+                             
+                        });
+                        
+                        if (prodResult.meta.pagination.total_pages == 0) break;
+
+                    } while (prodResult.meta.pagination.current_page != prodResult.meta.pagination.total_pages);
+
+                }
+
+                   Program.LogIt(Program.LogType.Info, "ExportAuditProducts finished.", sfx);
+            }
+            catch(Exception ex)
+            { 
+                 Program.LogIt(Program.LogType.Error, ex.ToString(), sfx);
+            }
+
+        }
+         public async Task ExportDescriptionFixProducts()
+          {
+            try
+            {
+                string string4delete = "<b>Bargains and Buyouts on Eswin St in Greenhills, Cincinnati. Proudly serving the Tri-County, West Chester and Winton Woods areas in Cincinnati, OH areas since 2004.</b>";
+
+                var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId,
+                    SSettings.BigCommmerceAccessToken,
+                    SSettings.ExportBigCommercePause,
+                     new Action( () =>{
+                       Program.LogIt(Program.LogType.Info, "Pause Req:" +SSettings.ExportBigCommercePause+" Threads:"+SSettings.ExportBigCommerceThreadCount, "");
+                     })
+                    );
+                var locDb = new FurnitureDatabase.FDatabase();
+                //
+
+                
+                var bigCategories = bcapi.CategoryGetAll().data.ToList();
+                var bigBrands = bcapi.BrandGetAll().data.ToList();
+                int catsAmount = 0;
+                foreach (var cat in bigCategories)
+                {
+                    catsAmount++;
+                    int page = 0;
+                    ProductReturnByCategoryResponse prodResult = null;
+                    do
+                    {
+
+                        prodResult = bcapi.ProductGetAllByCategory(page, BcApi.LimitCategoryProduct, cat.id);
+                        page++;
+                        var products = prodResult.data;
+
+                        Program.LogIt(Program.LogType.Info,"p:"+ page + " of " +  prodResult.meta.pagination.total_pages+" cat:"+catsAmount+" of "+bigCategories.Count, "");
+
+                        Parallel.ForEach(products, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, prod =>
+                        {
+                        try
+                        {
+
+                            if (Regex.Match(prod.sku, @"\d{12}").Success == true)
+                            {
+                                Program.LogIt(Program.LogType.Info, prod.sku + " skip " + cat.name, "DescriptionFix");
+                            }
+                            else
+                            {
+
+                               
+                                    Product product = new Product();
+                                    product.id = prod.id;
+
+                                        if (prod.description.Contains(string4delete))
+                                        {
+                                            product.description = prod.description.Replace(string4delete, "");
+                                            bcapi.ProductUpdate(product);
+                                                Program.LogIt(Program.LogType.Info, prod.sku + " update in " + cat.name, "DescriptionFix");
+                                        }else
+                                        {
+                                            Program.LogIt(Program.LogType.Info,"ignore "+ prod.sku  +"  " + cat.name, "DescriptionFixEmpty");
+                                        }
+
+                                   
+                                }
+
+                                
+                            }
+                            catch(Exception exx)
+                            {
+                                 Program.LogIt(Program.LogType.Error, prod.sku + "  " +exx.ToString(), "DescriptionFix");
+                            }
+                            
+
+                        });
+                        
+                        if (prodResult.meta.pagination.total_pages == 0) break;
+
+                    } while (prodResult.meta.pagination.current_page != prodResult.meta.pagination.total_pages);
+
+                }
+
+                   Program.LogIt(Program.LogType.Info, "Finished fix description.", "DescriptionFix");
+            }
+            catch(Exception ex)
+            { 
+                 Program.LogIt(Program.LogType.Error, ex.ToString(), "DescriptionFix");
+            }
+
+        }
         public async Task ExportRenameProducts()
           {
             try
@@ -899,7 +1116,7 @@ namespace FurnitureService
                     do
                     {
 
-                        prodResult = bcapi.ProductGetAllByCategory(page, 100, cat.id);
+                        prodResult = bcapi.ProductGetAllByCategory(page, BcApi.LimitCategoryProduct, cat.id);
                         page++;
                         var products = prodResult.data;
 
@@ -1006,7 +1223,7 @@ namespace FurnitureService
                     do
                     {
 
-                        prodResult = bcapi.ProductGetAllByCategory(page, 10, cat.id);
+                        prodResult = bcapi.ProductGetAllByCategory(page, BcApi.LimitCategoryProduct, cat.id);
                         page++;
                         var products = prodResult.data;
 
@@ -1104,7 +1321,7 @@ namespace FurnitureService
                     do
                     {
 
-                        prodResult = bcapi.ProductGetAllByCategory(page, 100, cat.id);
+                        prodResult = bcapi.ProductGetAllByCategory(page, BcApi.LimitCategoryProduct, cat.id);
                         page++;
                         var products = prodResult.data;
 
@@ -1211,7 +1428,7 @@ namespace FurnitureService
                     do
                     {
 
-                        prodResult = bcapi.ProductGetAllByCategory(page, 100, cat.id);
+                        prodResult = bcapi.ProductGetAllByCategory(page, BcApi.LimitCategoryProduct, cat.id);
                         page++;
                         var products = prodResult.data;
 

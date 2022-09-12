@@ -100,7 +100,7 @@ namespace FurnitureService
             
             // search by list api.
             FSTask taskAllProcess = FSTask.Create(SSettings.AllProcessImportAndExport);
-            taskAllProcess.action =
+          
             taskAllProcess.action = new Action(async () =>
             {
                 await new ImportProducts().FillAshleyProductsByPage();
@@ -320,6 +320,40 @@ namespace FurnitureService
                             catch (Exception ex)
                             {
                                 Program.LogIt(Program.LogType.Error, ex, "DeleteDiscontinued");
+                            }
+
+                            break; 
+                            case "ExportDescriptionFixProducts":
+                            try
+                            {
+                                _ = new ExportProducts().ExportDescriptionFixProducts();
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "ExportDescriptionFixProducts");
+                            }
+
+                            break; 
+
+                            case "ExportAuditProducts":
+                            try
+                            {
+                                _ = new ExportProducts().ExportAuditProducts();
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "ExportAuditProducts");
+                            }
+
+                            break;
+                             case "ExportAuditProductsDelete":
+                            try
+                            {
+                                _ = new ExportProducts().ExportAuditProducts(false);
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "ExportAuditProducts");
                             }
 
                             break;

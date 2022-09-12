@@ -83,7 +83,7 @@ namespace BigCommerceAPI
 
     public class BcApi
     {
-
+       
         private string ClientId = "";
         private string StoreId = "";
         private string AccessToken = "";
@@ -92,6 +92,8 @@ namespace BigCommerceAPI
         private int pauseTime = 0;
         private Action pauseMessage;
         public ResultJson LastJsonRequest { get; set; }
+
+        public const int LimitCategoryProduct = 9;
 
         public BcApi(string clientId, string storeId, string accessToken, int pauseTime, Action pauseMessage = null)
         {

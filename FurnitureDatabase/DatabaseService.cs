@@ -1823,7 +1823,7 @@ namespace FurnitureDatabase
 
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "[Sku],[Data],[LastUpdate], " +
-                    " [SeriesId],[Category],[STATUS],Dimensions,ProductNameCustom from ProductImported order by SeriesId");
+                    " [SeriesId],[Category],[STATUS],Dimensions,ProductNameCustom,ComplexSku from ProductImported order by SeriesId");
                 return res;
             }
         }

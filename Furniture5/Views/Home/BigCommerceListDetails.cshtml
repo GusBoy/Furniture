@@ -27,49 +27,62 @@
 
         <dd class="col-md-10">
             &nbsp;
-                @foreach (var it in Model.itemComponentQuantities)
-                {
-                 <table>
-                <tr>
-                    <td>sku</td>
-                    <td>@it.sku</td>
-                </tr>
-                <tr>
-                    <td>quantity</td>
-                    <td>@it.quantity</td>
-                </tr>
-                <tr>
-                    <td>description</td>
-                    <td>@it.description</td>
-                </tr>
-                <tr>
-                    <td>status</td>
-                    <td>@it.status</td>
-                </tr>
-                <tr>
-                    <td>type</td>
-                    <td>@it.type</td>
-                </tr>
-                @if (it.priceInfo != null && it.priceInfo.Length > 0)
-                {
+            @foreach (var it in Model.itemComponentQuantities)
+            {
+                <table>
                     <tr>
-                        <td>priceInfo[0].itemPrice</td>
-                        <td>@it.priceInfo[0].itemPrice</td>
+                        <td>sku</td>
+                        <td>@it.sku</td>
                     </tr>
                     <tr>
-                        <td>priceInfo[0].warehouse</td>
-                        <td>@it.priceInfo[0].warehouse</td>
+                        <td>quantity</td>
+                        <td>@it.quantity</td>
                     </tr>
+                    <tr>
+                        <td>description</td>
+                        <td>@it.description</td>
+                    </tr>
+                    <tr>
+                        <td>status</td>
+                        <td>@it.status</td>
+                    </tr>
+                    <tr>
+                        <td>type</td>
+                        <td>@it.type</td>
+                    </tr>
+                    @if (it.priceInfo != null && it.priceInfo.Length > 0)
+                    {
+                        <tr>
+                            <td>priceInfo[0].itemPrice</td>
+                            <td>@it.priceInfo[0].itemPrice</td>
+                        </tr>
+                        <tr>
+                            <td>priceInfo[0].warehouse</td>
+                            <td>@it.priceInfo[0].warehouse</td>
+                        </tr>
 
-                }
-            </table>
-            <hr align="left" width="300"/>
+                    }
+                </table>
+                <hr align="left" width="300" />
             }
 
 
         </dd>
 
+        <dt class="col-md-2">
+            @Html.DisplayNameFor(model => model.priceInfo)
+        </dt>
 
+        <dd class="col-md-10">
+            @if (Model.priceInfo != null && Model.priceInfo.Length > 0)
+            {
+
+                  <text>$</text>@Model.priceInfo[0].itemPrice 
+                 <p>
+                  warehouse: @Model.priceInfo[0].warehouse
+                 </p>
+            }
+        </dd>
 
         <dt class="col-md-2">
             @Html.DisplayNameFor(model => model.imageSet)
@@ -96,15 +109,15 @@
             <table>
                 @if (Model.productAvailabilityInfo != null)
                 {
-                 foreach (ProductavailabilityinfoDirect it in Model.productAvailabilityInfo)
-                {
-                    <tr><td>firstDateQty</td><td>@it.firstDateQty</td></tr>
-                    <tr><td>firstDate</td><td>@it.firstDate</td></tr>
-                    <tr><td>warehouse</td><td>@it.warehouse</td></tr>
-                    <tr><td>isOutOfStock</td><td>@it.isOutOfStock</td></tr>
-                    <tr><td>itemNumber</td><td>@it.itemNumber</td></tr>
-                    <tr><td>unavailable</td><td>@it.unavailable</td></tr>
-                }
+                    foreach (ProductavailabilityinfoDirect it in Model.productAvailabilityInfo)
+                    {
+                        <tr><td>firstDateQty</td><td>@it.firstDateQty</td></tr>
+                        <tr><td>firstDate</td><td>@it.firstDate</td></tr>
+                        <tr><td>warehouse</td><td>@it.warehouse</td></tr>
+                        <tr><td>isOutOfStock</td><td>@it.isOutOfStock</td></tr>
+                        <tr><td>itemNumber</td><td>@it.itemNumber</td></tr>
+                        <tr><td>unavailable</td><td>@it.unavailable</td></tr>
+                    }
                 }
             </table>
 
