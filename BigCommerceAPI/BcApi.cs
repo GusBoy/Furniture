@@ -967,7 +967,7 @@ namespace BigCommerceAPI
         public bool ChannelAssignments(List<ChannelAssignments> channelAssignments)
         {
             string jsonData = Serialize(channelAssignments);
-            ResultJson data = GetRequest("v3/catalog/products/channel-assignments",jsonData, "GET");
+            ResultJson data = GetRequest("v3/catalog/products/channel-assignments",jsonData, "PUT");
             if (data.Status == HttpStatusCode.NoContent)
             {
                 return true;

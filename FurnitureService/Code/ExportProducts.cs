@@ -171,8 +171,7 @@ namespace FurnitureService
         public List<Category> SyncCategoryBigCommerce()
         {
             try
-            {
-
+            { 
                 Program.LogIt(Program.LogType.Info, "SyncCategoryBigCommerce Start","BigCom");
 
                 FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
@@ -243,7 +242,20 @@ namespace FurnitureService
                                         changed = true;
                                         Program.LogIt(Program.LogType.Info, "Category Update Image URL (" + cat.CategoryLeveledName + ")", "BigCom");
                                     }
+                                }else //get image from subcategories
+                                {
+                                    var subcat = bigCategories.FirstOrDefault(c => c.parent_id == ifExist.id && !String.IsNullOrEmpty(c.image_url));
+                                    if(subcat!=null)
+                                    {
+                                        ifExist.image_url = subcat.image_url;
+                                          changed = true;
+                                        Program.LogIt(Program.LogType.Info, "Category Update Image URL by subcat (" + cat.CategoryLeveledName + ")", "BigCom");
+                                    }
+
                                 }
+
+
+
                             }
                             string urlExist = ifExist.custom_url.url;
 
@@ -1288,6 +1300,134 @@ namespace FurnitureService
             catch(Exception ex)
             { 
                  Program.LogIt(Program.LogType.Error, ex.ToString(), "deleted");
+            }
+
+        }
+        public void ExportProductUpdateChannel()
+          {
+            
+             string logFile = "ChannelAssignments";
+            try
+            {
+
+                string [] exceptSkus = null;
+
+                var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId,
+                    SSettings.BigCommmerceAccessToken,
+                    SSettings.ExportBigCommercePause,
+                     new Action( () =>{
+                       Program.LogIt(Program.LogType.Info, "Pause Req:" +SSettings.ExportBigCommercePause+" Threads:"+SSettings.ExportBigCommerceThreadCount, logFile);
+                     })
+                    );
+
+
+                int? ChannelId = null;
+
+                if(!String.IsNullOrEmpty( SSettings.BigCommmerceChannel))
+                {
+                    try
+                    {
+                        ChannelResponse channelResponse = bcapi.ChannelGetAll();
+                        if(channelResponse.data==null)
+                        {
+                              Program.LogIt(Program.LogType.Error, "Channel "+SSettings.BigCommmerceChannel+" not found", logFile);
+                              return;
+                        }
+
+                        var channel = channelResponse.data.FirstOrDefault(c => c.name == SSettings.BigCommmerceChannel);
+
+                        if(channel==null)
+                        {
+                              Program.LogIt(Program.LogType.Error, "Channel "+SSettings.BigCommmerceChannel+" not found", logFile);
+                              return;
+                        }
+
+                        ChannelId = channel.id;
+
+                    }catch(Exception ex)
+                    {
+                         Program.LogIt(Program.LogType.Error, "Channel "+SSettings.BigCommmerceChannel+" not found", logFile);
+                        return;
+                   
+                    }
+
+                }
+
+
+
+                var bigCategories = bcapi.CategoryGetAll().data.OrderBy(c=>c.name).ToList();
+                
+                int catsAmount = 0;
+
+                foreach (var cat in bigCategories)
+                {
+                    catsAmount++;
+                    int page = 0;
+                    ProductReturnByCategoryResponse prodResult = null;
+                    do
+                    {
+
+                        prodResult = bcapi.ProductGetAllByCategory(page, BcApi.LimitCategoryProduct, cat.id);
+                        page++;
+                        var products = prodResult.data;
+
+                        Program.LogIt(Program.LogType.Info,"p:"+ page + " of " +  prodResult.meta.pagination.total_pages+" cat:"+catsAmount+" of "+bigCategories.Count+"  "+cat.custom_url,logFile);
+
+                        Parallel.ForEach(products, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, prod =>
+                        {
+                            try
+                            {
+                               
+                                if (exceptSkus != null && Array.IndexOf(exceptSkus, prod.sku) >= 0  )
+                                {
+                                    Program.LogIt(Program.LogType.Info, prod.sku + " skip " + cat.custom_url.url, logFile);
+                                }
+                                else
+                                {
+                                    if (Regex.Match(prod.sku, @"\d{12}").Success == true)
+                                    {
+                                        Program.LogIt(Program.LogType.Info, prod.sku + " skip " + cat.custom_url, logFile);
+                                    }
+                                    else
+                                    {
+                                       Program.LogIt(Program.LogType.Info,"Check sku=" +prod.sku,logFile);
+
+
+                                        if (ChannelId != null)
+                                        {
+                                            try
+                                            {
+                                                bcapi.ChannelAssignments(new List<ChannelAssignments>() { new ChannelAssignments() { product_id = prod.id, channel_id = ChannelId.Value } });
+
+                                            }
+                                            catch (Exception ex)
+                                            {
+                                                Program.LogIt(Program.LogType.Error, prod.sku + "   " + ex.ToString(), "");
+                                            }
+                                        }
+                                    }
+
+                                }
+                            }
+                            catch(Exception exx)
+                            {
+                                 Program.LogIt(Program.LogType.Error, prod.sku + "  " +exx.ToString(), logFile);
+                            }
+                            
+
+                        });
+                        
+                        if (prodResult.meta.pagination.total_pages == 0) break;
+
+                    } while (prodResult.meta.pagination.current_page != prodResult.meta.pagination.total_pages);
+
+                }
+
+                   Program.LogIt(Program.LogType.Info, "Finished ChannelAssignments deleting.", logFile);
+            }
+            catch(Exception ex)
+            { 
+                 Program.LogIt(Program.LogType.Error, ex.ToString(), logFile);
             }
 
         }
@@ -2357,7 +2497,7 @@ namespace FurnitureService
                 ProductChanged = true;
 
                 string imageUrl = pMain.Info.image;
-                if (imageUrl.Contains("-BACK-"))
+                if (imageUrl.Contains("-BACK-") || imageUrl.Contains("-INFO-SW"))
                 {
                     if (pMain.Info.imageSet != null)
                     {
@@ -2385,7 +2525,7 @@ namespace FurnitureService
                 });
             }else
             {
-                if( ProdExist.images.FirstOrDefault(c=>c.image_file.Contains("-BACK-") && c.is_thumbnail)!=null  )
+                if( ProdExist.images.FirstOrDefault(c=>(c.image_file.Contains("-BACK-") || c.image_file.Contains("-INFO-SW"))  && c.is_thumbnail)!=null  )
                 {
                     string imageUrl = string.Empty;
                       var cropImage = ProdExist.images.FirstOrDefault(i => i.image_file.Contains("CROP"));

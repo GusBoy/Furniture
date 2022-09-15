@@ -111,7 +111,7 @@ namespace FurnitureService
                     int sum = skusCats.Count();
                     int i = 1;
                     //For(int j = 0; j < sum;)
-                    Parallel.For(0, sum, new ParallelOptions() { MaxDegreeOfParallelism = 20 }, (j, state) =>
+                    Parallel.For(0, sum, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, (j, state) =>
                     {
 
                         try
@@ -156,8 +156,11 @@ namespace FurnitureService
 
                             Program.LogIt(Program.LogType.Info, "Try Load sku:" + skuCat.Sku, "apiByItem2Direct");
                             DateTime startUrl = DateTime.Now;
-
+                          
                             ProductDirectWithJson result = api.GetProductDetailsDirectWithJson(skuCat.Sku);
+
+                            var prices = GetPrices(skuCat.Sku);
+
 
                             Program.LogIt(Program.LogType.Info, "Loaded sku:" + skuCat.Sku + " seconds:" + (DateTime.Now - startUrl).TotalSeconds, "apiByItem2Direct");
                             startUrl = DateTime.Now;

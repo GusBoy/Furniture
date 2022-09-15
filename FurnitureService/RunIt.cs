@@ -241,6 +241,17 @@ namespace FurnitureService
                             {
                                 Program.LogIt(Program.LogType.Error, ex, "Rename");
                             }
+                            break; 
+                            case "ProductUpdateChannel":
+                            try
+                            {
+                                new ExportProducts().ExportProductUpdateChannel();
+
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "DeleteFbt-Product");
+                            }
                             break;
                              case "DeleteFbt-Product":
                             try

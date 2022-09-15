@@ -373,6 +373,9 @@ namespace AshleyApi
             }
         }
 
+         
+
+
         /// <summary>
         /// 
         /// </summary>
@@ -527,7 +530,8 @@ namespace AshleyApi
                 client.DefaultRequestHeaders.Add("Accept-Language", "en");
                 client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
 
-                var request = await client.GetAsync(BaseUrl + "productinformation/Prices?skus="+sku+ "&Warehouse="+ Warehouse + "&Customer=" + Customer);
+                string url = "skus=" + sku + "&Warehouse=" + Warehouse + "&Customer=" + Customer ;
+                var request = await client.GetAsync(BaseUrl + "productinformation/Prices?"+url);
                 var responseText = await request.Content.ReadAsStringAsync();
 
                 return responseText;
