@@ -667,7 +667,7 @@ namespace Furniture5.Controllers
 
         
          [Authorize]
-        public ActionResult BigCommerceList(string id = "by3All",string showerrors="0")
+        public ActionResult BigCommerceList(string id = "by3All",string showerrors="0",bool checkDateAvail=false)
         {
             ViewData["id"] = id;
             
@@ -683,7 +683,7 @@ namespace Furniture5.Controllers
                 
                     var db = new FurnitureDatabase.FDatabase();
 
-                    mains1 = db.GetProductsDirectDateAvailable( SSettings.IgnoreSKUs);// SSettings.IgnoreCategoriesExport
+                    mains1 = db.GetProductsDirectDateAvailable( SSettings.IgnoreSKUs,null,false);// SSettings.IgnoreCategoriesExport
                  
                     mains1 = new GroupProducts().FillSingleProduct(mains1, ready4Export: false, SSettings.IgnoreCategories);
 
@@ -752,6 +752,45 @@ namespace Furniture5.Controllers
                 mains1 = mainserrors;
             }
 
+            if(checkDateAvail)
+            {
+                List<FurnitureCommon.MainProductDirect> mainCheckAvailableDate = new List<MainProductDirect>();
+                var timeNow =  DateTime.Now.AddDays(-2);
+                foreach(var m in mains1)
+                {
+                      List<ProductDirect> availableList = new List<ProductDirect>();
+                    ProductavailabilityinfoDirect availInfo = null;
+                      foreach(var item in m.Entities)
+                      {
+                         availInfo = item.productAvailabilityInfo.FirstOrDefault();
+                        if (availInfo.firstDate != null)
+                        {
+                            if (availInfo.firstDate < timeNow)
+                            {
+                                availableList.Add(item);
+                                
+                               
+                            }
+                        }
+                      }
+                      m.Entities = availableList;
+                      if (m.Info.productAvailabilityInfo != null)
+                      {
+                        availInfo = m.Info.productAvailabilityInfo.FirstOrDefault();
+                        if (availInfo != null)
+                        {
+                            if (availInfo.firstDate < timeNow)
+                            {
+                                mainCheckAvailableDate.Add(m);
+                            }
+                        }
+                      }
+
+                      
+                }
+
+                mains1 = mainCheckAvailableDate;
+            }
 
             var pv = new PageViewModel(mains1.Count, 0, 99999);
 

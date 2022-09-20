@@ -983,19 +983,31 @@ namespace BigCommerceAPI
 
         public BrandResponse BrandGetAll()
         {
+            List<Brand> brands = new List<Brand>();
+            int page=0;
             BrandResponse breturn = null;
-
-            ResultJson data = GetRequest("v3/catalog/brands?limit=99999", null, "GET");
-            if (data.Status == HttpStatusCode.OK)
+            do
             {
-                breturn = JsonConvert.DeserializeObject<BrandResponse>(data.Result);
+                page++;
 
-            }
-            else
-            {
-                ExceptionThrow(data);
-            }
+                ResultJson data = GetRequest("v3/catalog/brands?limit=249&page=" + page, null, "GET");
+                if (data.Status == HttpStatusCode.OK)
+                {
+                  breturn = JsonConvert.DeserializeObject<BrandResponse>(data.Result);
+                  
+                  if(breturn.data!=null)
+                  {
+                        brands.AddRange(breturn.data);
+                  }
+                }
+                else
+                {
+                    ExceptionThrow(data);
+                }
 
+            } while (breturn.meta.pagination.total_pages!=breturn.meta.pagination.current_page);
+
+            breturn.data = brands.ToArray();
             return breturn;
         }
 

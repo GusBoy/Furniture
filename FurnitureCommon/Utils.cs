@@ -465,13 +465,20 @@ namespace FurnitureCommon
             if(item.qtyPerBox>1)
             {
                 perBox = " (Set of " + item.qtyPerBox + ")";
-                if( item.alternateDescription3.Contains(perBox))
+                if( (item.alternateDescription3+"").Contains(perBox))
                 {
                     perBox = "";
                 }
             }
             string colorOrStyle = item.color != null ? item.color.Replace("/", " ") : item.style;
-            return (brand + " " + item.seriesName + " "+colorOrStyle+" "+(item.alternateDescription3 +"").Replace(item.seriesName, "") + " " +perBox).Replace("  "," ").Trim();
+
+            string Description = (item.alternateDescription3 + "")==""?item.friendlyDescription:item.alternateDescription3;
+            if( !String.IsNullOrEmpty( item.seriesName ) )
+            {
+                Description=Description.Replace(item.seriesName + "", "");
+            }
+
+            return (brand + " " + item.seriesName + " "+colorOrStyle+" "+ Description+ " " +perBox).Replace("  "," ").Trim();
         }
 
         public static string SubString(string str,string strIn)

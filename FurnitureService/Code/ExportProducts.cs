@@ -68,8 +68,20 @@ namespace FurnitureService
                 {
                     if (String.IsNullOrEmpty(brand.BrandName)) return;
 
-                    string brandCmp =  "/" +Utils.CleanString(brand.BrandName)+"/";
-                    var ifExist = bigBrands.FirstOrDefault(x => x.custom_url.url == brandCmp);
+                    string brandCmp =  "/" +Utils.CleanString(brand.BrandName)+"/"; //  /brands/SignatureDesignbyAshley.html
+                    //var ifExist = bigBrands.FirstOrDefault(x =>x.custom_url.url == brandCmp || x.custom_url.url=="/brands"+brandCmp.TrimEnd('/')+".html");
+                    Brand ifExist = null;
+
+                    string cleanBrand = brand.BrandName.Replace("®", "").Replace("-"," ");
+                    foreach(var br in bigBrands)
+                    {
+                        if( br.name.Replace("®", "").Replace("-"," ") == cleanBrand)
+                        {
+                            ifExist = br;
+                            break;
+                        }
+                    }
+                    //bigBrands.FirstOrDefault(x =>x.name.Replace("®","") == brand.BrandName );
                     if (ifExist == null)
                     {
                         var brandNew = new Brand()
@@ -2508,7 +2520,7 @@ namespace FurnitureService
                         }
                         else
                         {
-                            imageUrl = pMain.Info.imageSet.FirstOrDefault();
+                            imageUrl = pMain.Info.imageSet.FirstOrDefault(c=>!imageUrl.Contains("-INFO-SW"));
                         }
                     }
                 }
@@ -2525,23 +2537,26 @@ namespace FurnitureService
                 });
             }else
             {
-                if( ProdExist.images.FirstOrDefault(c=>(c.image_file.Contains("-BACK-") || c.image_file.Contains("-INFO-SW"))  && c.is_thumbnail)!=null  )
+                if (ProdExist.images.FirstOrDefault(c => (c.image_file.Contains("-BACK-") || c.image_file.Contains("-INFO-SW")) && c.is_thumbnail) != null)
                 {
                     string imageUrl = string.Empty;
-                      var cropImage = ProdExist.images.FirstOrDefault(i => i.image_file.Contains("CROP"));
-                        if (cropImage != null)
+                    var cropImage = ProdExist.images.FirstOrDefault(i => i.image_file.Contains("CROP"));
+                    if (cropImage != null)
+                    {
+                        cropImage.is_thumbnail = true;
+                        bcapi.ProductImageUpdate(cropImage);
+                    }
+                    else
+                    {
+                        var im = ProdExist.images.FirstOrDefault(c => !imageUrl.Contains("-INFO-SW"));
+                        if (im != null)
                         {
-                            cropImage.is_thumbnail = true;
-                            bcapi.ProductImageUpdate(cropImage);
+                            im.is_thumbnail = true;
+                            bcapi.ProductImageUpdate(im);
                         }
-                        else
-                        {
-                        var im = ProdExist.images.First();
-                        im.is_thumbnail = true;
-                          bcapi.ProductImageUpdate(im);
-                        }
-                 }
-            }
+                    }
+                }
+                }
 
             foreach (var im in pMain.Info.imageSet)
             {
