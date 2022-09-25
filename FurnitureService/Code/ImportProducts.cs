@@ -79,14 +79,14 @@ namespace FurnitureService
             }
         }
 
-        public async Task<string> GetPrices(string sku)
+        public async Task<ReturnExtPriceProductAPI> GetPrices(string skus)
         {
             using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
                 SSettings.AshleyClientId, SSettings.AshleyUserPassword,
                 SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress))
             {
 
-              return await api.GetPriceBySkuApiJson(sku);
+              return await api.GetPriceBySkuApiJson(skus);
 
             }
         }
@@ -104,15 +104,15 @@ namespace FurnitureService
 
                     DateTime start = DateTime.Now;
 
-
-
                     var skusCats = new List<SkuCategoryBrand>(db.GetProductAllSkusLastUpdated());
+
+                    var apiproducts = db.GetProductAllApi();
 
                     int sum = skusCats.Count();
                     int i = 1;
                     //For(int j = 0; j < sum;)
                     Parallel.For(0, sum, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, (j, state) =>
-                    {
+                    { 
 
                         try
                         {
@@ -135,8 +135,6 @@ namespace FurnitureService
                                 }
                             }
 
-
-
                             foreach (var sIgnore in SSettings.IgnoreSKUs)
                             {
                                 if (skuCat.Sku.StartsWith(sIgnore))
@@ -153,13 +151,18 @@ namespace FurnitureService
                                 }
                             }
 
-
                             Program.LogIt(Program.LogType.Info, "Try Load sku:" + skuCat.Sku, "apiByItem2Direct");
                             DateTime startUrl = DateTime.Now;
                           
                             ProductDirectWithJson result = api.GetProductDetailsDirectWithJson(skuCat.Sku);
 
-                            var prices = GetPrices(skuCat.Sku);
+                            ProductAPI productAPI = null;
+                            var prodAPIDTO = apiproducts.FirstOrDefault(s => s.Sku == skuCat.Sku);
+                           
+                            if( prodAPIDTO!=null)
+                            {
+                                productAPI = AshleyApi.AshleyApiClient.Deserialize<ProductAPI>(prodAPIDTO.Data);
+                            }
 
 
                             Program.LogIt(Program.LogType.Info, "Loaded sku:" + skuCat.Sku + " seconds:" + (DateTime.Now - startUrl).TotalSeconds, "apiByItem2Direct");
@@ -168,6 +171,15 @@ namespace FurnitureService
                             {
 
                                 var availProd = new ProductAvailableDTO();
+                                if (productAPI != null)
+                                {
+                                    ProductDirect productDirect = AshleyApi.AshleyApiClient.Deserialize<ProductDirect>(result.Json);
+
+                                    productDirect.AllPrice = productAPI.AllPrice;
+
+                                    result.Json = api.Serialize(productDirect);
+                                }
+
                                 availProd.Sku = result.Product.sku;
 
                                 if (result.Product.priceInfo != null)
@@ -395,7 +407,7 @@ namespace FurnitureService
                                 //foreach (var insert in result.entities)
                                 //{
 
-                                Parallel.ForEach(result.entities, new ParallelOptions() { MaxDegreeOfParallelism = 5 }, insert =>
+                                Parallel.ForEach(result.entities, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, insert =>
                                 {
 
                                     try
@@ -421,24 +433,32 @@ namespace FurnitureService
                                         if (!insert.status.StartsWith("D"))
                                         {
 
-                                            var jsonPrice = api.GetPackagePriceBySkuJson(insert.id).Result;
+                                            ExtPriceProductAPI jsonPrice = api.GetPackagePriceBySkuJson(insert.id).Result;
+
+
 
                                             Program.LogIt(Program.LogType.Info, "s:" + insert.id + " " + insert.status, "apiPackByPage");
 
                                             var packFullInfo = "";
-
+                                            ProductDirect ProductToSave = null;
                                             if (!saveonlypageinfo)
                                             {
                                                 packFullInfo = api.GetPackageBySkuJson(insert.id).Result;
-                                                int indexT = packFullInfo.LastIndexOf('}');
-                                                packFullInfo = packFullInfo.Insert(indexT, ",\"PricePKG\":" + jsonPrice);
+
+                                                ProductToSave= AshleyApi.AshleyApiClient.Deserialize<ProductDirect>(packFullInfo);
+                                                ProductToSave.AllPrice = jsonPrice;
+                                                //int indexT = packFullInfo.LastIndexOf('}');
+                                                //packFullInfo = packFullInfo.Insert(indexT, ",\"PricePKG\":" + jsonPrice);
+
+                                                packFullInfo = api.Serialize(ProductToSave);
+
+
                                             }
 
                                             //var exist = AshleyApi.AshleyApiClient.Deserialize<FurnitureCommon.Pricepkg>(jsonPrice);
-
+                                            insert.AllPrice = jsonPrice;
                                             string shortData = api.Serialize(insert);
-                                            int indexTT = shortData.LastIndexOf('}');
-                                            shortData = shortData.Insert(indexTT, ",\"PricePKG\":" + jsonPrice);
+                                        
 
                                             string brandName = null;
                                             var includedSku = insert.packageItemQuantityList?.FirstOrDefault();
@@ -449,11 +469,7 @@ namespace FurnitureService
                                                 {
                                                     brandName = skuOb.brandName;
                                                 }
-                                            }
-
-
-                                            // var skuAndName =  db.GetComplexSkuAndNameByPackageData(skusCatalog, insert.id, insert.alternatePackageName, insert.packageItemQuantity);
-
+                                            } 
 
                                             db.PackageUpdateOrInsertApi(insert, shortData, packFullInfo, brandName, ""/*skuAndName.ComplexSKU*/, insert.packageName).Wait();
 
@@ -559,10 +575,11 @@ namespace FurnitureService
 
                             //foreach (var insert in result.entities)
                             //{
+                            var resSkus = result.entities.Select(s=>s.sku).ToArray();
+                            var freightCosts = await GetPrices(String.Join(",", resSkus));
 
                              Parallel.ForEach(result.entities, new ParallelOptions() { MaxDegreeOfParallelism = 5 },  insert => { 
-                             
-                                 
+                              
                                     if (insert.navigableCategories!=null)
                                     {
                                         foreach(var c in insert.navigableCategories)
@@ -582,7 +599,8 @@ namespace FurnitureService
                                        }
                                     }
 
-
+                                 var extprice = freightCosts.entities.FirstOrDefault(x => x.sku == insert.sku);
+                                 insert.AllPrice = extprice;
                                    
                                      db.ProductUpdateOrInsertApi(insert, api.Serialize(insert), insert.sku, insert.itemName, i).Wait();
                                 

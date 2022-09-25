@@ -586,9 +586,7 @@ namespace FurnitureService
                     Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Can't find categories", log);
                     return;
                 }
-
-                
-
+                 
 
                 var db = new FurnitureDatabase.FDatabase();
 
@@ -2384,7 +2382,13 @@ namespace FurnitureService
 
             if (pMain.Info.isExpressShip == true)  //
             {
-                prod.fixed_cost_shipping_price = SSettings.FixedPriceShipping;
+
+                if (prod.fixed_cost_shipping_price != pMain.Info.AllPrice.expressFreight)
+                {
+                    prod.fixed_cost_shipping_price = pMain.Info.AllPrice.expressFreight;//SSettings.FixedPriceShipping;
+                    ProductChanged = true;
+                }
+
 
                 var brandObj = bigBrands.FirstOrDefault(pp => pp.name == "Direct Express by Ashley");
                 if (brandObj != null)

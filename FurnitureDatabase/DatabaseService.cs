@@ -793,7 +793,7 @@ namespace FurnitureDatabase
             {
                 retVal = cn.ExecuteScalar<DateTime>("select top 1 LastUpdate from ProductAvailable order by LastUpdate DESC");
 
-            }
+            } 
             return retVal;
         }
         public DateTime? GetLastPkgProductImportedDesc()

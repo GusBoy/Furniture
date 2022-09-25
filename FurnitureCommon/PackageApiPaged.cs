@@ -54,7 +54,7 @@ namespace FurnitureCommon
         public bool isConsumerChoice { get; set; }
         public string[] unavailableByWarehouse { get; set; }
 
-        public Pricepkg PricePKG { get; set; }
+        public ExtPriceProductAPI AllPrice { get; set; }
 
     }
     public class Scene7imageset

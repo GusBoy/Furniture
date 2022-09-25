@@ -70,13 +70,19 @@
         <tr>
             <td>
                 @Html.Raw(FurnitureCommon.Utils.CreateProductName4Export(item))
-                @*@Html.DisplayFor(modelItem => item.Info.ProductName)*@
+
+                @if (!string.IsNullOrEmpty(item.Info.ProductNameCustom))
+                {
+                  <text><br /><b>Custom:</b><br /> @item.Info.ProductNameCustom </text>
+                }
+
             </td>
 
             <td>
 
                 @Html.ActionLink(item.Info.sku, "BigCommerceListDetails", "Home", new { id = item.Info.sku }, new { target = "_blank" })
                 <br/>@item.Info.ComplexSku
+
             </td>
            
 
@@ -92,8 +98,22 @@
                     <tr>
                         <td colspan="2">
                             Category:
-                            <b>@item.Info.CategoryWondersign</b>  &nbsp;  Collection:
+                            <b>@item.Info.CategoryWondersign</b><br />Collection:
                             <b>@item.Info.seriesName</b>
+                            @if (item.Info.productAvailabilityInfo != null)
+                            {
+                                try
+                                {
+                                    <text><br />FirstDate:<b> @item.Info.productAvailabilityInfo.FirstOrDefault().firstDate.Value.ToShortDateString()</b></text>
+                                }
+                                catch { }
+                                try
+                                {
+                                    <text><br />IsOutOfStock:<b> @item.Info.productAvailabilityInfo.FirstOrDefault().isOutOfStock</b><br /></text>
+                                }
+                                catch { }
+
+                            }
                         </td>
                     </tr>
                     <tr>
@@ -112,7 +132,7 @@
                             {
                                
 
-                                <a href='https://orange5.mybigcommerce.com/@item.Info.CustomBCUrl'>BC Link</a>
+                                <a href='@(Furniture5.Code.SSettings.BaseUrlShop+item.Info.CustomBCUrl)'>BC Link</a>
 
                             }
                             else

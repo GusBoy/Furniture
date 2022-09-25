@@ -535,8 +535,8 @@ namespace FurnitureCommon
             }
 
             string res= new string(list.ToArray()).Replace("--","-").Trim('-');
-
-            return res;
+             
+            return   res;
         }
     }
 }

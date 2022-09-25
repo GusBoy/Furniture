@@ -7,6 +7,31 @@ using System.Threading.Tasks;
 
 namespace FurnitureCommon
 {
+
+
+    public class ReturnExtPriceProductAPI
+    {
+        public Link[] links { get; set; }
+        public Metadata metadata { get; set; }
+        public ExtPriceProductAPI[] entities { get; set; }
+    } 
+
+    public class ExtPriceProductAPI
+    {
+        public string description { get; set; }
+        public string sku { get; set; }
+        public float? basePrice { get; set; }
+        public string fobPoint { get; set; }
+        public float? discount { get; set; }
+        public float? dfiDiscount { get; set; }
+        public float? netPriceBeforeFreight { get; set; }
+        public float? freight { get; set; }
+        public float? expressFreight { get; set; }
+        public float? totalNetPrice { get; set; }
+        public float? containerPrice { get; set; }
+    }
+
+
     public class ProductAPIWithJson
     {
         public ProductAPI Product { get; set; }
@@ -15,7 +40,7 @@ namespace FurnitureCommon
 
     public class ProductAPI
     {
-       
+        public ExtPriceProductAPI AllPrice { get; set; }
         public Additionaldimension[] additionalDimensions { get; set; }
         public string assemblyInstructionsUrl { get; set; }
         public string brandName { get; set; }
@@ -123,8 +148,8 @@ namespace FurnitureCommon
         public string friendlyDimensions { get; set; }
     }
 
-    
-   
+
+
 
 
 

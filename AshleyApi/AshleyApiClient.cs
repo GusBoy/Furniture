@@ -78,7 +78,7 @@ namespace AshleyApi
           return  JsonConvert.DeserializeObject<T>(json);
         }
 
-        public string Serialize(object obj)
+        public  string Serialize(object obj)
         {
             Newtonsoft.Json.JsonSerializer serializer = new JsonSerializer();
             serializer.Converters.Add(new CustomDateTimeConverter());
@@ -413,7 +413,7 @@ namespace AshleyApi
                 return responseText;
             }
         }
-        public async Task<string> GetPackagePriceBySkuJson(string id)
+        public async Task<ExtPriceProductAPI> GetPackagePriceBySkuJson(string id)
         {
             
             using (var client = new HttpClient())
@@ -434,11 +434,20 @@ namespace AshleyApi
                     //"&EndUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z"
                     );
 
-                var responseText = await request.Content.ReadAsStringAsync();
+                 var responseText = await request.Content.ReadAsStringAsync();
 
 
+                ExtPriceProductAPI resultList = null;
+                try
+                {
+                    resultList = JsonConvert.DeserializeObject<ExtPriceProductAPI>(responseText);
 
-                return responseText;
+                }catch(Exception ex)
+                {
+                    throw new Exception(ex.ToString()+"DATA:"+responseText);
+                }
+
+                return resultList;
             }
         }
 
@@ -519,7 +528,7 @@ namespace AshleyApi
             }
         }
 
-        public async Task<string> GetPriceBySkuApiJson(string sku)
+        public async Task<ReturnExtPriceProductAPI> GetPriceBySkuApiJson(string skus)
         {
 
             using (var client = new HttpClient())
@@ -530,11 +539,13 @@ namespace AshleyApi
                 client.DefaultRequestHeaders.Add("Accept-Language", "en");
                 client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
 
-                string url = "skus=" + sku + "&Warehouse=" + Warehouse + "&Customer=" + Customer ;
+                string url = "skus=" + skus + "&Warehouse=" + Warehouse + "&Customer=" + Customer ;
                 var request = await client.GetAsync(BaseUrl + "productinformation/Prices?"+url);
                 var responseText = await request.Content.ReadAsStringAsync();
 
-                return responseText;
+               var  resultList = JsonConvert.DeserializeObject<ReturnExtPriceProductAPI>(responseText);
+
+                return resultList;
             }
         }
 
