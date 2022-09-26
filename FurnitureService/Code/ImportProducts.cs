@@ -106,12 +106,15 @@ namespace FurnitureService
 
                     var skusCats = new List<SkuCategoryBrand>(db.GetProductAllSkusLastUpdated());
 
+
+                   // skusCats = skusCats.FindAll(x=>x.ComplexSku=="T758-3");
+
                     var apiproducts = db.GetProductAllApi();
 
-                    int sum = skusCats.Count();
+                    int skusCount = skusCats.Count();
                     int i = 1;
                     //For(int j = 0; j < sum;)
-                    Parallel.For(0, sum, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, (j, state) =>
+                    Parallel.For(0, skusCount, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, (j, state) =>
                     { 
 
                         try
@@ -223,7 +226,7 @@ namespace FurnitureService
 
                             }
 
-                            Program.LogIt(Program.LogType.Info, "p:" + i + " of " + sum + "  sql secs:" + (DateTime.Now - startUrl).TotalSeconds, "apiByItem2Direct");
+                            Program.LogIt(Program.LogType.Info, "p:" + i + " of " + skusCount + "  sql secs:" + (DateTime.Now - startUrl).TotalSeconds, "apiByItem2Direct");
 
 
 
@@ -391,7 +394,7 @@ namespace FurnitureService
                     {
                         try
                         {
-                            Program.LogIt(Program.LogType.Info, "Try Load Pkg page:" + i, "apiPackByPage");
+                            Program.LogIt(Program.LogType.Info, "Try Load Pkg page:" + i+" lastImport:"+lastImport, "apiPackByPage");
                             DateTime startUrl = DateTime.Now;
                             result = await api.GetPackagesAsync(i, SSettings.AshleyGetItems, lastImport);
 

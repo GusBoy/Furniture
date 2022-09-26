@@ -946,6 +946,44 @@ namespace BigCommerceAPI
             return result;
         }
 
+        public VariantMetafield VariantsMetafieldCreate(ProductVariant variant,VariantMetafield variantMetafield)
+        {
+            VariantMetafieldReturn result = null;
+            string jsonData = Serialize(variantMetafield);
+
+            ResultJson data = GetRequest("v3/catalog/products/" + variant.product_id + "/variants/"+variant.id+"/metafields", jsonData, "POST");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<VariantMetafieldReturn>(data.Result);
+            }
+            else
+            {
+                ExceptionThrow(data);
+            }
+
+            return result.data;
+        }
+
+        public VariantMetafieldResponse VariantsMetafieldsGet(ProductVariant variant)
+        {
+            VariantMetafieldResponse result = null;
+
+            ResultJson data = GetRequest("v3/catalog/products/" + variant.product_id + "/variants/"+variant.id+"/metafields", null, "GET");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<VariantMetafieldResponse>(data.Result);
+
+            }
+            else
+            {
+                ExceptionThrow(data);
+            }
+
+            return result;
+        }
+
         public ChannelResponse ChannelGetAll()
         {
             ChannelResponse creturn = null;
@@ -1054,17 +1092,30 @@ namespace BigCommerceAPI
         public CategoryResponse CategoryGetAll()
         {
             CategoryResponse returnObj = null;
+              int page=0;
+            List<Category> cats = new List<Category>();
 
-            ResultJson data = GetRequest("v3/catalog/categories?limit=9999", null, "GET");
+             do
+            {
+                 page++;
+
+            ResultJson data = GetRequest("v3/catalog/categories?limit=249&page="+page, null, "GET");
             if (data.Status == HttpStatusCode.OK)
             {
                 returnObj = JsonConvert.DeserializeObject<CategoryResponse>(data.Result);
-
+                     if(returnObj.data!=null)
+                  {
+                        cats.AddRange(returnObj.data);
+                  }
             }
             else
             {
                 ExceptionThrow(data);
             }
+            
+            } while (returnObj.meta.pagination.total_pages!=returnObj.meta.pagination.current_page);
+
+            returnObj.data = cats.ToArray();
 
             return returnObj;
         }

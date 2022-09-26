@@ -590,15 +590,14 @@ namespace FurnitureService
 
                 var db = new FurnitureDatabase.FDatabase();
 
-                var mains = db.GetProductsDirectDateAvailable( SSettings.IgnoreSkusExport);// SSettings.IgnoreCategoriesExport
+                var mains = db.GetProductsDirectDateAvailable( SSettings.IgnoreSkusExport,checkDateAvail:false);// SSettings.IgnoreCategoriesExport
                  
+             //   mains = mains.FindAll(c => c.Info.sku == "T758-3");
+
+
                 mains = new GroupProducts().FillSingleProduct(mains, ready4Export: false, SSettings.IgnoreCategoriesExport);
                    
                 mains = new GroupProducts().GroupByAll2All(mains);
-                
-                 //mains = mains.FindAll(c =>c.Info.sku=="PKG010144" || c.Info.sku=="PKG010145" || c.Info.sku=="PKG010407" || c.Info.sku=="PKG009875"
-                 //|| c.Info.sku=="PKG010408" || c.Info.sku=="PKG009876" || c.Info.sku=="PKG010319" || 
-                 //c.Info.sku=="PKG010147" || c.Info.sku=="PKG010146" );
 
                 //mains = mains.FindAll(cc => cc.Info.SyncError != null);
 
@@ -1884,12 +1883,21 @@ namespace FurnitureService
 
                 ProductVariant v = new ProductVariant()
                 {
+                    
                     product_id = ProductReturn.id,
                     sku = gVar.ComplexSku + "[" + ProductReturn.id,
                     image_url = Utils.UrlWellFormed(gVar.image)
                     ,
                     option_values = new OptionValue[] { oOptionValue }
                 };
+
+                if (gVar.isExpressShip)
+                {
+                    if (gVar.AllPrice != null)
+                    {
+                        v.fixed_cost_shipping_price = gVar.AllPrice.expressFreight;
+                    }
+                }
 
                 foreach (var pri in gVar.priceInfo)
                 {
@@ -1959,6 +1967,12 @@ namespace FurnitureService
                                 found.upc = v.upc;
                                 changedVariant = true;
                             }
+                             if (found.fixed_cost_shipping_price != v.fixed_cost_shipping_price)
+                            {
+                                found.fixed_cost_shipping_price = v.fixed_cost_shipping_price;
+                                changedVariant = true;
+                            }
+
 
 
                             if (found.option_values.Length != v.option_values.Length)
@@ -2102,6 +2116,7 @@ namespace FurnitureService
                     prod.id = ProdExist.id;
                     prod.name = ProdExist.name;
                     prod.weight = ProdExist.weight;
+                    prod.fixed_cost_shipping_price = ProdExist.fixed_cost_shipping_price;
                     prod.description = ProdExist.description;
                     prod.upc = ProdExist.upc;
                     prod.price = ProdExist.price;
@@ -2270,6 +2285,18 @@ namespace FurnitureService
                                 changedVariant = true;
                                
                             }
+                            if (entity.AllPrice != null)
+                            {
+                                if (v.fixed_cost_shipping_price != entity.AllPrice.expressFreight)
+                                {
+
+                                    v.fixed_cost_shipping_price = entity.AllPrice.expressFreight;
+                                    changedVariant = true;
+                                }
+                            }else
+                            {
+                                v.fixed_cost_shipping_price = 0;
+                            }
                         }
                     }
                     if (changedVariant)
@@ -2386,6 +2413,8 @@ namespace FurnitureService
                 if (prod.fixed_cost_shipping_price != pMain.Info.AllPrice.expressFreight)
                 {
                     prod.fixed_cost_shipping_price = pMain.Info.AllPrice.expressFreight;//SSettings.FixedPriceShipping;
+
+                     Program.LogIt(Program.LogType.Info,prod.sku+ "   " + prod.fixed_cost_shipping_price,"fixed_cost_shipping_price");
                     ProductChanged = true;
                 }
 
@@ -2679,6 +2708,7 @@ namespace FurnitureService
                         primVariant.price = Double.Parse( prod.price);
                         primVariant.upc = prod.upc;
                         primVariant.weight =   prod.weight;
+                        primVariant.fixed_cost_shipping_price =   prod.fixed_cost_shipping_price;
                         bcapi.VariantsUpdate(primVariant);
                     }
 

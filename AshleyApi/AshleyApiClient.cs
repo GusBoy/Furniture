@@ -444,7 +444,7 @@ namespace AshleyApi
 
                 }catch(Exception ex)
                 {
-                    throw new Exception(ex.ToString()+"DATA:"+responseText);
+                    throw new Exception(ex.ToString()+"DATA:"+id);
                 }
 
                 return resultList;
