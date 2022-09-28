@@ -498,6 +498,28 @@ namespace FurnitureCommon
 
 
             }
+
+
+
+            foreach(var prod in mainsIntro)
+            {
+                if(prod.Entities.Count>0)
+                {
+                    string descriptionVar = "";
+                    foreach(var Ent in prod.Entities)
+                    {
+                       var fullProdName = String.IsNullOrEmpty(Ent.ProductNameCustom) ? Utils.CreateProductName4ExportDirect(Ent) : Ent.ProductNameCustom;
+                       
+                       descriptionVar+="<span class=\"hide prodvar\" data-name=\"" + fullProdName + "\" data-url=\""+ Ent.CustomBCUrl  +"\"/>";
+                    }
+                    prod.Description+="<!--vars-->"+descriptionVar+"<!--/vars-->";
+                    
+
+                }
+            }
+
+
+
              
             return mainsIntro;
         }
@@ -538,7 +560,7 @@ namespace FurnitureCommon
             string fullProdName = string.Empty;
             foreach (var p in  Product2Show)
             {
-                fullProdName = Utils.CreateProductName4ExportDirect(p.Info);
+                fullProdName = String.IsNullOrEmpty(p.Info.ProductNameCustom) ? Utils.CreateProductName4ExportDirect(p.Info) : p.Info.ProductNameCustom;
 
                 p.Description ="<div class=\"descbox\" data-prod=\""+fullProdName+"\" data-sku=\""+p.Info.ComplexSku+"\">" +
                     "<p>"+ p.Info.itemDescription + "</p>";
@@ -573,8 +595,9 @@ namespace FurnitureCommon
                          }
                     }
                 }
+
+                p.Description += "</div><div class=\"dimbox\" data-sku=\"" + p.Info.ComplexSku + "\"><b>" + fullProdName + "</b><p>" + p.Info.Dimensions + "</p></div>";
                
-                p.Description += "</div><div class=\"dimbox\" data-sku=\""+p.Info.ComplexSku+"\"><b>" + fullProdName + "</b><p>" + p.Info.Dimensions+ "</p></div><!--vars--><!--/vars-->";
 
                 
             }

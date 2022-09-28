@@ -684,7 +684,7 @@ namespace BigCommerceAPI
         public OptionValueReturn OptionValuesUpdateProduct(int productid,int options_id,OptionValue optionvalue)
         {
             OptionValueReturn result = null;
-            
+            optionvalue.option_id = options_id;
             string jsonData = Serialize(optionvalue);
 
             ResultJson data = GetRequest("v3/catalog/products/"+ productid + "/options/"+ options_id + "/values/"+optionvalue.id, jsonData, "PUT");
@@ -704,7 +704,8 @@ namespace BigCommerceAPI
         public OptionValueReturn OptionValuesCreateByProduct(int productid,int options_id,OptionValue optionvalue)
         {
             OptionValueReturn result = null;
-            
+            optionvalue.option_id = options_id;
+
             string jsonData = Serialize(optionvalue);
 
             ResultJson data = GetRequest("v3/catalog/products/"+ productid + "/options/"+ options_id + "/values", jsonData, "POST");
@@ -951,6 +952,8 @@ namespace BigCommerceAPI
             VariantMetafieldReturn result = null;
             string jsonData = Serialize(variantMetafield);
 
+            jsonData=jsonData.Replace("_namespace", "namespace");
+
             ResultJson data = GetRequest("v3/catalog/products/" + variant.product_id + "/variants/"+variant.id+"/metafields", jsonData, "POST");
 
             if (data.Status == HttpStatusCode.OK)
@@ -964,7 +967,24 @@ namespace BigCommerceAPI
 
             return result.data;
         }
+         public VariantMetafield VariantsMetafieldUpdate(ProductVariant variant,VariantMetafield variantMetafield)
+        {
+            VariantMetafieldReturn result = null;
+            string jsonData = Serialize(variantMetafield);
+            jsonData=jsonData.Replace("_namespace", "namespace");
+            ResultJson data = GetRequest("v3/catalog/products/" + variant.product_id + "/variants/"+variant.id+"/metafields/"+variantMetafield.id, jsonData, "PUT");
 
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<VariantMetafieldReturn>(data.Result);
+            }
+            else
+            {
+                ExceptionThrow(data);
+            }
+
+            return result.data;
+        }
         public VariantMetafieldResponse VariantsMetafieldsGet(ProductVariant variant)
         {
             VariantMetafieldResponse result = null;
@@ -982,6 +1002,39 @@ namespace BigCommerceAPI
             }
 
             return result;
+        }
+          public string VariantsMetafieldsDelete(ProductVariant variant,VariantMetafield variantMetafield)
+        {
+            ResultJson data = GetRequest("v3/catalog/products/"+ variant.product_id + "/variants/" + variant.id+"/metafields/"+variantMetafield.id, null, "DELETE");
+
+            if (data.Status == HttpStatusCode.NoContent)
+            {
+                
+
+            }
+            else
+            {
+                string str = "";
+                if( data.errors!=null)
+                {
+                    str = String.Join(",", data.errors);
+                }
+        
+                if(str.Contains("No metafield with id") && str.Contains("found for metafield id"))
+                {
+                    return str;
+                    //ignore
+
+                }else
+                {
+                    throw new Exception("HttpStatus:" + (int)data.Status + " " + data.title + str);
+                }
+
+                
+             
+            }
+            return null;
+            
         }
 
         public ChannelResponse ChannelGetAll()

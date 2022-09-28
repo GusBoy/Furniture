@@ -109,18 +109,24 @@ namespace BigCommerceAPI.Data
 
     public class ResponseReturnOptionValue
     {
-        public OptionValueReturn[] data { get; set; }
+        public OptionValue[] data { get; set; }
+        public Meta meta { get; set; }
+    }
+
+    public class OptionValueReturn
+    {
+        public OptionValue  data { get; set; }
         public Meta meta { get; set; }
     }
      
-    public class OptionValueReturn
-    {
-        public int id { get; set; }
-        public string label { get; set; }
-        public int sort_order { get; set; }
-        public Value_Data value_data { get; set; }
-        public bool is_default { get; set; }
-    }
+    //public class OptionValue
+    //{
+    //    public int id { get; set; }
+    //    public string label { get; set; }
+    //    public int sort_order { get; set; }
+    //    public Value_Data value_data { get; set; }
+    //    public bool is_default { get; set; }
+    //}
 
 
 

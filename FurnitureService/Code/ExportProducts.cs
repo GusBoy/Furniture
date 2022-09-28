@@ -329,14 +329,14 @@ namespace FurnitureService
                         if (bcProduct != null)
                         {
                             bcapi.ProductDelete(""+bcProduct.id);
-                            Program.LogIt(Program.LogType.Info, i + " of " + sku2deleteList.Count + " sku=" + sku + " deleted.", "BigCom");
+                            Program.LogIt(Program.LogType.Info, i + " of " + sku2deleteList.Count + " sku=" + sku + " deleted.", "ClearOutOfStockProducts");
                         } else
                         {
-                            Program.LogIt(Program.LogType.Info, i + " of " + sku2deleteList.Count + " sku=" + sku + " doesn't exist.", "BigCom");
+                            Program.LogIt(Program.LogType.Info, i + " of " + sku2deleteList.Count + " sku=" + sku + " doesn't exist.", "ClearOutOfStockProducts");
                         }
                     } catch (Exception ex)
                     {
-                        Program.LogIt(Program.LogType.Error, "ClearOutOfStockProducts sku=" + sku + "\r\n" + ex.ToString(), "BigCom");
+                        Program.LogIt(Program.LogType.Error, "ClearOutOfStockProducts sku=" + sku + "\r\n" + ex.ToString(), "ClearOutOfStockProducts");
                     }
                 });
 
@@ -592,12 +592,18 @@ namespace FurnitureService
 
                 var mains = db.GetProductsDirectDateAvailable( SSettings.IgnoreSkusExport,checkDateAvail:false);// SSettings.IgnoreCategoriesExport
                  
-             //   mains = mains.FindAll(c => c.Info.sku == "T758-3");
+            
 
 
                 mains = new GroupProducts().FillSingleProduct(mains, ready4Export: false, SSettings.IgnoreCategoriesExport);
                    
                 mains = new GroupProducts().GroupByAll2All(mains);
+
+                //mains = mains.FindAll(c => c.Info.sku == "A3000045" || c.Info.sku == "A3000144" || c.Info.sku == "A3000145" || c.Info.sku == "A3000146");
+                mains = mains.FindAll(c => c.Info.sku == "7500118" || c.Info.sku == "7500418" 
+                || c.Info.sku == "7500918" || c.Info.sku == "7500218" || c.Info.sku == "7500518" 
+                || c.Info.sku == "7500718" || c.Info.sku == "7500818"
+                );
 
                 //mains = mains.FindAll(cc => cc.Info.SyncError != null);
 
@@ -1680,7 +1686,8 @@ namespace FurnitureService
           
             #region fillOptionsValues
                 
-            bool isDefault = true; Dictionary<string, string> ProductLabel = new Dictionary<string, string>();
+            bool isDefault = false; 
+            Dictionary<string, string> ProductLabel = new Dictionary<string, string>();
             foreach (var gVar in groupWithEqualName)
             {
                 string image_url = Utils.UrlWellFormed(gVar.itemColorSwatch);
@@ -1707,7 +1714,7 @@ namespace FurnitureService
                 }
 
 
-                var title = String.IsNullOrEmpty(gVar.ProductNameCustom)?Utils.CreateProductName4ExportShort(gVar):(gVar.ProductNameCustom);
+                var title = String.IsNullOrEmpty(gVar.ProductNameCustom)?Utils.CreateProductName4ExportDirect(gVar):(gVar.ProductNameCustom);
 
                 var ov = new OptionValue()
                 {
@@ -1824,10 +1831,11 @@ namespace FurnitureService
                 }
 
                 var OptionValuesOriginal = bcapi.OptionValuesGetByProduct(ProductReturn.id,OptionOriginal.id.Value);
-                List<OptionValueReturn> ov4delete = new List<OptionValueReturn>(OptionValuesOriginal.data);
-                
+                List<OptionValue> ov4delete = new List<OptionValue>(OptionValuesOriginal.data);
+                int sort_order = 0;
                 foreach(var ovNew in newOptionsValues)
                 {
+                    sort_order++;
                     var found = OptionValuesOriginal.data.FirstOrDefault(o => o.label == ovNew.label);
                     if(found!=null)
                     {
@@ -1846,7 +1854,8 @@ namespace FurnitureService
                         ov4delete.Remove(found);
                     }else
                     {
-                        ovNew.id = bcapi.OptionValuesCreateByProduct(ProductReturn.id, OptionOriginal.id.Value, ovNew).id;
+                        ovNew.sort_order = sort_order;
+                        ovNew.id = bcapi.OptionValuesCreateByProduct(ProductReturn.id, OptionOriginal.id.Value, ovNew).data.id;
                     }
                 }
 
@@ -1945,8 +1954,10 @@ namespace FurnitureService
                                 v.image_url = null;
                             }
 
-                            bcapi.VariantsCreate(v);
+                           var varCreated = bcapi.VariantsCreate(v);
                           
+                            VariantMetafieldsUpdate(bcapi,mainProduct.Info , varCreated);
+
                             Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Variant Create=" + v.sku, log + "variants");
                         }
                         else
@@ -2000,6 +2011,8 @@ namespace FurnitureService
                                 }
                             }
 
+
+                            VariantMetafieldsUpdate(bcapi, mainProduct.Info, found);
 
                             //image update need
 
@@ -2553,7 +2566,7 @@ namespace FurnitureService
                         }
                         else
                         {
-                            imageUrl = pMain.Info.imageSet.FirstOrDefault(c=>!imageUrl.Contains("-INFO-SW"));
+                            imageUrl = pMain.Info.imageSet.FirstOrDefault(c => !imageUrl.Contains("-INFO-SW"));
                         }
                     }
                 }
@@ -2568,7 +2581,8 @@ namespace FurnitureService
                     is_thumbnail = true,
                     image_url = Utils.UrlWellFormed(imageUrl)
                 });
-            }else
+            }
+            else
             {
                 if (ProdExist.images.FirstOrDefault(c => (c.image_file.Contains("-BACK-") || c.image_file.Contains("-INFO-SW")) && c.is_thumbnail) != null)
                 {
@@ -2589,7 +2603,7 @@ namespace FurnitureService
                         }
                     }
                 }
-                }
+            }
 
             foreach (var im in pMain.Info.imageSet)
             {
@@ -2705,14 +2719,16 @@ namespace FurnitureService
                     var primVariant = ProdExist.variants.FirstOrDefault(c => c.sku == prod.sku);
                     if (primVariant != null)
                     {
-                        primVariant.price = Double.Parse( prod.price);
+                        primVariant.price = Double.Parse(prod.price);
                         primVariant.upc = prod.upc;
-                        primVariant.weight =   prod.weight;
-                        primVariant.fixed_cost_shipping_price =   prod.fixed_cost_shipping_price;
+                        primVariant.weight = prod.weight;
+                        primVariant.fixed_cost_shipping_price = prod.fixed_cost_shipping_price;
                         bcapi.VariantsUpdate(primVariant);
+
+                        VariantMetafieldsUpdate(bcapi, pMain.Info, primVariant);
                     }
 
-                     var customFields = bcapi.CustomFieldGetByProduct(productReturn.id);
+                    var customFields = bcapi.CustomFieldGetByProduct(productReturn.id);
 
 
                      var colorField = customFields.FirstOrDefault(f => f.name == "Color");
@@ -2795,10 +2811,44 @@ namespace FurnitureService
            return productReturn;
         }
 
-         
+        private static void VariantMetafieldsUpdate(BcApi bcapi, ProductDirect pMain, ProductVariant primVariant)
+        {
+            return;
+
+            //var avail = pMain.productAvailabilityInfo.FirstOrDefault();
+            //if (avail != null && avail.firstDate != null)
+            //{
+            //    VariantMetafieldResponse metafields = bcapi.VariantsMetafieldsGet(primVariant);
+            //    if (metafields.meta.pagination.count == 0)
+            //    {
+            //        bcapi.VariantsMetafieldCreate(primVariant, new VariantMetafield()
+            //        {
+            //            _namespace = "Info",
+            //            description = "Available",
+            //            value = avail.firstDate.Value.ToShortDateString(),
+            //            key = "Available",
+            //            permission_set = "read_and_sf_access"
+            //        });
+            //    }
+            //    else
+            //    {
+            //        var metaInfo = metafields.data.FirstOrDefault(c => c.key == "Available");
+            //        if (metaInfo != null)
+            //        {
+            //            if (metaInfo.value != avail.firstDate.Value.ToShortDateString())
+            //            {
+            //                metaInfo.value = avail.firstDate.Value.ToShortDateString();
+            //                bcapi.VariantsMetafieldUpdate(primVariant, metaInfo);
+            //            }
+            //        }
+            //    }
+            //}
+        }
+
+
 
         #endregion
 
-       
+
     }
 }
