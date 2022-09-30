@@ -24,8 +24,11 @@ namespace Furniture5.Controllers
                 if (oManageProduct == null)
                 {
                     var db = new FurnitureDatabase.FDatabase();
+                   
                     manageProduct = db.GetProductsDirectDateAvailable(SSettings.IgnoreSKUs, null, checkDateAvail: false);// SSettings.IgnoreCategoriesExport
+                   
                     manageProduct = new GroupProducts().FillSingleProduct(manageProduct, ready4Export: false, SSettings.IgnoreCategories);
+                   
                     MemoryCache.Default.AddOrGetExisting("ManageProduct", manageProduct, DateTime.Now.AddHours(1));
                 }
                 else
@@ -43,55 +46,47 @@ namespace Furniture5.Controllers
         public ActionResult Duplicate()
         {
             
-            List<FurnitureCommon.MainProductDirect> mainsErrors = null;
+            //List<FurnitureCommon.GroupMainProductDirect> mainsErrors = null;
             object omainsDuplicate = MemoryCache.Default.Get("ManageProductDuplicate");
          
+            List<GroupMainProductDirect> listGroup = new List<GroupMainProductDirect>();
 
             if (omainsDuplicate == null)
             {
 
-                mainsErrors = ManageProducts;
+                var mainsErrors = ManageProducts;
                 
                 foreach(var m in mainsErrors)
                 {
-                    //temp long name
-                    m.Info.statusCode = m.Info.ProductName;
+                   // m.Info.statusCode = m.Info.ProductName;
                     m.Info.ProductName =FurnitureCommon.Utils.CreateProductName4Export(m);
-                        
                 }
 
-                List<FurnitureCommon.MainProductDirect> mainsWithErrors = mainsErrors.FindAll(f =>f.Info.SyncError!=null && f.Info.SyncError.StartsWith("HttpStatus:409 The product name is a duplicate"));
-
-
-                foreach (var mainError in mainsWithErrors)
-                {
-                    var founds = mainsErrors.FindAll(m => m.Info.ProductName == mainError.Info.ProductName && m.Info.sku != mainError.Info.sku);
-                    if (founds != null && founds.Count > 0)
+                    List<MainProductDirect> mainsWithErrors = mainsErrors.FindAll(f =>f.Info.SyncError!=null && f.Info.SyncError.StartsWith("HttpStatus:409 The product name is a duplicate"));
+                 
+                    var groupsByName = mainsWithErrors.GroupBy(m => m.Info.ProductName).ToList();
+                 
+                    foreach(var f in groupsByName)
                     {
-                        mainError.Entities = new List<ProductDirect>();
-
-                        foreach (var f in founds)
-                        {
-                            mainError.Entities.Add(f.Info);
-                        }
+                      listGroup.Add(new GroupMainProductDirect() { Description=f.Key, Entities = f.ToList() } );
                     }
-                }
 
-                mainsErrors =  mainsWithErrors.OrderBy(p=>p.Info.ProductName).ToList();
-                MemoryCache.Default.AddOrGetExisting("ManageProductDuplicate", mainsErrors, DateTime.Now.AddHours(1));
+
+                listGroup =  listGroup.OrderBy(p=>p.Description).ToList();
+                MemoryCache.Default.AddOrGetExisting("ManageProductDuplicate", listGroup, DateTime.Now.AddHours(1));
                 
                 
             }
             else
             {
-                mainsErrors = omainsDuplicate as List<FurnitureCommon.MainProductDirect>;
+                listGroup = omainsDuplicate as List<GroupMainProductDirect>;
             }
 
-             var pv = new PageViewModel(mainsErrors.Count, 0, 99999);
+             var pv = new PageViewModel(listGroup.Count, 0, 99999);
 
-            var model = new ProductDirectListViewModel
+            var model = new GroupMainProductDirectListViewModel
             {
-                EntityList = mainsErrors,
+                EntityList = listGroup,
                 PageViewModel = pv
             };
              
@@ -110,13 +105,19 @@ namespace Furniture5.Controllers
             object omains = MemoryCache.Default.Get("ManageProductDuplicate");
             if (omains != null)
             {
-                List<FurnitureCommon.MainProductDirect> mains1  = omains as List<FurnitureCommon.MainProductDirect>;
-                var prod = mains1.FirstOrDefault(m => m.Info.sku == id);
-                if(prod!=null)
-                {
-                    prod.Info.ProductNameCustom = prodname;
-                }
+                List<GroupMainProductDirect> mains1  = omains as List<GroupMainProductDirect>;
+                
 
+                foreach(var m in mains1)
+                {
+                    var p = m.Entities.FirstOrDefault(mm => mm.Info.sku == id);
+                    if( p!=null)
+                    {
+                         p.Info.ProductNameCustom = prodname;
+                        break;
+                    }
+
+                } 
             }
 
             var founds = ManageProducts.FindAll(c => (c.Info.ProductName == prodname || c.Info.ProductNameCustom == prodname) && c.Info.sku!=id);

@@ -275,6 +275,7 @@
     <Compile Include="Models\GroupedPackage.cs" />
     <Compile Include="Models\InventoryViewModel.cs" />
     <Compile Include="Models\LoginViewModel.cs" />
+    <Compile Include="Models\ProductGroupDirectListViewModel.cs" />
     <Compile Include="Models\ProductDirectListViewModel.cs" />
     <Compile Include="Models\EntityListViewModel.cs" />
     <Compile Include="Global.asax.cs">

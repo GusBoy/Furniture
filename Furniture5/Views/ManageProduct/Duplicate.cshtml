@@ -1,4 +1,4 @@
-﻿@model Furniture5.Models.ProductDirectListViewModel
+﻿@model Furniture5.Models.GroupMainProductDirectListViewModel
 @{
     ViewData["Title"] = "View";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -8,13 +8,13 @@
 <script type="text/javascript" src="~/Scripts/site.js"></script>
 <script src="~/Scripts/jquery-3.4.1.min.js"></script>
 <style>
-.d-none{
-    display:none;
-}
-.hduplicates
-{
-cursor:pointer;       
-}
+    .d-none {
+        display: none;
+    }
+
+    .hduplicates {
+        cursor: pointer;
+    }
 </style>
 <script>
 
@@ -24,18 +24,16 @@ cursor:pointer;
         $("#hideduplicates").click(HideOrShowDuplicates);
         $("h3.hduplicates").click(HideOrShowTable);
     });
-    function HideOrShowTable(evt) 
-    {
+    function HideOrShowTable(evt) {
         var table = $(this).next();
-        if (table.hasClass("d-none")) 
-            table.removeClass("d-none") 
-         else table.addClass("d-none");
+        if (table.hasClass("d-none"))
+            table.removeClass("d-none")
+        else table.addClass("d-none");
 
-            
-      evt.preventDefault();
+
+        evt.preventDefault();
     }
-    function HideOrShowDuplicates(evt)
-    {
+    function HideOrShowDuplicates(evt) {
         var link = $(this);
         var isshow = link.data("isshow");
         if (isshow == "1") {
@@ -57,8 +55,7 @@ cursor:pointer;
         $.post({
             url: "/ManageProduct/UpdateProdName",
             data: 'id=' + id + '&prodname=' + prodname,
-            success: function (result)
-            {
+            success: function (result) {
                 $('#s' + id).html(result.Message + " " + result.Error + " ");
             }
         });
@@ -72,248 +69,150 @@ cursor:pointer;
 </h1>
 
 <p>
-    Products qty: @Model.EntityList.Count  All Products with variants: @countPairs    
+    Products qty: @Model.EntityList.Count  All Products with variants: @countPairs
 
-    <a id="hideduplicates" href="javascript:void(0);" data-isshow="1">Hide duplicates</a>
+    @*<a id="hideduplicates" href="javascript:void(0);" data-isshow="1">Hide duplicates</a>*@
 
 </p>
 
-<table class="table">
-    <thead>
-        <tr>
-
-            <th>
-                @Html.DisplayNameFor(model => m.ProductName) on site
-            </th>
-            <th>
-                Long Name
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => m.sku)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => m.seriesID)
-            </th>
-            <th>
-                Options
-            </th>
-            <th>
-                Items
-            </th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model.EntityList)
-        {
+@foreach (var item in Model.EntityList)
+{
+    
+    <table class="table">
+        <caption><h2>  @Html.DisplayFor(modelItem => item.Description) </h2> </caption>
+        <thead>
             <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Info.ProductName)
-                </td>
-                <td style="max-width:100px;white-space:pre-wrap;vertical-align:text-top;"  >
-                    @Html.DisplayFor(modelItem => item.Info.statusCode)
-                </td>
-                <td>
-
-                    @Html.ActionLink(item.Info.sku, "BigCommerceListDetails", "Home", new { id = item.Info.sku }, new { target = "_blank" })
-                    <br />@item.Info.ComplexSku
-                </td>
-
-
-                <td>
-                    @Html.DisplayFor(modelItem => item.Info.seriesID)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.OptionSelected)
-                </td>
-
-                <td >
-                    <table>
-                        <tr>
-                            <td colspan="2" >
-                                <table>
-                                    <tr>
-                                        <td>
-                                            @Html.TextBoxFor(modelItem => item.Info.ProductNameCustom, new { @id = "PNC" + item.Info.sku, @style = "min-width:600px;", @class = "form-control" })
-                                        </td>
-                                        <td>
-                                            @Html.ActionLink("  Update  ", "Update", null, new Dictionary<string, object> { { "class", "recupdate" }, { "data-id", item.Info.sku } })
-                                        </td>
-                                        <tr>
-                                        <td colspan="2" align="right">
-                                            @Html.Raw("<div style='color:red;' id='s" + item.Info.sku + "' ></div>")
-                                        </td>
-                                            </tr>
-                                    </tr>
-                                </table>
-
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2">
-                                Category:
-                                <b>@Html.Raw(item.Info.CategoryWondersign.Replace(";", "<br/>"))</b>  <br /> Collection:
-                                <b>@item.Info.seriesName</b><br />
-
-                                @if (item.Info.productAvailabilityInfo != null)
-                                {
-                                    try
-                                    {
-                                        <text>FirstDate:<b> @item.Info.productAvailabilityInfo.FirstOrDefault().firstDate.Value.ToShortDateString()</b><br /></text>
-                                    }
-                                    catch { }
-                                    try
-                                    {
-                                        <text>IsOutOfStock:<b> @item.Info.productAvailabilityInfo.FirstOrDefault().isOutOfStock</b><br /></text>
-                                    }
-                                    catch { }
-
-                                }
-
-
-
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                @*@if (item.Info.imageSet != null && item.Info.imageSet.Count(ii=>!ii.Contains("-SWATCH-"))   > 1)
-                                    {
-                                    <img width="200" height="100" src="@item.Info.imageSet[1]" />
-                                    }
-                                    else
-                                    {
-                                    <img width="200" height="100" src="@item.Info.image" />
-                                    }*@
-                                <img width="200" height="100" src="@item.Info.image" />
-
-                                @if (item.Info.Sync2BC != null)
-                                {
-                                    <a href='@(Furniture5.Code.SSettings.BaseUrlShop+item.Info.CustomBCUrl)'>BC Link</a>
-                                }
-                                else
-                                {
-
-                                }
-                                
-                                Color:@item.Info.color
-
-                                @if (item.Info.itemColorSwatch != null)
-                                {
-                                    <text>
-                                        <img width="20" height="20" title="@item.Info.color" src="@item.Info.itemColorSwatch" />
-                                    </text>
-                                }
-                                else
-                                {
-                                    var hexcolor = FurnitureCommon.Utils.HexColor(item.Info.color);
-                                    <span title="@item.Info.color" style="background:@hexcolor">_____</span>
-
-                                }
-                            </td>
-                            <td>
-                                <a href="javascript:void(0);" onclick="showhide(this)">Description Show/Hide</a>
-                                <div class="hide descBox">
-                                    @Html.Raw(item.Description)
-                                </div>
-                                @if (item.Info.SyncError != null)
-                                {
-                                    <a href='#' data-toggle="tooltip" title="@item.Info.SyncError">BC Error</a>
-                                }
-
-                                PKG:@if (item.Info.itemComponentQuantities.Length > 0)
-                                {
-                                    <span>@item.Info.itemComponentQuantities.Length</span>
-                                }
-
-                            </td>
-
-
-
-                        </tr>
-                    </table>
-
-
-                    @if (item.Entities.Count > 0)
-                    {
-                      
-                      
-                        <h3 class="hduplicates">Duplicates</h3>
-                        <table class="intdetail">
-                            <tr>
-                                <th>Product on site</th>
-                                <th>Long name</th>
-                                <th>Color</th>
-                                <th>Status</th>
-                                <th>Available</th>
-                                <th>SKU</th>
-                                <th>PKG</th>
-                            </tr>
-
-                            @foreach (var it in item.Entities)
-                            {
-                                <text>
-                                    <tr>
-                                        <td alt="itemName">
-                                            @it.ProductName  <br /> images(
-                                            @if (it.imageSet != null)
-                                            {
-                                                <strong>@it.imageSet.Count()</strong>
-                                            }
-                                            ) <br />
-
-                                            <img width="200" height="100" src="@it.image" />
-
-                                        </td>
-                                        <td style="max-width:100px;white-space:pre-wrap;">
-                                            @it.statusCode
-                                        </td>
-
-                                        <td alt="Color">
-
-                                            @if (it.itemColorSwatch != null)
-                                            {
-                                                @it.color <img width="20" height="20" title="@it.color" src="@it.itemColorSwatch" />
-                                            }
-                                            else
-                                            {
-                                                var hexcolor = FurnitureCommon.Utils.HexColor(it.color);
-                                                @it.color <span title="@it.color" style="background:@hexcolor">_____</span>
-                                            }
-
-                                            @it.Side
-
-                                        </td>
-                                        <td alt="Status">@it.statusDescription</td>
-
-                                        <td>@it.DateAvail (@it.ProductAvail)</td>
-
-                                        <td>
-                                            @Html.ActionLink(it.sku, "BigCommerceListDetails", "Home", new { id = it.sku }, new { target = "_blank" })
-                                            <br />@it.ComplexSku
-                                            <br />
-                                            @if (it.SyncError != null)
-                                            {
-                                                <a href='#' data-toggle="tooltip" title="@it.SyncError">BC Error</a>
-                                            }
-
-                                        </td>
-                                        <td>
-                                            @if (it.itemComponentQuantities != null)
-                                            {
-                                                @it.itemComponentQuantities.Length
-                                            }
-                                        </td>
-                                    </tr>
-
-                                </text>
-                            }
-                        </table>
-                         
-                    }
-
-                </td>
-
+                <th>
+                    @Html.DisplayNameFor(model => m.ProductName) on site
+                </th>
+                <th>
+                    Long Name
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => m.sku)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => m.seriesID)
+                </th>
+                <th>
+                    Options
+                </th>
+                <th>
+                    Items
+                </th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var it in item.Entities)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(modelItem => it.Info.ProductName)
+                    </td>
+                    <td style="max-width:100px;white-space:pre-wrap;vertical-align:text-top;">
+                        @Html.DisplayFor(modelItem => it.Info.statusCode)
+                    </td>
+                    <td>
+                        @Html.ActionLink(it.Info.sku, "BigCommerceListDetails", "Home", new { id = it.Info.sku }, new { target = "_blank" })
+                        <br />@it.Info.ComplexSku
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => it.Info.seriesID)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => it.OptionSelected)
+                    </td>
+
+                    <td colspan="2">
+
+                        Category:
+                        <b>@Html.Raw(it.Info.CategoryWondersign.Replace(";", "<br/>"))</b>  <br /> Collection:
+                        <b>@it.Info.seriesName</b><br />
+
+                        @if (it.Info.productAvailabilityInfo != null)
+                        {
+                            try
+                            {
+                                <text>FirstDate:<b>
+                                        @it.Info.productAvailabilityInfo.FirstOrDefault().firstDate.Value.ToShortDateString()</text>
+                            }
+                            catch { }
+                            finally
+                            {
+                                @Html.Raw("</b><br />")
+                            }
+                            try
+                            {
+                                <text>IsOutOfStock:<b> @it.Info.productAvailabilityInfo.FirstOrDefault().isOutOfStock </b><br /></text>
+                            }
+                            catch { }
+                        }
+
+                        <img width="200" height="100" src="@it.Info.image" />
+
+                        @if (it.Info.Sync2BC != null)
+                        {
+                            <a href='@(Furniture5.Code.SSettings.BaseUrlShop + it.Info.CustomBCUrl)'>BC Link</a>
+                        }
+                        else
+                        {
+
+                        }
+
+                        Color:@it.Info.color
+
+                        @if (it.Info.itemColorSwatch != null)
+                        {
+                            <text>
+                                <img width="20" height="20" title="@it.Info.color" src="@it.Info.itemColorSwatch" />
+                            </text>
+                        }
+                        else
+                        {
+                            var hexcolor = FurnitureCommon.Utils.HexColor(it.Info.color);
+                            <span title="@it.Info.color" style="background:@hexcolor">_____</span>
+
+                        }
+
+                        <a href="javascript:void(0);" onclick="showhide(this)">Description Show/Hide</a>
+                        <div class="hide descBox">
+                            @Html.Raw(it.Description)
+                        </div>
+                        @if (it.Info.SyncError != null)
+                        {
+                            <a href='#' data-toggle="tooltip" title="@it.Info.SyncError">BC Error</a>
+                        }
+
+                        PKG:@if (it.Info.itemComponentQuantities.Length > 0)
+                        {
+                            <span>@it.Info.itemComponentQuantities.Length</span>
+                        }
+
+
+                        <table>
+                            <tr>
+                                <td>
+                                    @Html.TextBoxFor(modelItem => it.Info.ProductNameCustom, new { @id = "PNC" + it.Info.sku, @style = "min-width:600px;", @class = "form-control" })
+                                </td>
+                                <td>
+                                    @Html.ActionLink("  Update  ", "Update", null, new Dictionary<string, object> { { "class", "recupdate" }, { "data-id", it.Info.sku } })
+                                </td>
+                            <tr>
+                                <td colspan="2" align="right">
+                                    @Html.Raw("<div style='color:red;' id='s" + it.Info.sku + "' ></div>")
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                    </tr>
+            }
+
+         
+
+        </tbody>
+    </table>
+    
+    <div style="width:100%;height:100px;background:wheat;"></div>
+    
+}
 
