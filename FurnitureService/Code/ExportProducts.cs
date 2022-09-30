@@ -593,7 +593,7 @@ namespace FurnitureService
                 var mains = db.GetProductsDirectDateAvailable( SSettings.IgnoreSkusExport,checkDateAvail:false);// SSettings.IgnoreCategoriesExport
                  
             
-                  Program.LogIt(Program.LogType.Info, "End GetProductsDirectDateAvailable", log);
+                Program.LogIt(Program.LogType.Info, "End GetProductsDirectDateAvailable", log);
                
                 Program.LogIt(Program.LogType.Info, "Start FillSingleProduct", log);
                 mains = new GroupProducts().FillSingleProduct(mains, ready4Export: false, SSettings.IgnoreCategoriesExport);
