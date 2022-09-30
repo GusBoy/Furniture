@@ -505,13 +505,18 @@ namespace FurnitureCommon
             {
                 if(prod.Entities.Count>0)
                 {
-                    string descriptionVar = "";
+                     var fullProdName = String.IsNullOrEmpty(prod.Info.ProductNameCustom) ? Utils.CreateProductName4ExportDirect(prod.Info) : prod.Info.ProductNameCustom;
+                       
+                     string  descriptionVar="<span class=\"hide prodvar\" data-name=\"" + fullProdName + "\" data-url=\""+ prod.Info.CustomBCUrl  +"\"></span>";
+                     
+
                     foreach(var Ent in prod.Entities)
                     {
-                       var fullProdName = String.IsNullOrEmpty(Ent.ProductNameCustom) ? Utils.CreateProductName4ExportDirect(Ent) : Ent.ProductNameCustom;
+                       fullProdName = String.IsNullOrEmpty(Ent.ProductNameCustom) ? Utils.CreateProductName4ExportDirect(Ent) : Ent.ProductNameCustom;
                        
-                       descriptionVar+="<span class=\"hide prodvar\" data-name=\"" + fullProdName + "\" data-url=\""+ Ent.CustomBCUrl  +"\"/>";
+                       descriptionVar+="<span class=\"hide prodvar\" data-name=\"" + fullProdName + "\" data-url=\""+ Ent.CustomBCUrl  +"\"></span>";
                     }
+                    
                     prod.Description+="<!--vars-->"+descriptionVar+"<!--/vars-->";
                     
 
@@ -562,7 +567,8 @@ namespace FurnitureCommon
             {
                 fullProdName = String.IsNullOrEmpty(p.Info.ProductNameCustom) ? Utils.CreateProductName4ExportDirect(p.Info) : p.Info.ProductNameCustom;
 
-                p.Description ="<div class=\"descbox\" data-prod=\""+fullProdName+"\" data-sku=\""+p.Info.ComplexSku+"\">" +
+                //p.Description ="<div class=\"descbox\" data-prod=\""+fullProdName+"\" data-sku=\""+p.Info.ComplexSku+"\">" +
+                p.Description ="<div class=\"descbox\"><!--descbox-->" +
                     "<p>"+ p.Info.itemDescription + "</p>";
                 if (!string.IsNullOrEmpty(p.Info.features))
                 {
@@ -596,7 +602,16 @@ namespace FurnitureCommon
                     }
                 }
 
-                p.Description += "</div><div class=\"dimbox\" data-sku=\"" + p.Info.ComplexSku + "\"><b>" + fullProdName + "</b><p>" + p.Info.Dimensions + "</p></div>";
+                if (p.Info.productAvailabilityInfo != null)
+                {
+                    var avail = p.Info.productAvailabilityInfo.FirstOrDefault();
+                    if (avail != null && avail.firstDate!=null)
+                    {
+                        p.Description = p.Description + "<p>Avalaible to ship by <span class=\"availdate\">" + avail.firstDate.Value.ToString("d MMM yyyy") + "</span></p>";
+                    }
+                }
+
+                p.Description += "<div class=\"dimbox\" data-sku=\"" + p.Info.ComplexSku + "\"><b>" + fullProdName + "</b><p>" + p.Info.Dimensions + "</p></div><!--/descbox--></div>";
                
 
                 

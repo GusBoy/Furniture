@@ -598,12 +598,12 @@ namespace FurnitureService
                 mains = new GroupProducts().FillSingleProduct(mains, ready4Export: false, SSettings.IgnoreCategoriesExport);
                    
                 mains = new GroupProducts().GroupByAll2All(mains);
-
+                mains = mains.FindAll(c => c.Info.sku == "M82414" || c.Info.sku == "M82414P" );
                 //mains = mains.FindAll(c => c.Info.sku == "A3000045" || c.Info.sku == "A3000144" || c.Info.sku == "A3000145" || c.Info.sku == "A3000146");
-                mains = mains.FindAll(c => c.Info.sku == "7500118" || c.Info.sku == "7500418" 
-                || c.Info.sku == "7500918" || c.Info.sku == "7500218" || c.Info.sku == "7500518" 
-                || c.Info.sku == "7500718" || c.Info.sku == "7500818"
-                );
+                //mains = mains.FindAll(c => c.Info.sku == "7500118" || c.Info.sku == "7500418"
+                //|| c.Info.sku == "7500918" || c.Info.sku == "7500218" || c.Info.sku == "7500518"
+                //|| c.Info.sku == "7500718" || c.Info.sku == "7500818"
+                //);
 
                 //mains = mains.FindAll(cc => cc.Info.SyncError != null);
 
@@ -1759,7 +1759,8 @@ namespace FurnitureService
                 }
 
 
-                var cnts = newOptionsValues.Count(cc => cc.label.Contains(ov.label));
+                //var cnts = newOptionsValues.Count(cc => cc.label.Contains(ov.label));
+                var cnts = newOptionsValues.Count(cc => cc.label==ov.label);
                 if (cnts > 0)
                 {
                     ov.label = ov.label + " " + cnts;
@@ -2422,13 +2423,20 @@ namespace FurnitureService
 
             if (pMain.Info.isExpressShip == true)  //
             {
-
-                if (prod.fixed_cost_shipping_price != pMain.Info.AllPrice.expressFreight)
+                if (pMain.Info.AllPrice != null)
                 {
-                    prod.fixed_cost_shipping_price = pMain.Info.AllPrice.expressFreight;//SSettings.FixedPriceShipping;
+                    if (prod.fixed_cost_shipping_price != pMain.Info.AllPrice.expressFreight)
+                    {
+                        prod.fixed_cost_shipping_price = pMain.Info.AllPrice.expressFreight;//SSettings.FixedPriceShipping;
 
-                     Program.LogIt(Program.LogType.Info,prod.sku+ "   " + prod.fixed_cost_shipping_price,"fixed_cost_shipping_price");
-                    ProductChanged = true;
+                        Program.LogIt(Program.LogType.Info, prod.sku + "   " + prod.fixed_cost_shipping_price, "fixed_cost_shipping_price");
+                        ProductChanged = true;
+                    }
+                }else
+                {
+                    prod.fixed_cost_shipping_price = SSettings.FixedPriceShipping;
+                     Program.LogIt(Program.LogType.Info, prod.sku + "   " + prod.fixed_cost_shipping_price, "Error_fixed_cost_shipping_price");
+                        ProductChanged = true;
                 }
 
 
@@ -2531,10 +2539,12 @@ namespace FurnitureService
                 ProductChanged = true;
             }else
             { 
-              if (Utils.SubString(prod.description, "<!--vars") != Utils.SubString(pMain.Description,"<!--vars" ))
+                pMain.Description =  pMain.Description+sDescBottom;
+
+              if ( prod.description  !=  pMain.Description )
               {
-                        prod.description = pMain.Description + sDescBottom;
-                        ProductChanged = true;
+                 prod.description = pMain.Description;
+                 ProductChanged = true;
               }
                 
             }
@@ -2705,6 +2715,10 @@ namespace FurnitureService
             //
 
             prod.type = "physical";
+
+           
+            
+
 
             List<video> listAvailable = new List<video>();
             ProductReturn productReturn = null;

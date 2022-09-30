@@ -540,7 +540,7 @@ namespace FurnitureService
         {
             get {
 
-                string meta=bottomDescription = ConfigurationManager.AppSettings["MetaKeywords"] + "";
+                string meta= ConfigurationManager.AppSettings["MetaKeywords"] + "";
                 if(! String.IsNullOrEmpty( meta))
                 {
                     metaKeywords = new List<string>( meta.Split(','));
