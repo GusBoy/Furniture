@@ -589,16 +589,23 @@ namespace FurnitureService
                  
 
                 var db = new FurnitureDatabase.FDatabase();
-
+                Program.LogIt(Program.LogType.Info, "Start GetProductsDirectDateAvailable", log);
                 var mains = db.GetProductsDirectDateAvailable( SSettings.IgnoreSkusExport,checkDateAvail:false);// SSettings.IgnoreCategoriesExport
                  
             
-
-
+                  Program.LogIt(Program.LogType.Info, "End GetProductsDirectDateAvailable", log);
+               
+                Program.LogIt(Program.LogType.Info, "Start FillSingleProduct", log);
                 mains = new GroupProducts().FillSingleProduct(mains, ready4Export: false, SSettings.IgnoreCategoriesExport);
-                   
+                 Program.LogIt(Program.LogType.Info, "End FillSingleProduct", log);  
+
+                Program.LogIt(Program.LogType.Info, "Start GroupByAll2All", log);
                 mains = new GroupProducts().GroupByAll2All(mains);
-                mains = mains.FindAll(c => c.Info.sku == "M82414" || c.Info.sku == "M82414P" );
+
+                Program.LogIt(Program.LogType.Info, "End GroupByAll2All", log);
+           //     mains = mains.FindAll(c => c.Info.sku == "M82414" || c.Info.sku == "M82414P" );
+              //  mains = mains.FindAll(c => c.Info.ComplexSku == "70200/17/66" || c.Info.ComplexSku == "70200/16/67" );
+ 
                 //mains = mains.FindAll(c => c.Info.sku == "A3000045" || c.Info.sku == "A3000144" || c.Info.sku == "A3000145" || c.Info.sku == "A3000146");
                 //mains = mains.FindAll(c => c.Info.sku == "7500118" || c.Info.sku == "7500418"
                 //|| c.Info.sku == "7500918" || c.Info.sku == "7500218" || c.Info.sku == "7500518"
@@ -1718,7 +1725,8 @@ namespace FurnitureService
 
                 var ov = new OptionValue()
                 {
-                    label =side+title, // gVar.color,
+                    //label =side+title, // gVar.color,
+                    label =title, // gVar.color,
                     is_default = isDefault,
                     option_display_name = OptionsName
                 };
@@ -2342,7 +2350,9 @@ namespace FurnitureService
             string pageTitle = SSettings.PageTitle;
             string sDescBottom = SSettings.BottomDescription;
             List<string> listKeywords = SSettings.MetaKeywords;
+            
             string ProdName =String.IsNullOrEmpty(pMain.Info.ProductNameCustom)?Utils.CreateProductName4Export(pMain):pMain.Info.ProductNameCustom;
+            
             listKeywords.InsertRange(0,ProdName.Split(new char[] { ',', ' ' },StringSplitOptions.RemoveEmptyEntries) );
 
             Product prod = new Product();
@@ -2385,6 +2395,9 @@ namespace FurnitureService
                
                 prod.sku = ProdExist.sku;
                 prod.name = ProdExist.name;
+
+                prod.custom_url = ProdExist.custom_url;
+
                 prod.description = ProdExist.description;
                 prod.upc = ProdExist.upc;
                 prod.price = ProdExist.price;
@@ -2488,6 +2501,7 @@ namespace FurnitureService
                  ProductChanged = true;
             }
            
+
             string stitle1 = (ProdName + pageTitle);
             if(stitle1.Length>200)
             {
@@ -2518,6 +2532,21 @@ namespace FurnitureService
                 prod.name = ProdName;
                 ProductChanged = true;
             }
+
+            string customurl = "/"+pMain.Info.CustomBCUrl+"/";
+            if(prod.custom_url==null )
+            {
+               prod.custom_url = new Custom_Url();
+            }
+
+            if (prod.custom_url.url != customurl)
+            {
+                prod.custom_url.url = customurl;
+                prod.custom_url.is_customized = true;
+                ProductChanged = true;
+            }
+
+
 
             if (prod.sku != pMain.Info.ComplexSku)
             {

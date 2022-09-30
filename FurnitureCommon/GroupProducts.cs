@@ -391,7 +391,10 @@ namespace FurnitureCommon
                                 {
                                   
                                     groupWithEqualName.OptionSelected = "Right/Left";
-                                    
+                                    foreach (var gVar in groupWithEqualName.Entities)
+                                    {
+                                        gVar.Side = IsLeft(rDetectLeftRight, gVar);
+                                    }
                                 }
 
                             }
@@ -607,7 +610,7 @@ namespace FurnitureCommon
                     var avail = p.Info.productAvailabilityInfo.FirstOrDefault();
                     if (avail != null && avail.firstDate!=null)
                     {
-                        p.Description = p.Description + "<p>Avalaible to ship by <span class=\"availdate\">" + avail.firstDate.Value.ToString("d MMM yyyy") + "</span></p>";
+                        p.Description = p.Description + "<p>Avalaible to ship by <span class=\"availdate\">" + avail.firstDate.Value.ToString("d MMM, yyyy") + "</span></p>";
                     }
                 }
 

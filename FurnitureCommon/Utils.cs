@@ -478,7 +478,18 @@ namespace FurnitureCommon
                 Description=Description.Replace(item.seriesName + "", "");
             }
 
-            return (brand + " " + item.seriesName + " "+colorOrStyle+" "+ Description+ " " +perBox).Replace("  "," ").Trim();
+            string side = "";
+            if(item.Side=="R")
+            {
+                side= " Right Arm";
+            }
+
+            if(item.Side=="L")
+            {
+                side= " Left Arm";
+            }
+
+            return (brand + " " + item.seriesName + " "+colorOrStyle+" "+ Description+ " " +perBox+" "+side).Replace("  "," ").Trim();
         }
 
         public static string SubString(string str,string strIn)
