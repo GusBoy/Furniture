@@ -78,16 +78,14 @@
 @foreach (var item in Model.EntityList)
 {
     
-    <table class="table">
+    <table class="table" width="100%">
         <caption><h2>  @Html.DisplayFor(modelItem => item.Description) </h2> </caption>
         <thead>
             <tr>
                 <th>
                     @Html.DisplayNameFor(model => m.ProductName) on site
                 </th>
-                <th>
-                    Long Name
-                </th>
+              
                 <th>
                     @Html.DisplayNameFor(model => m.sku)
                 </th>
@@ -109,9 +107,7 @@
                     <td>
                         @Html.DisplayFor(modelItem => it.Info.ProductName)
                     </td>
-                    <td style="max-width:100px;white-space:pre-wrap;vertical-align:text-top;">
-                        @Html.DisplayFor(modelItem => it.Info.statusCode)
-                    </td>
+                  
                     <td>
                         @Html.ActionLink(it.Info.sku, "BigCommerceListDetails", "Home", new { id = it.Info.sku }, new { target = "_blank" })
                         <br />@it.Info.ComplexSku

@@ -10,6 +10,7 @@ function WorkLoad(obj) {
                 url = el.data('url'); break;
             }
         }
+        if (url == "") return;
         $.get("/" + url, function (data) {
             start = data.indexOf('<!--descbox-->');
             end = data.indexOf('<!--/descbox-->');
