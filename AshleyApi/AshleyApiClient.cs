@@ -38,7 +38,7 @@ namespace AshleyApi
 
     
 
-    public  class AshleyApiClient:IDisposable
+    public  class AshleyApiClient:IDisposable,IAshleyApiClient
     {
         public class CustomDateTimeConverter : IsoDateTimeConverter
         {
@@ -76,6 +76,11 @@ namespace AshleyApi
         public static T Deserialize<T>(string json)
         {
           return  JsonConvert.DeserializeObject<T>(json);
+        }
+
+        T IAshleyApiClient.Deserialize<T>(string json)
+        {
+            return AshleyApiClient.Deserialize<T>(json);
         }
 
         public  string Serialize(object obj)
@@ -415,7 +420,8 @@ namespace AshleyApi
         }
         public async Task<ExtPriceProductAPI> GetPackagePriceBySkuJson(string id)
         {
-            
+            ExtPriceProductAPI resultList = null;
+            string responseText = null;
             using (var client = new HttpClient())
             {
 
@@ -434,17 +440,17 @@ namespace AshleyApi
                     //"&EndUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z"
                     );
 
-                 var responseText = await request.Content.ReadAsStringAsync();
+                  responseText = await request.Content.ReadAsStringAsync();
 
 
-                ExtPriceProductAPI resultList = null;
+                
                 try
                 {
                     resultList = JsonConvert.DeserializeObject<ExtPriceProductAPI>(responseText);
 
                 }catch(Exception ex)
                 {
-                    throw new Exception(ex.ToString()+"DATA:"+id);
+                    throw new Exception(ex.ToString()+"DATA:"+id+"\r\n"+responseText);
                 }
 
                 return resultList;
@@ -533,7 +539,10 @@ namespace AshleyApi
 
             using (var client = new HttpClient())
             {
-
+                 ReturnExtPriceProductAPI resultList = null;
+                string responseText = null;
+                try
+                {
                 client.DefaultRequestHeaders.Add("Authorization", "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword)));
                 client.DefaultRequestHeaders.Add("Client_Id", ClientId);
                 client.DefaultRequestHeaders.Add("Accept-Language", "en");
@@ -541,9 +550,14 @@ namespace AshleyApi
 
                 string url = "skus=" + skus + "&Warehouse=" + Warehouse + "&Customer=" + Customer ;
                 var request = await client.GetAsync(BaseUrl + "productinformation/Prices?"+url);
-                var responseText = await request.Content.ReadAsStringAsync();
+                responseText = await request.Content.ReadAsStringAsync();
+               
+                resultList = JsonConvert.DeserializeObject<ReturnExtPriceProductAPI>(responseText);
 
-               var  resultList = JsonConvert.DeserializeObject<ReturnExtPriceProductAPI>(responseText);
+                }catch(Exception ex)
+                {
+                       throw new Exception(ex.ToString()+" DATA:"+skus+"\r\n"+responseText);
+                }
 
                 return resultList;
             }

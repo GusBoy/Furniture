@@ -115,73 +115,82 @@ namespace FurnitureService
                     int i = 1;
                     //For(int j = 0; j < sum;)
                     Parallel.For(0, skusCount, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, (j, state) =>
-                    { 
+                    {
 
-                        try
+                    try
+                    {
+                        var skuCat = skusCats[j];
+
+                        lock (stateItem)
                         {
-                            var skuCat = skusCats[j];
-
-                            lock (stateItem)
+                            if (stateItem.LastApiImportSku != null)
                             {
-                                if (stateItem.LastApiImportSku != null)
+                                if (skuCat.Sku != stateItem.LastApiImportSku)
                                 {
-                                    if (skuCat.Sku != stateItem.LastApiImportSku)
-                                    {
-                                        i++;
-                                        return; //continue;
+                                    i++;
+                                    return; //continue;
                                 }
-                                    else
-                                    {
-                                        stateItem.LastApiImportSku = null;
-                                    }
-
-                                }
-                            }
-
-                            foreach (var sIgnore in SSettings.IgnoreSKUs)
-                            {
-                                if (skuCat.Sku.StartsWith(sIgnore))
+                                else
                                 {
-                                    return;
+                                    stateItem.LastApiImportSku = null;
                                 }
-                            }
 
-                            foreach (var sIgnore in SSettings.IgnoreCategories)
+                            }
+                        }
+
+                        foreach (var sIgnore in SSettings.IgnoreSKUs)
+                        {
+                            if (skuCat.Sku.StartsWith(sIgnore))
                             {
-                                if (skuCat.Category.StartsWith(sIgnore))
+                                return;
+                            }
+                        }
+
+                        foreach (var sIgnore in SSettings.IgnoreCategories)
+                        {
+                            if (skuCat.Category.StartsWith(sIgnore))
+                            {
+                                return;
+                            }
+                        }
+
+                        Program.LogIt(Program.LogType.Info, "Try Load sku:" + skuCat.Sku, "apiByItem2Direct");
+                        DateTime startUrl = DateTime.Now;
+
+                        ProductDirectWithJson result = api.GetProductDetailsDirectWithJson(skuCat.Sku);
+
+                        ProductAPI productAPI = null;
+                        var prodAPIDTO = apiproducts.FirstOrDefault(s => s.Sku == skuCat.Sku);
+
+                        if (prodAPIDTO != null)
+                        {
+                            productAPI = AshleyApi.AshleyApiClient.Deserialize<ProductAPI>(prodAPIDTO.Data);
+                        }
+
+
+                        Program.LogIt(Program.LogType.Info, "Loaded sku:" + skuCat.Sku + " seconds:" + (DateTime.Now - startUrl).TotalSeconds, "apiByItem2Direct");
+                        startUrl = DateTime.Now;
+                        if (result != null)
+                        {
+
+                            var availProd = new ProductAvailableDTO();
+                            if (productAPI != null)
+                            {
+                                ProductDirect productDirect = AshleyApi.AshleyApiClient.Deserialize<ProductDirect>(result.Json);
+
+                                productDirect.AllPrice = productAPI.AllPrice;
+
+                                string statusCode = (productAPI.status != null) ? productAPI.status.Substring(0, 1): null;
+                                if( !string.IsNullOrEmpty(statusCode))
                                 {
-                                    return;
+                                        productDirect.statusCode = statusCode;
+                                        result.Product.statusCode = statusCode;
                                 }
-                            }
-
-                            Program.LogIt(Program.LogType.Info, "Try Load sku:" + skuCat.Sku, "apiByItem2Direct");
-                            DateTime startUrl = DateTime.Now;
-                          
-                            ProductDirectWithJson result = api.GetProductDetailsDirectWithJson(skuCat.Sku);
-
-                            ProductAPI productAPI = null;
-                            var prodAPIDTO = apiproducts.FirstOrDefault(s => s.Sku == skuCat.Sku);
-                           
-                            if( prodAPIDTO!=null)
-                            {
-                                productAPI = AshleyApi.AshleyApiClient.Deserialize<ProductAPI>(prodAPIDTO.Data);
-                            }
-
-
-                            Program.LogIt(Program.LogType.Info, "Loaded sku:" + skuCat.Sku + " seconds:" + (DateTime.Now - startUrl).TotalSeconds, "apiByItem2Direct");
-                            startUrl = DateTime.Now;
-                            if (result != null)
-                            {
-
-                                var availProd = new ProductAvailableDTO();
-                                if (productAPI != null)
-                                {
-                                    ProductDirect productDirect = AshleyApi.AshleyApiClient.Deserialize<ProductDirect>(result.Json);
-
-                                    productDirect.AllPrice = productAPI.AllPrice;
+                                    
 
                                     result.Json = api.Serialize(productDirect);
-                                }
+                            }
+
 
                                 availProd.Sku = result.Product.sku;
 
@@ -218,11 +227,11 @@ namespace FurnitureService
                                         return;
                                     }
                                 }
-                                string statusCode = (result.Product.statusCode != null) ? (result.Product.statusCode) : (result.Product.statusDescription?.Substring(0, 1));
-
+                                //string statusCode = (result.Product.statusCode != null) ? (result.Product.statusCode) : (result.Product.statusDescription?.Substring(0, 1));
+                           
 
                                 db.ProductUpdateOrInsertDirectFull(availProd, result.Json, result.Product.defaultNavigableCategory,
-                                    statusCode, result.Product.seriesID, skuCat.BrandName, skuCat.ComplexSku, result.Product.alternateDescription3).Wait();
+                                 result.Product.statusCode, result.Product.seriesID, skuCat.BrandName, skuCat.ComplexSku, result.Product.alternateDescription3).Wait();
 
                             }
 
@@ -361,6 +370,431 @@ namespace FurnitureService
             catch (Exception ex)
             {
                 Program.LogIt(Program.LogType.Error, ex.ToString(), "apiByItem2Direct");
+            }
+        }
+
+        public void FillComplexSkuAPIProducts()
+        {
+            try
+            {
+                Program.LogIt(Program.LogType.Info, "Try rename complex skus and name", "FillComplexSkuAPIProducts");
+
+                
+                var productsDTOs = db.GetProductAllApi();
+
+                List<ProductAPI> products = new List<ProductAPI>();
+
+                foreach( var  p in productsDTOs)
+                {
+                    products.Add( AshleyApi.AshleyApiClient.Deserialize<ProductAPI>(p.Data));
+                }
+
+                var api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
+                SSettings.AshleyClientId, SSettings.AshleyUserPassword,
+                SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress);
+
+                Parallel.ForEach(products, new ParallelOptions() { MaxDegreeOfParallelism = 1 }, insert =>              
+                {
+                    try
+                    {
+
+                        var complex =   db.GetComplexSkuAndNameByProductData(products, insert, api);
+
+                        
+
+                        db.ProductAPIUpdateComplexSku(insert.sku, complex.ComplexSKU);
+                        
+
+
+                        Program.LogIt(Program.LogType.Info, insert.sku + " to " + complex.ComplexSKU, "FillComplexSkuAPIProducts");
+                    }
+                    catch (Exception exx)
+                    {
+                        Program.LogIt(Program.LogType.Error, exx.ToString(), "FillComplexSkuAPIProducts");
+                    }                
+                });
+
+
+                Program.LogIt(Program.LogType.Info, "End rename complex skus and name", "FillComplexSkuAPIProducts");
+            }
+            catch (Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, ex.ToString(), "FillComplexSkuAPIProducts");
+            }
+        }
+
+           public void FillComplexSkuAPIPackageProducts()
+        {
+            try
+            {
+                Program.LogIt(Program.LogType.Info, "Try rename complex skus and name", "FillComplexSkuAPIPakageProducts");
+
+                
+                var productsDTOs = db.GetPackageAllApi();
+
+                List<PackageApiFull> products = new List<PackageApiFull>();
+
+                foreach( var  p in productsDTOs)
+                {
+                    products.Add( AshleyApi.AshleyApiClient.Deserialize<PackageApiFull>(p.Data));
+                }
+
+                var api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
+                SSettings.AshleyClientId, SSettings.AshleyUserPassword,
+                SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress);
+
+                Parallel.ForEach(products, new ParallelOptions() { MaxDegreeOfParallelism = 1 }, insert =>              
+                {
+                    try
+                    {
+
+                        var complex = db.GetComplexSkuAndNameByProductData(products, insert,api);
+
+                        
+
+                        db.ProductAPIUpdateComplexSku(insert.sku, complex.ComplexSKU);
+                        
+
+
+                        Program.LogIt(Program.LogType.Info, insert.sku + " to " + complex.ComplexSKU, "FillComplexSkuAPIPakageProducts");
+                    }
+                    catch (Exception exx)
+                    {
+                        Program.LogIt(Program.LogType.Error, exx.ToString(), "FillComplexSkuAPIPakageProducts");
+                    }                
+                });
+
+
+                Program.LogIt(Program.LogType.Info, "End rename complex skus and name", "FillComplexSkuAPIPakageProducts");
+            }
+            catch (Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, ex.ToString(), "FillComplexSkuAPIPakageProducts");
+            }
+        }
+
+        public async Task AuditDBviaAPI()
+        {
+               try
+            {
+                DateTime start = DateTime.Now;
+                using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
+                    SSettings.AshleyClientId, SSettings.AshleyUserPassword,
+                    SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress))
+                {
+
+                    //var packagesApi = db.GetPackageAllApi("'Current','New'");
+                    var packagesApi = db.GetPackageAllApi("'Discontinued'");
+
+                    int length = packagesApi.Count();
+                    int cnt = 0;
+
+                    //packagesApi = packagesApi.Where(cc => cc.Sku == "PKG014251").ToArray();
+                    
+                    foreach (var prodPKG in packagesApi)
+                    {
+                          try
+                           {
+                            cnt++;
+                            
+                            var prodFull = AshleyApi.AshleyApiClient.Deserialize<FurnitureCommon.PackageApiFull>(prodPKG.Data);
+                            var itemsSku = prodFull.GetAllSku(prodFull.packageItemQuantityList, new List<string>());
+                            
+                             var price =  api.GetPriceBySkuApiJson(String.Join(",",itemsSku)).Result;
+
+                           // var price = api.GetPackagePriceBySkuJson(prodPKG.Sku).Result;
+                            
+                            string noExistPKGsku = "";
+                            foreach (var sku in itemsSku)
+                            {
+                                if (price.entities.FirstOrDefault(c => c.sku == sku) == null)
+                                {
+                                    noExistPKGsku += "," + sku;
+                                }
+                            }
+
+                            if (noExistPKGsku != string.Empty)
+                            {
+                                Program.LogIt(Program.LogType.Info, prodPKG.Sku + " i:" + noExistPKGsku + " " + cnt + " of " + length, "AuditPKG-No-ExistInAPI");
+                                db.ProductSetStatus(prodPKG.Sku,"Discontinued");
+                            }
+                            else
+                            {
+                                Program.LogIt(Program.LogType.Info, prodPKG.Sku + " " + cnt + " of " + length, "AuditPKGExistInAPI");
+                                if (prodPKG.Status == "Discontinued")
+                                {
+
+                                   var  sProduct = await api.GetPackageBySkuJson(prodPKG.Sku);
+
+                                  PackageApiFull packageApiFull = AshleyApi.AshleyApiClient.Deserialize<PackageApiFull>(sProduct);
+
+                                    if (packageApiFull != null)
+                                    {
+                                        if (packageApiFull.status != "Discontinued")
+                                        {
+                                            db.ProductSetStatus(prodPKG.Sku,packageApiFull.status);
+                                        }
+                                    }
+                                }
+                            }
+
+
+
+
+                            
+
+                           }
+                           catch (Exception ex)
+                           {
+                               Program.LogIt(Program.LogType.Error, prodPKG.Sku + " " + cnt + " of " + length, "AuditPKG-No-ExistInAPI");
+
+                               Program.LogIt(Program.LogType.Error,prodPKG.Sku+"\r\n"+ ex, "AuditDBviaAPI-pkg-Error");
+                           }
+                            
+                    }
+
+
+
+
+                       var prodsapi = db.GetProductAllApiReal();
+                    length = prodsapi.Count();
+                    cnt=0;
+                    foreach( var prod in prodsapi)
+                    //Parallel.ForEach(prodsapi, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount },  prod =>
+                    {
+                        cnt++;
+                         try
+                        {
+
+                        var Prod =  AshleyApi.AshleyApiClient.Deserialize<ProductAPI>(prod.Data);
+                        
+                        ReturnExtPriceProductAPI price = null;
+
+                        string sku = "";
+                        if( Prod.kitIncludes.Length>0)
+                        {
+                            sku = String.Join(",", Prod.kitIncludes.Select(c => c.sku).ToArray());
+                        }else
+                            {
+                                sku = prod.Sku;
+                            }
+
+                            price =   api.GetPriceBySkuApiJson(sku).Result;
+                             
+                            System.Threading.Thread.Sleep(300);
+                            string noExist = "";
+                            if (Prod.kitIncludes.Length == 0)
+                            {
+                                if (price.entities.FirstOrDefault(c => c.sku == Prod.sku) == null)
+                                {
+                                    noExist = prod.Sku;
+                                }
+                            }else
+                            {
+                              foreach(var kit in Prod.kitIncludes)
+                              {
+                                if(price.entities.FirstOrDefault(c => c.sku == kit.sku)== null)
+                                {
+                                        noExist += "," + kit.sku;
+                                }
+                              }
+                            }
+
+                                 if(noExist!=string.Empty)
+                                {
+                                    Program.LogIt(Program.LogType.Info, prod.Sku +" i:"+noExist+" " + cnt + " of " + length, "AuditProduct-No-ExistInAPI");
+                                    db.ProductSetStatus(prod.Sku,"Discontinued");
+                                }
+                                else
+                                {
+                                    Program.LogIt(Program.LogType.Info, prod.Sku + " " + cnt + " of " + length, "AuditProductExistInAPI");
+                                   
+                                }
+
+
+                        }
+                        catch(Exception ex) { 
+                           Program.LogIt(Program.LogType.Info, prod.Sku+ " "+cnt +" of "+length,"AuditPKG-No-ExistInAPI");                        
+                             
+                            Program.LogIt(Program.LogType.Error,prod.Sku+"\r\n"+ ex, "AuditDBviaAPI-prod-Error");
+                        }
+                    }//);
+
+
+
+                    Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", "AuditDBviaAPI");
+
+
+                }
+            }catch(Exception exx)
+            {
+                 Program.LogIt(Program.LogType.Error, exx, "AuditDBviaAPI-Error");
+
+            }
+
+        }
+        public async Task FillAshleyPackageApiByPageV2(bool saveonlypageinfo)
+        {
+            try
+            {
+                using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
+                    SSettings.AshleyClientId, SSettings.AshleyUserPassword,
+                    SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress))
+                {
+                    DateTime? lastImport = db.GetLastPkgProductImportedDesc();
+
+                    List<ProductAPI> skusCatalog = new List<ProductAPI>();
+
+                    var prodsapi = db.GetProductAllApiReal();
+                    foreach (var p in prodsapi)
+                    {
+                        skusCatalog.Add(AshleyApi.AshleyApiClient.Deserialize<ProductAPI>(p.Data));
+                    }
+                    prodsapi = null;
+
+                    FurnitureCommon.PackageList result = null;
+
+                    int i = 1, sum = (i - 1) * SSettings.AshleyGetItems;
+                    DateTime start = DateTime.Now;
+
+                     db.ProductAPISetLastUpdatedFull(null,isPackage:true);
+
+                    do
+                    {
+                        try
+                        {
+                            Program.LogIt(Program.LogType.Info, "Try Load Pkg page:" + i+" lastImport:"+lastImport, "apiPackByPage");
+                            DateTime startUrl = DateTime.Now;
+                            result = await api.GetPackagesAsync(i, SSettings.AshleyGetItems, null);
+
+
+                            Program.LogIt(Program.LogType.Info, "Loaded page:" + i + " seconds:" + (DateTime.Now - startUrl).TotalSeconds, "apiPackByPage");
+
+
+                            if (result != null && result.entities != null)
+                            {
+
+                                startUrl = DateTime.Now;
+
+                                //foreach (var insert in result.entities)
+                                //{
+
+                                Parallel.ForEach(result.entities, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, insert =>
+                                {
+
+                                    try
+                                    {
+                                        if (insert.navigableCategories != null)
+                                        {
+                                            foreach (var c in insert.navigableCategories)
+                                            {
+                                                if (SSettings.IgnoreCategories.Contains(c.Trim()))
+                                                {
+                                                    return;
+                                                }
+                                            }
+                                        }
+                                        foreach (var sIgnore in SSettings.IgnoreSKUs)
+                                        {
+                                            if (insert.id.StartsWith(sIgnore))
+                                            {
+                                                return;
+                                            }
+                                        }
+
+                                        if (!insert.status.StartsWith("D"))
+                                        {
+
+                                            ExtPriceProductAPI jsonPrice = api.GetPackagePriceBySkuJson(insert.id).Result;
+
+
+
+                                            Program.LogIt(Program.LogType.Info, "s:" + insert.id + " " + insert.status, "apiPackByPage");
+
+                                            var packFullInfo = "";
+                                            ProductDirect ProductToSave = null;
+                                            if (!saveonlypageinfo)
+                                            {
+                                                packFullInfo = api.GetPackageBySkuJson(insert.id).Result;
+
+                                                ProductToSave= AshleyApi.AshleyApiClient.Deserialize<ProductDirect>(packFullInfo);
+                                                ProductToSave.AllPrice = jsonPrice;
+                                                //int indexT = packFullInfo.LastIndexOf('}');
+                                                //packFullInfo = packFullInfo.Insert(indexT, ",\"PricePKG\":" + jsonPrice);
+
+                                                packFullInfo = api.Serialize(ProductToSave);
+
+
+                                            }
+
+                                            //var exist = AshleyApi.AshleyApiClient.Deserialize<FurnitureCommon.Pricepkg>(jsonPrice);
+                                            insert.AllPrice = jsonPrice;
+                                            string shortData = api.Serialize(insert);
+                                        
+
+                                            string brandName = null;
+                                            var includedSku = insert.packageItemQuantityList?.FirstOrDefault();
+                                            if (includedSku != null)
+                                            {
+                                                var skuOb = skusCatalog.FirstOrDefault(s => s.sku == includedSku.sku);
+                                                if (skuOb != null)
+                                                {
+                                                    brandName = skuOb.brandName;
+                                                }
+                                            } 
+
+                                            db.PackageUpdateOrInsertApi(insert, shortData, packFullInfo, brandName, ""/*skuAndName.ComplexSKU*/, insert.packageName).Wait();
+
+
+                                        }
+                                        else
+                                        {
+                                            Program.LogIt(Program.LogType.Info, "s:" + insert.id + " " + insert.status, "apiPackByPage");
+                                            db.PackageUpdateOrInsertApi(insert, api.Serialize(insert), "", null, null, insert.packageName).Wait();
+                                        }
+
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        Program.LogIt(Program.LogType.Error, "id:" + insert.id + "\r\n" + ex.ToString(), "apiPackByPage");
+                                    }
+
+                                });//ParallelForeach
+                                   //}//foreach
+
+                                sum += result.entities.Length;
+
+                            }
+
+                            Program.LogIt(Program.LogType.Info, "p:" + i + " " + sum + " of " + result.metadata.totalRecords + " seconds:" + (DateTime.Now - startUrl).TotalSeconds, "apiPackByPage");
+
+                            if (result.entities == null) break;
+                            if (result.entities.Count() == 0) break;
+
+                            i++;
+                        }
+                        catch (Exception ex)
+                        {
+                            Program.LogIt(Program.LogType.Error, ex, "apiPackByPage");
+                        }
+
+                        if (result.entities.Count() < SSettings.AshleyGetItems) break;
+
+                    } while (result.entities.Count() <= SSettings.AshleyGetItems);
+
+
+                     db.ProductAPISetStatusDiscontinued(null,isPackage:true);
+
+
+
+                    Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", "apiPackByPage");
+
+
+                }
+            }catch(Exception exx)
+            {
+                 Program.LogIt(Program.LogType.Error, exx, "apiPackByPage");
+
             }
         }
 
@@ -526,6 +960,133 @@ namespace FurnitureService
             }
         }
 
+          /// <summary>
+        /// api
+        /// </summary>
+        /// <returns></returns>
+        public async Task FillAshleyProductsByPageV2( )
+        {
+            DateTime? lastImported = null; 
+
+            using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
+                    SSettings.AshleyClientId, SSettings.AshleyUserPassword,
+                    SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey,SSettings.AshleyShipToAddress))
+                {
+                 
+                    FurnitureCommon.EntityList result = null;
+                    var StateDTO = db.GetState();
+                    int i = StateDTO.PageLoadProductAPI, sum = (i-1) * SSettings.AshleyGetItems;
+                    DateTime start = DateTime.Now;
+
+                    var dbProducts = db.GetProductAllLastUpdated();
+
+                    db.ProductAPISetLastUpdatedFull(null);
+
+
+                     lastImported = db.GetLastProductImportedDesc();
+
+                    string lastResultJson = "";
+
+                    do
+                    {
+
+                        try
+                        {
+                            Program.LogIt(Program.LogType.Info, "Try Load page:" + i, "apiByPage");
+                            DateTime startUrl = DateTime.Now;
+                            
+                            
+
+                            lastResultJson = await api.GetProductAllApiJson(i, SSettings.AshleyGetItems, null);
+                            result = JsonConvert.DeserializeObject<EntityList>(lastResultJson);
+
+
+                        if (result.entities == null) break;
+                          
+
+                            Program.LogIt(Program.LogType.Info, "Loaded page:" + i + " seconds:" + (DateTime.Now - startUrl).TotalSeconds, "apiByPage");
+                               
+                        
+                            if (result != null && result.entities != null)
+                            {
+
+                            startUrl = DateTime.Now;
+
+                            //foreach (var insert in result.entities)
+                            //{
+                            var resSkus = result.entities.Select(s=>s.sku).ToArray();
+                            var freightCosts = await GetPrices(String.Join(",", resSkus));
+
+                             Parallel.ForEach(result.entities, new ParallelOptions() { MaxDegreeOfParallelism = 5 },  insert => { 
+                              
+                                    if (insert.navigableCategories!=null)
+                                    {
+                                        foreach(var c in insert.navigableCategories)
+                                        {
+                                            // .StartsWith("Component SKUs")|| c.Trim().StartsWith("Uncategorized")
+                                            if (SSettings.IgnoreCategories.Contains(c.Trim()) )
+                                            {
+                                             return;
+                                            }
+                                        }
+                                    }
+                                    foreach (var sIgnore in SSettings.IgnoreSKUs)
+                                    {
+                                       if (insert.sku.StartsWith(sIgnore))
+                                       {
+                                        return;
+                                       }
+                                    }
+
+                                 var extprice = freightCosts.entities.FirstOrDefault(x => x.sku == insert.sku);
+                                 insert.AllPrice = extprice;
+                                   
+                                     db.ProductUpdateOrInsertApi(insert, api.Serialize(insert), insert.sku, insert.itemName, i).Wait();
+                                
+                               
+                             });//ParallelForeach
+                                //}//foreach
+                                
+                                sum += result.entities.Length;
+
+                            }
+
+                            Program.LogIt(Program.LogType.Info, "p:" + i + " " + sum + " of " + result.metadata.totalRecords+" seconds:"+ (DateTime.Now - startUrl).TotalSeconds, "apiByPage");
+
+                            if (result.entities == null) break;
+                            if (result.entities.Count() == 0) break;
+
+                            i++;
+                        }
+                        catch (Exception ex)
+                        {
+                            Program.LogIt(Program.LogType.Error,lastResultJson+"\r\n"+ ex.ToString(), "apiByPage");
+                        if (result == null) break;
+                        else
+                        {
+                            continue;
+                        }
+                        }
+
+                       if (result==null)
+                       {
+                         Program.LogIt(Program.LogType.Error,"No data result==null "+lastResultJson, "apiByPage");
+                          break;
+                       }
+
+                       //if (result.entities.Count() < SSettings.AshleyGetItems) break;
+
+                    } while (result.entities.Count() <= SSettings.AshleyGetItems);
+
+                    
+                     db.ProductAPISetStatusDiscontinued(null);
+
+                    _ = await db.StateLoadPageAPIUpdate(1);
+
+                    Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes","apiByPage");
+                }
+             
+        }
 
         /// <summary>
         /// api

@@ -12,8 +12,8 @@ function WorkLoad(obj) {
         }
         if (url == "") return;
         $.get("/" + url, function (data) {
-            start = data.indexOf('<!--descbox-->');
-            end = data.indexOf('<!--/descbox-->');
+            start = data.indexOf('<!--des'+'cbox-->');
+            end = data.indexOf('<!--/des'+'cbox-->');
             desc = data.substring(start, end);
             if (desc != "" && desc != undefined) {
                 $('div.descbox').html(desc);

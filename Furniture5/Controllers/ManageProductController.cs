@@ -126,9 +126,7 @@ namespace Furniture5.Controllers
                 List<string> skus = new List<string>();
                 foreach(var f in founds)
                 {
-                  
                         skus.Add(f.Info.sku);
-                  
                 }
                 
                 return Json(new { Message = "Error", Error = "The products with the same name:"+ String.Join(",", skus) });

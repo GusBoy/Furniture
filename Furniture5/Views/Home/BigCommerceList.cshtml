@@ -100,20 +100,24 @@
                             Category:
                             <b>@item.Info.CategoryWondersign</b><br />Collection:
                             <b>@item.Info.seriesName</b>
-                            @if (item.Info.productAvailabilityInfo != null)
-                            {
-                                try
-                                {
-                                    <text><br />FirstDate:<b> @item.Info.productAvailabilityInfo.FirstOrDefault().firstDate.Value.ToShortDateString()</b></text>
-                                }
-                                catch { }
-                                try
-                                {
-                                    <text><br />IsOutOfStock:<b> @item.Info.productAvailabilityInfo.FirstOrDefault().isOutOfStock</b><br /></text>
-                                }
-                                catch { }
-
+                            @{
+                                var pa = item.Info.productAvailabilityInfo;
                             }
+                            @if (pa != null)
+                            {
+                                var paFirst = pa.FirstOrDefault();
+                                if (paFirst != null)
+                                {
+                                    if (paFirst.firstDate != null)
+                                    {
+                                    <text><br />FirstDate:<b> @paFirst.firstDate.Value.ToShortDateString()</b></text>
+                                    }
+
+                                    <text><br />IsOutOfStock:<b> @paFirst.isOutOfStock</b><br /></text>
+                                }
+                            }
+
+                            LastUpdateFull:<b>@item.Info.LastUpdateFull</b>
                         </td>
                     </tr>
                     <tr>

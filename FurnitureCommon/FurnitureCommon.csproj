@@ -55,6 +55,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="CategoryDirect.cs" />
+    <Compile Include="IAshleyApiClient.cs" />
     <Compile Include="GroupProducts.cs" />
     <Compile Include="GroupMainProductDirect.cs" />
     <Compile Include="PackageApiFull.cs" />

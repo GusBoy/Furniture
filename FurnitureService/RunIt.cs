@@ -54,15 +54,12 @@ namespace FurnitureService
                 Program.LogIt(logtype: Program.LogType.Error, dberror);
                 return;
             }
-
-            
-
-
-           var productsAll = db.GetProductAllApi().ToList();
-           foreach(var prod in productsAll)
-            {
-                prod.SeriesId = Newtonsoft.Json.Linq.JObject.Parse(prod.Data)["seriesId"]+"";
-            }
+ 
+           //var productsAll = db.GetProductAllApi().ToList();
+           //foreach(var prod in productsAll)
+           // {
+           //     prod.SeriesId = Newtonsoft.Json.Linq.JObject.Parse(prod.Data)["seriesId"]+"";
+           // }
 
          //  var retVal =  db.GetPriceForComplexSku(productsAll, "B211/31/36/46/58/56/160/B100-14/92(2)");
             
@@ -97,7 +94,7 @@ namespace FurnitureService
 
 
             #region FillByApi
-            
+  
             // search by list api.
             FSTask taskAllProcess = FSTask.Create(SSettings.AllProcessImportAndExport);
           
@@ -106,6 +103,10 @@ namespace FurnitureService
                 await new ImportProducts().FillAshleyProductsByPage();
                  
                 await new ImportProducts().FillAshleyPackageApiByPage(saveonlypageinfo: true);
+
+                (new ImportProducts()).FillComplexSkuAPIProducts();
+
+                (new ImportProducts()).FillComplexSkuAPIPackageProducts();
 
                 new ImportProducts().FillDirectItemFullDataByApisSku();
 
@@ -214,6 +215,10 @@ namespace FurnitureService
 
                         case "FillComplexSku":
                             Program.LogIt(Program.LogType.Info, "Try FillComplexSku");
+                            (new ImportProducts()).FillComplexSkuAPIProducts();
+
+                            (new ImportProducts()).FillComplexSkuAPIPackageProducts();
+
                             (new ImportProducts()).FillComplexSku();
                             Program.LogIt(Program.LogType.Info, "End FillComplexSku");
                             break;
@@ -366,8 +371,20 @@ namespace FurnitureService
                             {
                                 Program.LogIt(Program.LogType.Error, ex, "ExportAuditProducts");
                             }
-
                             break;
+                            
+                            case "AuditDBviaAPI":
+                              try
+                            {
+                                _ = new ImportProducts().AuditDBviaAPI();
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "AuditDBviaAPI");
+                            }
+                            break;
+
+
                     }
 
                 }

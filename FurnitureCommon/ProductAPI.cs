@@ -14,7 +14,7 @@ namespace FurnitureCommon
         public Link[] links { get; set; }
         public Metadata metadata { get; set; }
         public ExtPriceProductAPI[] entities { get; set; }
-    } 
+    }
 
     public class ExtPriceProductAPI
     {
@@ -55,7 +55,7 @@ namespace FurnitureCommon
         public string color { get; set; }
         public string colorSwatch { get; set; }
         public string consumerAssembly { get; set; }
-        public object[] covers { get; set; }
+        public Cover [] covers { get; set; }
         public string detailedDescription { get; set; }
         public float fobBasePrice { get; set; }
         public string friendlyDescription { get; set; }
@@ -72,7 +72,7 @@ namespace FurnitureCommon
         public float itemWeightKg { get; set; }
         public float itemWeightLbs { get; set; }
         public bool isCommodity { get; set; }
-        public object[] kitIncludes { get; set; }
+        public KitIncluded[] kitIncludes { get; set; }
         public string knockout { get; set; }
         public string largeImageUrl { get; set; }
         public string[] lifestyle { get; set; }
@@ -149,6 +149,26 @@ namespace FurnitureCommon
     }
 
 
+    public class KitIncluded
+    {
+        public string sku { get; set; }
+        public int quantity { get; set; }
+        public string type { get; set; }
+    }
+
+
+    public class Cover
+    {
+        public string itemNumber { get; set; }
+        public string cleaningCode { get; set; }
+        public string cleaningCodeDescription { get; set; }
+        public Content[] contents { get; set; }
+        public string location { get; set; }
+        public string name { get; set; }
+        public string percentageMakeup { get; set; }
+    }
+
+ 
 
 
 
