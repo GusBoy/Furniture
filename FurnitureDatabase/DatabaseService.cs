@@ -862,7 +862,7 @@ namespace FurnitureDatabase
               _= await cn.ExecuteNonQueryAsync("UPDATE MapCategory SET GregCategory=@GregCategory, SubCategoryRules=@SubCategoryRules, CheckForSize=@CheckForSize WHERE MapCategoryId=@Id; ", new { GregCategory = gregCategory, Id=id, SubCategoryRules=rules, CheckForSize = CheckForSize });
 
               
-                return await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET CategoryWondersign= null where Category = (Select top 1 AshleyCategory from MapCategory WHERE MapCategoryId=@Id) ", new {  Id = id });
+                return await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET CategoryWondersign= null,  LastUpdateFull=GetDATE() where Category = (Select top 1 AshleyCategory from MapCategory WHERE MapCategoryId=@Id) ", new {  Id = id });
 
             }
 
