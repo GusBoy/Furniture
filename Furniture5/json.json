@@ -1,0 +1,189 @@
+{
+  "AllPrice": {
+    "description": "Standard",
+    "sku": "1000646",
+    "basePrice": 230.0,
+    "fobPoint": "ECR",
+    "discount": 11.5,
+    "dfiDiscount": 0.0,
+    "netPriceBeforeFreight": 218.5,
+    "freight": 16.25,
+    "expressFreight": 0.0,
+    "totalNetPrice": 234.75,
+    "containerPrice": 0.0
+  },
+  "sku": "1000646",
+  "seriesID": "10006",
+  "divisionCode": "V",
+  "divisionName": "Signature Stationary",
+  "itemStatusChangedDate": "2022-06-03T05:00:00",
+  "statusCode": "C",
+  "statusDescription": "Current",
+  "friendlyDescription": "Armless Chair",
+  "color": "Linen",
+  "colorSet": [],
+  "itemDescription": "This armless chair is made with polyester upholstery. Fully finished on all sides, it pairs with other items in the series to make a modular sectional.",
+  "productDetails": [
+    "Compatible with other 10006 items, sold separately"
+  ],
+  "groupingID": "20",
+  "groupDescription": "Sectionals",
+  "style": "Contemporary",
+  "customStyle": "Contemporary",
+  "covers": [
+    {
+      "name": "Elyza",
+      "location": "Body and Back Pillows",
+      "cleaningCode": {
+        "id": "WS",
+        "shortDescription": "Water/Solvent"
+      },
+      "coverContents": [
+        {
+          "name": "Polyester",
+          "percentage": 100.0
+        }
+      ]
+    }
+  ],
+  "numberOfSeats": 1.0,
+  "qtyPerBox": 1,
+  "unitOfMeasure": "EA",
+  "standardDepth": 42.0,
+  "standardWidth": 42.0,
+  "standardHeight": 36.0,
+  "metricDepth": 1066.8,
+  "metricWidth": 1066.8,
+  "metricHeight": 914.4,
+  "standardCartonDepth": 41.0,
+  "standardCartonWidth": 42.0,
+  "standardCartonHeight": 35.0,
+  "metricCartonDepth": 1041.4,
+  "metricCartonWidth": 1066.8,
+  "metricCartonHeight": 889.0,
+  "standardShippingDepth": 41.0,
+  "standardShippingWidth": 42.0,
+  "standardShippingHeight": 35.0,
+  "metricShippingDepth": 1041.4,
+  "metricShippingWidth": 1066.8,
+  "metricShippingHeight": 889.0,
+  "standardCubes": 29.0,
+  "metricCubes": 0.82,
+  "standardShippingWeight": 73.0,
+  "metricShippingWeight": 33.11,
+  "extraDimensions": [
+    {
+      "itemNumber": "1000646",
+      "dimensionDescription": "Seat depth",
+      "standardAlternateDim": 29.0,
+      "metricAlternateDim": 736.6
+    },
+    {
+      "itemNumber": "1000646",
+      "dimensionDescription": "Seat height",
+      "standardAlternateDim": 20.0,
+      "metricAlternateDim": 508.0
+    },
+    {
+      "itemNumber": "1000646",
+      "dimensionDescription": "Top of cushion to top of back",
+      "standardAlternateDim": 14.0,
+      "metricAlternateDim": 355.6
+    },
+    {
+      "itemNumber": "1000646",
+      "dimensionDescription": "Leg height",
+      "standardAlternateDim": 1.25,
+      "metricAlternateDim": 31.75
+    },
+    {
+      "itemNumber": "1000646",
+      "dimensionDescription": "Seat width",
+      "standardAlternateDim": 42.0,
+      "metricAlternateDim": 1066.8
+    },
+    {
+      "itemNumber": "1000646",
+      "dimensionDescription": "Minimum width of doorway for delivery",
+      "standardAlternateDim": 32.0,
+      "metricAlternateDim": 812.8
+    }
+  ],
+  "partsDrawingList": [
+    {
+      "filename": "D000001179_1000646",
+      "url": "https://www.ashleydirect.com/SmarTeamVault/D000001179_1000646.pdf"
+    }
+  ],
+  "instructionList": [],
+  "mechanismGuideList": [],
+  "imageSet": [
+    "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/10006-46-ANGLE-SW-P1-KO",
+    "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/10006-46-SW-ID",
+    "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/10006-46-HEAD-ON-SW-P1-KO"
+  ],
+  "unavailableByWarehouse": [],
+  "itemSupplierDirectShipOnly": "False",
+  "itemMfgWarranty": "365",
+  "itemThirdPartyItem": "False",
+  "itemRollOverimage": "10006-46-SW-ID",
+  "itemKnockout": "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/10006-46-SW-ID",
+  "itemColorSwatch": "https://ashleyfurniture.scene7.com/is/image/AshleyFurniture/10006-SWATCH-BODY-A-500",
+  "itemClass": "STATIONARY SDG MIL UPH ",
+  "itemClassKey": "ZXUC",
+  "has360Spin": true,
+  "defaultNavigableCategory": "Component SKUs - Living Room",
+  "seriesName": "Elyza",
+  "alternateDescription3": "Elyza Armless Chair",
+  "priceInfo": [
+    {
+      "itemPrice": 230.0,
+      "itemNumber": "1000646",
+      "warehouse": "15",
+      "warehouseDescription": "LEESPORT PA",
+      "originalWarehouse": "15",
+      "originalWarehouseDescription": "LEESPORT PA"
+    }
+  ],
+  "productAvailabilityInfo": [
+    {
+      "firstDate": "2022-11-07T00:00:00",
+      "firstDateQty": 1,
+      "itemNumber": "1000646",
+      "warehouse": "15"
+    }
+  ],
+  "tagsInfo": {
+    "purchasedInPast": true,
+    "consumerChoiceRank": ""
+  },
+  "itemType": "Component",
+  "masterProducts": [],
+  "itemComponentQuantities": [],
+  "seriesShowroom": "Benchcraft",
+  "catalogSheets": [
+    {
+      "series": "10006",
+      "fileName": "10006-64-77-65-17(BCM)",
+      "sheetName": "10006-64-77-65-17(BCM)"
+    }
+  ],
+  "controlledItemInformation": {},
+  "publishFlags": [
+    "Catalog",
+    "Intro Price List",
+    "Benchcraft Product",
+    "Price List"
+  ],
+  "features": "Frame constructions have been rigorously tested to simulate the home and transportation environments for improved durability.  Seat and back rails are cut from mixed hardwood, engineered lumber, and panel board.  Components are secured with combinations of glue, blocks, interlocking panels and staples.  Stripes and patterns are match cut.  All fabrics are pre-approved for wearability and durability against AHFA standards.  Reversible cushions are constructed of low melt fiber wrapped over high quality foam. Style features removable, reversible backs.  In addition, this style is modular with all sides finished & no connectors, so each piece can float anywhere in a room.",
+  "upc": "024052805079",
+  "itemATPSeries": "10006S",
+  "itemImportDomestic": "Domestic",
+  "itemImportDomesticKey": "1",
+  "constructionListing": {
+    "environmentCode": "AFI",
+    "looseSeatCushionQty": 1,
+    "backCushionCasingQty": 1
+  },
+  "image": "https://www.ashleydirect.com/Graphics/10006-46-ANGLE-SW_BIG.jpg"
+}

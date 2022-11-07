@@ -269,6 +269,7 @@
     <Compile Include="Controllers\ManageProductController.cs" />
     <Compile Include="Controllers\MapCategoryController.cs" />
     <Compile Include="Import\ImportGreg.cs" />
+    <Compile Include="Models\CompareProductViewModel.cs" />
     <Compile Include="Models\AllColorsViewModel.cs" />
     <Compile Include="Models\AvalableModel.cs" />
     <Compile Include="Models\CategoryWithChildrenViewModel.cs" />
@@ -289,6 +290,8 @@
     <Compile Include="Stock\OutOfStock.cs" />
     <Content Include="Views\ManageProduct\Duplicate.cshtml" />
     <Content Include="Views\Account\Login.cshtml" />
+    <Content Include="Views\ManageProduct\DifferentProducts.cshtml" />
+    <Content Include="json.json" />
     <None Include="Web.ExportToServer.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

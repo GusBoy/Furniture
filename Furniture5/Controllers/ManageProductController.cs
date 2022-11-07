@@ -135,5 +135,53 @@ namespace Furniture5.Controllers
 
             return Json(new { Message="Saved",Error="" });
         }
+
+        // GET: ManageProduct
+        [Authorize]
+        public ActionResult DifferentProducts()
+        {
+            var viewModel = new CompareProductViewModel()
+            {
+                ProductsWithDifferentPrice = new List<ComparedProductResult>()
+            };
+            FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+            var productsAllAPI = db.GetProductAllApi().ToList();
+            var productsAllDirect = db.GetProductAll().ToList();
+
+            foreach(var prodAPI in productsAllAPI)
+            {                
+                var prodDirect = productsAllDirect.FirstOrDefault(x => x.Sku == prodAPI.Sku);
+                if (prodDirect != null)
+                {
+                    double priceAPI = 0;
+                    double priceDirect = 0;
+                    var jsonProdAPI = Newtonsoft.Json.Linq.JObject.Parse(prodAPI.Data);
+                    if (jsonProdAPI["AllPrice"] != null && jsonProdAPI["AllPrice"]["basePrice"] != null)
+                    {                        
+                            priceAPI = double.Parse(jsonProdAPI["AllPrice"]["basePrice"].ToString());
+                    }
+                    var jsonProdDirect = Newtonsoft.Json.Linq.JObject.Parse(prodDirect.FullData);
+                    if (jsonProdDirect["priceInfo"] != null && jsonProdDirect["priceInfo"].FirstOrDefault() != null
+                        && jsonProdDirect["priceInfo"].FirstOrDefault()["itemPrice"] != null)
+                    {
+
+                            priceDirect = double.Parse(jsonProdDirect["priceInfo"].FirstOrDefault()["itemPrice"].ToString());
+                    }
+                    
+                    if (priceDirect != priceAPI)
+                    {
+                        viewModel.ProductsWithDifferentPrice.Add(
+                            new ComparedProductResult() { Sku = prodAPI.Sku, ComplexSku = prodAPI.ComplexSku, PriceAPI = priceAPI, ProductName = jsonProdDirect["friendlyDescription"] + "", PriceDirect = priceDirect }
+                            );
+                        
+                    }
+
+                }
+            }
+
+            return View(viewModel);
+        }
+
+
     }
 }
