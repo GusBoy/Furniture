@@ -28,7 +28,7 @@ namespace FurnitureService
 
         public static void Start()
         {
-           // RunIt runit = new RunIt();
+            // RunIt runit = new RunIt();
             //var config = new HttpSelfHostConfiguration("http://localhost:8090");
 
             //config.Routes.MapHttpRoute(
@@ -41,19 +41,27 @@ namespace FurnitureService
             //hostServer.OpenAsync().Wait();
 
 
+            //var p = new ImportProducts().GetPrices("B070-31").Result;
+          
+            //using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
+            //            SSettings.AshleyClientId, SSettings.AshleyUserPassword,
+            //            SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress))
+            //{
+            //    var result = api.GetProductDetailsDirectWithJson("B070-31");
+            //}
 
-            var db = new FurnitureDatabase.FDatabase();
+            //var db = new FurnitureDatabase.FDatabase();
 
             //var resultI = db.IsEqualSKUs("50301/16/57/46/77/19/57/41", "50301/16/19/41/46/57/77");
 
             Program.LogIt(Program.LogType.Info, "Server started.");
 
-            string dberror = db.ConnectionCheckDatabase();
-            if (dberror != string.Empty)
-            {
-                Program.LogIt(logtype: Program.LogType.Error, dberror);
-                return;
-            }
+            //string dberror = db.ConnectionCheckDatabase();
+            //if (dberror != string.Empty)
+            //{
+            //    Program.LogIt(logtype: Program.LogType.Error, dberror);
+            //    return;
+            //}
  
            //var productsAll = db.GetProductAllApi().ToList();
            //foreach(var prod in productsAll)

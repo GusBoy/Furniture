@@ -150,6 +150,11 @@ namespace Furniture5.Controllers
 
             foreach(var prodAPI in productsAllAPI)
             {                
+                if( prodAPI.Status!="Current" && prodAPI.Status!="New")
+                {
+                    continue;
+                }
+
                 var prodDirect = productsAllDirect.FirstOrDefault(x => x.Sku == prodAPI.Sku);
                 if (prodDirect != null)
                 {
