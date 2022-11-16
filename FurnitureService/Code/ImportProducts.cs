@@ -14,9 +14,11 @@ namespace FurnitureService
     public class ImportProducts 
     {
         private FurnitureDatabase.FDatabase db = null;
+        private ObjectsComparer.Comparer<ProductAPI> comparerProductAPI = null;
         public ImportProducts()
         {
             db = new FurnitureDatabase.FDatabase();
+            comparerProductAPI = new ObjectsComparer.Comparer<ProductAPI>();
         }
 
 
@@ -656,6 +658,8 @@ namespace FurnitureService
 
                     int i = 1, sum = (i - 1) * SSettings.AshleyGetItems;
                     DateTime start = DateTime.Now;
+                    
+                     
 
                      db.ProductAPISetLastUpdatedFull(null,isPackage:true);
 
@@ -707,8 +711,6 @@ namespace FurnitureService
 
                                             ExtPriceProductAPI jsonPrice = api.GetPackagePriceBySkuJson(insert.id).Result;
 
-
-
                                             Program.LogIt(Program.LogType.Info, "s:" + insert.id + " " + insert.status, "apiPackByPage");
 
                                             var packFullInfo = "";
@@ -719,9 +721,7 @@ namespace FurnitureService
 
                                                 ProductToSave= AshleyApi.AshleyApiClient.Deserialize<ProductDirect>(packFullInfo);
                                                 ProductToSave.AllPrice = jsonPrice;
-                                                //int indexT = packFullInfo.LastIndexOf('}');
-                                                //packFullInfo = packFullInfo.Insert(indexT, ",\"PricePKG\":" + jsonPrice);
-
+                                               
                                                 packFullInfo = api.Serialize(ProductToSave);
 
 
@@ -1088,6 +1088,41 @@ namespace FurnitureService
              
         }
 
+        
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="prod"></param>
+        /// <param name="prodDB"></param>
+        /// <returns>return false if products are different </returns>
+        public bool CompareProductAPI(ProductAPI prod, ProductAPI prodDB)
+        {
+            IEnumerable<ObjectsComparer.Difference> differences;
+            var isEqual = comparerProductAPI.Compare(prod, prodDB, out differences);
+
+            if (differences.Count() > 0)
+            {
+               string result = "";
+               foreach(var d in differences)
+               {
+                    if(SSettings.AshleyIgnoreChangedFields.FirstOrDefault(w=>w==d.MemberPath)!=null)
+                    {
+                        continue;
+                    }
+
+                    if (d.MemberPath == "lastModifiedDateTime" || d.MemberPath.StartsWith("lastModifiedFields")) continue;
+                  
+                    result = "\""+d.DifferenceType + "\",\"" + d.MemberPath + "\",\"" + d.Value1 + "\",\"" + d.Value2+"\"\r\n";
+                    Program.LogItRaw(Program.LogType.Info,"\""+ prod.sku+"\","+result, "CompareProductAPI");
+               }
+               
+             
+            }
+
+            return isEqual;
+        }
+
         /// <summary>
         /// api
         /// </summary>
@@ -1106,9 +1141,33 @@ namespace FurnitureService
                     int i = StateDTO.PageLoadProductAPI, sum = (i-1) * SSettings.AshleyGetItems;
                     DateTime start = DateTime.Now;
 
-                    var dbProducts = db.GetProductAllLastUpdated();
+                    List<FurnitureCommon.ProductDirect> dbProducts = db.GetProductAllLastUpdated();
 
-                     lastImported = db.GetLastProductImportedDesc();
+                    Program.LogIt(Program.LogType.Info, "Loaded  db.dbProducts() Count="+dbProducts.Count(), "apiByPage");
+
+                    List<ProductAPI> productAPIfromDB = new List<ProductAPI>();
+                    
+                    var productApisDTOs = db.GetProductAllApi();
+                    
+                    Program.LogIt(Program.LogType.Info, "Loaded  db.GetProductAllApi() Count="+productApisDTOs.Count(), "apiByPage");
+
+                foreach (var p in productApisDTOs)
+                {
+                    try
+                    {
+                        var prod = AshleyApi.AshleyApiClient.Deserialize<ProductAPI>(p.Data);
+
+                        productAPIfromDB.Add(prod);
+                    }
+                    catch (Exception ex)
+                    {
+                        Program.LogIt(Program.LogType.Error, "Deserialize error sku=" + p.Sku + "\r\n" + ex.ToString(), "apiByPage");
+                    }
+                }
+
+                lastImported = db.GetLastProductImportedDesc();
+                
+             
 
                     string lastResultJson = "";
 
@@ -1119,8 +1178,7 @@ namespace FurnitureService
                         {
                             Program.LogIt(Program.LogType.Info, "Try Load page:" + i, "apiByPage");
                             DateTime startUrl = DateTime.Now;
-                            
-                            
+                             
 
                             lastResultJson = await api.GetProductAllApiJson(i, SSettings.AshleyGetItems, lastImported);
                             result = JsonConvert.DeserializeObject<EntityList>(lastResultJson);
@@ -1129,7 +1187,7 @@ namespace FurnitureService
                         if (result.entities == null) break;
                           
 
-                            Program.LogIt(Program.LogType.Info, "Loaded page:" + i + " seconds:" + (DateTime.Now - startUrl).TotalSeconds, "apiByPage");
+                            Program.LogIt(Program.LogType.Info, "Loaded page:" + i + " seconds:" + (DateTime.Now - startUrl).TotalSeconds+" Total products:"+result.metadata.totalRecords, "apiByPage");
                                
                         
                             if (result != null && result.entities != null)
@@ -1165,9 +1223,13 @@ namespace FurnitureService
 
                                  var extprice = freightCosts.entities.FirstOrDefault(x => x.sku == insert.sku);
                                  insert.AllPrice = extprice;
-                                   
-                                     db.ProductUpdateOrInsertApi(insert, api.Serialize(insert), insert.sku, insert.itemName, i).Wait();
-                                
+
+                                 var existDBProduct = productAPIfromDB.FirstOrDefault(p => p.sku == insert.sku);
+
+                                 if( !CompareProductAPI(insert,existDBProduct))
+                                 { 
+                                    db.ProductUpdateOrInsertApi(insert, api.Serialize(insert), insert.sku, insert.itemName, i).Wait();
+                                 }
                                
                              });//ParallelForeach
                                 //}//foreach

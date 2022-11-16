@@ -2272,7 +2272,6 @@ namespace FurnitureDatabase
         }
 
 
-        
         public int ProductAPISetLastUpdatedFull(DateTime? fullUpdate, bool isPackage=false)
         {
             using (var cn = new SqlConnection(ashleysql))
@@ -2302,7 +2301,7 @@ namespace FurnitureDatabase
             }
 
         }
-         public int ProductAPISetStatusDiscontinued(DateTime? fullUpdate, bool isPackage=false)
+        public int ProductAPISetStatusDiscontinued(DateTime? fullUpdate, bool isPackage=false)
         {
             
             using (var cn = new SqlConnection(ashleysql))
@@ -2558,9 +2557,9 @@ namespace FurnitureDatabase
 
         #endregion
 
-        public List<ProdoctShortData> GetSKUsWithNoImages()
+        public List<ProductShortData> GetSKUsWithNoImages()
         {
-            List<ProdoctShortData> retList = new List<ProdoctShortData>();
+            List<ProductShortData> retList = new List<ProductShortData>();
             using (var cn = new SqlConnection(ashleysql))
             {
                 var res = cn.ExecuteQuery<ProductImportedDTO>("SELECT Sku, FullData FROM ProductImported Where (Status='C' OR Status='N') AND not sku LIKE 'PKG%'  ");
@@ -2571,7 +2570,7 @@ namespace FurnitureDatabase
                     {
                         if (prodJson["imageSet"] == null || prodJson["imageSet"].Count()==0)
                         {
-                            retList.Add(new ProdoctShortData() { Sku = product.Sku, Description = prodJson["friendlyDescription"] + "" });
+                            retList.Add(new ProductShortData() { Sku = product.Sku, Description = prodJson["friendlyDescription"] + "" });
                         }
                     }
                 }

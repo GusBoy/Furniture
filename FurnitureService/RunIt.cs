@@ -41,14 +41,14 @@ namespace FurnitureService
             //hostServer.OpenAsync().Wait();
 
 
-             var p = new ImportProducts().GetPrices("B2119B6").Result;
+            // var p = new ImportProducts().GetPrices("B2119B6").Result;
 
-            using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
-                        SSettings.AshleyClientId, SSettings.AshleyUserPassword,
-                        SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress))
-            {
-                var result = api.GetProductDetailsDirectWithJson("B2119B6");
-            }
+            //using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
+            //            SSettings.AshleyClientId, SSettings.AshleyUserPassword,
+            //            SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress))
+            //{
+            //    var result = api.GetProductDetailsDirectWithJson("B2119B6");
+            //}
 
             //var db = new FurnitureDatabase.FDatabase();
 

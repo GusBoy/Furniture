@@ -51,7 +51,30 @@ namespace FurnitureService
                 return expressCategory;
             }
         }
+        private static List<string> ashleyIgnoreChangedFields;
+        public static List<string> AshleyIgnoreChangedFields
+        {
+            get
+            {
+                if (ashleyIgnoreChangedFields == null)
+                {
+                    var sData = ConfigurationManager.AppSettings["AshleyIgnoreChangedFields"] + "";
 
+                    if (String.IsNullOrEmpty(sData))
+                    {
+                        ashleyIgnoreChangedFields = new List<string>();
+                    }
+                    else
+                    {
+                        ashleyIgnoreChangedFields = new List<string>(sData.Split(','));
+                    }
+                }
+
+                return ashleyIgnoreChangedFields;
+            }
+        }
+
+       
         private static string runActionOnStart;
         public static string RunActionOnStart
         {
