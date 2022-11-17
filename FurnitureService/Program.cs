@@ -53,7 +53,7 @@ namespace FurnitureService
                 {
                     Console.Write(DateTime.Now.ToString()+" "+message);
                 }
-                string filePath = @"logs\" + DateTime.Now.ToShortDateString().Replace("/", "-") + "-" + (logtype.ToString()) + "-" + suffix + ".log";
+                string filePath = @"logs\" + DateTime.Now.ToShortDateString().Replace("/", "-") + "-" + (logtype.ToString()) + "-" + suffix ;
 
                 using (System.IO.StreamWriter w = System.IO.File.AppendText(filePath))
                 {
