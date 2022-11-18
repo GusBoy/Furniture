@@ -856,8 +856,8 @@ namespace FurnitureService
 
                                 //foreach (var insert in result.entities)
                                 //{
-
-                                Parallel.ForEach(result.entities, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, insert =>
+                                int threadcount = SSettings.ExportBigCommerceThreadCount;
+                                Parallel.ForEach(result.entities, new ParallelOptions() { MaxDegreeOfParallelism = threadcount }, insert =>
                                 {
 
                                     try
@@ -881,8 +881,7 @@ namespace FurnitureService
                                         }
                                         
                                         var existDBProduct = packageAPIfromDB.FirstOrDefault(p => p.id == insert.id);
-                                        if (!ComparePackageApiPaged(insert, existDBProduct))
-                                        {
+                                       
 
                                             if (!insert.status.StartsWith("D"))
                                             {
@@ -909,9 +908,13 @@ namespace FurnitureService
 
                                                 }
 
+
+
                                                 //var exist = AshleyApi.AshleyApiClient.Deserialize<FurnitureCommon.Pricepkg>(jsonPrice);
                                                 insert.AllPrice = jsonPrice;
                                                 string shortData = api.Serialize(insert);
+
+
 
 
                                                 string brandName = null;
@@ -925,17 +928,25 @@ namespace FurnitureService
                                                     }
                                                 }
 
-
-                                                db.PackageUpdateOrInsertApi(insert, shortData, packFullInfo, brandName, ""/*skuAndName.ComplexSKU*/, insert.packageName).Wait();
-
-
-                                            }
-                                            else
+                                            if (!ComparePackageApiPaged(insert, existDBProduct))
                                             {
-                                                Program.LogIt(Program.LogType.Info, "s:" + insert.id + " " + insert.status, "apiPackByPage");
-                                                db.PackageUpdateOrInsertApi(insert, api.Serialize(insert), "", null, null, insert.packageName).Wait();
+                                                db.PackageUpdateOrInsertApi(insert, shortData, packFullInfo, brandName, ""/*skuAndName.ComplexSKU*/, insert.packageName).Wait();
+                                            }
+
+                                        }
+                                        else
+                                        {  
+                                            Program.LogIt(Program.LogType.Info, "s:" + insert.id + " " + insert.status, "apiPackByPage");
+                                            if (existDBProduct!=null)
+                                                {
+                                                if (!ComparePackageApiPaged(insert, existDBProduct))
+                                                {
+
+                                                    db.PackageUpdateOrInsertApi(insert, api.Serialize(insert), "", null, null, insert.packageName).Wait();
+                                                }
                                             }
                                         }
+
 
                                     }
                                     catch (Exception ex)
@@ -1134,7 +1145,7 @@ namespace FurnitureService
 
                     if (d.MemberPath == "lastModifiedDateTime" || d.MemberPath.StartsWith("lastModifiedFields")) continue;
                   
-                    result = "\""+d.DifferenceType + "\",\"" + d.MemberPath + "\",\"" + d.Value1 + "\",\"" + d.Value2+"\"\r\n";
+                    result = "\"" + d.MemberPath + "\",\"" + d.Value1 + "\",\"" + d.Value2+"\"\r\n";
                     Program.LogItRaw(Program.LogType.Info,"\""+ prod.sku+"\","+result, "CompareProductAPI.csv");
                }
                
@@ -1163,7 +1174,7 @@ namespace FurnitureService
 
                     if (d.MemberPath == "lastModifiedDateTime" || d.MemberPath.StartsWith("lastModifiedFields")) continue;
                   
-                    result = "\""+d.DifferenceType + "\",\"" + d.MemberPath + "\",\"" + d.Value1 + "\",\"" + d.Value2+"\"\r\n";
+                    result = "\"" + d.MemberPath + "\",\"" + d.Value1 + "\",\"" + d.Value2+"\"\r\n";
                     Program.LogItRaw(Program.LogType.Info,"\""+ prod.id+"\","+result, "ComparePackageApiPaged.csv");
                }
             }
