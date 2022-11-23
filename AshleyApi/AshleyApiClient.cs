@@ -51,15 +51,15 @@ namespace AshleyApi
 
 
         private string BaseUrl = "https://apigw3.ashleyfurniture.com/";
-        private string Customer = "3753000";
+        private string Customer = "1703700";
         private string ClientId = "965d5befdb76472c9ef1ef436dc50e4d";
         //public string UserPassword = "AD_3753000:Gr33nh!lls";
-        private string UserPassword = "AD_3753000:Greenh!lls50";
+        private string UserPassword = "ad_banner:Life123";
         private string directApiKey = "2503838c02de4480979988aa635a096e";
         private string directApiClientId= "8baab116aed24d008865a31b8df5b679";
 
-        private string ashleyShipToAddress = "50 Eswin Street, Cincinnati, Ohio 45218";
-        public string Warehouse  { get;set; } ="ECR";
+        private string ashleyShipToAddress = "";//"50 Eswin Street, Cincinnati, Ohio 45218";
+        public string Warehouse  { get;set; } ="15";
 
         public AshleyApiClient(string baseurl,string customer,string ashleyClientId,string ashleyPwd,
          string directApiClientId,string directApiKey, string ashleyShipToAddress)
@@ -123,13 +123,17 @@ namespace AshleyApi
 
                 req.Method = method;
                 req.Headers["sec-ch-ua"] = "\" Not A;Brand\"; v = \"99\", \"Chromium\"; v = \"96\", \"Google Chrome\"; v = \"96\"";
-                req.Headers["DBT"] = "1";
+               // req.Headers["DBT"] = "1";
                 req.Headers["Accept-Language"] = "en-US";
                 req.Headers["sec-ch-ua-mobile"] = "?0";
                 req.Headers["apikey"] = directApiKey;
                 req.Headers["client-id"] = directApiClientId;
                 req.Headers["sec-ch-ua-platform"] = "Windows";
-                req.Headers["Origin"] = "https://catalog.ashleydirect.com";
+               // req.Headers["Origin"] = "https://catalog.ashleydirect.com";
+                req.Headers["Origin"] = "https://home.ashleydirect.com";
+                //req.Headers["Referer"] = "https://home.ashleydirect.com";
+                req.Referer="https://home.ashleydirect.com/";
+
                 req.Headers["Sec-Fetch-Site"] = "cross-site";
                 req.Headers["Sec-Fetch-Mode"] = "cors";
                 req.Headers["Sec-Fetch-Dest"] = "empty";
@@ -202,7 +206,7 @@ namespace AshleyApi
             return result;
         }
         
-        public ProductDirectSearchResult GetAllProductDirect(int page,int pagecount,string customer,string warehouse="ECR")
+        public ProductDirectSearchResult GetAllProductDirect(int page,int pagecount,string customer,string warehouse)
         {
             //string jsonData1 = "{  \"customerDetails\": {     " +
             //    "\"customerNumber\": \""+Customer+"\",    \"shipTo\": \"\",    \"allShipTo\": true,    \"environment\": \"AFI\",    " +
@@ -265,9 +269,42 @@ namespace AshleyApi
         
         public ProductDirectWithJson GetProductDetailsDirectWithJson(string sku)
         {
-            string jsonData = "{  \"customerDetails\": {     " +
-                "\"customerNumber\": \""+Customer+ "\",    \"shipTo\": \"" + ashleyShipToAddress + "\",    \"allShipTo\": true,    \"environment\": \"AFI\",    " +
-                "\"warehouse\": [ \"ECR\" ],    \"checkWarehouseOverrides\": true,    \"noShowPricing\": false,    \"securityAccesses\": {      \"customerEdiAuthorization\": true,      \"customerServiceAuthorization\": false,      \"marketingSpecialistAuthorization\": false,      \"homeStoreAuthorization\": false,      \"aTPAuthorization\": true,      \"mSEdiAuthorization\": false,      \"hasPricingAuthorization\": true,      \"isITAdmin\": false,      \"wishListAuthorization\": false,      \"isMasterUser\": false    }  },  \"includePrice\": true,  \"includeATP\": true,  \"includeTags\": true,  \"includeVideo\": false}";
+      string jsonData="{\"customerDetails\": { "+
+		"\"customerNumber\": \""+Customer+"\",\"shipTo\": \"" + ashleyShipToAddress + "\","+
+		"\"allShipTo\": true,\"environment\": \"AFI\",	\"warehouse\": [\""+Warehouse+"\"],"+
+		"\"checkWarehouseOverrides\": true,\"noShowPricing\": false,"+
+		"\"securityAccesses\": {"+
+			"\"customerEdiAuthorization\": true,"+
+			"\"customerServiceAuthorization\": false,"+
+			"\"marketingSpecialistAuthorization\": false,"+
+			"\"homeStoreAuthorization\": false,"+
+			"\"aTPAuthorization\": true,"+
+			"\"mSEdiAuthorization\": false,"+
+			"\"hasPricingAuthorization\": true,"+
+			"\"isITAdmin\": false,"+
+			"\"wishListAuthorization\": false,"+
+			"\"isMasterUser\": false"+
+		"}"+
+	"},"+
+	"\"includePrice\": true,"+
+	"\"includeATP\": true,"+
+	"\"includeTags\": true,"+
+	"\"includeVideo\": false"+
+    "}";
+
+
+
+            string jsonDataGreg = "{  \"customerDetails\": {     " +
+                "\"customerNumber\": \""+Customer+ "\",    \"shipTo\": \"" + ashleyShipToAddress + "\",    \"allShipTo\": true,   " +
+                " \"environment\": \"AFI\",    " +
+                "\"warehouse\": [ \""+Warehouse+"\" ],    \"checkWarehouseOverrides\": true,    " +
+                "\"noShowPricing\": false,    \"securityAccesses\": " +
+                "{      \"customerEdiAuthorization\": true,      \"customerServiceAuthorization\": false,      " +
+                "\"marketingSpecialistAuthorization\": false,      \"homeStoreAuthorization\": false,      " +
+                "\"aTPAuthorization\": true,      \"mSEdiAuthorization\": false,      " +
+                "\"hasPricingAuthorization\": true,      \"isITAdmin\": false," +
+                "      \"wishListAuthorization\": false,      \"isMasterUser\": false    }  },  " +
+                "\"includePrice\": true,  \"includeATP\": true,  \"includeTags\": true,  \"includeVideo\": false}";
 
             ResultJson data = GetRequestDirect("ashley-direct-catalog-experience/Catalog/product-detail/" + sku, jsonData, "POST");
 
@@ -298,7 +335,7 @@ namespace AshleyApi
         {
             string jsonData = "{  \"customerDetails\": {     " +
                 "\"customerNumber\": \""+Customer+ "\",    \"shipTo\": \"" + ashleyShipToAddress + "\",    \"allShipTo\": true,    \"environment\": \"AFI\",    " +
-                "\"warehouse\": [ \"ECR\" ],    \"checkWarehouseOverrides\": true,    \"noShowPricing\": false,    \"securityAccesses\": {      \"customerEdiAuthorization\": true,      \"customerServiceAuthorization\": false,      \"marketingSpecialistAuthorization\": false,      \"homeStoreAuthorization\": false,      \"aTPAuthorization\": true,      \"mSEdiAuthorization\": false,      \"hasPricingAuthorization\": true,      \"isITAdmin\": false,      \"wishListAuthorization\": false,      \"isMasterUser\": false    }  },  \"includePrice\": true,  \"includeATP\": true,  \"includeTags\": true,  \"includeVideo\": false}";
+                "\"warehouse\": [ \""+Warehouse+"\" ],    \"checkWarehouseOverrides\": true,    \"noShowPricing\": false,    \"securityAccesses\": {      \"customerEdiAuthorization\": true,      \"customerServiceAuthorization\": false,      \"marketingSpecialistAuthorization\": false,      \"homeStoreAuthorization\": false,      \"aTPAuthorization\": true,      \"mSEdiAuthorization\": false,      \"hasPricingAuthorization\": true,      \"isITAdmin\": false,      \"wishListAuthorization\": false,      \"isMasterUser\": false    }  },  \"includePrice\": true,  \"includeATP\": true,  \"includeTags\": true,  \"includeVideo\": false}";
 
             ResultJson data = GetRequestDirect("ashley-direct-catalog-experience/Catalog/product-detail/" + sku, jsonData, "POST");
 
