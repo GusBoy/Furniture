@@ -447,13 +447,13 @@ namespace BigCommerceAPI
             }
 
             return productReturn;
-        }
+         }
 
         public ProductReturnByCategoryResponse ProductGetAllByCategory(int page, int limit,int idcategory)
         {
             ProductReturnByCategoryResponse result = null;
 
-            ResultJson data = GetRequest("v3/catalog/products?include=variants,options,images&categories:in="+idcategory+"&page=" + page + "&limit=" + limit, null, "GET");
+            ResultJson data = GetRequest("v3/catalog/products?include=variants,options,custom_fields,images&categories:in=" + idcategory+"&page=" + page + "&limit=" + limit, null, "GET");
 
             if (data.Status == HttpStatusCode.OK)
             {
@@ -467,6 +467,27 @@ namespace BigCommerceAPI
 
             return result;
         }
+
+        public ProductReturnByCategoryResponse ProductGetAllByCategory(string category)
+        {
+            ProductReturnByCategoryResponse result = null;
+
+            ResultJson data = GetRequest("v3/catalog/products?category=" + category, null, "GET");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<ProductReturnByCategoryResponse>(data.Result);
+
+            }
+            else
+            {
+                ExceptionThrow(data);
+            }
+
+            return result;
+        }
+
+
         public ProductResponse ProductGetAll(int page, int limit)
         {
             ProductResponse result = null;

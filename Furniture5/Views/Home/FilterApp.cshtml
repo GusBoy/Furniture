@@ -1,0 +1,50 @@
+﻿@{
+    ViewBag.Title = "Contact";
+}
+
+<div style="padding-left:20px;">
+    <H1><label>Filters</label></H1>
+    <div>
+        <input type="checkbox"  onClick="ColorFilter(this)" id="scales" name="scales">
+        <label for="scales">Color</label>
+    </div>
+
+    <div>
+        <input type="checkbox" id="horns"  onClick="StyleFilter(this)" name="horns">
+        <label for="horns">Style</label>
+    </div>
+</div>
+
+<script>
+
+    function ColorFilter(c) {
+
+
+               $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("ColorFilter")',
+                    dataType: 'json',
+                    data: { id: c.checked },
+                    success: function (subcategories) {
+                    },
+                    error: function (ex) {
+                        alert('Failed to retrieve EntityProductPagesJson : ' + ex);
+                    }
+                });
+    }
+
+    function StyleFilter(s) {
+               $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("StyleFilter")',
+                    dataType: 'json',
+                    data: { id: s.checked },
+                    success: function (subcategories) {
+                    },
+                    error: function (ex) {
+                        alert('Failed to retrieve EntityProductPagesJson : ' + ex);
+                    }
+                });
+    }
+
+</script>

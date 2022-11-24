@@ -10,6 +10,7 @@ namespace FurnitureDatabase.Model
     {
         public string Sku { get; set; }
         public string ComlexSku { get; set; }
+        public string Color { get; set; }
         public string Data { get; set; }
         public string Name { get; set; }
         public string Image { get; set; }

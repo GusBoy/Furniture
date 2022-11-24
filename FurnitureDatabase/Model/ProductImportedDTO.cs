@@ -6,6 +6,7 @@ namespace FurnitureDatabase.Model
 
     public class ProductImportedDTO : BaseDTO
     {
+        //ggg
         public string Sku { get; set; }
         public string Data { get; set; }
 
@@ -16,6 +17,8 @@ namespace FurnitureDatabase.Model
         public string Category { get; set; }
 
         public string BrandName { get; set; }
+
+        public float? Price { get; set; }
 
         public DateTime? LastUpdateFull { get; set; }
 
@@ -35,6 +38,6 @@ namespace FurnitureDatabase.Model
         public string CategoryWondersign { get; set; }
         
         public string Dimensions { get; set; }
-        public bool? Subscribe { get; set; }     
+        public bool Subscribe { get; set; }     
     }
 }

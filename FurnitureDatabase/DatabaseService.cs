@@ -14,6 +14,7 @@ using FurnitureCommon;
 using System.Diagnostics;
 using System.Net.Mail;
 using System.Net;
+using System.Collections.ObjectModel;
 
 namespace FurnitureDatabase
 {
@@ -51,7 +52,9 @@ namespace FurnitureDatabase
                             prodFull.CategoryWondersign = prod.CategoryWondersign;
                             prodFull.LastUpdateFull = prod.LastUpdateFull;
                             prodFull.Dimensions = prod.Dimensions;
-                             
+                            prodFull.Category = prod.Category;
+
+
                             prodDetailList.Add(prodFull);
                             cnt++;
                     }
@@ -816,6 +819,8 @@ namespace FurnitureDatabase
 
             return dictColors.Values.ToList();
         }
+
+
         
         public double RoundDownToNintyNine(double number)
         {
@@ -1753,8 +1758,19 @@ namespace FurnitureDatabase
             using (var cn = new SqlConnection(ashleysql))
             {
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
-                    "[Sku],[Data],[LastUpdate],[FullData]," +
+                    "ProductImported.[Sku],[Data],ProductImported.[LastUpdate],[FullData]," +
                     "[LastUpdateFull],[SeriesId],[Category],[Status],[ComplexSku], BrandName, [CategoryWondersign], [Subscribe] from ProductImported where [Status]='C' Or [Status]='N'");
+                return res;
+            }
+        }
+
+        public IEnumerable<ProductImportedDTO> GetProductAllWithPrice()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
+                    "ProductImported.[Sku],[Data],ProductImported.[LastUpdate],[FullData]," +
+                    "[LastUpdateFull],[SeriesId],[Category],[Status],[ComplexSku], ProductAvailable.Price, BrandName, [CategoryWondersign], [Subscribe] from ProductImported LEFT JOIN ProductAvailable ON ProductImported.Sku=ProductAvailable.Sku where [Status]='C' Or [Status]='N'");
                 return res;
             }
         }
@@ -1963,5 +1979,225 @@ namespace FurnitureDatabase
         {
             return new NewStruct(value.Item1, value.updaedQuantity);
         }
+
+        #region SystemUsers
+
+   /*     public async Task<int> UserDelete(UserView usr)
+        {
+            var usdb = await db.Users.FirstOrDefaultAsync(c => c.UserId == usr.UserId);
+            if (usdb != null)
+            {
+                db.Users.Remove(usdb);
+                return await db.SaveChangesAsync();
+            }
+
+            return 0;
+        }*/
+    /*    public async Task<int> SaveUsersRoles(ObservableCollection<UserView> users)
+        {
+            foreach (var usr in users)
+            {
+                if ((db.Entry(usr.User)).State == EntityState.Detached)
+                {
+
+                    foreach (var r in usr.UserRoles)
+                    {
+                        if (r.IsSelected)
+                        {
+                            var roleForAdd = await db.Roles.FirstOrDefaultAsync(c => c.Id == r.UserRoleId);
+                            usr.User.Roles.Add(roleForAdd);
+                        }
+                    }
+
+                    db.Users.Add(usr.User);
+
+                }
+                else
+                {
+                    if (usr.UserRoles != null)
+                    {
+                        foreach (var roleCnt in usr.UserRoles)
+                        {
+                            var role = usr.User.Roles.FirstOrDefault(c => c.Id == roleCnt.UserRoleId);
+                            if (role != null)
+                            {
+                                if (!roleCnt.IsSelected)
+                                {
+                                    usr.User.Roles.Remove(role);
+                                }
+                                else
+                                {
+                                    db.Entry(roleCnt.UserRole).State = EntityState.Detached;
+                                    var roleForAdd = await db.Roles.FirstOrDefaultAsync(c => c.Id == roleCnt.UserRoleId);
+                                    usr.User.Roles.Add(roleForAdd);
+                                }
+
+                            }
+                            else
+                            {
+                                if (roleCnt.IsSelected)
+                                {
+                                    db.Entry(roleCnt.UserRole).State = EntityState.Detached;
+                                    var roleForAdd = await db.Roles.FirstOrDefaultAsync(c => c.Id == roleCnt.UserRoleId);
+                                    usr.User.Roles.Add(roleForAdd);
+                                }
+                            }
+
+                        }
+                    }
+                }
+            }
+
+            return await db.SaveChangesAsync();
+        }
+
+
+        public ObservableCollection<UserRoleView> GetUsersRoleViews()
+        {
+
+            IQueryable<Role> data = db.Roles.Select(c => c);
+            ObservableCollection<UserRoleView> col = new ObservableCollection<UserRoleView>();
+
+            foreach (var r in data.ToArray())
+            {
+
+                col.Add(new UserRoleView(r));
+
+            }
+            return col;
+
+        }*/
+
+   /*     public async Task<ObservableCollection<UserView>> GetAllUsersView(ObservableCollection<UserRoleView> userRoles = null)
+        {
+            IQueryable<User> data = db.Users
+                    .Select(c => c);
+
+            var usr = await data.ToArrayAsync();
+            if (usr.Length > 0)
+            {
+                var cc = from c in usr select new UserView(c, userRoles);
+                return new ObservableCollection<UserView>(cc);
+            }
+
+            return new ObservableCollection<UserView>();
+        }
+
+        /// <summary>
+        /// without roles
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public async Task<UserView> GetUserViewById(Guid id)
+        {
+            UserView retUser = null;
+            var user = await db.Users.FirstOrDefaultAsync(x => x.UserId == id);
+            if (user != null)
+            {
+                retUser = new UserView(user);
+            }
+
+            return retUser;
+        }
+
+        public UserView GetUserViewByEmail(string email)
+        {
+            UserView retUser = null;
+            var user = db.Users.FirstOrDefault(x => x.Email == email);
+            if (user != null)
+            {
+                retUser = new UserView(user);
+            }
+
+            return retUser;
+        }
+
+        public UserView GetUserViewLoginSync(string username)
+        {
+            UserView retUser = null;
+            var user = db.Users.Include(c => c.Roles).FirstOrDefault(x => x.UserName == username);
+            if (user != null)
+            {
+                ObservableCollection<UserRoleView> roles = new ObservableCollection<UserRoleView>();
+                foreach (var uir in user.Roles)
+                {
+                    roles.Add(new UserRoleView(uir));
+                }
+                retUser = new UserView(user, roles);
+            }
+            return retUser;
+        }
+
+        public async Task<UserView> GetUserViewLogin(string username)
+        {
+            UserView retUser = null;
+            var user = await db.Users.FirstOrDefaultAsync(x => x.UserName == username);
+            if (user != null)
+            {
+                retUser = new UserView(user);
+            }
+
+            return retUser;
+        }
+
+        public UserView GetUserViewLoginSync(string username, string password)
+        {
+            UserView retUser = null;
+            var user = db.Users.Include(c => c.Roles).FirstOrDefault(x => x.UserName == username && x.Password == password);
+            if (user != null)
+            {
+                ObservableCollection<UserRoleView> roles = new ObservableCollection<UserRoleView>();
+                foreach (var uir in user.Roles)
+                {
+                    roles.Add(new UserRoleView(uir));
+                }
+                retUser = new UserView(user, roles);
+            }
+            return retUser;
+        }
+
+        public async Task<UserView> GetUserViewLogin(string username, string password)
+        {
+            UserView retUser = null;
+            var user = await db.Users.Include(c => c.Roles).FirstOrDefaultAsync(x => x.UserName == username && x.Password == password);
+            if (user != null)
+            {
+                ObservableCollection<UserRoleView> roles = new ObservableCollection<UserRoleView>();
+                foreach (var uir in user.Roles)
+                {
+                    roles.Add(new UserRoleView(uir));
+                }
+                retUser = new UserView(user, roles);
+            }
+            return retUser;
+        }
+
+        public async Task<ObservableCollection<UserView>> GetAllUsersViewByRole(string roleName)
+        {
+            List<UserView> retList = new List<UserView>();
+            Role role = await db.Roles.FirstOrDefaultAsync(x => x.Name == roleName);
+            if (role != null)
+            {
+                var users = from u in db.Users
+                            where (from p in u.Roles
+                                   where p.Name == roleName
+                                   select p.Name).Count() > 0
+                            select u;
+                foreach (var u in users)
+                {
+                    ObservableCollection<UserRoleView> roles = new ObservableCollection<UserRoleView>();
+                    foreach (var uir in u.Roles)
+                    {
+                        roles.Add(new UserRoleView(uir));
+                    }
+                    UserView user = new UserView(u, roles);
+                    retList.Add(user);
+                }
+            }
+
+            return new ObservableCollection<UserView>(retList);
+        }*/
+
+        #endregion
     }
 }

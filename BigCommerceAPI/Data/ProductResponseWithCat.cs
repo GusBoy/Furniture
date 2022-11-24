@@ -85,6 +85,7 @@ namespace BigCommerceAPI.Data
         public ProductVariant[] variants { get; set; }
         public Image[] images { get; set; }
         public Option[] options { get; set; }
+       // public CustomField[] custom_fields { get; set; }
     }
      
      

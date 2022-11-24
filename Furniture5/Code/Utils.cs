@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Web;
 using System.Web.Caching;
 
@@ -34,8 +35,48 @@ namespace Furniture5
         {
             loggerMail.Log(level, proc + ": " + info);
         }
-   
-      
+
+
+        #endregion
+
+        #region Validator
+        public static string RandomString(int length)
+        {
+            Random random = new Random();
+            const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            return new string(Enumerable.Repeat(chars, length)
+              .Select(s => s[random.Next(s.Length)]).ToArray());
+        }
+
+
+        public static string RequiredFieldValidator(string columnName, string param)
+        {
+            if (String.IsNullOrEmpty(param))
+                return columnName + "  needs to be entered.";
+            else
+                return null;
+        }
+
+        public static string RegularExpressionValidator(string columnName, string param, string regexpattern, string errorMessage)
+        {
+            Regex regex = new Regex(regexpattern, RegexOptions.IgnoreCase);
+            Match m = regex.Match(param);
+
+            if (m.Success)
+                return null;
+            else
+            {
+                return errorMessage;
+            }
+        }
+
+        public static string CompareValidator(string columnName, string columnName1, string param, string param1)
+        {
+            if (param != param1)
+                return columnName + "  needs to be equal to " + columnName1;
+            else
+                return null;
+        }
         #endregion
 
         public static double GenerateTokenExpiration(DateTime clientTimeNow, int seconds)
@@ -61,9 +102,7 @@ namespace Furniture5
 
             return true;
         }
-     
 
-       
 
         public static string Base64Encode(string plainText)
         {

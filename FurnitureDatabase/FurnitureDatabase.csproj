@@ -175,7 +175,14 @@
     <Compile Include="Model\ProductAvailable.cs" />
     <Compile Include="Model\ProductImportedDTO.cs" />
     <Compile Include="Model\StateDTO.cs" />
+    <Compile Include="Model\Users\BaseView.cs" />
+    <Compile Include="Model\Users\Role.cs" />
+    <Compile Include="Model\Users\User.cs" />
+    <Compile Include="Model\Users\UserRoleView.cs" />
+    <Compile Include="Model\Users\UserView.cs" />
+    <Compile Include="Model\ViewProduct.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Util.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />

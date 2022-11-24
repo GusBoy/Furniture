@@ -263,6 +263,7 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Stock\EmailTemplate\beefree\allTodayTemplates.html" />
     <Content Include="Stock\EmailTemplate\beefree\beefree.html" />
     <Content Include="Stock\EmailTemplate\beefree\images\1.gif" />
     <Content Include="Stock\EmailTemplate\beefree\images\1.png" />
@@ -287,6 +288,7 @@
     <Content Include="Stock\EmailTemplate\beefree\images\stpatrick_bottombg.jpg" />
     <Content Include="Stock\EmailTemplate\beefree\images\Top_divider.png" />
     <Content Include="Stock\EmailTemplate\beefree\images\twitter2x.png" />
+    <Content Include="Stock\EmailTemplate\beefree\subscribedTodayTemplates.html" />
     <Content Include="Stock\shopilicious-mailchimp.html" />
     <Content Include="Stock\tr.html" />
     <Content Include="Stock\tr1.html" />

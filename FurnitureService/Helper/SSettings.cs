@@ -303,6 +303,7 @@ namespace FurnitureService
                 return ignoreCategories;
             }
         }
+
         private static string bigCommmerceAccessToken;
         public static string BigCommmerceAccessToken
         {
@@ -314,6 +315,34 @@ namespace FurnitureService
                 }
 
                 return bigCommmerceAccessToken;
+            }
+        }
+
+        private static string templatePath;
+        public static string TemplatePath
+        {
+            get
+            {
+                if (templatePath == null)
+                {
+                    templatePath = ConfigurationManager.AppSettings["TemplatePath"] + "";
+                }
+
+                return templatePath;
+            }
+        }
+
+        private static string outOfStockTodayEmailList;
+        public static string OutOfStockTodayEmailList
+        {
+            get
+            {
+                if (outOfStockTodayEmailList == null)
+                {
+                    outOfStockTodayEmailList = ConfigurationManager.AppSettings["OutOfStockTodayEmailList"] + "";
+                }
+
+                return outOfStockTodayEmailList;
             }
         }
 
