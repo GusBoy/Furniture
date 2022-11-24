@@ -7,6 +7,31 @@ using System.Threading.Tasks;
 
 namespace FurnitureCommon
 {
+
+
+    public class ReturnExtPriceProductAPI
+    {
+        public Link[] links { get; set; }
+        public Metadata metadata { get; set; }
+        public ExtPriceProductAPI[] entities { get; set; }
+    }
+
+    public class ExtPriceProductAPI
+    {
+        public string description { get; set; }
+        public string sku { get; set; }
+        public float? basePrice { get; set; }
+        public string fobPoint { get; set; }
+        public float? discount { get; set; }
+        public float? dfiDiscount { get; set; }
+        public float? netPriceBeforeFreight { get; set; }
+        public float? freight { get; set; }
+        public float? expressFreight { get; set; }
+        public float? totalNetPrice { get; set; }
+        public float? containerPrice { get; set; }
+    }
+
+
     public class ProductAPIWithJson
     {
         public ProductAPI Product { get; set; }
@@ -15,7 +40,7 @@ namespace FurnitureCommon
 
     public class ProductAPI
     {
-       
+        public ExtPriceProductAPI AllPrice { get; set; }
         public Additionaldimension[] additionalDimensions { get; set; }
         public string assemblyInstructionsUrl { get; set; }
         public string brandName { get; set; }
@@ -30,7 +55,7 @@ namespace FurnitureCommon
         public string color { get; set; }
         public string colorSwatch { get; set; }
         public string consumerAssembly { get; set; }
-        public object[] covers { get; set; }
+        public Cover [] covers { get; set; }
         public string detailedDescription { get; set; }
         public float fobBasePrice { get; set; }
         public string friendlyDescription { get; set; }
@@ -47,7 +72,7 @@ namespace FurnitureCommon
         public float itemWeightKg { get; set; }
         public float itemWeightLbs { get; set; }
         public bool isCommodity { get; set; }
-        public object[] kitIncludes { get; set; }
+        public KitIncluded[] kitIncludes { get; set; }
         public string knockout { get; set; }
         public string largeImageUrl { get; set; }
         public string[] lifestyle { get; set; }
@@ -123,8 +148,28 @@ namespace FurnitureCommon
         public string friendlyDimensions { get; set; }
     }
 
-    
-   
+
+    public class KitIncluded
+    {
+        public string sku { get; set; }
+        public int quantity { get; set; }
+        public string type { get; set; }
+    }
+
+
+    public class Cover
+    {
+        public string itemNumber { get; set; }
+        public string cleaningCode { get; set; }
+        public string cleaningCodeDescription { get; set; }
+        public Content[] contents { get; set; }
+        public string location { get; set; }
+        public string name { get; set; }
+        public string percentageMakeup { get; set; }
+    }
+
+ 
+
 
 
 

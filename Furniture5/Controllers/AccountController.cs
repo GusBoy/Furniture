@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Furniture5.Models;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Configuration;
@@ -43,7 +44,7 @@ namespace OSS.Content.Controllers
                 return _signInManager ?? HttpContext.GetOwinContext().Get<ApplicationSignInManager>();
             }
             private set 
-            { 
+        {
                 _signInManager = value; 
             }
         }
@@ -62,7 +63,7 @@ namespace OSS.Content.Controllers
 
         //
         // GET: /Account/Login
-        [AllowAnonymous]
+         [AllowAnonymous]
         public ActionResult Login(string returnUrl)
         {
             ViewBag.ReturnUrl = returnUrl;
@@ -476,7 +477,7 @@ namespace OSS.Content.Controllers
                 case SignInStatus.Failure:
                 default:
                     // If the user does not have an account, then prompt the user to create an account
-                    ViewBag.ReturnUrl = returnUrl;
+             ViewBag.ReturnUrl = returnUrl;
                     ViewBag.LoginProvider = loginInfo.Login.LoginProvider;
                     return View("ExternalLoginConfirmation", new ExternalLoginConfirmationViewModel { Email = loginInfo.Email });
             }
@@ -490,7 +491,7 @@ namespace OSS.Content.Controllers
         public async Task<ActionResult> ExternalLoginConfirmation(ExternalLoginConfirmationViewModel model, string returnUrl)
         {
             if (User.Identity.IsAuthenticated)
-            {
+        {
                 return RedirectToAction("Index", "Manage");
             }
 
@@ -508,7 +509,7 @@ namespace OSS.Content.Controllers
                 {
                     result = await UserManager.AddLoginAsync(user.Id, info.Login);
                     if (result.Succeeded)
-                    {
+                {
                         await SignInManager.SignInAsync(user, isPersistent: false, rememberBrowser: false);
                         return RedirectToLocal(returnUrl);
                     }
@@ -517,8 +518,8 @@ namespace OSS.Content.Controllers
             }
 
             ViewBag.ReturnUrl = returnUrl;
-            return View(model);
-        }
+                      return View(model);
+                }
 
         //
         // POST: /Account/LogOff
@@ -579,11 +580,12 @@ namespace OSS.Content.Controllers
         }
 
         private ActionResult RedirectToLocal(string returnUrl)
-        {
-            if (Url.IsLocalUrl(returnUrl))
-            {
-                return Redirect(returnUrl);
-            }
+                {
+                    FormsAuthentication.SetAuthCookie(model.Login, true);
+                    if (Url.IsLocalUrl(returnUrl))
+                    {
+                        return Redirect(returnUrl);
+                    }
             return RedirectToAction("Index", "Home");
         }
 
@@ -591,15 +593,16 @@ namespace OSS.Content.Controllers
         {
             public ChallengeResult(string provider, string redirectUri)
                 : this(provider, redirectUri, null)
-            {
-            }
+                    {
+                        return RedirectToAction("Index", "Home");
+                    }
 
             public ChallengeResult(string provider, string redirectUri, string userId)
             {
                 LoginProvider = provider;
                 RedirectUri = redirectUri;
                 UserId = userId;
-            }
+                }
 
             public string LoginProvider { get; set; }
             public string RedirectUri { get; set; }
@@ -614,6 +617,7 @@ namespace OSS.Content.Controllers
                 }
                 context.HttpContext.GetOwinContext().Authentication.Challenge(properties, LoginProvider);
             }
+            return View(model);
         }
         #endregion
     }

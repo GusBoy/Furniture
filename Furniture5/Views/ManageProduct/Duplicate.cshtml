@@ -1,0 +1,214 @@
+﻿@model Furniture5.Models.GroupMainProductDirectListViewModel
+@{
+    ViewData["Title"] = "View";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var m = new FurnitureCommon.ProductDirect();
+    var countPairs = Model.EntityList.Sum(c => c.Entities.Count) + Model.EntityList.Count(cc => cc.Entities.Count() == 0);
+}
+<script type="text/javascript" src="~/Scripts/site.js"></script>
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<style>
+    .d-none {
+        display: none;
+    }
+
+    .hduplicates {
+        cursor: pointer;
+    }
+</style>
+<script>
+
+    $(document).ready(function () {
+
+        $("a.recupdate").click(Update);
+        $("#hideduplicates").click(HideOrShowDuplicates);
+        $("h3.hduplicates").click(HideOrShowTable);
+    });
+    function HideOrShowTable(evt) {
+        var table = $(this).next();
+        if (table.hasClass("d-none"))
+            table.removeClass("d-none")
+        else table.addClass("d-none");
+
+
+        evt.preventDefault();
+    }
+    function HideOrShowDuplicates(evt) {
+        var link = $(this);
+        var isshow = link.data("isshow");
+        if (isshow == "1") {
+            $("table.intdetail").addClass("d-none");
+            link.data("isshow", "0")
+            link.text("Show duplicates");
+        } else {
+            $("table.intdetail").removeClass("d-none");
+            link.data("isshow", "1");
+            link.text("Hide duplicates");
+        }
+        evt.preventDefault();
+    }
+
+    function Update(evt) {
+
+        var id = $(this).data("id");
+        var prodname = ($("#PNC" + id).val() + "").replace("&", "%26");
+        $.post({
+            url: "/ManageProduct/UpdateProdName",
+            data: 'id=' + id + '&prodname=' + prodname,
+            success: function (result) {
+                $('#s' + id).html(result.Message + " " + result.Error + " ");
+            }
+        });
+
+        evt.preventDefault();
+    }
+
+</script>
+<h1>
+    Product with Duplicate Names
+</h1>
+
+<p>
+    Products qty: @Model.EntityList.Count  All Products with variants: @countPairs
+
+    @*<a id="hideduplicates" href="javascript:void(0);" data-isshow="1">Hide duplicates</a>*@
+
+</p>
+
+@foreach (var item in Model.EntityList)
+{
+    
+    <table class="table" width="100%">
+        <caption><h2>  @Html.DisplayFor(modelItem => item.Description) </h2> </caption>
+        <thead>
+            <tr>
+                <th>
+                    @Html.DisplayNameFor(model => m.ProductName) on site
+                </th>
+              
+                <th>
+                    @Html.DisplayNameFor(model => m.sku)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => m.seriesID)
+                </th>
+                <th>
+                    Options
+                </th>
+                <th>
+                    Items
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var it in item.Entities)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(modelItem => it.Info.ProductName)
+                    </td>
+                  
+                    <td>
+                        @Html.ActionLink(it.Info.sku, "BigCommerceListDetails", "Home", new { id = it.Info.sku }, new { target = "_blank" })
+                        <br />@it.Info.ComplexSku
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => it.Info.seriesID)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => it.OptionSelected)
+                    </td>
+
+                    <td colspan="2">
+
+                        Category:
+                        <b>@Html.Raw(it.Info.CategoryWondersign.Replace(";", "<br/>"))</b>  <br /> Collection:
+                        <b>@it.Info.seriesName</b><br />
+
+                        @if (it.Info.productAvailabilityInfo != null)
+                        {
+                            try
+                            {
+                                <text>FirstDate:<b>
+                                        @it.Info.productAvailabilityInfo.FirstOrDefault().firstDate.Value.ToShortDateString()</text>
+                            }
+                            catch { }
+                            finally
+                            {
+                                @Html.Raw("</b><br />")
+                            }
+                            try
+                            {
+                                <text>IsOutOfStock:<b> @it.Info.productAvailabilityInfo.FirstOrDefault().isOutOfStock </b><br /></text>
+                            }
+                            catch { }
+                        }
+
+                        <img width="200" height="100" src="@it.Info.image" />
+
+                        @if (it.Info.Sync2BC != null)
+                        {
+                            <a href='@(Furniture5.Code.SSettings.BaseUrlShop + it.Info.CustomBCUrl)'>BC Link</a>
+                        }
+                        else
+                        {
+
+                        }
+
+                        Color:@it.Info.color
+
+                        @if (it.Info.itemColorSwatch != null)
+                        {
+                            <text>
+                                <img width="20" height="20" title="@it.Info.color" src="@it.Info.itemColorSwatch" />
+                            </text>
+                        }
+                        else
+                        {
+                            var hexcolor = FurnitureCommon.Utils.HexColor(it.Info.color);
+                            <span title="@it.Info.color" style="background:@hexcolor">_____</span>
+
+                        }
+
+                        <a href="javascript:void(0);" onclick="showhide(this)">Description Show/Hide</a>
+                        <div class="hide descBox">
+                            @Html.Raw(it.Description)
+                        </div>
+                        @if (it.Info.SyncError != null)
+                        {
+                            <a href='#' data-toggle="tooltip" title="@it.Info.SyncError">BC Error</a>
+                        }
+
+                        PKG:@if (it.Info.itemComponentQuantities.Length > 0)
+                        {
+                            <span>@it.Info.itemComponentQuantities.Length</span>
+                        }
+
+
+                        <table>
+                            <tr>
+                                <td>
+                                    @Html.TextBoxFor(modelItem => it.Info.ProductNameCustom, new { @id = "PNC" + it.Info.sku, @style = "min-width:600px;", @class = "form-control" })
+                                </td>
+                                <td>
+                                    @Html.ActionLink("  Update  ", "Update", null, new Dictionary<string, object> { { "class", "recupdate" }, { "data-id", it.Info.sku } })
+                                </td>
+                            <tr>
+                                <td colspan="2" align="right">
+                                    @Html.Raw("<div style='color:red;' id='s" + it.Info.sku + "' ></div>")
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                    </tr>
+            }
+
+         
+
+        </tbody>
+    </table>
+    
+    <div style="width:100%;height:100px;background:wheat;"></div>
+    
+}
+

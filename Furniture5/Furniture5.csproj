@@ -308,8 +308,10 @@
     <Compile Include="Code\WebSettings.cs" />
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\ManageProductController.cs" />
     <Compile Include="Controllers\MapCategoryController.cs" />
     <Compile Include="Import\ImportGreg.cs" />
+    <Compile Include="Models\CompareProductViewModel.cs" />
     <Compile Include="Models\Acount\AccountViewModels.cs" />
     <Compile Include="Models\Acount\IdentityModels.cs" />
     <Compile Include="Models\Acount\ManageViewModels.cs" />
@@ -320,6 +322,8 @@
     <Compile Include="Models\CollorCount.cs" />
     <Compile Include="Models\GroupedPackage.cs" />
     <Compile Include="Models\InventoryViewModel.cs" />
+    <Compile Include="Models\LoginViewModel.cs" />
+    <Compile Include="Models\ProductGroupDirectListViewModel.cs" />
     <Compile Include="Models\ProductDirectListViewModel.cs" />
     <Compile Include="Models\EntityListViewModel.cs" />
     <Compile Include="Global.asax.cs">
@@ -332,6 +336,13 @@
     <Compile Include="Startup.cs" />
     <Compile Include="Stock\IsStock.cs" />
     <Compile Include="Stock\OutOfStock.cs" />
+    <Content Include="Views\ManageProduct\Duplicate.cshtml" />
+    <Content Include="Views\Account\Login.cshtml" />
+    <Content Include="Views\ManageProduct\DifferentProducts.cshtml" />
+    <Content Include="json.json" />
+    <None Include="Web.ExportToServer.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\bootstrap-theme.css" />
@@ -609,6 +620,15 @@
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
     <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'ExportToServer|AnyCPU'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DebugType>full</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+    <ErrorReport>prompt</ErrorReport>
   </PropertyGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />

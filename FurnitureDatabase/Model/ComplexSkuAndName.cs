@@ -14,5 +14,9 @@ namespace FurnitureDatabase.Model
         public string SeriaId { get; set; }
         public string Error { get; set; }
         public List<FurnitureCommon.ProductDirect> Products { get; set; }
+
+        public List<FurnitureCommon.ProductAPI> ProductsApi { get; set; }
+
+        public List<FurnitureCommon.PackageApiFull> ProductsApiFull { get; set; }
     }
 }

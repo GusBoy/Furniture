@@ -7,7 +7,8 @@ using System.Web;
 namespace FurnitureService
 {
     public static class SSettings
-    {  private static int? exportBigCommerceThreadCount;
+    {  
+        private static int? exportBigCommerceThreadCount;
         public static int ExportBigCommerceThreadCount
         {
             get
@@ -33,7 +34,47 @@ namespace FurnitureService
                 return exportBigCommercePause.Value;
             }
         }
+        
+        private static string expressCategory;
+        /// <summary>
+        /// Direct to your Door
+        /// </summary>
+        public static string ExpressCategory
+        {
+            get
+            {
+                if (expressCategory == null)
+                {
+                    expressCategory = (ConfigurationManager.AppSettings["ExpressCategory"] +"");
+                }
 
+                return expressCategory;
+            }
+        }
+        private static List<string> ashleyIgnoreChangedFields;
+        public static List<string> AshleyIgnoreChangedFields
+        {
+            get
+            {
+                if (ashleyIgnoreChangedFields == null)
+                {
+                    var sData = ConfigurationManager.AppSettings["AshleyIgnoreChangedFields"] + "";
+
+                    if (String.IsNullOrEmpty(sData))
+                    {
+                        ashleyIgnoreChangedFields = new List<string>();
+                    }
+                    else
+                    {
+                        ashleyIgnoreChangedFields = new List<string>(sData.Split(','));
+                    }
+                }
+
+                return ashleyIgnoreChangedFields;
+            }
+        }
+
+       
         private static string runActionOnStart;
         public static string RunActionOnStart
         {
@@ -303,6 +344,20 @@ namespace FurnitureService
                 return ignoreCategories;
             }
         }
+        
+        private static string exceptDeleteProductSkusPath;
+        public static string ExceptDeleteProductSkusPath
+        {
+            get
+            {
+                if (exceptDeleteProductSkusPath == null)
+                {
+                    exceptDeleteProductSkusPath = ConfigurationManager.AppSettings["ExceptDeleteProductSkusPath"] + "";
+                }
+
+                return exceptDeleteProductSkusPath;
+            }
+        }
 
         private static string bigCommmerceAccessToken;
         public static string BigCommmerceAccessToken
@@ -456,7 +511,22 @@ namespace FurnitureService
 
                 return directApiClientId;
             }
+        } 
+        
+        private static string bigCommmerceChannel;
+        public static string BigCommmerceChannel
+        {
+            get
+            {
+                if (bigCommmerceChannel == null)
+                {
+                    bigCommmerceChannel = ConfigurationManager.AppSettings["BigCommmerceChannel"] + "";
+                }
+
+                return bigCommmerceChannel;
+            }
         }
+
         private static string ashleyShipToAddress;
         public static string AshleyShipToAddress
         {
@@ -470,5 +540,136 @@ namespace FurnitureService
                 return ashleyShipToAddress;
             }
         }
+
+
+        private static string metaDescription;
+        public static string MetaDescription
+        {
+            get
+            {
+                if (metaDescription == null)
+                {
+                    metaDescription = ConfigurationManager.AppSettings["MetaDescription"] + "";
+                }
+
+                return metaDescription;
+            }
+        }
+         private static string pageTitle;
+         public static string PageTitle
+        {
+            get
+            {
+                if (pageTitle == null)
+                {
+                    pageTitle = ConfigurationManager.AppSettings["PageTitle"] + "";
+                }
+
+                return pageTitle;
+            }
+        }
+     
+         
+         private static string bottomDescription;
+         public static string BottomDescription
+        {
+            get
+            {
+                if (bottomDescription == null)
+                {
+                    bottomDescription = ConfigurationManager.AppSettings["BottomDescription"] + "";
+                    bottomDescription = bottomDescription.Replace("[", "<").Replace("]", ">");
+                }
+
+                return bottomDescription;
+            }
+        }
+       
+        private static List<string> metaKeywords;
+
+        public static List<string> MetaKeywords
+        {
+            get {
+
+                string meta= ConfigurationManager.AppSettings["MetaKeywords"] + "";
+                if(! String.IsNullOrEmpty( meta))
+                {
+                    metaKeywords = new List<string>( meta.Split(','));
+                }else
+                {
+                    metaKeywords = new List<string>(new string[]{ "Furniture" });
+                }
+
+                return metaKeywords;
+            //{
+                //"Interior design Cincinnati",
+                //"Interior design",
+                //"Furniture",
+                //"High End Furniture",
+                //"area rugs",
+                //"Cincinnati",
+                //"Cincinnati Valley",
+                //"furniture",
+                //"Couch",
+                //"Sofa",
+                //"Loveseat",
+                //"Ashley Furniture",
+                //"Ashley Furniture Cincinnati",
+                //"Ashley Furniture",
+                //"Bedroom furniture",
+                //"Dining furniture",
+                //"Entertainment Centers",
+                //"High End furniture Cincinnati Ohio",
+                //"High End furniture Cincinnati Valley",
+                //"Home Accessories",
+                //"Accessories",
+                //"Bedroom Sets",
+                //"Interior design  Cincinnati Valley",
+                //"Furniture Cincinnati",
+                //"Furniture Cincinnati Valley",
+                //"Couch Cincinnati Valley",
+                //"Sofa Cincinnati Valley",
+                //"Loveseat Cincinnati Valley",
+                //"Bedroom furniture",
+                //"Dining furniture",
+                //"Entertainment Centers Cincinnati Valley",
+                //"Home Accessories Cincinnati Valley",
+                //"Accessories Cincinnati Valley",
+                //"Bedroom Sets Cincinnati Valley",
+                //"Furniture Cincinnati",
+                //"Couch Cincinnati",
+                //"Sofa Cincinnati",
+                //"Loveseat Cincinnati",
+                //"Bedroom furniture Cincinnati",
+                //"Dining furniture Cincinnati",
+                //"Entertainment Centers Cincinnati",
+                //"Home Accessories Cincinnati",
+                //"Accessories Cincinnati",
+                //"Bedroom Sets Cincinnati",
+                //"Mattresses Cincinnati",
+                //"Mattresses Cincinnati Valley",
+                //"College Furniture",
+                //"Xavier University",
+                //"University of Cincinnati",
+                //"Cincinnati State Technical and Community College",
+                //"Dorm Furniture",
+                //"Apartment Furniture Cincinnati",
+                //"Apartment furniture Cincinnati Valley",
+                //"TV Stands",
+                //"Artisan Furniture",
+                //"Rustic Furniture",
+                //"Rustic Furniture Cincinnati",
+                //"Rustic Furniture Cincinnati Valley",
+                //"Barn wood Furniture",
+                //"Furniture online",
+                //"Furniture online Cincinnati",
+                //"home furniture",
+                //"Ohio"
+            //};
+            }
+        }
+
+        public static float FixedPriceShipping = 50;
+
     }
 }

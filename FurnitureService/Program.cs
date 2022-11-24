@@ -32,7 +32,7 @@ namespace FurnitureService
             {
                 if (Environment.UserInteractive)
                 {
-                    Console.WriteLine(message);
+                    Console.WriteLine(DateTime.Now.ToString() +" "+message);
                 }
                 string filePath = @"logs\" + DateTime.Now.ToShortDateString().Replace("/", "-") +"-"+(logtype.ToString())+"-"+suffix + ".log";
 
@@ -51,9 +51,9 @@ namespace FurnitureService
             {
                 if (Environment.UserInteractive)
                 {
-                    Console.Write(message);
+                    Console.Write(DateTime.Now.ToString()+" "+message);
                 }
-                string filePath = @"logs\" + DateTime.Now.ToShortDateString().Replace("/", "-") + "-" + (logtype.ToString()) + "-" + suffix + ".log";
+                string filePath = @"logs\" + DateTime.Now.ToShortDateString().Replace("/", "-") + "-" + (logtype.ToString()) + "-" + suffix ;
 
                 using (System.IO.StreamWriter w = System.IO.File.AppendText(filePath))
                 {

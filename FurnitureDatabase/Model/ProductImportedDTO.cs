@@ -27,6 +27,9 @@ namespace FurnitureDatabase.Model
         public string Status { get; set; }
 
         public string ProductName { get; set; }
+
+        public string ProductNameCustom { get; set; }
+
         public string ComplexSku { get; set; }
 
         public int? Sync2BC { get; set; }

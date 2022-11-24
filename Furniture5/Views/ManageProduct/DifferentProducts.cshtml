@@ -1,0 +1,36 @@
+﻿@model Furniture5.Models.CompareProductViewModel
+
+@{
+    ViewBag.Title = "DifferentProducts";
+}
+
+<h2>Different Products</h2>
+<h4>Count: @Model.ProductsWithDifferentPrice.Count   </h4>
+
+@if (Model.ProductsWithDifferentPrice.Count > 0) { 
+<table>
+    <tr>
+        <th>Sku</th>
+        <th>Product</th>
+        <th>Price API</th>
+        <th>Price Direct</th>
+    </tr>
+    @foreach (var product in @Model.ProductsWithDifferentPrice)
+    {
+<tr>
+    <td>
+        @product.Sku
+    </td>
+    <td>
+        @product.ProductName
+    </td>
+    <td>
+        @product.PriceAPI
+    </td>
+    <td>
+        @product.PriceDirect
+    </td>
+</tr>
+    }
+</table>
+}

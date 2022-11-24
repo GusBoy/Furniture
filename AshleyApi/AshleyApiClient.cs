@@ -38,7 +38,7 @@ namespace AshleyApi
 
     
 
-    public  class AshleyApiClient:IDisposable
+    public  class AshleyApiClient:IDisposable,IAshleyApiClient
     {
         public class CustomDateTimeConverter : IsoDateTimeConverter
         {
@@ -51,15 +51,15 @@ namespace AshleyApi
 
 
         private string BaseUrl = "https://apigw3.ashleyfurniture.com/";
-        private string Customer = "3753000";
+        private string Customer = "1703700";
         private string ClientId = "965d5befdb76472c9ef1ef436dc50e4d";
         //public string UserPassword = "AD_3753000:Gr33nh!lls";
-        private string UserPassword = "AD_3753000:Greenh!lls50";
+        private string UserPassword = "ad_banner:Life123";
         private string directApiKey = "2503838c02de4480979988aa635a096e";
         private string directApiClientId= "8baab116aed24d008865a31b8df5b679";
 
-        private string ashleyShipToAddress = "50 Eswin Street, Cincinnati, Ohio 45218";
-        public string Warehouse  { get;set; } ="ECR";
+        private string ashleyShipToAddress = "";//"50 Eswin Street, Cincinnati, Ohio 45218";
+        public string Warehouse  { get;set; } ="15";
 
         public AshleyApiClient(string baseurl,string customer,string ashleyClientId,string ashleyPwd,
          string directApiClientId,string directApiKey, string ashleyShipToAddress)
@@ -78,7 +78,12 @@ namespace AshleyApi
           return  JsonConvert.DeserializeObject<T>(json);
         }
 
-        public string Serialize(object obj)
+        T IAshleyApiClient.Deserialize<T>(string json)
+        {
+            return AshleyApiClient.Deserialize<T>(json);
+        }
+
+        public  string Serialize(object obj)
         {
             Newtonsoft.Json.JsonSerializer serializer = new JsonSerializer();
             serializer.Converters.Add(new CustomDateTimeConverter());
@@ -118,13 +123,17 @@ namespace AshleyApi
 
                 req.Method = method;
                 req.Headers["sec-ch-ua"] = "\" Not A;Brand\"; v = \"99\", \"Chromium\"; v = \"96\", \"Google Chrome\"; v = \"96\"";
-                req.Headers["DBT"] = "1";
+               // req.Headers["DBT"] = "1";
                 req.Headers["Accept-Language"] = "en-US";
                 req.Headers["sec-ch-ua-mobile"] = "?0";
                 req.Headers["apikey"] = directApiKey;
                 req.Headers["client-id"] = directApiClientId;
                 req.Headers["sec-ch-ua-platform"] = "Windows";
-                req.Headers["Origin"] = "https://catalog.ashleydirect.com";
+               // req.Headers["Origin"] = "https://catalog.ashleydirect.com";
+                req.Headers["Origin"] = "https://home.ashleydirect.com";
+                //req.Headers["Referer"] = "https://home.ashleydirect.com";
+                req.Referer="https://home.ashleydirect.com/";
+
                 req.Headers["Sec-Fetch-Site"] = "cross-site";
                 req.Headers["Sec-Fetch-Mode"] = "cors";
                 req.Headers["Sec-Fetch-Dest"] = "empty";
@@ -197,7 +206,7 @@ namespace AshleyApi
             return result;
         }
         
-        public ProductDirectSearchResult GetAllProductDirect(int page,int pagecount,string customer,string warehouse="ECR")
+        public ProductDirectSearchResult GetAllProductDirect(int page,int pagecount,string customer,string warehouse)
         {
             //string jsonData1 = "{  \"customerDetails\": {     " +
             //    "\"customerNumber\": \""+Customer+"\",    \"shipTo\": \"\",    \"allShipTo\": true,    \"environment\": \"AFI\",    " +
@@ -260,9 +269,42 @@ namespace AshleyApi
         
         public ProductDirectWithJson GetProductDetailsDirectWithJson(string sku)
         {
-            string jsonData = "{  \"customerDetails\": {     " +
-                "\"customerNumber\": \""+Customer+ "\",    \"shipTo\": \"" + ashleyShipToAddress + "\",    \"allShipTo\": true,    \"environment\": \"AFI\",    " +
-                "\"warehouse\": [ \"ECR\" ],    \"checkWarehouseOverrides\": true,    \"noShowPricing\": false,    \"securityAccesses\": {      \"customerEdiAuthorization\": true,      \"customerServiceAuthorization\": false,      \"marketingSpecialistAuthorization\": false,      \"homeStoreAuthorization\": false,      \"aTPAuthorization\": true,      \"mSEdiAuthorization\": false,      \"hasPricingAuthorization\": true,      \"isITAdmin\": false,      \"wishListAuthorization\": false,      \"isMasterUser\": false    }  },  \"includePrice\": true,  \"includeATP\": true,  \"includeTags\": true,  \"includeVideo\": false}";
+      string jsonData="{\"customerDetails\": { "+
+		"\"customerNumber\": \""+Customer+"\",\"shipTo\": \"" + ashleyShipToAddress + "\","+
+		"\"allShipTo\": true,\"environment\": \"AFI\",	\"warehouse\": [\""+Warehouse+"\"],"+
+		"\"checkWarehouseOverrides\": true,\"noShowPricing\": false,"+
+		"\"securityAccesses\": {"+
+			"\"customerEdiAuthorization\": true,"+
+			"\"customerServiceAuthorization\": false,"+
+			"\"marketingSpecialistAuthorization\": false,"+
+			"\"homeStoreAuthorization\": false,"+
+			"\"aTPAuthorization\": true,"+
+			"\"mSEdiAuthorization\": false,"+
+			"\"hasPricingAuthorization\": true,"+
+			"\"isITAdmin\": false,"+
+			"\"wishListAuthorization\": false,"+
+			"\"isMasterUser\": false"+
+		"}"+
+	"},"+
+	"\"includePrice\": true,"+
+	"\"includeATP\": true,"+
+	"\"includeTags\": true,"+
+	"\"includeVideo\": false"+
+    "}";
+
+
+
+            string jsonDataGreg = "{  \"customerDetails\": {     " +
+                "\"customerNumber\": \""+Customer+ "\",    \"shipTo\": \"" + ashleyShipToAddress + "\",    \"allShipTo\": true,   " +
+                " \"environment\": \"AFI\",    " +
+                "\"warehouse\": [ \""+Warehouse+"\" ],    \"checkWarehouseOverrides\": true,    " +
+                "\"noShowPricing\": false,    \"securityAccesses\": " +
+                "{      \"customerEdiAuthorization\": true,      \"customerServiceAuthorization\": false,      " +
+                "\"marketingSpecialistAuthorization\": false,      \"homeStoreAuthorization\": false,      " +
+                "\"aTPAuthorization\": true,      \"mSEdiAuthorization\": false,      " +
+                "\"hasPricingAuthorization\": true,      \"isITAdmin\": false," +
+                "      \"wishListAuthorization\": false,      \"isMasterUser\": false    }  },  " +
+                "\"includePrice\": true,  \"includeATP\": true,  \"includeTags\": true,  \"includeVideo\": false}";
 
             ResultJson data = GetRequestDirect("ashley-direct-catalog-experience/Catalog/product-detail/" + sku, jsonData, "POST");
 
@@ -293,7 +335,7 @@ namespace AshleyApi
         {
             string jsonData = "{  \"customerDetails\": {     " +
                 "\"customerNumber\": \""+Customer+ "\",    \"shipTo\": \"" + ashleyShipToAddress + "\",    \"allShipTo\": true,    \"environment\": \"AFI\",    " +
-                "\"warehouse\": [ \"ECR\" ],    \"checkWarehouseOverrides\": true,    \"noShowPricing\": false,    \"securityAccesses\": {      \"customerEdiAuthorization\": true,      \"customerServiceAuthorization\": false,      \"marketingSpecialistAuthorization\": false,      \"homeStoreAuthorization\": false,      \"aTPAuthorization\": true,      \"mSEdiAuthorization\": false,      \"hasPricingAuthorization\": true,      \"isITAdmin\": false,      \"wishListAuthorization\": false,      \"isMasterUser\": false    }  },  \"includePrice\": true,  \"includeATP\": true,  \"includeTags\": true,  \"includeVideo\": false}";
+                "\"warehouse\": [ \""+Warehouse+"\" ],    \"checkWarehouseOverrides\": true,    \"noShowPricing\": false,    \"securityAccesses\": {      \"customerEdiAuthorization\": true,      \"customerServiceAuthorization\": false,      \"marketingSpecialistAuthorization\": false,      \"homeStoreAuthorization\": false,      \"aTPAuthorization\": true,      \"mSEdiAuthorization\": false,      \"hasPricingAuthorization\": true,      \"isITAdmin\": false,      \"wishListAuthorization\": false,      \"isMasterUser\": false    }  },  \"includePrice\": true,  \"includeATP\": true,  \"includeTags\": true,  \"includeVideo\": false}";
 
             ResultJson data = GetRequestDirect("ashley-direct-catalog-experience/Catalog/product-detail/" + sku, jsonData, "POST");
 
@@ -373,6 +415,9 @@ namespace AshleyApi
             }
         }
 
+         
+
+
         /// <summary>
         /// 
         /// </summary>
@@ -410,9 +455,10 @@ namespace AshleyApi
                 return responseText;
             }
         }
-        public async Task<string> GetPackagePriceBySkuJson(string id)
+        public async Task<ExtPriceProductAPI> GetPackagePriceBySkuJson(string id)
         {
-            
+            ExtPriceProductAPI resultList = null;
+            string responseText = null;
             using (var client = new HttpClient())
             {
 
@@ -431,14 +477,60 @@ namespace AshleyApi
                     //"&EndUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z"
                     );
 
-                var responseText = await request.Content.ReadAsStringAsync();
+                  responseText = await request.Content.ReadAsStringAsync();
 
 
+                
+                try
+                {
+                    resultList = JsonConvert.DeserializeObject<ExtPriceProductAPI>(responseText);
 
-                return responseText;
+                }catch(Exception ex)
+                {
+                    throw new Exception(ex.ToString()+"DATA:"+id+"\r\n"+responseText);
+                }
+
+                return resultList;
             }
         }
-        public async Task<PackageList> GetPackages(int page, int limit,DateTime? lastImport)
+
+        public PackageList GetPackages(int page, int limit,DateTime? lastImport)
+        {
+            using (var client = new HttpClient())
+            {
+
+                client.DefaultRequestHeaders.Add("Authorization", "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword)));
+                client.DefaultRequestHeaders.Add("Client_Id", ClientId);
+                client.DefaultRequestHeaders.Add("Accept-Language", "en");
+                client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
+
+                string lastImportMod ="";
+                if(lastImport!=null)
+                {
+                    lastImportMod = "&StartUtcLastModifiedDateTime=" + lastImport.Value.ToString("yyyy-MM-ddTHH:mm:ssZ");
+                }
+
+                var request = client.GetAsync(BaseUrl + "productinformation/Packages?Customer=" + Customer +"&Warehouse="+Warehouse+
+                    //"SeriesIds=string&Status=string" +
+                    //"&Warehouse=string&Environment=string" +
+                    //"&Customer=string" +
+                    //"&FilterByParty=string" +
+                    "&ShipTo=" + HttpUtility.UrlEncode(ashleyShipToAddress) +
+                    "&Page=" + page +
+                    "&Limit=" + limit
+                    + lastImportMod  
+                    //"&EndUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z"
+                    ).Result;
+
+                var responseText = request.Content.ReadAsStringAsync().Result;
+
+              var  resultPackageList = JsonConvert.DeserializeObject<PackageList>(responseText);
+
+                return resultPackageList;
+            }
+        }
+
+        public async Task<PackageList> GetPackagesAsync(int page, int limit,DateTime? lastImport)
         {
             //productinformation/Packages?PackageIds=string&ExpressShip=true&SupplierDirectShipOnly=true
             //&Series=string&Status=string&Warehouse=string&Environment=string&Customer=string&ShipTo=string
@@ -479,21 +571,32 @@ namespace AshleyApi
             }
         }
 
-        public async Task<string> GetPriceBySkuApiJson(string sku)
+        public async Task<ReturnExtPriceProductAPI> GetPriceBySkuApiJson(string skus)
         {
 
             using (var client = new HttpClient())
             {
-
+                 ReturnExtPriceProductAPI resultList = null;
+                string responseText = null;
+                try
+                {
                 client.DefaultRequestHeaders.Add("Authorization", "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword)));
                 client.DefaultRequestHeaders.Add("Client_Id", ClientId);
                 client.DefaultRequestHeaders.Add("Accept-Language", "en");
                 client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
 
-                var request = await client.GetAsync(BaseUrl + "productinformation/Prices?skus="+sku+ "&Warehouse="+ Warehouse + "&Customer=" + Customer);
-                var responseText = await request.Content.ReadAsStringAsync();
+                string url = "skus=" + skus + "&Warehouse=" + Warehouse + "&Customer=" + Customer ;
+                var request = await client.GetAsync(BaseUrl + "productinformation/Prices?"+url);
+                responseText = await request.Content.ReadAsStringAsync();
+               
+                resultList = JsonConvert.DeserializeObject<ReturnExtPriceProductAPI>(responseText);
 
-                return responseText;
+                }catch(Exception ex)
+                {
+                       throw new Exception(ex.ToString()+" DATA:"+skus+"\r\n"+responseText);
+                }
+
+                return resultList;
             }
         }
 

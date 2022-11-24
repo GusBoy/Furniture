@@ -32,9 +32,9 @@
     }
     else
     {
-        <text> @Html.ActionLink("show important errors", "BigCommerceList", "Home", new { showerrors = "2" }, null) |</text>
-        <text> @Html.ActionLink("show only errors", "BigCommerceList", "Home", new { showerrors = "1" }, null)</text>
-
+        <text> @Html.ActionLink("show important errors", "BigCommerceList", "Home", new { showerrors = "2" }, null) ||</text>
+        <text> @Html.ActionLink("show only errors", "BigCommerceList", "Home", new { showerrors = "1" }, null) ||</text>
+        <text> @Html.ActionLink("show available products by date", "BigCommerceList", "Home", new { checkDateAvail = "true" }, null)</text>
     }
 
 </p> 
@@ -70,13 +70,19 @@
         <tr>
             <td>
                 @Html.Raw(FurnitureCommon.Utils.CreateProductName4Export(item))
-                @*@Html.DisplayFor(modelItem => item.Info.ProductName)*@
+
+                @if (!string.IsNullOrEmpty(item.Info.ProductNameCustom))
+                {
+                  <text><br /><b>Custom:</b><br /> @item.Info.ProductNameCustom </text>
+                }
+
             </td>
 
             <td>
 
                 @Html.ActionLink(item.Info.sku, "BigCommerceListDetails", "Home", new { id = item.Info.sku }, new { target = "_blank" })
                 <br/>@item.Info.ComplexSku
+
             </td>
            
 
@@ -92,8 +98,26 @@
                     <tr>
                         <td colspan="2">
                             Category:
-                            <b>@item.Info.CategoryWondersign</b>  &nbsp;  Collection:
+                            <b>@item.Info.CategoryWondersign</b><br />Collection:
                             <b>@item.Info.seriesName</b>
+                            @{
+                                var pa = item.Info.productAvailabilityInfo;
+                            }
+                            @if (pa != null)
+                            {
+                                var paFirst = pa.FirstOrDefault();
+                                if (paFirst != null)
+                                {
+                                    if (paFirst.firstDate != null)
+                                    {
+                                    <text><br />FirstDate:<b> @paFirst.firstDate.Value.ToShortDateString()</b></text>
+                                    }
+
+                                    <text><br />IsOutOfStock:<b> @paFirst.isOutOfStock</b><br /></text>
+                                }
+                            }
+
+                            LastUpdateFull:<b>@item.Info.LastUpdateFull</b>
                         </td>
                     </tr>
                     <tr>
@@ -112,7 +136,7 @@
                             {
                                
 
-                                <a href='https://orange5.mybigcommerce.com/@item.Info.CustomBCUrl'>BC Link</a>
+                                <a href='@(Furniture5.Code.SSettings.BaseUrlShop+item.Info.CustomBCUrl)'>BC Link</a>
 
                             }
                             else

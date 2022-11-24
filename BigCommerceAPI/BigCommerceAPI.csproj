@@ -30,6 +30,15 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'ExportToServer|AnyCPU'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\ExportToServer\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DebugType>full</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+    <ErrorReport>prompt</ErrorReport>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
@@ -45,6 +54,9 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="BcApi.cs" />
+    <Compile Include="Data\VariantMetafield.cs" />
+    <Compile Include="Data\Channel.cs" />
+    <Compile Include="Data\CustomField.cs" />
     <Compile Include="Data\ProductImage.cs" />
     <Compile Include="Data\Brand.cs" />
     <Compile Include="Data\Category.cs" />
@@ -52,6 +64,7 @@
     <Compile Include="Data\ProductResponseWithCat.cs" />
     <Compile Include="Data\ProductReturn.cs" />
     <Compile Include="Data\ProductVariant.cs" />
+    <Compile Include="Data\WebHook.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

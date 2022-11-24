@@ -53,7 +53,19 @@ namespace Furniture5.Code
             }
         }
 
+    private static string baseUrlShop;
+        public static string BaseUrlShop
+        {
+            get
+            {
+                if (baseUrlShop == null)
+                {
+                    baseUrlShop = ConfigurationManager.AppSettings["BaseUrlShop"] + "";
+                }
 
+                return baseUrlShop;
+            }
+        }
         private static string path;
         public static string Path
         {

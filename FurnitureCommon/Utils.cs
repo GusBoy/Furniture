@@ -3,10 +3,41 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace FurnitureCommon
 {
+
+    public class UrlHelper
+    {
+        public static string Encode(string str)
+        {
+            var charClass = String.Format("0-9a-zA-Z{0}", Regex.Escape("-_.!~*'()"));
+            string res = Regex.Replace(str,
+                String.Format("[^{0}]", charClass),
+                new MatchEvaluator(EncodeEvaluator));
+            
+            return res;
+        }
+
+        public static string EncodeEvaluator(Match match)
+        {
+            return (match.Value == " ") ? "+" : String.Format("%{0:X2}", Convert.ToInt32(match.Value[0]));
+        }
+
+        public static string DecodeEvaluator(Match match)
+        {
+            return Convert.ToChar(int.Parse(match.Value.Substring(1), System.Globalization.NumberStyles.HexNumber)).ToString();
+        }
+
+        public static string Decode(string str)
+        {
+            return Regex.Replace(str.Replace('+', ' '), "%[0-9a-zA-Z][0-9a-zA-Z]", new MatchEvaluator(DecodeEvaluator));
+        }
+    }
+
+
     public static class Utils
     {
         private static Dictionary<string, string> libColors = null;  
@@ -405,20 +436,77 @@ namespace FurnitureCommon
 
         public static string  CreateProductName4Export(MainProductDirect item)
         {
-            var brand =  CleanString(item.Info.BrandName) + "";
+            return CreateProductName4ExportDirect(item.Info);
+        }
+
+          public static string  CreateProductName4ExportShort(ProductDirect item)
+        {
+            string perBox = string.Empty;
+            if(item.qtyPerBox>1)
+            {
+                perBox = " (Set of " + item.qtyPerBox + ")";
+                 if( item.alternateDescription3.Contains(perBox))
+                {
+                    perBox = "";
+                }
+            }
+            string colorOrStyle = item.color != null ? item.color.Replace("/", " ") : item.style;
+            return (colorOrStyle+" "+(item.alternateDescription3 +"").Replace(item.seriesName, "") + " " +perBox).Replace("  "," ").Trim();
+        }
+
+         public static string  CreateProductName4ExportDirect(ProductDirect item)
+        {
+            var brand =  CleanString(item.BrandName) + "";
             if (brand.Contains("Ashley"))
             {
                 brand = "Ashley";
             }
+            string perBox = string.Empty;
+            if(item.qtyPerBox>1)
+            {
+                perBox = " (Set of " + item.qtyPerBox + ")";
+                if( (item.alternateDescription3+"").Contains(perBox))
+                {
+                    perBox = "";
+                }
+            }
+            string colorOrStyle = item.color != null ? item.color.Replace("/", " ") : item.style;
 
-            return (brand + " " + item.Info.seriesName + " " + item.Info.ProductName.Replace(item.Info.seriesName, "") + " " + item.Info.color).Trim();
+            string Description = (item.alternateDescription3 + "")==""?item.friendlyDescription:item.alternateDescription3;
+            if( !String.IsNullOrEmpty( item.seriesName ) )
+            {
+                Description=Description.Replace(item.seriesName + "", "");
+            }
+
+            string side = "";
+            if(item.Side=="R")
+            {
+                side= " Right Arm";
+            }
+
+            if(item.Side=="L")
+            {
+                side= " Left Arm";
+            }
+
+            return (brand + " " + item.seriesName + " "+colorOrStyle+" "+ Description+ " " +perBox+" "+side).Replace("  "," ").Trim();
+        }
+
+        public static string SubString(string str,string strIn)
+        {
+            var indexVar = str.IndexOf(strIn);
+            if (indexVar != -1)
+            {
+                str = str.Substring(0, indexVar);
+            }
+            return str;
         }
 
         public static string CleanString(string inp)
         {
             if (inp == null) return "";
 
-            return new String(inp.Where(Char.IsLetterOrDigit).ToArray());
+            return new String(inp.Where(c => Char.IsLetterOrDigit(c) || c=='/').ToArray());
 
             //return inp.Replace(" ", "").Replace("(", "").Replace(")", "").Replace(",", "").Replace("&","").Replace("®", "");
         }
@@ -458,8 +546,8 @@ namespace FurnitureCommon
             }
 
             string res= new string(list.ToArray()).Replace("--","-").Trim('-');
-
-            return res;
+             
+            return   res;
         }
     }
 }

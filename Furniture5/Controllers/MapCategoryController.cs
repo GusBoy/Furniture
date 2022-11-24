@@ -7,6 +7,7 @@ using System.Web.Mvc;
 
 namespace Furniture5.Controllers
 {
+    [Authorize]
     public class MapCategoryController : Controller
     {
         // GET: MapCategory
@@ -15,7 +16,7 @@ namespace Furniture5.Controllers
 
             return View();
         }
-
+         [Authorize]
         public ActionResult List()
         {
             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
@@ -26,6 +27,7 @@ namespace Furniture5.Controllers
         }
 
         [HttpPost]
+         [Authorize]
         public async Task<ActionResult> UpdateCat(int id, string cat, string rules, string checksize)
         {
 

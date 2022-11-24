@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace FurnitureDatabase.Model
 {
-    public class ProdoctShortData
+    public class ProductShortData
     {
         public string Sku { get; set; }
         public string Description { get; set; }
