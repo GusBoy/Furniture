@@ -536,7 +536,7 @@ namespace Furniture5.Controllers
             if (olistSaved == null)
             {
                 List<FurnitureCommon.SeriesEntity> seriesList = new List<FurnitureCommon.SeriesEntity>();
-                using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.BaseUrl, SSettings.Customer, SSettings.ClientId, SSettings.UserPassword, SSettings.DirectApiClientId, SSettings.DirectApiKey, SSettings.ShipToAddress))
+                using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.BaseUrl, SSettings.Customer, SSettings.ClientId, SSettings.UserPassword, SSettings.DirectApiClientId, SSettings.DirectApiKey, SSettings.ShipToAddress, SSettings.Warehouse))
                 {
                     FurnitureCommon.SeriesList series = await api.GetSeriesAllAsync(1, 100);
                     if (series != null && series.entities != null)

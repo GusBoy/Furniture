@@ -20,5 +20,7 @@ namespace FurnitureDatabase.Model
         public bool? Unavailable { get; set; } 
         
         public string Warehouse { get; set; }
+
+        public string Customer { get; set; }
     }
 }

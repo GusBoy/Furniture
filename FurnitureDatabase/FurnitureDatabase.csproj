@@ -177,6 +177,7 @@
     <Compile Include="Model\ColorSwatchURL.cs" />
     <Compile Include="Model\ComplexSkuAndName.cs" />
     <Compile Include="Model\InventoryModel.cs" />
+    <Compile Include="Model\ItemStatusWeeklyResultsDirectDB.cs" />
     <Compile Include="Model\MapCategory.cs" />
     <Compile Include="Model\ProdoctShortData.cs" />
     <Compile Include="Model\SkuCategory.cs" />

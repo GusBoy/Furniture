@@ -8,6 +8,7 @@ namespace FurnitureDatabase.Model
 {
     public class MapCategoryDTO
     {
+        public string Customer { get; set; }
 
         public int MapCategoryId { get; set; }
 
@@ -17,5 +18,7 @@ namespace FurnitureDatabase.Model
         public string SubCategoryRules { get; set; }
 
         public bool? CheckForSize { get; set; }
+
+
     }
 }

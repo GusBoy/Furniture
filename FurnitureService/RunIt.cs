@@ -40,8 +40,8 @@ namespace FurnitureService
             //hostServer = new HttpSelfHostServer(config);
             //hostServer.OpenAsync().Wait();
 
-
-            // var p = new ImportProducts().GetPrices("B2119B6").Result;
+               
+           //   var p = new ImportProducts().GetPrices("1140260").Result;
 
             //using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
             //            SSettings.AshleyClientId, SSettings.AshleyUserPassword,
@@ -62,34 +62,67 @@ namespace FurnitureService
             //    Program.LogIt(logtype: Program.LogType.Error, dberror);
             //    return;
             //}
- 
-           //var productsAll = db.GetProductAllApi().ToList();
-           //foreach(var prod in productsAll)
-           // {
-           //     prod.SeriesId = Newtonsoft.Json.Linq.JObject.Parse(prod.Data)["seriesId"]+"";
-           // }
 
-         //  var retVal =  db.GetPriceForComplexSku(productsAll, "B211/31/36/46/58/56/160/B100-14/92(2)");
-            
+            //var productsAll = db.GetProductAllApi().ToList();
+            //foreach(var prod in productsAll)
+            // {
+            //     prod.SeriesId = Newtonsoft.Json.Linq.JObject.Parse(prod.Data)["seriesId"]+"";
+            // }
+
+            //  var retVal =  db.GetPriceForComplexSku(productsAll, "B211/31/36/46/58/56/160/B100-14/92(2)");
+
 
             //var testProduct = productsAll.FirstOrDefault(x => x.sku == "PKG003402");
             //if (testProduct != null)
             //{
             //    var complex = db.GetComplexSkuAndNameByProductData(productsAll, testProduct);
             //}
-          
-          //  new ImportProducts().FillComplexSku();
+
+            //  new ImportProducts().FillComplexSku();
+
+                
 
 
 
             #region FillByDirect
+              FSTask taskAllProcessDirect = FSTask.Create(SSettings.AllProcessImportAndExport);
+          
+            taskAllProcessDirect.action = new Action(async () =>
+            {
+               // await new ImportProducts().FillAshleyProductsByDivisions();
+                 
+               await new ImportProducts().FillAshleyProductsByPage();
+                 
+                await new ImportProducts().FillAshleyPackageApiByPage(saveonlypageinfo: true);
+
+                (new ImportProducts()).FillComplexSkuAPIProducts();
+
+                (new ImportProducts()).FillComplexSkuAPIPackageProducts();
+
+                new ImportProducts().FillDirectItemFullDataByApisSku();
+
+                await new ExportProducts().ExportToBigCommerceV3();
+
+
+                taskAllProcessDirect.StartTimer();
+            });
+
+
+
             // Ashley Direct Search
              FSTask taskAshleyDirect = FSTask.Create(SSettings.AshleyDirectUpdateByPageTime);
             taskAshleyDirect.action = new Action(async () =>
             {
-
-                await new ImportProducts().FillAshleyDirectUpdateProductsByPage();
+               //   await new ImportProducts().FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg:false);
+                //  await new ImportProducts().FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg:true);
+                 // new ImportProducts().FillAshleyDirectUpdateProductsByCustomer();
                 
+                  
+
+                 // new ImportProducts().FillComplexSkuProductsCustomer();
+
+                  await new ExportProducts().ExportToBigCommerceV3Customer();
+
             });
 
             //Fill products by Direct.
@@ -192,7 +225,11 @@ namespace FurnitureService
                 {
 
                     switch (run)
-                    {
+                    {  
+                        case "DirectByCustomer":
+                            taskAshleyDirect.Execute(null, null);
+                            break;
+
                         case "AllProcess":
                             taskAllProcess.Execute(null, null);
                             break;
@@ -204,9 +241,7 @@ namespace FurnitureService
                         case "DirectDetailsByApi":
                             taskDirectDetailsByApi.Execute(null, null);
                             break;
-                        case "DirectPage":
-                            taskAshleyDirect.Execute(null, null);
-                            break;
+                     
                         case "DirectDetails":
                             taskAshleyFillProductDirect.Execute(null, null);
                             break;
@@ -219,16 +254,25 @@ namespace FurnitureService
                             taskExportBigCommerce.Execute(null, null);
                             break;
                          
-                      
-
-                        case "FillComplexSku":
+                       case "FillComplexSku":
                             Program.LogIt(Program.LogType.Info, "Try FillComplexSku");
-                            (new ImportProducts()).FillComplexSkuAPIProducts();
+                          //  (new ImportProducts()).FillComplexSkuAPIProducts();
 
-                            (new ImportProducts()).FillComplexSkuAPIPackageProducts();
+                           // (new ImportProducts()).FillComplexSkuAPIPackageProducts();
 
                             (new ImportProducts()).FillComplexSku();
                             Program.LogIt(Program.LogType.Info, "End FillComplexSku");
+                            break;
+
+                        case "OptionsSetDefault":
+                            Program.LogIt(Program.LogType.Info, "Try OptionsSetDefault");
+                          //  (new ImportProducts()).FillComplexSkuAPIProducts();
+
+                           // (new ImportProducts()).FillComplexSkuAPIPackageProducts();
+
+                            (new ExportProducts()).ExportUpdateOptionsSetDefault();
+
+                            Program.LogIt(Program.LogType.Info, "End OptionsSetDefault");
                             break;
 
                            case "AutomapCategories":

@@ -310,6 +310,8 @@ namespace FurnitureCommon
         public Variantitem[] variantItems { get; set; }
         public Masterproduct[] masterProducts { get; set; }
         public Itemcomponentquantity[] itemComponentQuantities { get; set; }
+        public Packageitemquantitylist[] packageItemQuantityList { get; set; }
+        
         public string seriesShowroom { get; set; }
         public Catalogsheet[] catalogSheets { get; set; }
         public Controllediteminformation controlledItemInformation { get; set; }

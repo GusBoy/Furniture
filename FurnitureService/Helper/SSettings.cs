@@ -34,7 +34,22 @@ namespace FurnitureService
                 return exportBigCommercePause.Value;
             }
         }
-        
+         private static string service;
+        /// <summary>
+        /// Direct to your Door
+        /// </summary>
+        public static string Service
+        {
+            get
+            {
+                if (service == null)
+                {
+                    service = (ConfigurationManager.AppSettings["Service"] +"");
+                }
+
+                return service;
+            }
+        }
         private static string expressCategory;
         /// <summary>
         /// Direct to your Door
@@ -401,7 +416,20 @@ namespace FurnitureService
                 return bigCommmerceClientId;
             }
         }
+        
+        private static string ashleyWarehouse;
+        public static string AshleyWarehouse
+        {
+            get
+            {
+                if (ashleyWarehouse == null)
+                {
+                    ashleyWarehouse = ConfigurationManager.AppSettings["AshleyWarehouse"] + "";
+                }
 
+                return ashleyWarehouse;
+            }
+        }
         private static string baseUrl;
         public static string AshleyBaseUrl
         {

@@ -53,6 +53,20 @@ namespace Furniture5.Code
             }
         }
 
+        private static string warehouse;
+        public static string Warehouse
+        {
+            get
+            {
+                if (warehouse == null)
+                {
+                    warehouse = ConfigurationManager.AppSettings["Warehouse"] + "";
+                }
+
+                return warehouse;
+            }
+        }
+
     private static string baseUrlShop;
         public static string BaseUrlShop
         {

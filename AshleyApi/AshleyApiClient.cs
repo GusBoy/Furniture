@@ -16,7 +16,7 @@ using System.Web;
 
 namespace AshleyApi
 {
-       public class ResultJson
+    public class ResultJson
         {
             public int status { get; set; }
             /// <summary>
@@ -49,20 +49,22 @@ namespace AshleyApi
             }
         }
 
+        public string[] divisions = new string[] { "AD", "BC", "E", "KL", "O", "UV", "Z" };//"X"
+
 
         private string BaseUrl = "https://apigw3.ashleyfurniture.com/";
-        private string Customer = "1703700";
-        private string ClientId = "965d5befdb76472c9ef1ef436dc50e4d";
+        private string Customer = "";// "1703700";
+        private string ClientId = "";//"965d5befdb76472c9ef1ef436dc50e4d";
         //public string UserPassword = "AD_3753000:Gr33nh!lls";
-        private string UserPassword = "ad_banner:Life123";
-        private string directApiKey = "2503838c02de4480979988aa635a096e";
-        private string directApiClientId= "8baab116aed24d008865a31b8df5b679";
+        private string UserPassword = "";// "ad_banner:Life123";
+        private string directApiKey = "";// "2503838c02de4480979988aa635a096e";
+        private string directApiClientId = "";// "8baab116aed24d008865a31b8df5b679";
 
         private string ashleyShipToAddress = "";//"50 Eswin Street, Cincinnati, Ohio 45218";
         public string Warehouse  { get;set; } ="15";
 
         public AshleyApiClient(string baseurl,string customer,string ashleyClientId,string ashleyPwd,
-         string directApiClientId,string directApiKey, string ashleyShipToAddress)
+         string directApiClientId,string directApiKey, string ashleyShipToAddress, string warehouse)
         { 
             BaseUrl = baseurl;
             Customer = customer;
@@ -71,6 +73,7 @@ namespace AshleyApi
             this.directApiKey = directApiKey;
             this.directApiClientId = directApiClientId;
             this.ashleyShipToAddress = ashleyShipToAddress;
+            this.Warehouse = warehouse;
         }
 
         public static T Deserialize<T>(string json)
@@ -206,7 +209,153 @@ namespace AshleyApi
             return result;
         }
         
-        public ProductDirectSearchResult GetAllProductDirect(int page,int pagecount,string customer,string warehouse)
+        public ItemStatusWeeklyResultsReturn GetAllProductDirectByDivisions(string customer,string warehouse,string division)
+        {
+            Guid searchId = Guid.NewGuid();
+
+            string jsonData = "{ " +
+                 "\"criteria\": {" +
+           "\"sortExpression\": {" +
+            "\"type\": 0," +
+            "\"sortBy\": 0" +
+            "}," +
+        "\"hideOutOfStock\": false," +
+        "\"pageIndex\": 1," +
+        "\"pageCount\": 25," +
+        "\"groupingList\": []," +
+        "\"itemCategoryList\": []," +
+        "\"itemStatus\": []," +
+        "\"seriesShowroomList\": []," +
+        "\"seriesDivisionKeyList\": [" +
+            "\""+division+"\"" +
+        "]," +
+        "\"warehouse\": \""+warehouse+"\"," +
+        "\"itemExpressShip\": false," +
+        "\"searchText\": \"\"," +
+        "\"searchResultId\": \""+searchId+"\"," +
+        "\"noPagination\": true" +
+    "}," +
+    "\"customerDetails\": {" +
+        "\"customerNumber\": \""+customer+"\"," +
+        "\"shipTo\": \"\"," +
+        "\"allShipTo\": true," +
+        "\"hasCustomerServiceAccess\": false" +
+                     "}" +
+    "}";
+
+
+
+            ResultJson data = GetRequestDirect("ashley-direct-itemstatus-experience/ItemStatus/search-weekly-item-atp", jsonData, "POST");
+            ItemStatusWeeklyResultsReturn prods = null;
+            
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                prods = JsonConvert.DeserializeObject<ItemStatusWeeklyResultsReturn>(data.Result);
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            }
+           
+            return prods;
+
+        }
+        
+
+        public ProductDirectSearchResult GetAllProductPackagesDirect(int page,int pagecount,string customer,string warehouse)
+        {
+          string jsonData = "{\"productSearchCriteria\": {"+
+		//"\"catalogItemCategories\": \"Kids - Furniture Packages - Bed and Dresser\","+
+		"\"categoryType\": 1,"+
+		"\"includeFilterOptions\": true,"+
+		"\"isCountApplicable\": true,"+
+		"\"pageIndex\": "+page+","+
+		"\"pageCount\": "+pagecount+","+
+		"\"searchText\": \"\","+
+		"\"sortExpression\": {"+
+			"\"type\": 0,"+
+			"\"sortBy\": 0,"+
+			"\"index\": 0"+
+		"},"+
+		"\"filterOptionsId\": \"\","+
+		"\"previousFilterOptionsId\": \"\","+
+		"\"searchResultId\": \"\","+
+		"\"previousSearchResultId\": \"\","+
+		"\"sequenceNumber\": 0,"+
+		"\"divisionKey\": \"\","+
+		"\"warehousesForFilter\": [],"+
+		"\"itemStatus\": ["+
+			"\"Current\","+
+			"\"New\""+
+		"],"+
+		"\"itemShopBy\": ["+
+			"12"+
+		"]"+
+	"},"+
+	"\"customerDetails\": {"+
+		"\"customerNumber\": \""+customer+"\","+
+		"\"shipTo\": \"\","+
+		"\"allShipTo\": true,"+
+		"\"environment\": \"AFI\","+
+		"\"warehouse\": ["+
+			"\""+warehouse+"\""+
+		"],"+
+		"\"checkWarehouseOverrides\": true,"+
+		"\"noShowPricing\": false,"+
+		"\"securityAccesses\": {"+
+			"\"customerEdiAuthorization\": true,"+
+			"\"customerServiceAuthorization\": false,"+
+			"\"marketingSpecialistAuthorization\": false,"+
+			"\"homeStoreAuthorization\": false,"+
+			"\"aTPAuthorization\": true,"+
+			"\"mSEdiAuthorization\": false,"+
+			"\"hasPricingAuthorization\": true,"+
+			"\"isITAdmin\": false,"+
+			"\"wishListAuthorization\": false,"+
+			"\"isMasterUser\": false,"+
+			"\"relevanceSortPreview\": true"+
+		"}"+
+	"}"+
+"}";
+
+           
+           // https://apigw3.ashleyfurniture.com/ashley-direct-catalog-experience/Catalog/product-search
+            ResultJson data = GetRequestDirect("ashley-direct-catalog-experience/Catalog/product-search", jsonData, "POST");
+            ProductDirectSearchResult prods = null;
+            List<string> list = new List<string>();
+            JObject items = JObject.Parse(data.Result);
+            if (items != null)
+            {
+                IList<JToken> results = items["productDetails"].Children().ToList();
+
+                foreach (var r in results)
+                {
+                    list.Add(r.ToString());
+                }
+                
+            }
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                prods = JsonConvert.DeserializeObject<ProductDirectSearchResult>(data.Result);
+               
+            }
+            else
+            {
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors));
+            }
+            if (list.Count>0)
+            {
+                prods.Json = list.ToArray();
+            }
+            
+            return prods;
+
+        }
+        
+
+        public ProductDirectSearchResult GetAllProductDirect(int page,int pagecount,string customer,string warehouse,string searchText="")
         {
             //string jsonData1 = "{  \"customerDetails\": {     " +
             //    "\"customerNumber\": \""+Customer+"\",    \"shipTo\": \"\",    \"allShipTo\": true,    \"environment\": \"AFI\",    " +
@@ -220,7 +369,7 @@ namespace AshleyApi
                 "isCountApplicable\":true," +
                 "\"pageIndex\":"+ page + "," +
                 "\"pageCount\":"+ pagecount + "," +
-                "\"searchText\":\"\"," +
+                "\"searchText\":\""+searchText+"\"," +
                 "\"sortExpression\":{\"type\":0,\"sortBy\":0,\"index\":0}," +
                 "\"filterOptionsId\":\"\",\"previousFilterOptionsId\":\"\",\"searchResultId\":\"\",\"previousSearchResultId\":\"\"," +
                 "\"sequenceNumber\":0,\"divisionKey\":\"\",\"warehousesForFilter\":[]," +
@@ -242,11 +391,15 @@ namespace AshleyApi
             JObject items = JObject.Parse(data.Result);
             if (items != null)
             {
-                IList<JToken> results = items["productDetails"].Children().ToList();
-                
-                foreach (var r in results)
+                var isDetails = items.Properties().FirstOrDefault(pr=>pr.Name=="productDetails");
+                if (isDetails != null)
                 {
-                    list.Add(r.ToString());
+                    IList<JToken> results = items["productDetails"].Children().ToList();
+
+                    foreach (var r in results)
+                    {
+                        list.Add(r.ToString());
+                    }
                 }
             }
 
@@ -389,6 +542,72 @@ namespace AshleyApi
 
                 return elist;
             }
+        }
+
+         public Categorieslist [] GetCategoriesDirect()
+        {
+            string jsonData = "{\"customerNumber\":\""+Customer+"\",\"shipTo\":\"\",\"allShipTo\":true,\"environment\":\"AFI\",\"warehouse\":[\""+Warehouse+"\"],\"checkWarehouseOverrides\":true,\"noShowPricing\":false,\"securityAccesses\":{\"customerEdiAuthorization\":true,\"customerServiceAuthorization\":false,\"marketingSpecialistAuthorization\":false,\"homeStoreAuthorization\":false,\"aTPAuthorization\":true,\"mSEdiAuthorization\":false,\"hasPricingAuthorization\":true,\"isITAdmin\":false,\"wishListAuthorization\":false,\"isMasterUser\":false}}";
+
+            ResultJson data = GetRequestDirect("ashley-direct-catalog-experience/Catalog/product-categories-with-image", jsonData, "POST");
+
+            Categorieslist [] catList = null;
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                catList = JsonConvert.DeserializeObject<RootCategorieslist>(data.Result).categoriesList;
+
+            }
+            else
+            {
+                if (data.errors != null)
+                {
+                    throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors) + " GetCategoriesDirect");
+                }
+                else
+                {
+                    throw new Exception("HttpStatus:" + (int)data.Status + " " + data.title + " GetCategoriesDirect" );
+                }
+            }
+
+            return catList;
+        }
+
+        public Categorieslist [] GetProductDirectList(int page,int pageCount=75)
+        {
+            Guid searchGuid = Guid.NewGuid();
+            string jsonData = "{\"productSearchCriteria\":{\"catalogItemCategories\":\"Kids - Furniture Packages - Bed and Dresser\",\"categoryType\":1,\"includeFilterOptions\":false,\"isCountApplicable\":true," +
+                "\"pageIndex\":"+page+",\"pageCount\":"+pageCount+"," +
+                "\"searchText\":\"\",\"sortExpression\":{\"type\":0,\"sortBy\":0,\"index\":0}," +
+                "\"filterOptionsId\":\"781a3dfc-708b-42dc-8d74-ea1a8238749a\",\"previousFilterOptionsId\":\"\"," +
+                "\"searchResultId\":\""+searchGuid+"\",\"previousSearchResultId\":\"\",\"sequenceNumber\":0,\"divisionKey\":\"\",\"warehousesForFilter\":[]," +
+                "\"itemStatus\":[\"Current\",\"New\"],\"itemShopBy\":[12]},\"customerDetails\":{" +
+                "\"customerNumber\":\""+Customer+"\",\"shipTo\":\"\",\"allShipTo\":true,\"environment\":\"AFI\"," +
+                "\"warehouse\":[\""+Warehouse+"\"],\"checkWarehouseOverrides\":true,\"noShowPricing\":false,\"securityAccesses\":" +
+                "{\"customerEdiAuthorization\":true,\"customerServiceAuthorization\":false,\"marketingSpecialistAuthorization\":false,\"homeStoreAuthorization\":false,\"aTPAuthorization\":true," +
+                "\"mSEdiAuthorization\":false,\"hasPricingAuthorization\":true,\"isITAdmin\":false,\"wishListAuthorization\":false,\"isMasterUser\":false,\"relevanceSortPreview\":true}}}";
+
+            ResultJson data = GetRequestDirect("ashley-direct-catalog-experience/Catalog/product-search", jsonData, "POST");
+
+            Categorieslist [] catList = null;
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                catList = JsonConvert.DeserializeObject<RootCategorieslist>(data.Result).categoriesList;
+
+            }
+            else
+            {
+                if (data.errors != null)
+                {
+                    throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors) + " GetCategoriesDirect");
+                }
+                else
+                {
+                    throw new Exception("HttpStatus:" + (int)data.Status + " " + data.title + " GetCategoriesDirect" );
+                }
+            }
+
+            return catList;
         }
 
         public async Task<ProductAPIWithJson> GetProductBySkuApi(string sku)

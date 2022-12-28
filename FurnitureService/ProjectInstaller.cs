@@ -14,6 +14,8 @@ namespace FurnitureService
         public ProjectInstaller()
         {
             InitializeComponent();
+            this.serviceInstaller1.DisplayName = SSettings.Service;
+            this.serviceInstaller1.ServiceName =SSettings.Service;
         }
     }
 }

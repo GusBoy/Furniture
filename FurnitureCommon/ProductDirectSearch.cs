@@ -63,7 +63,7 @@ namespace FurnitureCommon
         public bool isCommodity { get; set; }
         public bool isExclusive { get; set; }
         public Packageitemquantitylist[] packageItemQuantityList { get; set; }
-        public object[] itemComponentQuantityList { get; set; }
+        public Packageitemquantitylist [] itemComponentQuantityList { get; set; }
         public Controllediteminformation controlledItemInformation { get; set; }
     }
 
