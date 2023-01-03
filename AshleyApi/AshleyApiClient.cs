@@ -460,7 +460,7 @@ namespace AshleyApi
                 "\"includePrice\": true,  \"includeATP\": true,  \"includeTags\": true,  \"includeVideo\": false}";
 
             ResultJson data = GetRequestDirect("ashley-direct-catalog-experience/Catalog/product-detail/" + sku, jsonData, "POST");
-
+            
             ProductDirectWithJson prod = new ProductDirectWithJson();
 
             if (data.Status == HttpStatusCode.OK)

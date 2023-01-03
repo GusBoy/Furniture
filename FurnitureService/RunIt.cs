@@ -89,17 +89,19 @@ namespace FurnitureService
           
             taskAllProcessDirect.action = new Action(async () =>
             {
-               // await new ImportProducts().FillAshleyProductsByDivisions();
+                //await new ImportProducts().FillAshleyProductsByDivisions();
                  
-               await new ImportProducts().FillAshleyProductsByPage();
+                await new ImportProducts().FillAshleyProductsByPage();
                  
                 await new ImportProducts().FillAshleyPackageApiByPage(saveonlypageinfo: true);
 
-                (new ImportProducts()).FillComplexSkuAPIProducts();
+                 (new ImportProducts()).FillComplexSkuProductsCustomer();
 
-                (new ImportProducts()).FillComplexSkuAPIPackageProducts();
+                //(new ImportProducts()).FillComplexSkuAPIPackageProducts();
 
-                new ImportProducts().FillDirectItemFullDataByApisSku();
+                new ImportProducts().FillAshleyProductsByItem();
+
+             
 
                 await new ExportProducts().ExportToBigCommerceV3();
 
@@ -113,15 +115,11 @@ namespace FurnitureService
              FSTask taskAshleyDirect = FSTask.Create(SSettings.AshleyDirectUpdateByPageTime);
             taskAshleyDirect.action = new Action(async () =>
             {
-               //   await new ImportProducts().FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg:false);
-                //  await new ImportProducts().FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg:true);
-                 // new ImportProducts().FillAshleyDirectUpdateProductsByCustomer();
-                
-                  
-
-                 // new ImportProducts().FillComplexSkuProductsCustomer();
-
-                  await new ExportProducts().ExportToBigCommerceV3Customer();
+                await new ImportProducts().FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: false);
+                await new ImportProducts().FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: true);
+                new ImportProducts().FillAshleyDirectUpdateProductsByCustomer();
+                new ImportProducts().FillComplexSkuProductsCustomer();
+                await new ExportProducts().ExportToBigCommerceV3Customer();
 
             });
 
@@ -145,13 +143,15 @@ namespace FurnitureService
                  
                 await new ImportProducts().FillAshleyPackageApiByPage(saveonlypageinfo: true);
 
-                (new ImportProducts()).FillComplexSkuAPIProducts();
+               // (new ImportProducts()).FillComplexSkuAPIProducts();
 
-                (new ImportProducts()).FillComplexSkuAPIPackageProducts();
+               // (new ImportProducts()).FillComplexSkuAPIPackageProducts();
 
                 new ImportProducts().FillDirectItemFullDataByApisSku();
 
-                await new ExportProducts().ExportToBigCommerceV3();
+                 (new ImportProducts()).FillComplexSku();
+
+                 await new ExportProducts().ExportToBigCommerceV3();
 
 
                 taskAllProcess.StartTimer();

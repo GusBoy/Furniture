@@ -765,7 +765,7 @@ namespace FurnitureService
                 var bigCategories = bcapi.CategoryGetAll().data.ToList();
                 var bigBrands = bcapi.BrandGetAll().data.ToList();
 
-                var state = db.GetState();
+                var state = db.GetState(SSettings.AshleyCustomer);
  
                 int cnt = -1;
                 var mainsCount = mains.Count;
@@ -1293,7 +1293,7 @@ namespace FurnitureService
                 var bigCategories = bcapi.CategoryGetAll().data.ToList();
                 var bigBrands = bcapi.BrandGetAll().data.ToList();
 
-                var state = db.GetState();
+                var state = db.GetState(SSettings.AshleyCustomer);
 
                 //var rDetectLeftRight = new Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
 

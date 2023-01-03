@@ -1123,17 +1123,17 @@ namespace FurnitureDatabase
 
             return String.Empty;
         }
-        public  StateDTO GetState()
-        {
-            StateDTO state = null;
+        //public  StateDTO GetState(string customer)
+        //{
+        //    StateDTO state = null;
 
-            using (var cn = new SqlConnection(ashleysql))
-            {
-                state = cn.ExecuteQuery<StateDTO>("Select top 1 [PageLoadProductAPI],[PageLoadProductDirect],LastBigCommerceUploadSku,LastDirectImportSku,LastApiImportSku    from [State]").FirstOrDefault();
+        //    using (var cn = new SqlConnection(ashleysql))
+        //    {
+        //        state = cn.ExecuteQuery<StateDTO>("Select top 1 [PageLoadProductAPI],[PageLoadProductDirect],LastBigCommerceUploadSku,LastDirectImportSku,LastApiImportSku    from [State]").FirstOrDefault();
 
-            }
-            return state;
-        }
+        //    }
+        //    return state;
+        //}
            public  StateDTO GetState(string customer)
         {
             StateDTO state = null;
@@ -1159,7 +1159,7 @@ namespace FurnitureDatabase
         {
             DateTime? retVal = null;
             using (var cn = new SqlConnection(ashleysql))
-            {
+            { 
                 retVal = cn.ExecuteScalar<DateTime>("select top 1 LastUpdateFull from ProductImported  WHERE  sku LIKE 'PKG%' order by [LastUpdateFull] desc");
 
             }
@@ -2134,71 +2134,125 @@ namespace FurnitureDatabase
             }
             return retPrice;
         }
-        public ComplexSkuAndName GetComplexSkuAndNameByPackageData(List<ProductAPI> products, string packageSku, string alternatePackageName, string packageItemQuantity)
-        {
-            var simpleReturn = new ComplexSkuAndName() { ComplexSKU = packageSku, ProductName = alternatePackageName };
-            if (packageSku.StartsWith("PKG") && !string.IsNullOrEmpty(packageItemQuantity))
-            {
-                Dictionary<string, ProductAPI> skusNames = new Dictionary<string, ProductAPI>();
-                foreach(var skuCount in packageItemQuantity.Split(';'))
-                {
-                    if (!string.IsNullOrEmpty(skuCount))
-                    {
-                        var skuSplited = skuCount.Split(',');
-                        var sku = skuSplited[0];
-                        if(skuSplited.Count()>1 && !string.IsNullOrEmpty(skuSplited[1]) && skuSplited[1]!="1")
-                        {
-                            sku += "("+ skuSplited[1] + ")";
-                        }
-                        if (!skusNames.ContainsKey(sku))
-                        {
-                            var product = products.FirstOrDefault(x => x.sku == sku);
-                            if (product != null)
-                            {
-                                skusNames.Add(sku, product);
-                            }
-                        }
-                    }                    
-                }
-                string newSKU = "", newProductName = alternatePackageName + " - ";
-                string oldSeria = "";
-                foreach (var sku in skusNames.Keys)
-                {
-                    var product = skusNames[sku];
-                    string skuForAdding = sku;
-                    if (oldSeria == product.seriesId)
-                    {
-                        if (skuForAdding.StartsWith(product.seriesId) && skuForAdding.Length > product.seriesId.Length)
-                        {
-                            skuForAdding = skuForAdding.Substring(product.seriesId.Length - 1);
-                        }
-                    }
-                    else
-                    {
-                        oldSeria = product.seriesId;
-                    }
-                    newSKU = newSKU + skuForAdding + "/";
-                    if (!string.IsNullOrEmpty(product.friendlyDescription))
-                    {
-                        newProductName = newProductName + product.friendlyDescription + ", ";
-                    }
-                }
-                if (newSKU.EndsWith("/"))
-                {
-                    newSKU = newSKU.Substring(0, newSKU.Length - 1);
-                }
-                if (newProductName.EndsWith(", "))
-                {
-                    newProductName = newProductName.Substring(0, newProductName.Length - 2);
-                }
-                if (!string.IsNullOrEmpty(newSKU))
-                {
-                    simpleReturn.ComplexSKU = newSKU;
-                    simpleReturn.ProductName = newProductName;
-                }
-            }
-            return simpleReturn;
-        }
+        //public ComplexSkuAndName GetComplexSkuAndNameByPackageData(List<ProductAPI> products, PackageApiFull product)
+        //{
+        //    var simpleReturn = new ComplexSkuAndName() { ComplexSKU = product.sku, 
+        //        ProductName = product.alternatePackageName, ProductsApi = new List<ProductAPI>() };
+
+
+        //    if(product.packageItemQuantityList!=null && product.packageItemQuantityList.Length > 0)
+        //    {
+        //        string sku = "";
+        //        string newProductName = "";
+        //        string oldSeria = "";
+
+
+        //        List<Include> includes = new List<Include>();
+        //        foreach(var comp in product.packageItemQuantityList.OrderBy(c=>c.type))
+        //        {
+        //            if (comp.type == "Kit")
+        //            {
+        //                foreach(var inc in comp.includes)
+        //                {
+        //                    includes.Add(new Include() { sku = inc.sku, quantity = inc.quantity, type = inc.type });
+        //                }
+        //            }
+        //            else
+        //                includes.Add(new Include() { sku = comp.sku, quantity = comp.quantity, type = comp.type });
+        //        }
+
+        //        foreach (var component in includes)
+        //        {
+        //            var componentProductDirect = products.FirstOrDefault(x => x.sku == component.sku);
+
+
+        //            if(componentProductDirect == null)
+        //            {
+        //                simpleReturn.Error = "Not found component product sku:" + component.sku;
+        //                return simpleReturn;
+        //            }
+
+        //            string skuForAdding = "";
+        //            string componentSku = component.sku;
+
+        //            if (componentProductDirect.packageItemQuantityList != null && componentProductDirect.packageItemQuantityList.Length > 0)
+        //            {
+        //                var seriaComplex = "";
+        //                var componentComplexSku = "";
+        //                var componentFriendlyDescription = "";
+        //                if (string.IsNullOrEmpty(componentProductDirect.ComplexSku))
+        //                {
+        //                    var complexValue = GetComplexSkuAndNameByPackageData(products, componentProductDirect);
+        //                    if (!string.IsNullOrEmpty(complexValue.ComplexSKU))
+        //                    {
+                                
+        //                        componentComplexSku = complexValue.ComplexSKU;
+        //                        componentFriendlyDescription = complexValue.ProductName;
+        //                        seriaComplex = complexValue.SeriaId;
+        //                    }
+        //                    else
+        //                    {
+        //                        //componentProductDirect.ComplexSku = componentProductDirect.sku;
+        //                        componentComplexSku = componentProductDirect.sku;
+        //                        componentFriendlyDescription = componentProductDirect.friendlyDescription;
+        //                    }
+        //                    simpleReturn.Products.AddRange(complexValue.Products);
+        //                }                        
+                        
+        //                sku += checkAndCleanSeriaInSKU(componentComplexSku, oldSeria) + "/";
+        //                newProductName = newProductName + componentFriendlyDescription + ", ";
+        //                if (!string.IsNullOrEmpty(seriaComplex))
+        //                {
+        //                    oldSeria = seriaComplex;
+        //                }
+        //                continue;
+        //            }
+                    
+        //            if (oldSeria != componentProductDirect.seriesID)
+        //            {
+        //                oldSeria = componentProductDirect.seriesID;
+        //                if (componentSku.StartsWith(componentProductDirect.seriesID))
+        //                {
+        //                    sku += oldSeria + "/";
+        //                }
+        //            }
+        //            skuForAdding = checkAndCleanSeriaInSKU(componentSku, oldSeria);
+                    
+                   
+        //            if ( component.quantity  > 1)
+        //            {
+        //                sku += skuForAdding + "("+ component.quantity  + ")" + "/";
+        //            }
+        //            else
+        //            {
+        //                sku += skuForAdding + "/";
+        //            }                   
+                                        
+        //            if (!string.IsNullOrEmpty(componentProductDirect.friendlyDescription))
+        //            {
+        //                newProductName = newProductName+ componentProductDirect.friendlyDescription +((component.quantity>1)?(" (set of "+component.quantity+")"):"") + ", ";
+        //                newProductName = Regex.Replace(newProductName, @"\(\d+\/CN\)", "");  
+        //            }
+        //            simpleReturn.Products.Add(componentProductDirect);
+        //        }
+        //        if (sku.EndsWith("/"))
+        //        {
+        //            sku = sku.Substring(0, sku.Length - 1);
+        //        }
+        //        if (newProductName.EndsWith(", "))
+        //        {
+        //            newProductName = newProductName.Substring(0, newProductName.Length - 2);
+        //        }
+        //        if (!string.IsNullOrEmpty(sku))
+        //        {
+        //            simpleReturn.ComplexSKU = sku;
+        //            simpleReturn.ProductName = newProductName;
+        //            simpleReturn.SeriaId = oldSeria;
+        //        }
+        //    }
+
+        //    return simpleReturn;
+        //}
 
         public List<CategoryDTO> GetHierarchyCategoriesDirectVer1()
         {
@@ -2368,14 +2422,14 @@ namespace FurnitureDatabase
             return res;
         }
 
-        public int ProductUpdateComplexSkuCustomer(string sku, string complexSKU,string customer)
+        public int ProductUpdateComplexSkuCustomer(string sku, string complexSKU,string customer,string dimensions)
         {
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
                
-                    res = cn.ExecuteNonQuery("UPDATE ProductImportedCustomer SET ComplexSKU=@ComplexSKU  where Sku=@Sku and Customer=@Customer;",
-                        new { Sku = sku, ComplexSKU = complexSKU, Customer=customer});
+                    res = cn.ExecuteNonQuery("UPDATE ProductImportedCustomer SET ComplexSKU=@ComplexSKU, Dimensions=@Dimensions  where Sku=@Sku and Customer=@Customer;",
+                        new { Sku = sku, ComplexSKU = complexSKU, Customer=customer,Dimensions=dimensions});
                 
             }
 
@@ -2452,12 +2506,12 @@ namespace FurnitureDatabase
         }
 
 
-        public  async Task<int> StateLoadPageAPIUpdate(int page)
+        public  async Task<int> StateLoadPageAPIUpdate(int page,string customer)
         {
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
-                res = await cn.ExecuteNonQueryAsync("UPDATE [STATE] SET PageLoadProductAPI=@PageLoadProductAPI;", new { PageLoadProductAPI = page });
+                res = await cn.ExecuteNonQueryAsync("UPDATE [STATE] SET PageLoadProductAPI=@PageLoadProductAPI WHERE Customer=@Customer;", new { PageLoadProductAPI = page,Customer=customer });
             }
 
             return res;
@@ -2633,7 +2687,10 @@ namespace FurnitureDatabase
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
-                var where = new QueryGroup(new QueryField("Sku", product.Sku));
+                var where = new QueryGroup(new QueryField[] { 
+                    new QueryField("Sku", product.Sku), 
+                    new QueryField("Customer", product.Customer) 
+                });
 
                 res = await cn.UpdateAsync("[dbo.ItemStatusWeeklyResultsDirect]",product,where);
 
@@ -2888,7 +2945,7 @@ namespace FurnitureDatabase
             return res;
         }
 
-        public async Task<int> ProductUpdateOrInsertApi(ProductAPI prod, string datajson,string complexSku,string productName, int page)
+        public async Task<int> ProductUpdateOrInsertApi(ProductAPI prod, string datajson,string complexSku,string productName, int page, string customer)
         {
             string cat = prod.navigableCategories.LastOrDefault();
             int res = 0;
@@ -2896,17 +2953,17 @@ namespace FurnitureDatabase
             {
                 res = await cn.ExecuteNonQueryAsync("UPDATE ProductImportedAPI SET Data =@Data, LastUpdate =GETDATE(),LastUpdateFull =GETDATE(),[Status]=@Status, Category=@Category," +
                     "BrandName=@Brand,ComplexSku=@ComplexSku,ProductName=@ProductName where Sku=@Sku; " +
-                    "UPDATE [STATE] SET PageLoadProductAPI=@PageLoadProductAPI;",
+                    "UPDATE [STATE] SET PageLoadProductAPI=@PageLoadProductAPI Where Customer=@Customer;",
                     new { Sku = prod.sku, Data = datajson,Status=prod.status,PageLoadProductAPI = page,Category=cat,
-                        Brand=prod.brandName,ComplexSku=complexSku,ProductName=productName });
+                        Brand=prod.brandName,ComplexSku=complexSku,ProductName=productName,Customer=customer });
 
                 if (res <= 1)
                 {
                     res = await cn.ExecuteNonQueryAsync("Insert into ProductImportedAPI (Sku, Data, LastUpdate,[Status],Category,BrandName,ComplexSku,ProductName,LastUpdateFull) " +
                               "values (@Sku, @Data, GETDATE(),@Status,@Category,@Brand,@ComplexSku,@ProductName,GETDATE());" +
-                              " UPDATE [STATE] SET PageLoadProductAPI=@PageLoadProductAPI;", 
+                              " UPDATE [STATE] SET PageLoadProductAPI=@PageLoadProductAPI Where Customer=@Customer;", 
                               new { Sku = prod.sku, Data = datajson,Status=prod.status,PageLoadProductAPI = page,Category=cat, 
-                                  Brand = prod.brandName, ComplexSku = complexSku, ProductName = productName });
+                                  Brand = prod.brandName, ComplexSku = complexSku, ProductName = productName,Customer=customer });
                 }
             }
 
