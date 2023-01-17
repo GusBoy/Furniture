@@ -232,17 +232,17 @@ namespace FurnitureCommon
                     }
                     p.Description += "</ul>";
                 }
-                if (p.Entities != null && p.Entities?.Count > 0)
-                {
-                    foreach (var dim in p.Entities)
-                    {
-                        p.Description += dim.Dimensions;
-                    }
-                }
-                else
-                {
+                //if (p.Entities != null && p.Entities?.Count > 0)
+                //{
+                //    foreach (var dim in p.Entities)
+                //    {
+                //        p.Description += dim.Dimensions;
+                //    }
+                //}
+                //else
+                //{
                     p.Description += p.Info.Dimensions;
-                }
+                //}
 
             }
 

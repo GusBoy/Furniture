@@ -14,22 +14,26 @@ namespace Furniture5.Controllers
     [Authorize]
     public class ManageProductController : Controller
     {
+        private string keyDuplicate = "ManageProductDuplicate" + SSettings.Customer;
+        private string keyManage = "ManageProduct" + SSettings.Customer;
 
         private List<FurnitureCommon.MainProductDirect> ManageProducts
         {
             get
             {
+             
+
                 List<FurnitureCommon.MainProductDirect> manageProduct = null;
-                object oManageProduct = MemoryCache.Default.Get("ManageProduct");
+                object oManageProduct = MemoryCache.Default.Get(keyManage);
                 if (oManageProduct == null)
                 {
                     var db = new FurnitureDatabase.FDatabase();
                    
-                    manageProduct = db.GetProductsDirectDateAvailable(SSettings.IgnoreSKUs, null, checkDateAvail: false);// SSettings.IgnoreCategoriesExport
+                    manageProduct = db.GetProductsDirectDateAvailableCustomer(customer:SSettings.Customer,SSettings.IgnoreSKUs, null, checkDateAvail: false);// SSettings.IgnoreCategoriesExport
                    
                     manageProduct = new GroupProducts().FillSingleProduct(manageProduct, ready4Export: false, SSettings.IgnoreCategories);
                    
-                    MemoryCache.Default.AddOrGetExisting("ManageProduct", manageProduct, DateTime.Now.AddHours(1));
+                    MemoryCache.Default.AddOrGetExisting(keyManage, manageProduct, DateTime.Now.AddHours(1));
                 }
                 else
                 {
@@ -45,9 +49,9 @@ namespace Furniture5.Controllers
         [Authorize]
         public ActionResult Duplicate()
         {
+          
             
-            //List<FurnitureCommon.GroupMainProductDirect> mainsErrors = null;
-            object omainsDuplicate = MemoryCache.Default.Get("ManageProductDuplicate");
+            object omainsDuplicate = MemoryCache.Default.Get(keyDuplicate);
          
             List<GroupMainProductDirect> listGroup = new List<GroupMainProductDirect>();
 
@@ -73,7 +77,7 @@ namespace Furniture5.Controllers
 
 
                 listGroup =  listGroup.OrderBy(p=>p.Description).ToList();
-                MemoryCache.Default.AddOrGetExisting("ManageProductDuplicate", listGroup, DateTime.Now.AddHours(1));
+                MemoryCache.Default.AddOrGetExisting(keyDuplicate, listGroup, DateTime.Now.AddHours(1));
                 
                 
             }
@@ -99,10 +103,11 @@ namespace Furniture5.Controllers
          [HttpPost][Authorize]
         public async Task<ActionResult> UpdateProdName(string id, string prodname)
         {
+       
             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-            await db.ProductNameCustomUpdate(id, prodname);
+            await db.ProductNameCustomUpdateCustomer(id, prodname,SSettings.Customer);
 
-            object omains = MemoryCache.Default.Get("ManageProductDuplicate");
+            object omains = MemoryCache.Default.Get(keyDuplicate);
             if (omains != null)
             {
                 List<GroupMainProductDirect> mains1  = omains as List<GroupMainProductDirect>;

@@ -21,9 +21,7 @@ namespace Furniture5.Controllers
         {
             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
 
-
-
-            return View(db.GetListMapCategoryDTO());
+            return View(db.GetListMapCategoryDTOCustomer(Code.SSettings.Customer));
         }
 
         [HttpPost]
@@ -33,7 +31,7 @@ namespace Furniture5.Controllers
 
             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
 
-            await db.MapCategoryUpdate(id, cat, rules, checksize=="true");
+            await db.MapCategoryUpdateCustomer(id, cat, rules,Code.SSettings.Customer, checksize=="true");
 
             return Json("ok");
         }

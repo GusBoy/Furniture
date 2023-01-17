@@ -290,7 +290,7 @@ namespace AshleyApi
 			"\"New\""+
 		"],"+
 		"\"itemShopBy\": ["+
-			"12"+
+			"11,12"+
 		"]"+
 	"},"+
 	"\"customerDetails\": {"+
@@ -572,43 +572,43 @@ namespace AshleyApi
             return catList;
         }
 
-        public Categorieslist [] GetProductDirectList(int page,int pageCount=75)
-        {
-            Guid searchGuid = Guid.NewGuid();
-            string jsonData = "{\"productSearchCriteria\":{\"catalogItemCategories\":\"Kids - Furniture Packages - Bed and Dresser\",\"categoryType\":1,\"includeFilterOptions\":false,\"isCountApplicable\":true," +
-                "\"pageIndex\":"+page+",\"pageCount\":"+pageCount+"," +
-                "\"searchText\":\"\",\"sortExpression\":{\"type\":0,\"sortBy\":0,\"index\":0}," +
-                "\"filterOptionsId\":\"781a3dfc-708b-42dc-8d74-ea1a8238749a\",\"previousFilterOptionsId\":\"\"," +
-                "\"searchResultId\":\""+searchGuid+"\",\"previousSearchResultId\":\"\",\"sequenceNumber\":0,\"divisionKey\":\"\",\"warehousesForFilter\":[]," +
-                "\"itemStatus\":[\"Current\",\"New\"],\"itemShopBy\":[12]},\"customerDetails\":{" +
-                "\"customerNumber\":\""+Customer+"\",\"shipTo\":\"\",\"allShipTo\":true,\"environment\":\"AFI\"," +
-                "\"warehouse\":[\""+Warehouse+"\"],\"checkWarehouseOverrides\":true,\"noShowPricing\":false,\"securityAccesses\":" +
-                "{\"customerEdiAuthorization\":true,\"customerServiceAuthorization\":false,\"marketingSpecialistAuthorization\":false,\"homeStoreAuthorization\":false,\"aTPAuthorization\":true," +
-                "\"mSEdiAuthorization\":false,\"hasPricingAuthorization\":true,\"isITAdmin\":false,\"wishListAuthorization\":false,\"isMasterUser\":false,\"relevanceSortPreview\":true}}}";
+        //public Categorieslist [] GetProductDirectList(int page,int pageCount=75)
+        //{
+        //    Guid searchGuid = Guid.NewGuid();
+        //    string jsonData = "{\"productSearchCriteria\":{\"catalogItemCategories\":\"Kids - Furniture Packages - Bed and Dresser\",\"categoryType\":1,\"includeFilterOptions\":false,\"isCountApplicable\":true," +
+        //        "\"pageIndex\":"+page+",\"pageCount\":"+pageCount+"," +
+        //        "\"searchText\":\"\",\"sortExpression\":{\"type\":0,\"sortBy\":0,\"index\":0}," +
+        //        "\"filterOptionsId\":\"781a3dfc-708b-42dc-8d74-ea1a8238749a\",\"previousFilterOptionsId\":\"\"," +
+        //        "\"searchResultId\":\""+searchGuid+"\",\"previousSearchResultId\":\"\",\"sequenceNumber\":0,\"divisionKey\":\"\",\"warehousesForFilter\":[]," +
+        //        "\"itemStatus\":[\"Current\",\"New\"],\"itemShopBy\":[12]},\"customerDetails\":{" +
+        //        "\"customerNumber\":\""+Customer+"\",\"shipTo\":\"\",\"allShipTo\":true,\"environment\":\"AFI\"," +
+        //        "\"warehouse\":[\""+Warehouse+"\"],\"checkWarehouseOverrides\":true,\"noShowPricing\":false,\"securityAccesses\":" +
+        //        "{\"customerEdiAuthorization\":true,\"customerServiceAuthorization\":false,\"marketingSpecialistAuthorization\":false,\"homeStoreAuthorization\":false,\"aTPAuthorization\":true," +
+        //        "\"mSEdiAuthorization\":false,\"hasPricingAuthorization\":true,\"isITAdmin\":false,\"wishListAuthorization\":false,\"isMasterUser\":false,\"relevanceSortPreview\":true}}}";
 
-            ResultJson data = GetRequestDirect("ashley-direct-catalog-experience/Catalog/product-search", jsonData, "POST");
+        //    ResultJson data = GetRequestDirect("ashley-direct-catalog-experience/Catalog/product-search", jsonData, "POST");
 
-            Categorieslist [] catList = null;
+        //    Categorieslist [] catList = null;
 
-            if (data.Status == HttpStatusCode.OK)
-            {
-                catList = JsonConvert.DeserializeObject<RootCategorieslist>(data.Result).categoriesList;
+        //    if (data.Status == HttpStatusCode.OK)
+        //    {
+        //        catList = JsonConvert.DeserializeObject<RootCategorieslist>(data.Result).categoriesList;
 
-            }
-            else
-            {
-                if (data.errors != null)
-                {
-                    throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors) + " GetCategoriesDirect");
-                }
-                else
-                {
-                    throw new Exception("HttpStatus:" + (int)data.Status + " " + data.title + " GetCategoriesDirect" );
-                }
-            }
+        //    }
+        //    else
+        //    {
+        //        if (data.errors != null)
+        //        {
+        //            throw new Exception("HttpStatus:" + (int)data.Status + " " + String.Join(",", data.errors) + " GetCategoriesDirect");
+        //        }
+        //        else
+        //        {
+        //            throw new Exception("HttpStatus:" + (int)data.Status + " " + data.title + " GetCategoriesDirect" );
+        //        }
+        //    }
 
-            return catList;
-        }
+        //    return catList;
+        //}
 
         public async Task<ProductAPIWithJson> GetProductBySkuApi(string sku)
         {

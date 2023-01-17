@@ -1195,12 +1195,12 @@ namespace FurnitureDatabase
             }            
             return categoryDTOs;
         }
-        public List<MapCategoryDTO> GetListMapCategoryDTO()
+        public List<MapCategoryDTO> GetListMapCategoryDTO( )
         {
             List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
             using (var cn = new SqlConnection(ashleysql))
             {
-                var categories = cn.ExecuteQuery<MapCategoryDTO>("SELECT [MapCategoryId], [AshleyCategory], [GregCategory], SubCategoryRules, CheckForSize FROM [MapCategory]");
+                var categories = cn.ExecuteQuery<MapCategoryDTO>("SELECT [MapCategoryId], [AshleyCategory], [GregCategory], SubCategoryRules, CheckForSize FROM [MapCategory] ");
                 categoryDTOs.AddRange(categories);
             }            
             return categoryDTOs;
@@ -1216,10 +1216,34 @@ namespace FurnitureDatabase
               return await cn.ExecuteNonQueryAsync("UPDATE ProductImported SET ProductNameCustom=@ProductNameCustom,LastUpdateFull=GetDATE() Where Sku=@Sku; ", new { ProductNameCustom = custName, Sku=sku });
 
             }
+        }
+         public async Task<int> ProductNameCustomUpdateCustomer(string sku, string custName,string customer )
+          {
+            List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
+            
+            using (var cn = new SqlConnection(ashleysql))
+            {
+
+              return await cn.ExecuteNonQueryAsync("UPDATE ProductImportedCustomer SET ProductNameCustom=@ProductNameCustom,LastUpdateFull=GetDATE() Where Sku=@Sku and Customer=@Customer; ", new { ProductNameCustom = custName, Sku=sku,Customer=customer });
+
+            }
+        }
+        public async Task<int> MapCategoryUpdateCustomer(int id, string gregCategory, string rules, string customer,bool CheckForSize=false)
+        {
+            List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
+            
+            using (var cn = new SqlConnection(ashleysql))
+            {
+
+              _= await cn.ExecuteNonQueryAsync("UPDATE MapCategoryCustomer SET GregCategory=@GregCategory, SubCategoryRules=@SubCategoryRules, CheckForSize=@CheckForSize WHERE MapCategoryId=@Id and Customer=@Customer; ", new { GregCategory = gregCategory, Id=id, SubCategoryRules=rules, CheckForSize = CheckForSize,Customer=customer });
+
+              
+                return await cn.ExecuteNonQueryAsync("UPDATE ProductImportedCustomer SET CategoryWondersign= null,  LastUpdateFull=GetDATE() where Category = (Select top 1 AshleyCategory from MapCategoryCustomer WHERE MapCategoryId=@Id and Customer=@Customer) ", new {  Id = id,Customer=customer  });
+
+            }
 
             
         }
-
         public async Task<int> MapCategoryUpdate(int id, string gregCategory, string rules, bool CheckForSize=false)
         {
             List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
@@ -2993,7 +3017,7 @@ namespace FurnitureDatabase
         /// </summary>
         /// <param name="selectAllnull"></param>
         /// <returns></returns>
-        public  IEnumerable<SkuCategoryBrand> GetProductAllSkus(bool selectAllnull=false,string status= "where [status] in ('Current','New','Tentative')")
+        public  IEnumerable<SkuCategoryBrand> GetProductAllSkus(bool selectAllnull=false,string status= "where [status] in ('Current','New')")
         {
 
             using (var cn = new SqlConnection(ashleysql))
@@ -3165,7 +3189,7 @@ namespace FurnitureDatabase
                 prodsDTO = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "pd.[Sku],pd.[Data],pd.[LastUpdate],pd.[FullData]," +
                     "pd.[LastUpdateFull],pd.[SeriesId],pd.[Category],pd.[Status],pd.ProductName, pd.BrandName from ProductImported  pd "); 
-                    //+ " inner join[ProductImportedAPI] pa ON pd.sku = pa.sku where pa.lastupdate > pd.[LastUpdateFull]  and pa.status in ('Current','New','Tentative') ");
+//                    " inner join[ProductImportedAPI] pa ON pd.sku = pa.sku where pa.lastupdate > pd.[LastUpdateFull]  and pa.status in ('Current','New') ");
                
             }
             int cnt = 0;
@@ -3203,7 +3227,7 @@ namespace FurnitureDatabase
             using (var cn = new SqlConnection(ashleysql))
             {
                     var res = cn.ExecuteQuery<SkuCategoryBrand>("SELECT pa.Sku,pa.Category,pa.BrandName,pd.ComplexSku,pd.ProductName "+
-                "FROM[ProductImported] pd right join[ProductImportedAPI] pa ON pd.sku = pa.sku where(pa.lastupdate > pd.[LastUpdateFull] or  pd.sku is null) and pa.status in ('Current', 'New', 'Tentative') ");
+                "FROM[ProductImported] pd right join[ProductImportedAPI] pa ON pd.sku = pa.sku where(pa.lastupdate > pd.[LastUpdateFull] or  pd.sku is null) and pa.status in ('Current', 'New') "); /// 'Tentative'
                     return res;
             }
         }

@@ -199,8 +199,7 @@ namespace FurnitureService
 
                     var skusCats = new List<SkuCategoryBrand>(db.GetProductAllSkusLastUpdated());
 
-
-                   // skusCats = skusCats.FindAll(x=>x.ComplexSku=="T758-3");
+                    // skusCats = skusCats.FindAll(x=>x.ComplexSku=="T758-3");
 
                     var apiproducts = db.GetProductAllApi();
 
@@ -324,8 +323,11 @@ namespace FurnitureService
                                 //string statusCode = (result.Product.statusCode != null) ? (result.Product.statusCode) : (result.Product.statusDescription?.Substring(0, 1));
                            
 
-                                db.ProductUpdateOrInsertDirectFull(availProd, result.Json, result.Product.defaultNavigableCategory,
-                                 result.Product.statusCode, result.Product.seriesID, skuCat.BrandName, skuCat.ComplexSku, result.Product.alternateDescription3).Wait();
+                                db.ProductUpdateOrInsertDirectFull(availProd, result.Json, 
+                                    result.Product.defaultNavigableCategory,
+                                 result.Product.statusCode, result.Product.seriesID,
+                                 skuCat.BrandName, skuCat.ComplexSku, 
+                                 result.Product.alternateDescription3).Wait();
 
                             }
 
@@ -395,19 +397,21 @@ namespace FurnitureService
 
                       
                         string dimensions = "";
-                        if (complex.Products.Count>0)
+                        if (complex.Products.Count > 0)
                         {
+                            dimensions = "<br/><b>"+insert.ProductName+"</b><br/>" +insert.standardWidth + "W x " + insert.standardDepth + "D x " + insert.standardHeight + "H " + insert.standardShippingWeight.ToString("0.0") + " lbs";
                             foreach (var comProd in complex.Products)
-                            { 
-                                    if ((comProd.standardDepth + comProd.standardWidth + comProd.standardHeight) != 0.0)
-                                    {
-                                       // dimensions += "<br/><b>" + comProd.ProductName + "</b><br/>"
-                                    dimensions=comProd.standardWidth + "W x " + comProd.standardDepth + "D x " + comProd.standardHeight + "H " + comProd.standardShippingWeight.ToString("0.0") + " lbs";
-                                    }
+                            {
+                                if ((comProd.standardDepth + comProd.standardWidth + comProd.standardHeight) != 0.0)
+                                {
+                                    dimensions += "<br/><b>" + comProd.ProductName + "</b><br/>";
+                                    dimensions += comProd.standardWidth + "W x " + comProd.standardDepth + "D x " + comProd.standardHeight + "H " + comProd.standardShippingWeight.ToString("0.0") + " lbs";
+                                }
                             }
-                        }else
+                        }
+                        else
                         {
-                                if ((insert.standardDepth + insert.standardWidth + insert.standardHeight) != 0.0)
+                            if ((insert.standardDepth + insert.standardWidth + insert.standardHeight) != 0.0)
                                 {
                                     //dimensions += "<br/><b>" + insert.ProductName + "</b><br/>"
                                  dimensions= insert.standardWidth + "W x " + insert.standardDepth + "D x " + insert.standardHeight + "H " + insert.standardShippingWeight.ToString("0.0") + " lbs";
@@ -415,17 +419,7 @@ namespace FurnitureService
                         }
 
                     
-                        
-                        if (string.IsNullOrEmpty(dimensions))
-                        {
-                            db.ProductDirectUpdateComplexSkuName(insert.sku, complex.ComplexSKU, complex.ProductName, null);
-                        }
-                        else
-                        {
-                            db.ProductDirectUpdateComplexSkuName(insert.sku, complex.ComplexSKU, complex.ProductName, dimensions);
-                            
-                        }
-
+                        db.ProductDirectUpdateComplexSkuName(insert.sku, complex.ComplexSKU, complex.ProductName, dimensions);
 
                         Program.LogIt(Program.LogType.Info, insert.sku + " to " + complex.ComplexSKU, "apiByItem2Direct");
                     }
@@ -1001,7 +995,7 @@ namespace FurnitureService
                     DateTime start = DateTime.Now;
 
 
-
+                    int errorWebCount = 0;
                     do
                     {
                         try
@@ -1009,7 +1003,7 @@ namespace FurnitureService
                             Program.LogIt(Program.LogType.Info, "Try Load Pkg page:" + i+" lastImport:"+lastImport, "apiPackByPage");
                             DateTime startUrl = DateTime.Now;
                             result = await api.GetPackagesAsync(i, SSettings.AshleyGetItems, lastImport);
-
+                             errorWebCount = 0;
 
                             Program.LogIt(Program.LogType.Info, "Loaded page:" + i + " seconds:" + (DateTime.Now - startUrl).TotalSeconds, "apiPackByPage");
 
@@ -1134,7 +1128,9 @@ namespace FurnitureService
                         }
                         catch (Exception ex)
                         {
+                            errorWebCount++;
                             Program.LogIt(Program.LogType.Error, ex, "apiPackByPage");
+                            if (errorWebCount < 3) continue;
                         }
 
                         if (result.entities.Count() < SSettings.AshleyGetItems) break;

@@ -40,9 +40,40 @@ namespace FurnitureService
             //hostServer = new HttpSelfHostServer(config);
             //hostServer.OpenAsync().Wait();
 
-               
-           //   var p = new ImportProducts().GetPrices("1140260").Result;
+            //  string sku = "PKG010381";//A8010364 PKG014544
+            //Console.WriteLine("Wait a key "+sku);
+            //Console.ReadLine();
+            //var p = new ImportProducts().GetPrices(sku).Result;
+            //Program.LogIt(Program.LogType.Info, "p=" + p.entities.Length, "info");
 
+            //using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
+            //            SSettings.AshleyClientId, SSettings.AshleyUserPassword,
+            //            SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress, SSettings.AshleyWarehouse))
+            //{
+
+            //    var result = api.GetProductBySkuApi(sku).Result;
+            //    Console.ForegroundColor = ConsoleColor.Green;
+            //    Program.LogIt(Program.LogType.Info, "result=" + result.Json, "info");
+            //    Console.ForegroundColor = ConsoleColor.White;
+
+            //    try
+            //    {
+            //        var res = api.GetProductDetailsDirectWithJson(sku);
+            //        Program.LogIt(Program.LogType.Info, "\r\n" + res.Json, "info");
+            //    }
+            //    catch (Exception ex)
+            //    {
+            //        Console.ForegroundColor = ConsoleColor.Red;
+            //        Program.LogIt(Program.LogType.Info, "\r\n\r\n\r\n" + ex.ToString(), "info");
+            //        Console.ForegroundColor = ConsoleColor.White;
+            //    }
+
+            //}
+            //System.Threading.Thread.Sleep(70000);
+            //return;
+
+
+            //return;
             //using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
             //            SSettings.AshleyClientId, SSettings.AshleyUserPassword,
             //            SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress))
@@ -143,7 +174,7 @@ namespace FurnitureService
                  
                 await new ImportProducts().FillAshleyPackageApiByPage(saveonlypageinfo: true);
 
-               // (new ImportProducts()).FillComplexSkuAPIProducts();
+                 (new ImportProducts()).FillComplexSkuAPIProducts();
 
                // (new ImportProducts()).FillComplexSkuAPIPackageProducts();
 

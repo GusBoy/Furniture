@@ -52,7 +52,7 @@ namespace FurnitureService
             
         }
 
-        public List<Brand> SyncBrandsBigCommerce()
+        public List<Brand> SyncBrandsBigCommerce(string customer="")
         {
         TooManyRequests:
             string log = "Brands";
@@ -61,7 +61,16 @@ namespace FurnitureService
                 Program.LogIt(Program.LogType.Info, "SyncBrandsBigCommerce Start",log );
 
                 FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-                List<FurnitureDatabase.Model.BrandDTO> brands = db.GetBrandsListDirectCustomer(SSettings.AshleyCustomer);
+
+                List<FurnitureDatabase.Model.BrandDTO> brands = null;
+                if (string.IsNullOrEmpty(customer))
+                {
+                    brands = db.GetBrandsListDirect();
+                }
+                else
+                {
+                   brands = db.GetBrandsListDirectCustomer(SSettings.AshleyCustomer);
+                }
 
                 var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken,SSettings.ExportBigCommercePause,
                        new Action( () =>{
@@ -231,7 +240,7 @@ namespace FurnitureService
                            // layout_file = "category_with_facets.html",
                             meta_keywords = new string[] { cat.CategoryName },
                             name = cat.CategoryName,
-                            custom_url = new Custom_Url() { url = "/" + Utils.CleanString(cat.CategoryLeveledName.Replace("-","/")) + "/", is_customized = false }
+                            custom_url = new Custom_Url() { url = "/" + Utils.CleanString(cat.CategoryLeveledName.Replace("-","/")).Replace(" ","-") + "/", is_customized = false }
                         };
                         
                         catNew.parent_id = ParentId==null?(0):(ParentId);
@@ -282,16 +291,25 @@ namespace FurnitureService
 
 
                             }
-                            string urlExist = ifExist.custom_url.url;
+                            string urlExist = string.Empty;
+                            if(ifExist.custom_url!=null)
+                            {
+                              urlExist=ifExist.custom_url.url;
+                            }else
+                            {
+                                 ifExist.custom_url = new Custom_Url();
+                                 Program.LogIt(Program.LogType.Error, "Category Custom_url=null  URL (" + cat.CategoryLeveledName + ")", "BigCom");
+                            }
 
                             if (!urlExist.Trim('/').Contains("/"))
                             {
                                 string url = Utils.CleanString(cat.CategoryLeveledName.Replace("-", "/"));
-                                if (url.Contains("/"))
-                                {
-                                    ifExist.custom_url.url = "/" + url + "/";
+                                if (url.Contains("/")) { 
+
+                                    ifExist.custom_url.url = ("/" + url + "/").Replace(" ","-");
+                                    ifExist.custom_url.is_customized = true;
                                     changed = true;
-                                    Program.LogIt(Program.LogType.Info, "Category Update  URL (" + cat.CategoryLeveledName + ")", "BigCom");
+                                    Program.LogIt(Program.LogType.Info, "Category Update  URL (" + cat.CategoryLeveledName + ")" +ifExist.custom_url.url, "BigCom");
                                 }
                             }
 
@@ -365,7 +383,7 @@ namespace FurnitureService
                            // layout_file = "category_with_facets.html",
                             meta_keywords = new string[] { cat.CategoryName },
                             name = cat.CategoryName,
-                            custom_url = new Custom_Url() { url = "/" + Utils.CleanString(cat.CategoryLeveledName.Replace("-","/")) + "/", is_customized = false }
+                            custom_url = new Custom_Url() { url = "/" + Utils.CleanString(cat.CategoryLeveledName.Replace("-","/")).Replace(" ","-") + "/", is_customized = true }
                         };
                         
                         catNew.parent_id = ParentId==null?(0):(ParentId);
@@ -424,6 +442,7 @@ namespace FurnitureService
                                 if (url.Contains("/"))
                                 {
                                     ifExist.custom_url.url = "/" + url + "/";
+                                    ifExist.custom_url.is_customized = true;
                                     changed = true;
                                     Program.LogIt(Program.LogType.Info, "Category Update  URL (" + cat.CategoryLeveledName + ")", "BigCom");
                                 }
@@ -1548,7 +1567,19 @@ namespace FurnitureService
           {
              string sfx = "ExportAuditProducts";
             try
-            { 
+            {
+                var imports = new ImportProducts();
+                AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(
+                    SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
+                       SSettings.AshleyClientId, SSettings.AshleyUserPassword,
+                     SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, 
+                     SSettings.AshleyShipToAddress, SSettings.AshleyWarehouse);
+         
+
+            //    var result = api.GetProductBySkuApi("30501S7").Result;
+            //    var res = api.GetProductDetailsDirectWithJson("30501S7");
+            //}
+
                 var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId,
                     SSettings.BigCommmerceAccessToken,
                     SSettings.ExportBigCommercePause,
@@ -1578,10 +1609,14 @@ namespace FurnitureService
                             prodResult = bcapi.ProductGetAllByCategory(page, BcApi.LimitCategoryProduct, cat.id);
                             page++;
                             var products = prodResult.data;
+                            string sinfo = " of " + prodResult.meta.pagination.total_pages;
+                            sinfo += " cat:" + catsAmount;
+                            sinfo += " of " + bigCategories.Count + " ";
+                            sinfo += cat.custom_url==null?"no custom url":cat.custom_url.url;
+                            if(cat.custom_url==null) sinfo += "  " + cat.name;
+                            Program.LogIt(Program.LogType.Info, "p:" + page + sinfo ,  sfx);
 
-                            Program.LogIt(Program.LogType.Info, "p:" + page + " of " + prodResult.meta.pagination.total_pages + " cat:" + catsAmount + " of " + bigCategories.Count+" "+cat.custom_url.url, sfx);
-
-                            Parallel.ForEach(products, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, prod =>
+                            Parallel.ForEach(products, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, async prod =>
                             {
                                 try
                                 {
@@ -1608,11 +1643,39 @@ namespace FurnitureService
                                         else if (dbProduct.Status != "C" && dbProduct.Status != "N")
                                         {
                                             if (!justReport) bcapi.ProductDelete(prod.id + "");
-                                            Program.LogIt(Program.LogType.Info, prod.sku + " Delete in " + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
+                                            Program.LogIt(Program.LogType.Info,dbProduct.Sku+" csku:"+prod.sku + " Delete in BC:" + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
                                         }
                                         else
                                         {
-                                            Program.LogIt(Program.LogType.Info, "Ignore " + prod.sku + "  " + cat.custom_url.url, sfx);
+                                            ProductDirectWithJson prodrequest = null;
+                                            try
+                                            {
+                                                prodrequest = api.GetProductDetailsDirectWithJson(dbProduct.Sku);
+                                            }catch
+                                            {
+                                                prodrequest = new ProductDirectWithJson();
+                                            }
+
+                                            if (prodrequest.Product == null)
+                                            {
+                                                if (!justReport)
+                                                {
+                                                    FurnitureDatabase.FDatabase db1 = new FurnitureDatabase.FDatabase();
+
+                                                    await db1.ProductDeleteFullDirectAndApi(dbProduct.Sku);
+                                                    bcapi.ProductDelete(prod.id + "");
+                                                }
+                                                 Program.LogIt(Program.LogType.Info, dbProduct?.Sku+" csku:"+prod.sku + " ashleynotfound Delete in " + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
+                                            }
+                                            else
+                                            {
+                                                    string sinfo1 = "Ignore " +dbProduct?.Sku;
+                                                sinfo1 += " csku:" + prod.sku + "  ";
+                                               sinfo1 += " of " + bigCategories.Count + " ";
+                                              sinfo1 += cat.custom_url==null?"no custom url":cat.custom_url.url;
+                                             if(cat.custom_url==null) sinfo1 += "  " + cat.name;
+                                                Program.LogIt(Program.LogType.Info, sinfo1 , sfx);
+                                            }
                                         }
 
                                         if (prod.variants.Length > 0)
@@ -1634,18 +1697,46 @@ namespace FurnitureService
 
                                                 if (dbProduct == null)
                                                 {
-                                                    if (!justReport) bcapi.VariantsDelete(variant);
-                                                    Program.LogIt(Program.LogType.Info, variant.sku + " Variant Not found Delete in " + cat.custom_url.url, sfx);
+                                                    if (!justReport)
+                                                    {
+                                                        bcapi.VariantsDelete(variant);
+                                                    }
+                                                    Program.LogIt(Program.LogType.Info, variant.sku + " VariantNotFoundInDB Delete in " + cat.custom_url.url, sfx);
 
                                                 }
                                                 else if (dbProduct.Status != "C" && dbProduct.Status != "N")
                                                 {
-                                                    if (!justReport) bcapi.ProductDelete(prod.id + "");
+                                                    if (!justReport)
+                                                    {
+                                                        bcapi.VariantsDelete(variant);
+                                                    }
                                                     Program.LogIt(Program.LogType.Info, variant.sku + " Variant Delete in " + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
                                                 }
                                                 else
                                                 {
-                                                    Program.LogIt(Program.LogType.Info, "Variant Ignore " + variant.sku + "  " + cat.custom_url.url, sfx);
+
+                                                    ProductDirectWithJson prodrequest = null;
+                                                    try
+                                                    {
+                                                        prodrequest = api.GetProductDetailsDirectWithJson(dbProduct.Sku);
+                                                    }
+                                                    catch
+                                                    {
+                                                        prodrequest = new ProductDirectWithJson();
+                                                    }
+
+                                                   if (prodrequest.Product == null)
+                                                    {
+                                                        if (!justReport)
+                                                        {
+                                                            bcapi.VariantsDelete(variant);
+                                                        }
+                                                        Program.LogIt(Program.LogType.Info, "Variant "+dbProduct?.Sku + " csku:" + prod.sku + " ashleynotfound Delete in " + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
+                                                    }
+                                                    else
+                                                    {
+                                                        Program.LogIt(Program.LogType.Info, "Variant Ignore " + variant.sku + "  " + cat.custom_url?.url, sfx);
+                                                    }
                                                 }
 
                                             }
