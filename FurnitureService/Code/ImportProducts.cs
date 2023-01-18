@@ -399,7 +399,10 @@ namespace FurnitureService
                         string dimensions = "";
                         if (complex.Products.Count > 0)
                         {
-                            dimensions = "<br/><b>"+insert.ProductName+"</b><br/>" +insert.standardWidth + "W x " + insert.standardDepth + "D x " + insert.standardHeight + "H " + insert.standardShippingWeight.ToString("0.0") + " lbs";
+                            if ((insert.standardDepth + insert.standardWidth + insert.standardHeight) != 0.0)
+                            {
+                              dimensions = "<br/><b>" + insert.ProductName + "</b><br/>" + insert.standardWidth + "W x " + insert.standardDepth + "D x " + insert.standardHeight + "H " + insert.standardShippingWeight.ToString("0.0") + " lbs";
+                            }
                             foreach (var comProd in complex.Products)
                             {
                                 if ((comProd.standardDepth + comProd.standardWidth + comProd.standardHeight) != 0.0)
@@ -413,7 +416,7 @@ namespace FurnitureService
                         {
                             if ((insert.standardDepth + insert.standardWidth + insert.standardHeight) != 0.0)
                                 {
-                                    //dimensions += "<br/><b>" + insert.ProductName + "</b><br/>"
+                                 dimensions += "<br/><b>" + insert.ProductName + "</b><br/>";
                                  dimensions= insert.standardWidth + "W x " + insert.standardDepth + "D x " + insert.standardHeight + "H " + insert.standardShippingWeight.ToString("0.0") + " lbs";
                                 }
                         }

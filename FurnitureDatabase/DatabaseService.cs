@@ -15,6 +15,7 @@ using System.Diagnostics;
 using System.Net.Mail;
 using System.Net;
 using System.Text.RegularExpressions;
+ 
 
 namespace FurnitureDatabase
 {
@@ -2477,22 +2478,36 @@ namespace FurnitureDatabase
         public int ProductDirectUpdateComplexSkuName(string sku, string complexSKU, string productName,string dimensions)
         {
             int res = 0;
-            using (var cn = new SqlConnection(ashleysql))
+            try
             {
-                if (dimensions != null)
+                using (var cn = new SqlConnection(ashleysql))
                 {
-                    res = cn.ExecuteNonQuery("UPDATE ProductImported SET  " +
-                     " ComplexSKU=@ComplexSKU,ProductName=@ProductName,Dimensions=@Dimensions where Sku=@Sku;" +
-                     "UPDATE ProductImportedAPI SET ComplexSKU=@ComplexSKU  where Sku=@Sku;",
-                     new { Sku = sku, ComplexSKU = complexSKU, ProductName = productName, Dimensions= dimensions });
+                    if (dimensions != null)
+                    {
+                        var param = new[]
+                        {
+                            new QueryField("Sku", sku),
+                            new QueryField("ComplexSKU", complexSKU),
+                            new QueryField("ProductName", productName),
+                            new QueryField("Dimensions", dimensions)
+                        };
+
+                        res = cn.ExecuteNonQuery("UPDATE ProductImported SET  " +
+                         " ComplexSKU=@ComplexSKU,ProductName=@ProductName,Dimensions=@Dimensions where Sku=@Sku;" +
+                         "UPDATE ProductImportedAPI SET ComplexSKU=@ComplexSKU  where Sku=@Sku;",
+                          param );
+                    }
+                    else
+                    {
+                        res = cn.ExecuteNonQuery("UPDATE ProductImported SET  " +
+                            " ComplexSKU=@ComplexSKU,ProductName=@ProductName  where Sku=@Sku;" +
+                            "UPDATE ProductImportedAPI SET ComplexSKU=@ComplexSKU  where Sku=@Sku;",
+                            new { Sku = sku, ComplexSKU = complexSKU, ProductName = productName });
+                    }
                 }
-                else
-                {
-                    res = cn.ExecuteNonQuery("UPDATE ProductImported SET  " +
-                        " ComplexSKU=@ComplexSKU,ProductName=@ProductName  where Sku=@Sku;" +
-                        "UPDATE ProductImportedAPI SET ComplexSKU=@ComplexSKU  where Sku=@Sku;",
-                        new { Sku = sku, ComplexSKU = complexSKU, ProductName = productName });
-                }
+            }catch(SqlException ex)
+            {
+                throw new Exception($"P:{sku}:{complexSKU}:{productName}:{dimensions}", ex);
             }
 
             return res;
