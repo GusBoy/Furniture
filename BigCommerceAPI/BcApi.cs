@@ -255,8 +255,6 @@ namespace BigCommerceAPI
 
                 result.errors = new Dictionary<string, string>();
                 result.errors.Add("exception", ex.Message+" "+dataApi );
-
-
             }
             
             LastJsonRequest = result;

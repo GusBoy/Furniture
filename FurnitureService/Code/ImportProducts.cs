@@ -273,11 +273,11 @@ namespace FurnitureService
 
                                 productDirect.AllPrice = productAPI.AllPrice;
 
-                                string statusCode = (productAPI.status != null) ? productAPI.status.Substring(0, 1): null;
-                                if( !string.IsNullOrEmpty(statusCode))
+                                string statusCode1 = (productAPI.status != null) ? productAPI.status.Substring(0, 1): null;
+                                if( !string.IsNullOrEmpty(statusCode1))
                                 {
-                                        productDirect.statusCode = statusCode;
-                                        result.Product.statusCode = statusCode;
+                                        productDirect.statusCode = statusCode1;
+                                        result.Product.statusCode = statusCode1;
                                 }
                                     
 
@@ -320,12 +320,12 @@ namespace FurnitureService
                                         return;
                                     }
                                 }
-                                //string statusCode = (result.Product.statusCode != null) ? (result.Product.statusCode) : (result.Product.statusDescription?.Substring(0, 1));
+                                 string statusCode = (result.Product.statusCode != null) ? (result.Product.statusCode) : (result.Product.statusDescription?.Substring(0, 1));
                            
 
                                 db.ProductUpdateOrInsertDirectFull(availProd, result.Json, 
                                     result.Product.defaultNavigableCategory,
-                                 result.Product.statusCode, result.Product.seriesID,
+                                 statusCode, result.Product.seriesID,
                                  skuCat.BrandName, skuCat.ComplexSku, 
                                  result.Product.alternateDescription3).Wait();
 
@@ -1001,8 +1001,11 @@ namespace FurnitureService
                     int errorWebCount = 0;
                     do
                     {
+                        NetworkError:
                         try
                         {
+                           
+
                             Program.LogIt(Program.LogType.Info, "Try Load Pkg page:" + i+" lastImport:"+lastImport, "apiPackByPage");
                             DateTime startUrl = DateTime.Now;
                             result = await api.GetPackagesAsync(i, SSettings.AshleyGetItems, lastImport);
@@ -1132,8 +1135,12 @@ namespace FurnitureService
                         catch (Exception ex)
                         {
                             errorWebCount++;
-                            Program.LogIt(Program.LogType.Error, ex, "apiPackByPage");
-                            if (errorWebCount < 3) continue;
+                            
+                            Program.LogIt(Program.LogType.Error,"Counter:"+errorWebCount+" "+ ex, "apiPackByPage");
+                            
+                            System.Threading.Thread.Sleep(3000);
+                            
+                            if (errorWebCount < 3) goto NetworkError;
                         }
 
                         if (result.entities.Count() < SSettings.AshleyGetItems) break;
