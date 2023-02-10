@@ -533,7 +533,7 @@ namespace FurnitureCommon
         }
 
 
-         public List<MainProductDirect> FillSingleProduct(List<MainProductDirect> mains, bool ready4Export = false,List<string> IgnoreCategoriesExport=null)
+         public List<MainProductDirect> FillSingleProduct(List<MainProductDirect> mains, bool ready4Export = false,List<string> IgnoreCategoriesExport=null, List<string> IgnoreSeriesExport=null)
         {
             var Product2Show = new List<MainProductDirect>();
 
@@ -556,6 +556,19 @@ namespace FurnitureCommon
                         }
                     }
                 }
+
+                if( IgnoreSeriesExport != null)
+                {   
+                        foreach (var sIgnore in IgnoreSeriesExport)
+                        {
+                            if (main.Info.seriesID==sIgnore)
+                            {
+                                Ignore = true;
+                                break;
+                            }
+                        }
+                }
+
 
                 if (!Ignore)
                 {

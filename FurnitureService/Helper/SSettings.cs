@@ -289,7 +289,28 @@ namespace FurnitureService
                 return ignoreSkusExport;
             }
         }
+        private static List<string> ignoreSeriesExport;
+        public static List<string> IgnoreSeriesExport
+        {
+            get
+            {
+                if (ignoreSeriesExport == null)
+                {
+                    var sData = ConfigurationManager.AppSettings["IgnoreSeriesExport"] + "";
 
+                    if (String.IsNullOrEmpty(sData))
+                    {
+                        ignoreSeriesExport = new List<string>();
+                    }
+                    else
+                    {
+                        ignoreSeriesExport = new List<string>(sData.Split(','));
+                    }
+                }
+
+                return ignoreSeriesExport;
+            }
+        }
 
         private static List<string> ignoreSKUs;
         public static List<string> IgnoreSKUs

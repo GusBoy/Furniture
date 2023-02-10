@@ -1246,13 +1246,16 @@ namespace FurnitureService
 
                 var db = new FurnitureDatabase.FDatabase();
                 Program.LogIt(Program.LogType.Info, "Start GetProductsDirectDateAvailable", log);
-                var mains = db.GetProductsDirectDateAvailable( SSettings.IgnoreSkusExport,checkDateAvail:false);// SSettings.IgnoreCategoriesExport
+                var mains = db.GetProductsDirectDateAvailable(IgnoreSkus: SSettings.IgnoreSkusExport, 
+                   ignoreCategories:SSettings.IgnoreCategoriesExport,
+                   ignoreSeries:SSettings.IgnoreSeriesExport,
+                   checkDateAvail:false);// SSettings.IgnoreCategoriesExport
                  
             
                 Program.LogIt(Program.LogType.Info, "End GetProductsDirectDateAvailable", log);
                
                 Program.LogIt(Program.LogType.Info, "Start FillSingleProduct", log);
-                mains = new GroupProducts().FillSingleProduct(mains, ready4Export: false, SSettings.IgnoreCategoriesExport);
+                mains = new GroupProducts().FillSingleProduct(mains, ready4Export: false, SSettings.IgnoreCategoriesExport,SSettings.IgnoreSeriesExport);
                  Program.LogIt(Program.LogType.Info, "End FillSingleProduct", log);  
 
                 Program.LogIt(Program.LogType.Info, "Start GroupByAll2All", log);

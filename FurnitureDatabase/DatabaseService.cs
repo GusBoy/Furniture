@@ -15,12 +15,15 @@ using System.Diagnostics;
 using System.Net.Mail;
 using System.Net;
 using System.Text.RegularExpressions;
- 
+using System.Security.Cryptography;
+using System.IO;
 
 namespace FurnitureDatabase
 {
     public class FDatabase
     {
+
+
         public string ashleysql = ConfigurationManager.AppSettings.Get("AshleySql");
         private int daysback = -2;
         public FDatabase()
@@ -32,6 +35,54 @@ namespace FurnitureDatabase
                 daysback = -2;
             }
         }
+
+        
+         public AshleyCustomer AshleyCustomerGetByNumber(string ashleyCustomerNumber)
+         {
+          
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var exist = cn.ExecuteScalar<AshleyCustomer>("select top 1  * from AshleyCustomer where Customer=@Customer", new { Customer = ashleyCustomerNumber });
+
+                if(exist!=null)
+                {
+                    exist.Pwd = Crypto.Decrypt(exist.Pwd);
+                }
+
+
+                return exist;
+            }
+         }
+
+         public AshleyCustomer AshleyCustomerInsertOrUpdate(AshleyCustomer ashleyCustomer)
+         {
+            object retVal = null;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+ 
+                var exist = AshleyCustomerGetByNumber(ashleyCustomer.Customer);
+
+                if (exist == null)
+                {
+                    ashleyCustomer.Pwd = Crypto.Encrypt(ashleyCustomer.Pwd);
+                    retVal = cn.Insert<AshleyCustomer>(ashleyCustomer);
+                }else
+                {
+
+                    cn.Update<AshleyCustomer>(ashleyCustomer);
+                    retVal = exist;
+                }
+                
+
+            }
+
+           if(retVal == null)
+            {
+                return null;
+            }
+
+            return (AshleyCustomer)retVal;
+         }
 
         /// <summary>
         /// Only Status N,C with image
@@ -721,7 +772,7 @@ namespace FurnitureDatabase
             return mains;
         }
 
-        public List<MainProductDirect> GetProductsDirectDateAvailable( List<string> IgnoreSkus=null, List<string> ignoreCategories =null,bool checkDateAvail=true)
+        public List<MainProductDirect> GetProductsDirectDateAvailable( List<string> IgnoreSkus=null, List<string> ignoreCategories =null, List<string> ignoreSeries=null,bool checkDateAvail=true)
         { 
             DateTime now = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day).AddDays(1);
            
@@ -809,6 +860,17 @@ namespace FurnitureDatabase
                         }
                     }
 
+                }
+                if(ignoreSeries!=null)
+                {
+                    foreach (var sIgnore in ignoreSeries)
+                    {
+                        if (m.seriesID==sIgnore)
+                        {
+                            m.statusDescription = "Ignore";
+                            break;
+                        }
+                    }
                 }
 
                 if(IgnoreSkus!=null)

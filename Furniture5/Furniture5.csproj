@@ -275,6 +275,7 @@
     <Compile Include="Models\CategoryWithChildrenViewModel.cs" />
     <Compile Include="Models\GroupedPackage.cs" />
     <Compile Include="Models\InventoryViewModel.cs" />
+    <Compile Include="Models\RegisterViewModel.cs" />
     <Compile Include="Models\LoginViewModel.cs" />
     <Compile Include="Models\ProductGroupDirectListViewModel.cs" />
     <Compile Include="Models\ProductDirectListViewModel.cs" />
@@ -292,6 +293,7 @@
     <Content Include="Views\Account\Login.cshtml" />
     <Content Include="Views\ManageProduct\DifferentProducts.cshtml" />
     <Content Include="json.json" />
+    <Content Include="Views\Account\Register.cshtml" />
     <None Include="Web.ExportToServer.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

@@ -1,4 +1,5 @@
-﻿using Furniture5.Models;
+﻿using Furniture5.Code;
+using Furniture5.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,9 +24,65 @@ namespace Furniture5.Controllers
         public ActionResult Login(string returnUrl)
         {
 
-             ViewBag.ReturnUrl = returnUrl;
+            ViewBag.ReturnUrl = returnUrl;
             return View(new LoginViewModel());
         }
+
+        [AllowAnonymous]
+        public ActionResult Register(string returnUrl)
+        {
+
+            ViewBag.ReturnUrl = returnUrl;
+            return View(new RegisterViewModel());
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
+        public ActionResult Register([System.Web.Http.FromBody] RegisterViewModel model, string returnUrl)
+        {
+            if (ModelState.IsValid)
+            {
+                if( String.IsNullOrEmpty(model.Customer))
+                {
+                      ModelState.AddModelError("", "The user name or password provided is incorrect.");
+                      return View(model);
+                }
+                 
+                var db = new FurnitureDatabase.FDatabase();
+
+                var exist = db.AshleyCustomerGetByNumber(model.Customer);
+                if(exist!=null)
+                {
+                     ModelState.AddModelError("", "The user already registred.");
+                     return View(model);
+                }
+
+                using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
+                SSettings.AshleyClientId, SSettings.AshleyUserPassword,
+                SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress, SSettings.AshleyWarehouse))
+                {
+
+                    if (model.Pwd == model.Login + DateTime.Now.Minute.ToString("00") + DateTime.Now.Minute.ToString("00"))
+                    {
+                        FormsAuthentication.SetAuthCookie(model.Customer, true);
+                        if (Url.IsLocalUrl(returnUrl))
+                        {
+                            return Redirect(returnUrl);
+                        }
+                        else
+                        {
+                            return RedirectToAction("Index", "Home");
+                        }
+                    }
+                    else
+                    {
+                        ModelState.AddModelError("", "The user name or password provided is incorrect.");
+                    }
+                }
+            }
+            return View(model);
+        }
+
 
         [AllowAnonymous]
         [HttpPost]

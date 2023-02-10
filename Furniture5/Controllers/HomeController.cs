@@ -683,7 +683,7 @@ namespace Furniture5.Controllers
                 
                     var db = new FurnitureDatabase.FDatabase();
 
-                    mains1 = db.GetProductsDirectDateAvailable( SSettings.IgnoreSKUs,null,false);// SSettings.IgnoreCategoriesExport
+                    mains1 = db.GetProductsDirectDateAvailable( SSettings.IgnoreSKUs,null,SSettings.IgnoreSeriesExport,false);// SSettings.IgnoreCategoriesExport
                  
                     mains1 = new GroupProducts().FillSingleProduct(mains1, ready4Export: false, SSettings.IgnoreCategories);
 

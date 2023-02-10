@@ -171,6 +171,7 @@
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Crypto.cs" />
     <Compile Include="DatabaseService.cs" />
     <Compile Include="Model\BaseDTO.cs" />
     <Compile Include="Model\BrandDTO.cs" />
@@ -180,6 +181,7 @@
     <Compile Include="Model\ItemStatusWeeklyResultsDirectDB.cs" />
     <Compile Include="Model\MapCategory.cs" />
     <Compile Include="Model\ProdoctShortData.cs" />
+    <Compile Include="Model\AshleyCustomer.cs" />
     <Compile Include="Model\SkuCategory.cs" />
     <Compile Include="Model\CategoryDTO.cs" />
     <Compile Include="Model\ProductAvailable.cs" />
