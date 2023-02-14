@@ -65,10 +65,7 @@ namespace Furniture5.Stock
                 }
                if (outOfStockDate != "")
                 if (subscribe ? prod.Subscribe != null && (bool)prod.Subscribe : true)
-                        if ( Convert.ToDateTime(outOfStockDate).Date.Year == 2022
-                          && Convert.ToDateTime(outOfStockDate).Date.Month == 04
-                          && Convert.ToDateTime(outOfStockDate).Date.Day == 01)
-                        
+                        if ( Convert.ToDateTime(outOfStockDate).Date == DateTime.Now)
                             { 
                     var inventoryModel = new InventoryModel
                     {
@@ -86,7 +83,6 @@ namespace Furniture5.Stock
                         FirtsAvalableDateTime = outOfStockDate,
                         Category = prod.Category
                     };
-
 
 
                     if (String.IsNullOrEmpty(inventoryModel.Image) && prodFull.imageSet.Length > 0)
@@ -120,14 +116,16 @@ namespace Furniture5.Stock
 
             var todayProducts = Today(subsribe);
 
-            string path = AppDomain.CurrentDomain.BaseDirectory;
-            
+            if (todayProducts.Count == 0) return; 
+
+            string path = "G:\\projects\\orange55\\Furniture\\Furniture5"; //AppDomain.CurrentDomain.BaseDirectory;
+
+
             string template = subsribe ? System.IO.File.ReadAllText(path + "\\Stock\\EmailTemplate\\beefree\\subscribedTodayTemplates.html") :
                 System.IO.File.ReadAllText(path + "\\Stock\\EmailTemplate\\beefree\\allTodayTemplates.html");
 
             string subject = subsribe ? "Ashley Subscription" :
                            "Ashley new products In Stock";
-
 
             int i = 0;
            
@@ -181,11 +179,26 @@ namespace Furniture5.Stock
             using (MailMessage emailMessage = new MailMessage())
             {
                 emailMessage.From = new MailAddress("usicov@gmail.com", "Igor");
-                 emailMessage.To.Add(new MailAddress("usicov@gmail.com", "Igor"));
-                 emailMessage.To.Add(new MailAddress("rulevoy@gmail.com", "Yury"));
-                 emailMessage.To.Add(new MailAddress("s.roscovan@gmail.com", "Sergey"));
-                 emailMessage.To.Add(new MailAddress("sergei@orange5.com", "Sergey"));
-               /*  emailMessage.To.Add(new MailAddress("zadnipro@gmail.com ", "Vika"));*/
+
+                var emaiNmaelList = SSettings.OutOfStockTodayEmailList.Split(';');
+
+                foreach (var item in emaiNmaelList)
+                {
+                    if (item != "")
+                    {
+                        var emailName = item.Split(':');
+                        var Email = emailName[0];
+                        var Name = emailName[1];
+
+                        emailMessage.To.Add(new MailAddress(Email, Name));
+                    }
+                }
+
+                /*emailMessage.To.Add(new MailAddress("usicov@gmail.com", "Igor"));
+                  emailMessage.To.Add(new MailAddress("rulevoy@gmail.com", "Yury"));
+                  emailMessage.To.Add(new MailAddress("s.roscovan@gmail.com", "Sergey"));
+                  emailMessage.To.Add(new MailAddress("sergei@orange5.com", "Sergei"));
+                  emailMessage.To.Add(new MailAddress("zadnipro@gmail.com ", "Vika"));*/
                 emailMessage.Subject = subject;
                 emailMessage.Body = template.Replace("[template]", trTemplateAll);
                 emailMessage.IsBodyHtml = true;

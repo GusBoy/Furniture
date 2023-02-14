@@ -225,6 +225,9 @@ namespace FurnitureCommon
         public string CategoryWondersign { get; set; }
 
         [JsonIgnore]
+        public string Category { get; set; }
+
+        [JsonIgnore]
         public string Dimensions { get; set; }
 
         public ExtPriceProductAPI AllPrice { get; set; }

@@ -795,7 +795,7 @@
         </ul>
     </nav>
 
-    <table width="100%" style="margin-top: -10px; margin-bottom: -10px; margin-left: -15px;">
+    <table width="100%" style="margin-top: -10px; margin-bottom: 5px; margin-left: -15px;">
         <tr>
             <td>
                 <div style="background:#EDEFF0;padding-left:35px;">
@@ -824,24 +824,19 @@
                     <input id="search" placeholder="Name, SKU" type="search" onkeypress="return checkPhoneKey(event.key);">
                     <button type="button" onclick="return searchBotton()">Search</button>
                     <button type="button" onclick="return clearSearch()">Clear Search</button>
-                    <table style="width:100%;padding-top:-20px;padding-left:-10px;">
+                    <table style="width:100%;padding-bottom:40px;padding-left:-10px;">
                         <tr>
-                            <td >
+                            <td>
                                 <input type="checkbox" style="padding-top:10px;" name="" onchange="ShowAllSubscripted(this)">
                                 Show Only Subscribed
                             </td>
-                            <td >
+                            <td>
                                 <label style="padding-top:10px;"><font style="float:right;">Last Updated from Ashley: @ViewBag.GetLastAshelyUpdateDate &nbsp;</font></label>
-                               </td>
+                            </td>
                         </tr>
                     </table>
-                       
-                            
-                       
-                        </div>
                 </div>
-            </td>
-        </tr>
+            </tr>
     </table>
 
     <div class="tt">
@@ -913,6 +908,7 @@
                         <input type="hidden" id="avalableId" name="avalableId" value="@item.Avalable">
                         <div style="padding:6px;padding-left:10px;padding-top:10px;">
                             <div class="showModal">
+                                <input type="hidden" id="skuId" name="skuId" value="@item.ComlexSku">
                                 <label style="display:inline-block;">@Html.DisplayFor(modelItem => item.Name)</label><br>
                                 Will be Available - <label class="number">@Html.DisplayFor(modelItem => item.FirtsAvalable)</label>&nbsp<br>
                                 Start Date - <label class="number">@Html.DisplayFor(modelItem => item.FirtsAvalableDate)</label>&nbsp <br>
@@ -922,6 +918,7 @@
                              Subscribe
                         </div>
                         <div class="showModal">
+                            <input type="hidden" id="skuId" name="skuId" value="@item.ComlexSku">
                             <img src="@item.Image" alt="">
                         </div>
                     </div>
@@ -1352,7 +1349,8 @@
 
             $(window).scroll(Infinite);
             new WOW().init();
-
+           // $('.spinner').css('display', 'block');
+         //   Serch("", '@Url.Action("OutOfStockReportAll")');
           });
 
         // SimpleInfiniteScroll
@@ -1462,29 +1460,30 @@
 
                 if (!wasSearchClick) {
                     wasSearchClick = true;
-                    Serch(search);
+                    Serch(search, '@Url.Action("EntityProductSearchJson")');
                     clearTableListView();
                     SerchListView(search);
                 }
             }
 
             var lastPage = 0;
-            function Serch(key) {
+            function Serch(key, funName) {
 
                 items = "";
-
+             
             $('#grid-content').html("");
 
                items = "";
                 $.ajax({
                     type: 'POST',
-                    url: '@Url.Action("EntityProductSearchJson")',
+                    url: funName,
                     dataType: 'json',
                     data: { id: key },
                     success: function (subcategories) {
-
+                       
                         pager = pager + 1;
                         UpdateItem(subcategories);
+                        $('.spinner').css('display', 'none');
                     },
                     error: function (ex) {
                         alert('Failed to retrieve EntityProductPagesJson : ' + ex);
@@ -1753,6 +1752,51 @@
                 console.log(f);
                 $grid.find('.grid-item').removeClass('wow').removeClass('fadeInUp');
                 $grid.isotope({ filter: "*" });
+        }
+
+             function GetAllProducts(key) {
+
+                  $('.spinner').css('display', 'block');
+              items = "";
+                 alert("dd");
+         //   $('#grid-content').html("");
+
+               items = "";
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("NewProductsAll")',
+                    dataType: 'json',
+                    data: { id: key },
+                    success: function (subcategories) {
+
+                        pager = pager + 1;
+
+                        for (let i = 0; i < subcategories.ProductInventoryList.length; i++) { // выведет 0, затем 1, затем 2
+
+                            var y = '<div style="padding:1px;" class="flexmasonry-item c' + (i % 9) + ' wow fadeInUp"><div class="inner ico-spr profile" onclick="showDetails(this)"><div class="inner2"><input type="hidden" id="skuId" name="skuId" value="' + subcategories.ProductInventoryList[i].ComlexSku + ' "><input type="hidden" id="' + subcategories.ProductInventoryList[i].Avalable + '" name="avalableId" value="34"><div style="padding:6px;"><label style="display:inline-block;">' + subcategories.ProductInventoryList[i].Name + '</label><br>Available - <label class="number">' + subcategories.ProductInventoryList[i].Avalable + '</label><br>SKU - <label class="number">' + subcategories.ProductInventoryList[i].ComlexSku +'</label></div><img src="' + subcategories.ProductInventoryList[i].Image + '" alt=""></div></div></div>';
+
+                            items += y;
+                        }
+
+                        $grid.revealItems($(items));
+
+                        $('.filter-item.active').removeClass('active');
+                        $(this).addClass('active');
+                        var f = $(this).data('f');
+                        console.log(f);
+                        $grid.find('.grid-item').removeClass('wow').removeClass('fadeInUp');
+                        $grid.isotope({ filter: "*" });
+
+                        $('#search').val(search);
+                        $(".aList").trigger("click");
+                        wasSearchClick = false;
+
+                        $('.spinner').css('display', 'none');
+                    },
+                    error: function (ex) {
+                        alert('Failed to retrieve EntityProductPagesJson : ' + ex);
+                    }
+                });
             }
 
     </script>

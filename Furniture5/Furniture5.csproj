@@ -57,6 +57,21 @@
     <Reference Include="CSVLibraryAK, Version=1.1.4.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\CSVLibraryAK.1.1.4\lib\net48\CSVLibraryAK.dll</HintPath>
     </Reference>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.1.0\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.1.0\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.Identity.Core, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Identity.Core.2.2.3\lib\net45\Microsoft.AspNet.Identity.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.Identity.EntityFramework, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Identity.EntityFramework.2.2.3\lib\net45\Microsoft.AspNet.Identity.EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.Identity.Owin, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Identity.Owin.2.2.3\lib\net45\Microsoft.AspNet.Identity.Owin.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=5.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.5.0.0\lib\net461\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
     </Reference>
@@ -88,6 +103,24 @@
     <Reference Include="Microsoft.IdentityModel.Tokens, Version=6.8.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.IdentityModel.Tokens.6.8.0\lib\net461\Microsoft.IdentityModel.Tokens.dll</HintPath>
     </Reference>
+    <Reference Include="Microsoft.Owin, Version=4.2.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.4.2.1\lib\net45\Microsoft.Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Host.SystemWeb, Version=4.2.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.Host.SystemWeb.4.2.1\lib\net45\Microsoft.Owin.Host.SystemWeb.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security, Version=4.2.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.Security.4.2.1\lib\net45\Microsoft.Owin.Security.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security.Cookies, Version=4.2.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.Security.Cookies.4.2.1\lib\net45\Microsoft.Owin.Security.Cookies.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security.MicrosoftAccount, Version=4.2.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.Security.MicrosoftAccount.4.2.1\lib\net45\Microsoft.Owin.Security.MicrosoftAccount.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security.OAuth, Version=4.2.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.Security.OAuth.4.2.1\lib\net45\Microsoft.Owin.Security.OAuth.dll</HintPath>
+    </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
@@ -96,6 +129,9 @@
     </Reference>
     <Reference Include="NLog.Web, Version=4.0.0.0, Culture=neutral, PublicKeyToken=5120e14c03d0593c, processorArchitecture=MSIL">
       <HintPath>..\packages\NLog.Web.4.14.0\lib\net35\NLog.Web.dll</HintPath>
+    </Reference>
+    <Reference Include="Owin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=f0ebd12fd5e55cc5, processorArchitecture=MSIL">
+      <HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
     </Reference>
     <Reference Include="RepoDb, Version=1.12.8.6, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\RepoDb.1.12.8\lib\netstandard2.0\RepoDb.dll</HintPath>
@@ -142,8 +178,8 @@
       <HintPath>..\packages\System.Memory.4.5.4\lib\net461\System.Memory.dll</HintPath>
     </Reference>
     <Reference Include="System.Net" />
-    <Reference Include="System.Net.Http.Formatting, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.WebApi.Client.5.2.7\lib\net45\System.Net.Http.Formatting.dll</HintPath>
+    <Reference Include="System.Net.Http.Formatting, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Client.5.2.9\lib\net45\System.Net.Http.Formatting.dll</HintPath>
     </Reference>
     <Reference Include="System.Numerics" />
     <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
@@ -185,17 +221,20 @@
     <Reference Include="System.ValueTuple, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.ValueTuple.4.5.0\lib\net47\System.ValueTuple.dll</HintPath>
     </Reference>
+    <Reference Include="System.Web.Cors, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Cors.5.2.9\lib\net45\System.Web.Cors.dll</HintPath>
+    </Reference>
     <Reference Include="System.Web.DynamicData" />
     <Reference Include="System.Web.Entity" />
     <Reference Include="System.Web.ApplicationServices" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Core" />
     <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="System.Web.Http, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.WebApi.Core.5.2.7\lib\net45\System.Web.Http.dll</HintPath>
+    <Reference Include="System.Web.Http, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Core.5.2.9\lib\net45\System.Web.Http.dll</HintPath>
     </Reference>
-    <Reference Include="System.Web.Http.WebHost, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.WebApi.WebHost.5.2.7\lib\net45\System.Web.Http.WebHost.dll</HintPath>
+    <Reference Include="System.Web.Http.Cors, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Cors.5.2.9\lib\net45\System.Web.Http.Cors.dll</HintPath>
     </Reference>
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml.Linq" />
@@ -260,19 +299,27 @@
   <ItemGroup>
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />
+    <Compile Include="App_Start\IdentityConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="App_Start\Startup.Auth.cs" />
     <Compile Include="Code\CacheSetting.cs" />
     <Compile Include="Code\SSettings.cs" />
     <Compile Include="Code\Utils.cs" />
+    <Compile Include="Code\WebSettings.cs" />
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\ManageProductController.cs" />
     <Compile Include="Controllers\MapCategoryController.cs" />
     <Compile Include="Import\ImportGreg.cs" />
     <Compile Include="Models\CompareProductViewModel.cs" />
+    <Compile Include="Models\Acount\AccountViewModels.cs" />
+    <Compile Include="Models\Acount\IdentityModels.cs" />
+    <Compile Include="Models\Acount\ManageViewModels.cs" />
     <Compile Include="Models\AllColorsViewModel.cs" />
     <Compile Include="Models\AvalableModel.cs" />
+    <Compile Include="Models\CategoriesWithColorCount.cs" />
     <Compile Include="Models\CategoryWithChildrenViewModel.cs" />
+    <Compile Include="Models\CollorCount.cs" />
     <Compile Include="Models\GroupedPackage.cs" />
     <Compile Include="Models\InventoryViewModel.cs" />
     <Compile Include="Models\LoginViewModel.cs" />
@@ -286,6 +333,7 @@
     <Compile Include="Models\SeriesListViewModel.cs" />
     <Compile Include="Models\WondersignData.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Startup.cs" />
     <Compile Include="Stock\IsStock.cs" />
     <Compile Include="Stock\OutOfStock.cs" />
     <Content Include="Views\ManageProduct\Duplicate.cshtml" />
@@ -308,20 +356,126 @@
     <Content Include="Content\styleBreadcrumbs.css" />
     <Content Include="Content\styleMenu.css" />
     <Content Include="favicon.ico" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\admin-brush-ef5a5473.svg" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\admin-close-f1e71b4b.svg" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\admin-edit-a38e3f7d.svg" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\B376-81-96-SW-P1-KO__33896.1654293221.jpg" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\B376-81-96-SW-P1-KO__34181.1654293237.jpg" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\B376-81-96-SW-P1-KO__46402.1654293230.jpg" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\B376-81-96-SW-P1-KO__81280.1654293223.jpg" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\B376-81-96-SW-P1-KO__86239.1654293226.jpg" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\B376-92-31-81-96-JCP%28NEW%29__07537.1654293247.jpg" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\B553-131-36-SW-P2-KO__42775.1654292788.jpg" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\B553-131-36-SW-P2-KO__97790.1654292811.jpg" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\B553-131-36__18103.1654292805.jpg" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\B553-131-36__27970.1654292808.jpg" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\B553-131-36__81334.1654292802.jpg" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\B553-131-36__87204.1654292798.jpg" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\calking__13788.original.jpg" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\logo-small-6f8fd8dc.svg" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\logo-with-slogan-resized_1614806557__52424.original_1648565982.original.jpg" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\saved_resource%281%29.html" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\saved_resource.html" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\storefront-admin-bar-b69841f0.css" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\styles.css" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\theme-d78a10a0-b9bb-013a-0730-36486345ae99.css" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\A4000305-10X8-CROP__44293.1653910363.jpg" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\admin-brush-ef5a5473.svg" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\admin-close-f1e71b4b.svg" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\admin-edit-a38e3f7d.svg" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\B010-209-10x8-CROP__52085.1653910412.jpg" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\D122-530%282%29__64415.1653913175.jpg" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\D122-730%282%29__72685.1653913196.jpg" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\logo-small-6f8fd8dc.svg" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\logo-with-slogan-resized_1614806557__52424.original_1648565982.original.jpg" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\NMI_ii_Q37300_Q2 2022_BIG__18619.1653912614.jpg" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\NMI_ii_Q37300_Q2 2022_BIG__47160.1653912608.jpg" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\saved_resource%281%29.html" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\saved_resource.html" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\storefront-admin-bar-b69841f0.css" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\styles.css" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\T007-527-10x8-CROP__85343.1653908584.jpg" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\T017-477-SET__19452.1653909547.jpg" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\T127-551-10x8-CROP__72544.1653910502.jpg" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\T127-565-10x8-CROP__95598.1653910518.jpg" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\T127-668-10x8-CROP__95282.1653910527.jpg" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\T127-699-10x8-CROP__88328.1653910540.jpg" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\theme-d78a10a0-b9bb-013a-0730-36486345ae99.css" />
+    <Content Include="filter\orange54.html" />
+    <Content Include="filter\orange57.html" />
+    <Content Include="filter\orange55.html" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\1capture__78749.original.png" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\admin-brush-ef5a5473.svg" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\admin-close-f1e71b4b.svg" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\admin-edit-a38e3f7d.svg" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\L206011-10X8-CROP__06053.1654292864.jpg" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\L206021-10X8-CROP__53800.1654294071.jpg" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\L206041__29540.1654291000.jpg" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\L206051__28960.1654291012.jpg" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\L206061__24494.1654293265.jpg" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\L207171-10x8-CROP__69027.1654288648.jpg" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\L207191-10X8-CROP__67936.1654292981.jpg" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\L208361__47689.1654292449.jpg" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\L235341__32471.1654290227.jpg" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\L725049-CROP-C-WEB__30491.1654283344.jpg" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\L734341-10X8-CROP__82942.1654291143.jpg" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\logo-small-6f8fd8dc.svg" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\logo-with-slogan-resized_1614806557__52424.original_1648565982.original.jpg" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\NMI_L206081-SW_CMYK_BIG__40272.1654289664.jpg" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\saved_resource%281%29.html" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\saved_resource.html" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\storefront-admin-bar-b69841f0.css" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\styles.css" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\theme-d78a10a0-b9bb-013a-0730-36486345ae99.css" />
+    <Content Include="filter\orange5.html" />
     <Content Include="fonts\glyphicons-halflings-regular.svg" />
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
     <Content Include="Logs\1.log.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="Scripts\Bigcommerce\filterApp.js" />
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
     <Content Include="Scripts\flexmasonry.js" />
     <Content Include="Scripts\isotope.pkgd.min.js" />
     <Content Include="Scripts\scriptIsitop.js" />
+    <Content Include="Scripts\filterApp.js" />
     <Content Include="Scripts\site.js" />
     <Content Include="NLog.config" />
     <Content Include="App_Data\WonderProd.csv" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\csrf-protection-header-b572e5526f6854c73a5e080ef15a771f963740ae.js.download" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\css" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\runtime-c16a15ef.js.download" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\storefront-admin-bar-a7849498.js.download" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\theme-bundle.chunk.8.js.download" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\theme-bundle.font.js.download" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\theme-bundle.head_async.js.download" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\theme-bundle.main.js.download" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\vendors-4c881372.js.download" />
+    <Content Include="filter\Direct to your Door - Page 1 - orange5_files\widget.js.download" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\csrf-protection-header-b572e5526f6854c73a5e080ef15a771f963740ae.js.download" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\css" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\runtime-c16a15ef.js.download" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\storefront-admin-bar-a7849498.js.download" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\theme-bundle.chunk.8.js.download" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\theme-bundle.font.js.download" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\theme-bundle.head_async.js.download" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\theme-bundle.main.js.download" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\vendors-4c881372.js.download" />
+    <Content Include="filter\Home Accents - Lighting - Floor Lamps - Page 1 - orange5_files\widget.js.download" />
+    <Content Include="filter\produts.json" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\csrf-protection-header-b572e5526f6854c73a5e080ef15a771f963740ae.js.download" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\css" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\jquery-3.2.1.min.js.download" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\runtime-c16a15ef.js.download" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\storefront-admin-bar-a7849498.js.download" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\theme-bundle.chunk.8.js.download" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\theme-bundle.font.js.download" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\theme-bundle.head_async.js.download" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\theme-bundle.main.js.download" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\vendors-4c881372.js.download" />
+    <Content Include="filter\Bedroom - Bedroom Sets - Cal King - Page 1 - orange5_files\widget.js.download" />
     <None Include="NLog.xsd">
       <SubType>Designer</SubType>
     </None>
@@ -409,9 +563,25 @@
     <Content Include="Views\Home\OutOfStockReport.cshtml" />
     <Content Include="Views\MapCategory\List.cshtml" />
     <Content Include="Views\Home\NewProducts.cshtml" />
-    <Content Include="Views\Home\GetSubscribed.cshtml" />
+    <Content Include="Views\Home\GetSubscribed2.cshtml" />
     <Content Include="Views\Home\SendSubscribedToday.cshtml" />
     <Content Include="Views\Home\OutOfStockReportSubscribedToday.cshtml" />
+    <Content Include="Views\Home\GetSubscribed.cshtml" />
+    <Content Include="Views\Account\ConfirmEmail.cshtml" />
+    <Content Include="Views\Account\ExternalLoginConfirmation.cshtml" />
+    <Content Include="Views\Account\ExternalLoginFailure.cshtml" />
+    <Content Include="Views\Account\ForgotPassword.cshtml" />
+    <Content Include="Views\Account\ForgotPasswordConfirmation.cshtml" />
+    <Content Include="Views\Account\Login.cshtml" />
+    <Content Include="Views\Account\Register.cshtml" />
+    <Content Include="Views\Account\RegisterComplete.cshtml" />
+    <Content Include="Views\Account\ResetPassword.cshtml" />
+    <Content Include="Views\Account\ResetPasswordConfirmation.cshtml" />
+    <Content Include="Views\Account\SendCode.cshtml" />
+    <Content Include="Views\Account\VerifyCode.cshtml" />
+    <Content Include="Views\Account\_ExternalLoginsListPartial.cshtml" />
+    <Content Include="Views\Home\FilterApp.cshtml" />
+    <Content Include="Views\Home\GenerateJsonFromBitcomerceApi.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />

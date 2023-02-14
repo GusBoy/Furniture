@@ -176,5 +176,62 @@ namespace Furniture5.Code
                 return shipToAddress;
             }
         }
+
+        private static string outOfStockTodayEmailList;
+        public static string OutOfStockTodayEmailList
+        {
+            get
+            {
+                if (outOfStockTodayEmailList == null)
+                {
+                    outOfStockTodayEmailList = ConfigurationManager.AppSettings["OutOfStockTodayEmailList"] + "";
+                }
+
+                return outOfStockTodayEmailList;
+            }
+        }
+
+        private static string bigCommmerceStoreId;
+        public static string BigCommmerceStoreId
+        {
+            get
+            {
+                if (bigCommmerceStoreId == null)
+                {
+                    bigCommmerceStoreId = ConfigurationManager.AppSettings["BigCommmerceStoreId"] + "";
+                }
+
+                return bigCommmerceStoreId;
+            }
+        }
+
+
+        private static string bigCommmerceClientId;
+        public static string BigCommmerceClientId
+        {
+            get
+            {
+                if (bigCommmerceClientId == null)
+                {
+                    bigCommmerceClientId = ConfigurationManager.AppSettings["BigCommmerceClientId"] + "";
+                }
+
+                return bigCommmerceClientId;
+            }
+        }
+
+        private static string bigCommmerceAccessToken;
+        public static string BigCommmerceAccessToken
+        {
+            get
+            {
+                if (bigCommmerceAccessToken == null)
+                {
+                    bigCommmerceAccessToken = ConfigurationManager.AppSettings["BigCommmerceAccessToken"] + "";
+                }
+
+                return bigCommmerceAccessToken;
+            }
+        }
     }
 }

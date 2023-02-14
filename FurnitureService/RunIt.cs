@@ -159,6 +159,7 @@ namespace FurnitureService
             taskAshleyNewProductToday.action = new Action(() =>
             {
                 new OutOfStock().SendEmails();
+                new OutOfStock().SendEmails(subscribe: true);
                 taskAshleyNewProductToday.StartTimer();
             });
 
@@ -218,8 +219,9 @@ namespace FurnitureService
                         case "ExportBigCommerce":
                             taskExportBigCommerce.Execute(null, null);
                             break;
-                         
-                      
+                        case "AshleyNewProductToday":
+                            taskAshleyNewProductToday.Execute(null, null);
+                            break;
 
                         case "FillComplexSku":
                             Program.LogIt(Program.LogType.Info, "Try FillComplexSku");
@@ -400,7 +402,7 @@ namespace FurnitureService
             }
             else
             {
-                taskAllProcess.StartTimer();
+            /*    taskAllProcess.StartTimer();
 
                 taskAshleyApi.StartTimer();
                 taskAshleyApiFillProducts.StartTimer();
@@ -408,7 +410,8 @@ namespace FurnitureService
                 taskAshleyDirect.StartTimer();
                 taskAshleyFillProductDirect.StartTimer();
 
-                taskExportBigCommerce.StartTimer();
+                taskExportBigCommerce.StartTimer();*/
+                taskAshleyNewProductToday.StartTimer();
             }
 
 

@@ -373,6 +373,34 @@ namespace FurnitureService
             }
         }
 
+        private static string templatePath;
+        public static string TemplatePath
+        {
+            get
+            {
+                if (templatePath == null)
+                {
+                    templatePath = ConfigurationManager.AppSettings["TemplatePath"] + "";
+                }
+
+                return templatePath;
+            }
+        }
+
+        private static string outOfStockTodayEmailList;
+        public static string OutOfStockTodayEmailList
+        {
+            get
+            {
+                if (outOfStockTodayEmailList == null)
+                {
+                    outOfStockTodayEmailList = ConfigurationManager.AppSettings["OutOfStockTodayEmailList"] + "";
+                }
+
+                return outOfStockTodayEmailList;
+            }
+        }
+
         private static string bigCommmerceStoreId;
         public static string BigCommmerceStoreId
         {
