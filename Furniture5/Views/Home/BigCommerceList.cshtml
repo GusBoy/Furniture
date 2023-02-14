@@ -110,7 +110,7 @@
                                 {
                                     if (paFirst.firstDate != null)
                                     {
-                                    <text><br />FirstDate:<b> @paFirst.firstDate.Value.ToShortDateString()</b></text>
+                                        <text><br />FirstDate:<b> @paFirst.firstDate.Value.ToShortDateString()</b></text>
                                     }
 
                                     <text><br />IsOutOfStock:<b> @paFirst.isOutOfStock</b><br /></text>
@@ -118,6 +118,7 @@
                             }
 
                             LastUpdateFull:<b>@item.Info.LastUpdateFull</b>
+                            isExpressShip:<b>@item.Info.isExpressShip</b>
                         </td>
                     </tr>
                     <tr>
