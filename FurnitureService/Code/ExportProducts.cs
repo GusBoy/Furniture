@@ -2279,7 +2279,7 @@ namespace FurnitureService
                 {
                     var category1 = GetLeveledName(new List<Category>(bigCategories), ct, ref perentid1);
 
-                    if (ct.Contains("Direct to your Door"))
+                    if (ct.Contains(SSettings.ExpressCategory))
                     {
                         if (pMain.Info.isExpressShip)
                         {
