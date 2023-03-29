@@ -124,7 +124,7 @@ namespace FurnitureService
                  
                 await new ImportProducts().FillAshleyProductsByPage();
                  
-                await new ImportProducts().FillAshleyPackageApiByPage(saveonlypageinfo: true);
+                await new ImportProducts().FillAshleyPackageApiByPage(saveonlypageinfo: false);
 
                  (new ImportProducts()).FillComplexSkuProductsCustomer();
 
@@ -176,7 +176,7 @@ namespace FurnitureService
 
                  (new ImportProducts()).FillComplexSkuAPIProducts();
 
-               // (new ImportProducts()).FillComplexSkuAPIPackageProducts();
+                 //(new ImportProducts()).FillComplexSkuAPIPackageProducts();
 
                 new ImportProducts().FillDirectItemFullDataByApisSku();
 
@@ -403,7 +403,7 @@ namespace FurnitureService
                             case "FillPackageApiByPage":
                             try
                             {
-                             _= new ImportProducts().FillAshleyPackageApiByPage(saveonlypageinfo: true);
+                             _= new ImportProducts().FillAshleyPackageApiByPage(saveonlypageinfo: false);
                             }
                             catch (Exception ex)
                             {

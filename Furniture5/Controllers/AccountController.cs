@@ -57,28 +57,28 @@ namespace Furniture5.Controllers
                      return View(model);
                 }
 
-                //using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
+                //using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, model.Customer,
                 //SSettings.AshleyClientId, SSettings.AshleyUserPassword,
                 //SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress, SSettings.AshleyWarehouse))
                 //{
 
-                //    if (model.Pwd == model.Login + DateTime.Now.Minute.ToString("00") + DateTime.Now.Minute.ToString("00"))
-                //    {
-                //        FormsAuthentication.SetAuthCookie(model.Customer, true);
-                //        if (Url.IsLocalUrl(returnUrl))
-                //        {
-                //            return Redirect(returnUrl);
-                //        }
-                //        else
-                //        {
-                //            return RedirectToAction("Index", "Home");
-                //        }
-                //    }
-                //    else
-                //    {
-                //        ModelState.AddModelError("", "The user name or password provided is incorrect.");
-                //    }
-                //}
+                    //if (model.Pwd == model.Login + DateTime.Now.Minute.ToString("00") + DateTime.Now.Minute.ToString("00"))
+                    //{
+                        FormsAuthentication.SetAuthCookie(model.Customer, true);
+                        if (Url.IsLocalUrl(returnUrl))
+                        {
+                            return Redirect(returnUrl);
+                        }
+                        else
+                        {
+                            return RedirectToAction("Index", "Home");
+                        }
+                    //}
+                    //else
+                    //{
+                    //    ModelState.AddModelError("", "The user name or password provided is incorrect.");
+                    //}
+              //  }
             }
             return View(model);
         }

@@ -198,10 +198,14 @@ namespace FurnitureService
                     DateTime start = DateTime.Now;
 
                     var skusCats = new List<SkuCategoryBrand>(db.GetProductAllSkusLastUpdated());
-
+                    
+                    skusCats = skusCats.Where(c => c.Sku.StartsWith("PKG")).ToList();
+                    //skusCats = skusCats.Where(c => c.Sku.StartsWith("PKG014806")).ToList();
                     // skusCats = skusCats.FindAll(x=>x.ComplexSku=="T758-3");
 
-                    var apiproducts = db.GetProductAllApi();
+                    var apiproducts = db.GetProductAllApi(includePKG:true);
+
+                    //apiproducts = apiproducts.Where(c => c.Sku.StartsWith("PKG")).ToList();
 
                     int skusCount = skusCats.Count();
                     int i = 1;

@@ -1229,6 +1229,7 @@ namespace FurnitureService
              string log = "BigCom";
             try
             {
+                 Program.LogIt(Program.LogType.Info, "ExportToBigCommerceV3 Start", log);
                 new ImportProducts().AutoMapCustomCategory();
 
                 DeleteDiscontinuedProducts();
@@ -2789,7 +2790,7 @@ namespace FurnitureService
 
                 foreach (var pri in gVar.priceInfo)
                 {
-                    v.price = RoundDownToNintyNine((pri.itemPrice * SSettings.ExportPriceMultiplier));
+                    v.price = RoundDownToNintyNine((pri.itemPrice + gVar.AllPrice.freight.Value) * SSettings.ExportPriceMultiplier);
                 }
                 NewVariants.Add(v); 
             }
@@ -3455,6 +3456,15 @@ namespace FurnitureService
                 prod.upc = pMain.Info.upc;
                 ProductChanged = true;
             }
+            
+            var imageFPO = ProdExist.images.FirstOrDefault(mm => mm.image_file.Contains("-FPO"));
+            if (imageFPO != null)
+            {
+                if (pMain.Info.imageSet.Length > 1)
+                {
+                    bcapi.ProductImageDelete(imageFPO);
+                }
+            }
 
             List<ProductImage> pimages = new List<ProductImage>();
             // int isThumbnail = 0;
@@ -3534,6 +3544,7 @@ namespace FurnitureService
                 }
                 else
                 {
+                    
                     string sFileName = im.Substring(im.LastIndexOf('/'));
                     string[] remove = { ".JPG", ".JPEG", ".jpg", ".jpeg", ".png", ".PNG" };
                     foreach (string item in remove)
@@ -3545,8 +3556,10 @@ namespace FurnitureService
                     }
                     sFileName += "__";
 
-                    if (ProdExist.images.FirstOrDefault(mm => mm.image_file.Contains(sFileName)) != null)
+                    var image = ProdExist.images.FirstOrDefault(mm => mm.image_file.Contains(sFileName));
+                    if ( image != null)
                     {
+                       
                         continue;
                     }
                     else
@@ -3567,6 +3580,8 @@ namespace FurnitureService
             {
                  ProductChanged = true;
             }
+
+       
 
             foreach (var pri in pMain.Info.priceInfo)
             {
@@ -3973,7 +3988,7 @@ namespace FurnitureService
                 ProductChanged = true;
 
                 string imageUrl = pMain.Info.image;
-                if (imageUrl.Contains("-BACK-") || imageUrl.Contains("-INFO-SW"))
+                if (imageUrl.Contains("-BACK-") || imageUrl.Contains("-INFO-SW") || imageUrl.Contains("-FPO__"))
                 {
                     if (pMain.Info.imageSet != null)
                     {
@@ -4002,7 +4017,9 @@ namespace FurnitureService
             }
             else
             {
-                if (ProdExist.images.FirstOrDefault(c => (c.image_file.Contains("-BACK-") || c.image_file.Contains("-INFO-SW")) && c.is_thumbnail) != null)
+                if (ProdExist.images.FirstOrDefault(c => (  c.image_file.Contains("-FPO__") || 
+                c.image_file.Contains("-BACK-") ||
+                c.image_file.Contains("-INFO-SW")) && c.is_thumbnail) != null)
                 {
                     string imageUrl = string.Empty;
                     var cropImage = ProdExist.images.FirstOrDefault(i => i.image_file.Contains("CROP"));
@@ -4013,14 +4030,26 @@ namespace FurnitureService
                     }
                     else
                     {
-                        var im = ProdExist.images.FirstOrDefault(c => !imageUrl.Contains("-INFO-SW"));
+                        var im = ProdExist.images.FirstOrDefault(c => !imageUrl.Contains("-INFO-SW") && !imageUrl.Contains("-FPO__"));
                         if (im != null)
                         {
                             im.is_thumbnail = true;
                             bcapi.ProductImageUpdate(im);
+                        }else
+                        {
+                            var imSW = ProdExist.images.OrderByDescending(cc=>cc.image_file.Length).FirstOrDefault();
+                             if(imSW!=null)
+                            {
+                                  im.is_thumbnail = true;
+                                  bcapi.ProductImageUpdate(imSW);
+                            }
+
                         }
                     }
                 }
+
+
+
             }
 
             foreach (var im in pMain.Info.imageSet)
@@ -4080,7 +4109,7 @@ namespace FurnitureService
 
             foreach (var pri in pMain.Info.priceInfo)
             {
-              string price =""+ RoundDownToNintyNine(pri.itemPrice * SSettings.ExportPriceMultiplier);
+              string price =""+ RoundDownToNintyNine((pri.itemPrice +pMain.Info.AllPrice.freight.Value) * SSettings.ExportPriceMultiplier);
                
               if(prod.price != price)
               {

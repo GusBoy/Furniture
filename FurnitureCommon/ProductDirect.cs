@@ -291,6 +291,8 @@ namespace FurnitureCommon
         public string itemConsumerAssembly { get; set; }
         public string itemScene7ImageSet { get; set; }
         public string itemRollOverimage { get; set; }
+
+        public string itemFPOImage{ get; set; }
         public string itemKnockout { get; set; }
         public string itemColorSwatch { get; set; }
         public string itemDimensionSketch { get; set; }
