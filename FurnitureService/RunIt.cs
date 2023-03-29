@@ -146,8 +146,8 @@ namespace FurnitureService
              FSTask taskAshleyDirect = FSTask.Create(SSettings.AshleyDirectUpdateByPageTime);
             taskAshleyDirect.action = new Action(async () =>
             {
-                await new ImportProducts().FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: false);
-                await new ImportProducts().FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: true);
+             //   await new ImportProducts().FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: false);
+                //await new ImportProducts().FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: true);
                 new ImportProducts().FillAshleyDirectUpdateProductsByCustomer();
                 new ImportProducts().FillComplexSkuProductsCustomer();
                 await new ExportProducts().ExportToBigCommerceV3Customer();

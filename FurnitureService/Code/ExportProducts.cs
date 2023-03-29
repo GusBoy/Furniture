@@ -2790,7 +2790,7 @@ namespace FurnitureService
 
                 foreach (var pri in gVar.priceInfo)
                 {
-                    v.price = RoundDownToNintyNine((pri.itemPrice + gVar.AllPrice.freight.Value) * SSettings.ExportPriceMultiplier);
+                    v.price = RoundDownToNintyNine((pri.itemPrice * SSettings.ExportPriceMultiplier+ gVar.AllPrice.freight.Value) );
                 }
                 NewVariants.Add(v); 
             }
@@ -3096,7 +3096,7 @@ namespace FurnitureService
 
                 foreach (var pri in pMain.Info.priceInfo)
                 {
-                    string sPrice = "" + RoundDownToNintyNine(pri.itemPrice * SSettings.ExportPriceMultiplier);
+                    string sPrice = "" + RoundDownToNintyNine(pri.itemPrice * SSettings.ExportPriceMultiplier+pMain.Info.AllPrice.freight.Value);
                     if (prod.price != sPrice)
                     {
                         changedProduct.Add("price "+prod.price+"="+sPrice);
@@ -3170,7 +3170,7 @@ namespace FurnitureService
                     {
                         foreach (var pri in entity.priceInfo)
                         {
-                            double newprice = RoundDownToNintyNine(pri.itemPrice * SSettings.ExportPriceMultiplier);
+                            double newprice = RoundDownToNintyNine(pri.itemPrice * SSettings.ExportPriceMultiplier+entity.AllPrice.freight.Value);
                             if( v.price != newprice)
                             {
                                 changedProduct.Add("changedVariantPrice "+v.price+"="+newprice);
@@ -3585,7 +3585,7 @@ namespace FurnitureService
 
             foreach (var pri in pMain.Info.priceInfo)
             {
-              string price =""+ RoundDownToNintyNine(pri.itemPrice * SSettings.ExportPriceMultiplier);
+              string price =""+ RoundDownToNintyNine(pri.itemPrice * SSettings.ExportPriceMultiplier+pMain.Info.AllPrice.freight.Value);
                
               if(prod.price != price)
               {
@@ -4109,7 +4109,7 @@ namespace FurnitureService
 
             foreach (var pri in pMain.Info.priceInfo)
             {
-              string price =""+ RoundDownToNintyNine((pri.itemPrice +pMain.Info.AllPrice.freight.Value) * SSettings.ExportPriceMultiplier);
+              string price =""+ RoundDownToNintyNine(pri.itemPrice*SSettings.ExportPriceMultiplier+pMain.Info.AllPrice.freight.Value);
                
               if(prod.price != price)
               {

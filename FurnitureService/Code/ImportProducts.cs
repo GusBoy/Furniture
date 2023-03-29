@@ -2056,7 +2056,7 @@ namespace FurnitureService
                 int i = StateDTO.PageLoadProductDirect, sum = (i-1) * SSettings.AshleyGetItems;
                 DateTime start = DateTime.Now;
 
-                var productdetailfromDB = db.GetAllProductImportDetailByCustomer(SSettings.AshleyCustomer);
+                 var productdetailfromDB = db.GetAllProductImportDetailByCustomer(SSettings.AshleyCustomer);
                     
                 do
                 {
@@ -2119,14 +2119,19 @@ namespace FurnitureService
                                
                                 var existDBProduct = productdetailfromDB.FirstOrDefault(p => p.Sku == prodT.sku);
                                 
-                                if (existDBProduct !=null)
-                                {
+                                
                                     List<string> newSkuPkgs = new List<string>();
-                                    var existProdDetail =  AshleyApi.AshleyApiClient.Deserialize<Productdetail>(existDBProduct.Data);
+                                    Productdetail existProdDetail = null;
+                                if (existDBProduct != null)
+                                {
+                                    existProdDetail = AshleyApi.AshleyApiClient.Deserialize<Productdetail>(existDBProduct.Data);
+                                }
+
                                     if (!CompareProductdetail(prodT, existProdDetail))
                                     {
                                     _ = await db.ProductUpdateOrInsertDirectCustomer(availProd, result.Json[j], i, SSettings.AshleyCustomer,SSettings.AshleyWarehouse,prodT.alternateDescription3);
                                         Program.LogIt(Program.LogType.Info, "Saved:" + availProd.Sku,log);
+                                    
                                         #region  InternalItems
                                          
                                             foreach( var t in prodT.itemComponentQuantityList )
@@ -2189,12 +2194,7 @@ namespace FurnitureService
                                         Program.LogIt(Program.LogType.Info, "Ignore:" + availProd.Sku,log);
                                     }
                                 }
-                               
-                               
-
-
-                              
-                            }
+                                
                         }
                         sum = (i - 1) * SSettings.AshleyGetItems;
                         Program.LogIt(Program.LogType.Info, "p:" + i + " " + sum + " of " + result.totalSearchCount, log);
