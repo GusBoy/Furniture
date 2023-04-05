@@ -120,19 +120,19 @@ namespace FurnitureService
           
             taskAllProcessDirect.action = new Action(async () =>
             {
-                //await new ImportProducts().FillAshleyProductsByDivisions();
-                 
+                await new ImportProducts().FillAshleyProductsByDivisions();
+
                 await new ImportProducts().FillAshleyProductsByPage();
-                 
+
                 await new ImportProducts().FillAshleyPackageApiByPage(saveonlypageinfo: false);
 
-                 (new ImportProducts()).FillComplexSkuProductsCustomer();
+                (new ImportProducts()).FillComplexSkuProductsCustomer();
 
-                //(new ImportProducts()).FillComplexSkuAPIPackageProducts();
+               // (new ImportProducts()).FillComplexSkuAPIPackageProducts();
 
                 new ImportProducts().FillAshleyProductsByItem();
 
-             
+
 
                 await new ExportProducts().ExportToBigCommerceV3();
 
@@ -146,10 +146,11 @@ namespace FurnitureService
              FSTask taskAshleyDirect = FSTask.Create(SSettings.AshleyDirectUpdateByPageTime);
             taskAshleyDirect.action = new Action(async () =>
             {
-             //   await new ImportProducts().FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: false);
-                //await new ImportProducts().FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: true);
-                new ImportProducts().FillAshleyDirectUpdateProductsByCustomer();
-                new ImportProducts().FillComplexSkuProductsCustomer();
+
+               //  await new ImportProducts().FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: false);
+               //await new ImportProducts().FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: true);
+               // new ImportProducts().FillAshleyDirectUpdateProductsByCustomer();
+               //  new ImportProducts().FillComplexSkuProductsCustomer();
                 await new ExportProducts().ExportToBigCommerceV3Customer();
 
             });
@@ -240,7 +241,7 @@ namespace FurnitureService
             FSTask taskExportRemap = FSTask.Create(SSettings.ExportBigCommerceTime);
             taskExportRemap.action = new Action(async () =>
             {
-                await new ExportProducts().ExportRemapV2();
+                await new ExportProducts().ExportRemapV3Customer();
 
                 taskExportRemap.StartTimer();
             });

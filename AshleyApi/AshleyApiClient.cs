@@ -372,7 +372,7 @@ namespace AshleyApi
                 "\"searchText\":\""+searchText+"\"," +
                 "\"sortExpression\":{\"type\":0,\"sortBy\":0,\"index\":0}," +
                 "\"filterOptionsId\":\"\",\"previousFilterOptionsId\":\"\",\"searchResultId\":\"\",\"previousSearchResultId\":\"\"," +
-                "\"sequenceNumber\":0,\"divisionKey\":\"\",\"warehousesForFilter\":[]," +
+                "\"sequenceNumber\":0,\"divisionKey\":\"\",\"warehousesForFilter\":[],\"itemShopBy\":[12,11]," +
                 "\"itemStatus\":[\"Current\",\"New\"]},\"customerDetails\":" +
                 "{\"customerNumber\":\""+ customer + "\",\"shipTo\":\"" + ashleyShipToAddress + "\",\"allShipTo\":true," +
                 "\"environment\":\"AFI\",\"warehouse\":[\""+ warehouse + "\"]," +
@@ -447,17 +447,17 @@ namespace AshleyApi
 
 
 
-            string jsonDataGreg = "{  \"customerDetails\": {     " +
-                "\"customerNumber\": \""+Customer+ "\",    \"shipTo\": \"" + ashleyShipToAddress + "\",    \"allShipTo\": true,   " +
-                " \"environment\": \"AFI\",    " +
-                "\"warehouse\": [ \""+Warehouse+"\" ],    \"checkWarehouseOverrides\": true,    " +
-                "\"noShowPricing\": false,    \"securityAccesses\": " +
-                "{      \"customerEdiAuthorization\": true,      \"customerServiceAuthorization\": false,      " +
-                "\"marketingSpecialistAuthorization\": false,      \"homeStoreAuthorization\": false,      " +
-                "\"aTPAuthorization\": true,      \"mSEdiAuthorization\": false,      " +
-                "\"hasPricingAuthorization\": true,      \"isITAdmin\": false," +
-                "      \"wishListAuthorization\": false,      \"isMasterUser\": false    }  },  " +
-                "\"includePrice\": true,  \"includeATP\": true,  \"includeTags\": true,  \"includeVideo\": false}";
+            //string jsonDataGreg = "{  \"customerDetails\": {     " +
+            //    "\"customerNumber\": \""+Customer+ "\",    \"shipTo\": \"" + ashleyShipToAddress + "\",    \"allShipTo\": true,   " +
+            //    " \"environment\": \"AFI\",    " +
+            //    "\"warehouse\": [ \""+Warehouse+"\" ],    \"checkWarehouseOverrides\": true,    " +
+            //    "\"noShowPricing\": false,    \"securityAccesses\": " +
+            //    "{      \"customerEdiAuthorization\": true,      \"customerServiceAuthorization\": false,      " +
+            //    "\"marketingSpecialistAuthorization\": false,      \"homeStoreAuthorization\": false,      " +
+            //    "\"aTPAuthorization\": true,      \"mSEdiAuthorization\": false,      " +
+            //    "\"hasPricingAuthorization\": true,      \"isITAdmin\": false," +
+            //    "      \"wishListAuthorization\": false,      \"isMasterUser\": false    }  },  " +
+            //    "\"includePrice\": true,  \"includeATP\": true,  \"includeTags\": true,  \"includeVideo\": false}";
 
             ResultJson data = GetRequestDirect("ashley-direct-catalog-experience/Catalog/product-detail/" + sku, jsonData, "POST");
             

@@ -2234,10 +2234,10 @@ namespace FurnitureService
                 var stateItem = db.GetState(SSettings.AshleyCustomer);
 
                 DateTime start = DateTime.Now;
-                var skusCats = new List<SkuCategoryBrand>(db.GetProductAllSkusDirectCustomer($"Where Customer='{SSettings.AshleyCustomer}'"));
+                var skusCats = new List<SkuCategoryBrand>(db.GetProductAllSkusDirectCustomer($"Where Customer='{SSettings.AshleyCustomer}'  "));//and FullData is null
                 int i = 1, skusLength = skusCats.Count();
-
-                Parallel.ForEach(skusCats, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, async insert =>
+                int threadsCount = SSettings.ExportBigCommerceThreadCount;
+                Parallel.ForEach(skusCats, new ParallelOptions() { MaxDegreeOfParallelism =threadsCount  }, async insert =>
                 {
                     string workingSku = "";
                     try

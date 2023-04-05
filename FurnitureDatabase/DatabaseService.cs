@@ -604,7 +604,7 @@ namespace FurnitureDatabase
 
         }
 
-         public List<MainProductDirect> GetProductsDirectDateAvailableCustomer(string customer, List<string> IgnoreSkus=null, List<string> ignoreCategories =null,bool checkDateAvail=true)
+         public List<MainProductDirect> GetProductsDirectDateAvailableCustomer(string customer, List<string> IgnoreSkus=null, List<string> ignoreCategories =null,List<string> ignoreSeries=null,bool checkDateAvail=true)
         { 
             DateTime now = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day).AddDays(1);
            
@@ -693,7 +693,18 @@ namespace FurnitureDatabase
                     }
 
                 }
-
+                
+                if(ignoreSeries!=null)
+                {
+                    foreach (var sIgnore in ignoreSeries)
+                    {
+                        if (m.seriesID==sIgnore)
+                        {
+                            m.statusDescription = "Ignore";
+                            break;
+                        }
+                    }
+                }
                 if(IgnoreSkus!=null)
                 {
                     foreach (var sIgnore in IgnoreSkus)
@@ -942,6 +953,229 @@ namespace FurnitureDatabase
             return mains;
         }
 
+        public List<MainProductDirect> GetGroupedProductsDirectCustomer(string variant,string customer, List<string> IgnoreSkus=null, List<string> ignoreCategories =null)
+        { 
+            DateTime now = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day).AddDays(1);
+
+            List<ProductDirect> listSaved = LoadItemsProductDirectCustomer(customer);
+          
+             bool checkDateAvail = variant == "by3Real"?true:false;
+          
+            #region filter
+            foreach (var m in listSaved)
+            {
+                if (String.IsNullOrEmpty(m.image) )
+                {
+                    if (m.imageSet != null)
+                    {
+                        if (m.imageSet.Count() > 0)
+                        {
+                            if (m.imageSet.Length > 1)
+                            {
+                                if (m.imageSet[1].Contains("SWATCH"))
+                                {
+                                    m.image = m.imageSet[0];
+                                }else
+                                {
+                                    m.image = m.imageSet[1];
+                                }
+                                
+                            }
+                            else
+                            {
+                                m.image = m.imageSet.First();
+                            }
+
+                        }else
+                        if (m.itemKnockout != null)
+                        {
+                            m.image = m.itemKnockout;
+                        }
+                        else
+                        {
+                          
+                            m.statusDescription = "Ignore";
+                            continue;
+                        }
+                    }else if (m.itemKnockout!=null)
+                    {
+                        m.image = m.itemKnockout;
+                    }
+
+                }
+                else
+                {
+                    if (m.image.Contains("NOIMAGEAVAILABLE"))
+                    {
+                      
+                        m.statusDescription = "Ignore";
+                        continue;
+                    }
+
+                    if (m.image.Contains("noimage.jpg"))
+                    {
+                   
+                        m.statusDescription = "Ignore";
+                        continue;
+                    }
+
+                   if (m.imageSet.Length > 1)
+                    {
+                        if (!m.imageSet[1].Contains("SWATCH"))
+                        { 
+                            m.image = m.imageSet[1];
+                        }
+
+                    }
+                }
+
+                if(!String.IsNullOrEmpty( m.defaultNavigableCategory))
+                {
+                    if (ignoreCategories != null)
+                    {
+                        foreach (var sIgnore in ignoreCategories)
+                        {
+                            if (m.defaultNavigableCategory.StartsWith(sIgnore))
+                            {
+                                m.statusDescription = "Ignore";
+                                break;
+                            }
+                        }
+                    }
+
+                }
+
+                if(IgnoreSkus!=null)
+                {
+                    foreach (var sIgnore in IgnoreSkus)
+                    {
+                        if (m.sku.StartsWith(sIgnore))
+                        {
+                            m.statusDescription = "Ignore";
+                            break;
+                        }
+                    }
+                }
+
+                if (checkDateAvail)
+                {
+                    if (m.productAvailabilityInfo != null)
+                    {
+                        var availInfo = m.productAvailabilityInfo.FirstOrDefault();
+                        if (availInfo != null)
+                        {
+                            if (availInfo.firstDate != null)
+                            {
+                                if (availInfo.firstDate > now)
+                                {
+                                    m.statusDescription = "Ignore";
+                                }
+                            }
+                        }
+                    }
+                }
+
+            }
+            #endregion
+
+             
+            List<MainProductDirect> mains = new List<MainProductDirect>();
+            FurnitureCommon.ProductDirect prev = null;
+            
+            int cnt = 0;
+
+            foreach (var ent in listSaved)
+            {
+                if (ent.statusDescription=="Ignore")
+                {
+
+                    continue;
+                }
+
+                #region set weight for PKG
+                //if (ent.sku.StartsWith("PKG"))
+                //{
+                //    float sumWeight = 0;
+
+                //    foreach(var it in  ent.itemComponentQuantities)
+                //    {
+                //        var found = listSaved.FirstOrDefault(s => s.sku == it.sku);
+                //        if( found !=null )
+                //        {
+                //            sumWeight += found.standardShippingWeight;
+                //        }
+
+                //    }
+                //    ent.standardShippingWeight = sumWeight;
+                //    if(sumWeight==0)
+                //    {
+                //        StateLastBigCommerceUploadUpdateError(ent.sku, "Weight=0").Wait();
+                //        continue;//bigcommerce doesn't allow without standardShippingWeight
+                //    }
+                //}
+                #endregion
+
+
+                if (ent.itemComponentQuantities!=null && ent.itemComponentQuantities.Length>0 && ent.standardShippingWeight==0)
+                {
+                    float sumWeight = 0;
+
+                    foreach (var it in ent.itemComponentQuantities)
+                    {
+                        var found = listSaved.FirstOrDefault(s => s.sku == it.sku);
+                        if (found != null)
+                        {
+                            sumWeight += found.standardShippingWeight;
+                        }
+
+                    }
+
+                    ent.standardShippingWeight = sumWeight;
+                }
+                
+                Debug.WriteLine(cnt+" of "+ listSaved.Count);
+                cnt++;
+
+                bool? conditionCheck = ConditionCheck(variant, ent, prev);
+
+                if (conditionCheck == null) continue;
+
+                if (prev == null)
+                {
+
+                    var m = new MainProductDirect();
+                    m.Info = ent;
+                    m.Entities.Add(ent);
+                    mains.Add(m);
+                    prev = ent;
+
+                    continue;
+                }
+
+
+
+
+                if (conditionCheck == true)
+                {
+                    var last = mains.Last();
+                    if (last.Entities.FirstOrDefault(s => s.sku == ent.sku) == null)
+                    {
+                        last.Entities.Add(ent);
+                    }
+
+                }
+                else
+                {
+                    var m = new MainProductDirect();
+                    m.Info = ent;
+                    m.Entities.Add(ent);
+                    mains.Add(m);
+                    prev = ent;
+                }
+            }
+             
+            return mains;
+        }
 
         public List<MainProductDirect> GetGroupedProductsDirect(string variant, List<string> IgnoreSkus=null, List<string> ignoreCategories =null)
         { 
@@ -1396,13 +1630,13 @@ namespace FurnitureDatabase
             }
             return categoryDTOs;
         }
-        public List<CategoryDTO> GetListCategoriesDirect()
+        public List<CategoryDTO> GetListCategoriesDirectCustomer()
         {
             List<CategoryDTO> categoryDTOs = new List<CategoryDTO>();
             int cnt = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
-                  var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [CategoryWondersign] As CategoryName, Category as CategoryAshley  from ProductImported where not CategoryWondersign is null  order by 1");
+                  var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [CategoryWondersign] As CategoryName, Category as CategoryAshley  from ProductImportedCustomer where not CategoryWondersign is null and Customer=  order by 1");
                 //var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [Category] As CategoryName, Category as CategoryAshley  from ProductImported order by 1");
                 
                 if (categories != null)
@@ -1475,7 +1709,7 @@ namespace FurnitureDatabase
         }
          public List<CategoryDTO> GetHierarchyCategoriesDirectVer2(List<string> ignoreCats=null)
         {
-            var catsDTOs = GetListCategoriesDirect();
+            var catsDTOs = GetListCategoriesDirectCustomer();
             
             List<CategoryDTO> cats = new List<CategoryDTO>();
             int i = 0;
@@ -2343,7 +2577,7 @@ namespace FurnitureDatabase
 
         public List<CategoryDTO> GetHierarchyCategoriesDirectVer1()
         {
-            List<CategoryDTO> catsDTOs = GetListCategoriesDirect();
+            List<CategoryDTO> catsDTOs = GetListCategoriesDirectCustomer();
 
             Dictionary<string, CategoryDTO> categoriesNamed = new Dictionary<string, CategoryDTO>();
             int categoryId = 1;

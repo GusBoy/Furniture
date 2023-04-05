@@ -21,7 +21,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		GregsCats.sql = GregsCats.sql
 		ProdNameCustom.sql = ProdNameCustom.sql
 		ReloadVariants.js = ReloadVariants.js
-		UpdateStatusProdByAPI.js = UpdateStatusProdByAPI.js
+		UpdateCustomNameFields.sql = UpdateCustomNameFields.sql
+		UpdateStatusProdByAPI.sql = UpdateStatusProdByAPI.sql
 	EndProjectSection
 EndProject
 Global

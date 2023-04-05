@@ -471,7 +471,7 @@ namespace BigCommerceAPI
             ProductReturnByCategoryResponse result = null;//custom_fields
 
             ResultJson data = GetRequest("v3/catalog/products?include=variants,options,custom_fields,images&categories:in="+idcategory+"&page=" + page + "&limit=" + limit, null, "GET");
-
+          //  ResultJson data = GetRequest("v3/catalog/products?include=variants,options,custom_fields,images&page=" + page + "&limit=" + limit+channels, null, "GET");
             if (data.Status == HttpStatusCode.OK)
             {
                 result = JsonConvert.DeserializeObject<ProductReturnByCategoryResponse>(data.Result);
