@@ -111,12 +111,12 @@ namespace FurnitureService
 
             //  new ImportProducts().FillComplexSku();
 
-                
 
+            new ImportProducts().CoasterAPIProductsFillToDatabase().Wait();
 
 
             #region FillByDirect
-              FSTask taskAllProcessDirect = FSTask.Create(SSettings.AllProcessImportAndExport);
+            FSTask taskAllProcessDirect = FSTask.Create(SSettings.AllProcessImportAndExport);
           
             taskAllProcessDirect.action = new Action(async () =>
             {
