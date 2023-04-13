@@ -73,6 +73,21 @@ namespace Furniture5.Code
                 return ignoreCategories;
             }
         }
+        
+        private static bool?  useNewVersion;
+        public static bool UseNewVersion
+        {
+            get
+            {
+                if (useNewVersion == null)
+                {
+                    useNewVersion = (ConfigurationManager.AppSettings["UseNewVersion"] + "")=="true";
+                }
+
+                return useNewVersion.Value;
+            }
+        }
+
 
         private static string warehouse;
         public static string Warehouse

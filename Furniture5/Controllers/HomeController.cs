@@ -639,11 +639,18 @@ namespace Furniture5.Controllers
             if (omains == null)
             {
                 var db = new FurnitureDatabase.FDatabase();
-                 mains = db.GetProductsDirectDateAvailableCustomer(SSettings.Customer,SSettings.IgnoreSKUs,SSettings.IgnoreSeriesExport,checkDateAvail:false);// SSettings.IgnoreCategoriesExport
-                  
+                if (SSettings.UseNewVersion)
+                {
+                    mains = db.GetProductsDirectDateAvailableCustomer(SSettings.Customer, SSettings.IgnoreSKUs, SSettings.IgnoreSeriesExport, checkDateAvail: false);// SSettings.IgnoreCategoriesExport
                     mains = new GroupProducts().FillSingleProduct(mains, ready4Export: false, SSettings.IgnoreCategories);
- 
                     mains = new GroupProducts().GroupByAll2All(mains);
+                }
+                else
+                {
+                 mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, SSettings.IgnoreCategories);
+                 mains = new GroupProducts().Convert(mains);
+                }
+                  
                 
                  MemoryCache.Default.AddOrGetExisting(key, mains, DateTime.Now.AddMinutes(60));
                 //mains = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, SSettings.IgnoreCategories);
@@ -691,12 +698,20 @@ namespace Furniture5.Controllers
                 //mains1 = new FurnitureCommon.GroupProducts().Convert(mains);
                 
                     var db = new FurnitureDatabase.FDatabase();
-                    
-                    mains1 = db.GetProductsDirectDateAvailableCustomer(SSettings.Customer,SSettings.IgnoreSKUs,SSettings.IgnoreSeriesExport,checkDateAvail:false);// SSettings.IgnoreCategoriesExport
-                  
+                if (SSettings.UseNewVersion)
+                {
+                    mains1 = db.GetProductsDirectDateAvailableCustomer(SSettings.Customer, SSettings.IgnoreSKUs, SSettings.IgnoreSeriesExport, checkDateAvail: false);// SSettings.IgnoreCategoriesExport
                     mains1 = new GroupProducts().FillSingleProduct(mains1, ready4Export: false, SSettings.IgnoreCategories);
-
                     mains1 = new GroupProducts().GroupByAll2All(mains1);
+                }
+                else
+                {
+                    mains1 = db.GetProductsDirectDateAvailable( SSettings.IgnoreSKUs,null,SSettings.IgnoreSeriesExport,false);// SSettings.IgnoreCategoriesExport
+                    mains1 = new GroupProducts().FillSingleProduct(mains1, ready4Export: false, SSettings.IgnoreCategories);
+                    mains1 = new GroupProducts().GroupByAll2All(mains1);
+                }
+                  
+                   
 
                 
                 MemoryCache.Default.AddOrGetExisting("BigCommerceList" + id, mains1, DateTime.Now.AddMinutes(60));

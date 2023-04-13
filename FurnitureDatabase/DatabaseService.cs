@@ -788,7 +788,7 @@ namespace FurnitureDatabase
             DateTime now = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day).AddDays(1);
            
             List<ProductDirect> listSaved = LoadItemsProductDirect();
-          
+           
             #region filter
             foreach (var m in listSaved)
             {
@@ -1184,7 +1184,12 @@ namespace FurnitureDatabase
             List<ProductDirect> listSaved = LoadItemsProductDirect();
           
              bool checkDateAvail = variant == "by3Real"?true:false;
-          
+            Dictionary<string,int> reasons = new Dictionary<string, int>();
+            reasons.Add("noimage", 0);reasons.Add("noimageavail", 0);reasons.Add("noimage.jpg", 0);
+            reasons.Add("catIgnore", 0);  reasons.Add("IgnoreSku", 0);
+            reasons.Add("availInfo.firstDate", 0); 
+
+
             #region filter
             foreach (var m in listSaved)
             {
@@ -1217,7 +1222,7 @@ namespace FurnitureDatabase
                         }
                         else
                         {
-                          
+                            reasons["noimage"] = reasons["noimage"] + 1;
                             m.statusDescription = "Ignore";
                             continue;
                         }
@@ -1231,14 +1236,14 @@ namespace FurnitureDatabase
                 {
                     if (m.image.Contains("NOIMAGEAVAILABLE"))
                     {
-                      
+                        reasons["noimageavail"] = reasons["noimageavail"] + 1;
                         m.statusDescription = "Ignore";
                         continue;
                     }
 
                     if (m.image.Contains("noimage.jpg"))
                     {
-                   
+                     reasons["noimage.jpg"] = reasons["noimage.jpg"] + 1;
                         m.statusDescription = "Ignore";
                         continue;
                     }
@@ -1261,6 +1266,7 @@ namespace FurnitureDatabase
                         {
                             if (m.defaultNavigableCategory.StartsWith(sIgnore))
                             {
+                                 reasons["catIgnore"] = reasons["catIgnore"] + 1;
                                 m.statusDescription = "Ignore";
                                 break;
                             }
@@ -1275,6 +1281,7 @@ namespace FurnitureDatabase
                     {
                         if (m.sku.StartsWith(sIgnore))
                         {
+                             reasons["IgnoreSku"] = reasons["IgnoreSku"] + 1;
                             m.statusDescription = "Ignore";
                             break;
                         }
@@ -1293,6 +1300,7 @@ namespace FurnitureDatabase
                                 if (availInfo.firstDate > now)
                                 {
                                     m.statusDescription = "Ignore";
+                                    reasons["availInfo.firstDate"] = reasons["availInfo.firstDate"] + 1;
                                 }
                             }
                         }
@@ -1630,13 +1638,13 @@ namespace FurnitureDatabase
             }
             return categoryDTOs;
         }
-        public List<CategoryDTO> GetListCategoriesDirectCustomer()
+        public List<CategoryDTO> GetListCategoriesDirect()
         {
             List<CategoryDTO> categoryDTOs = new List<CategoryDTO>();
             int cnt = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
-                  var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [CategoryWondersign] As CategoryName, Category as CategoryAshley  from ProductImportedCustomer where not CategoryWondersign is null and Customer=  order by 1");
+                  var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [CategoryWondersign] As CategoryName, Category as CategoryAshley  from ProductImported where not CategoryWondersign is null    order by 1");
                 //var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [Category] As CategoryName, Category as CategoryAshley  from ProductImported order by 1");
                 
                 if (categories != null)
@@ -1709,7 +1717,7 @@ namespace FurnitureDatabase
         }
          public List<CategoryDTO> GetHierarchyCategoriesDirectVer2(List<string> ignoreCats=null)
         {
-            var catsDTOs = GetListCategoriesDirectCustomer();
+            var catsDTOs = GetListCategoriesDirect();
             
             List<CategoryDTO> cats = new List<CategoryDTO>();
             int i = 0;
@@ -2577,7 +2585,7 @@ namespace FurnitureDatabase
 
         public List<CategoryDTO> GetHierarchyCategoriesDirectVer1()
         {
-            List<CategoryDTO> catsDTOs = GetListCategoriesDirectCustomer();
+            List<CategoryDTO> catsDTOs = GetListCategoriesDirect();
 
             Dictionary<string, CategoryDTO> categoriesNamed = new Dictionary<string, CategoryDTO>();
             int categoryId = 1;

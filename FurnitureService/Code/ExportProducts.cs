@@ -1281,8 +1281,8 @@ namespace FurnitureService
                 mains = new GroupProducts().GroupByAll2All(mains);
 
                 Program.LogIt(Program.LogType.Info, "End GroupByAll2All", log);
-              //   mains = mains.FindAll(c => c.Info.ComplexSku == "7500218" );
-              //  mains = mains.FindAll(c => c.Info.ComplexSku == "70200/17/66" || c.Info.ComplexSku == "70200/16/67" );
+             //  mains = mains.FindAll(c => c.Info.ComplexSku == "39122/17/34/55/77" );
+               //mains = mains.FindAll(c => c.Info.ComplexSku == "70200/17/66" || c.Info.ComplexSku == "70200/16/67" );
  
                 //mains = mains.FindAll(c => c.Info.sku == "A3000045" || c.Info.sku == "A3000144" || c.Info.sku == "A3000145" || c.Info.sku == "A3000146");
                 //mains = mains.FindAll(c => c.Info.sku == "7500118" || c.Info.sku == "7500418"
@@ -4189,7 +4189,16 @@ namespace FurnitureService
 
             foreach (var pri in pMain.Info.priceInfo)
             {
-              string price =""+ RoundDownToNintyNine(pri.itemPrice*SSettings.ExportPriceMultiplier+pMain.Info.AllPrice.freight.Value);
+                float freightValue = 0;
+                if (pMain.Info.AllPrice != null)
+                {
+                    if (pMain.Info.AllPrice.freight.HasValue)
+                    {
+                        freightValue = pMain.Info.AllPrice.freight.Value;
+                    }
+                }
+
+              string price =""+ RoundDownToNintyNine(pri.itemPrice*SSettings.ExportPriceMultiplier+freightValue);
                
               if(prod.price != price)
               {

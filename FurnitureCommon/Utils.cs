@@ -386,6 +386,7 @@ namespace FurnitureCommon
         {
             try
             {
+                if (colorName == null) return "Unknown";
 
                 if (colorName.Contains("/"))
                 {
