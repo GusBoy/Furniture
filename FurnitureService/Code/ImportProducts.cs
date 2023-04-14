@@ -2474,10 +2474,12 @@ namespace FurnitureService
 
                 Program.LogIt(Program.LogType.Info, "CoasterAPI products loading start", "apiByPage");
 
-                var lastResultJson = await api.GetProductAllApiJson(1, 10);
-                /* var result = JsonConvert.DeserializeObject<EntityList>(lastResultJson);
+                var categoryListAPI = await api.GetCategoriesAll();
 
-                if (result != null && result.entities != null)
+                var productListAPI = await api.GetProductsAll(1, 1);
+                
+
+                /*if (result != null && result.entities != null)
                 {
 
 
