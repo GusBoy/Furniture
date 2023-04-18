@@ -2471,13 +2471,43 @@ namespace FurnitureService
             var start = DateTime.Now;
             using (CoasterAPI.CoasterApiClient api = new CoasterAPI.CoasterApiClient(SSettings.CoasterBaseUrl, SSettings.CoasterKeyCode))
             {
-
                 Program.LogIt(Program.LogType.Info, "CoasterAPI products loading start", "apiByPage");
 
                 var categoryListAPI = await api.GetCategoriesAll();
+                var priceListAPI = await api.GetPrices();
+                var inventoryListAPI = await api.GetInventoryList();
 
                 var productListAPI = await api.GetProductsAll(1, 1);
-                
+                foreach(var productAPI in productListAPI)
+                {
+                    var sku = productAPI.ProductNumber;
+                    var categoryAPI = categoryListAPI.FirstOrDefault(x => x.CategoryCode == productAPI.CategoryCode);
+                    string categoryFullName = "";
+                    if (categoryAPI != null)
+                    {
+                        categoryFullName = categoryAPI.CategoryName;
+                        var subCategoryAPI = categoryAPI.SubCategoryList.FirstOrDefault(x => x.SubCategoryCode == productAPI.SubCategoryCode);
+                        if (subCategoryAPI != null)
+                        {
+                            categoryFullName += " - " + subCategoryAPI.SubCategoryName;
+                        }
+                    }
+                    double price = -1;
+                    if (priceListAPI.Length > 0 && priceListAPI[0].PriceList != null)
+                    {
+                        var priceAPI = priceListAPI[0].PriceList.FirstOrDefault(x => x.ProductNumber == productAPI.ProductNumber);
+                        if (priceAPI != null)
+                        {
+                            price = priceAPI.Price;
+                        }
+                    }
+                    int inventoryCount = 0;
+                    if (inventoryListAPI.Length > 0 && inventoryListAPI[0].InventoryList != null)
+                    {
+                        var inventoryAPI = inventoryListAPI[0].InventoryList.FirstOrDefault(x => x.ProductNumber == productAPI.ProductNumber);
+                        inventoryCount = inventoryAPI.QtyAvail;
+                    }
+                }
 
                 /*if (result != null && result.entities != null)
                 {

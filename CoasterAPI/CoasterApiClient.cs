@@ -70,15 +70,15 @@ namespace CoasterAPI
                 return await request.Content.ReadAsStringAsync();
             }
         }
-        public async Task<CoasterInventoryAPI> GetInventoryList(string warehouseCode = "", string filter = "")
+        public async Task<CoasterInventoryAPI[]> GetInventoryList(string warehouseCode = "", string filter = "")
         {
             var jsonResult = await ProcessWebRequest("product/GetInventoryList?filterCode=" + filter + "&warehouseCode=" + warehouseCode);
-            return JsonConvert.DeserializeObject<CoasterInventoryAPI>(jsonResult);
+            return JsonConvert.DeserializeObject<CoasterInventoryAPI[]>(jsonResult);
         }
-        public async Task<CoasterPriceAPI> GetPrices(string customerNumber = "", string warehouseCode = "", string filter = "")
+        public async Task<CoasterPriceAPI[]> GetPrices(string customerNumber = "", string warehouseCode = "", string filter = "")
         {
             var jsonResult = await ProcessWebRequest("product/GetPriceList?filterCode=" + filter + "&customerNumber=" + customerNumber +"&warehouseCode=" + warehouseCode);
-            return JsonConvert.DeserializeObject<CoasterPriceAPI>(jsonResult);
+            return JsonConvert.DeserializeObject<CoasterPriceAPI[]>(jsonResult);
         }
         public async Task<CoasterCategoryAPI[]> GetCategoriesAll()
         {            
