@@ -1,16 +1,11 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using System.IO;
 using System.Text;
-using System.Net;
 using Newtonsoft.Json;
 using System.Net.Http;
 using Newtonsoft.Json.Converters;
-using Newtonsoft.Json.Linq;
 using FurnitureCommon;
-using System.Web;
 
 namespace CoasterAPI
 {   
@@ -85,7 +80,18 @@ namespace CoasterAPI
             var jsonResult = await ProcessWebRequest("product/GetCategoryList");
             return JsonConvert.DeserializeObject<CoasterCategoryAPI[]>(jsonResult);
         }
+        public async Task<CoasterCollectionAPI[]> GetCollections()
+        {
+            var jsonResult = await ProcessWebRequest("product/GetCollectionList");
+            return JsonConvert.DeserializeObject<CoasterCollectionAPI[]>(jsonResult);
+        }
 
+        public async Task<ProductChangeAPI> GetProductChanges()
+        {
+            var jsonResult = await ProcessWebRequest("product/GetProductChanges");
+            return JsonConvert.DeserializeObject<ProductChangeAPI>(jsonResult);
+        }
+        
         public async Task<CoasterProductAPI[]> GetProductsAll(int startRow = 1, int endRow = 100000, string filter = "")
         {
             var jsonResult = await ProcessWebRequest("product/GetProductList?filters=" + filter + "&startRow=" + startRow + "&endRow=" + endRow);

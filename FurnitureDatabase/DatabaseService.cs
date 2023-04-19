@@ -2642,6 +2642,20 @@ namespace FurnitureDatabase
             return new List<WondersignProduct>( res);
         }
 
+        public async Task<int> CoasterProductInsert(string sku, string name, string fullData, string subbrand, string category, string collection, string dimensions, double price, int inventoryCount)
+        {
+            string sql = "Insert into CoasterProductImported (Sku, ProductName, FullData, Collection, Category, SubBrandName, Dimensions, Price, InventoryCount, LastUpdate) " +
+                         "values (@Sku, @ProductName, @FullData, @Collection, @Category, @SubBrandName, @Dimensions, @Price, @InventoryCount, GETDATE())";
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = await cn.ExecuteNonQueryAsync(sql, new { Sku = sku, ProductName = name, FullData = fullData, Collection = collection, Category = category, 
+                    SubBrandName = subbrand, Dimensions = dimensions, Price = price, InventoryCount = inventoryCount });
+            }
+
+            return res;
+        }
+
         public async Task<int> ProductInsertWondersign(string sku, string brand, string name,  string category, string upc)
         {
             string sql = "Insert into WonderProd1 (brand ,sku ,name ,category,upc, updatedAt) " +
