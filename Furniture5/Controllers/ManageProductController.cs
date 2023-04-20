@@ -192,6 +192,40 @@ namespace Furniture5.Controllers
             return View(viewModel);
         }
 
+        [Authorize]
+        public ActionResult CoasterProducts()
+        {
+            var viewModel = new CoasterProductListViewModel()
+            {
+                Products = new List<CoasterProductView>(),
+                CountOfProductsWithoutImage = 0
+            };
+            FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+            var productsAllAPI = db.GetCoasterProductAll().ToList();
 
+            foreach (var prodAPI in productsAllAPI)
+            {
+                var prodView = new CoasterProductView() { Product = prodAPI, ImageURLs = new List<string>() };
+                var prodFromJson = Newtonsoft.Json.JsonConvert.DeserializeObject<CoasterProductAPI>(prodAPI.FullData);
+                if (!string.IsNullOrEmpty(prodFromJson.PictureFullURLs))
+                {
+                    foreach (var sImage in prodFromJson.PictureFullURLs.Split(','))
+                    {
+                        if (string.IsNullOrEmpty(prodView.MainImageURL))
+                        {
+                            prodView.MainImageURL = sImage;
+                        }
+                        prodView.ImageURLs.Add(sImage);
+                    }
+                }
+                else
+                {
+                    viewModel.CountOfProductsWithoutImage++;
+                }
+                viewModel.Products.Add(prodView);                                
+            }
+
+            return View(viewModel);
+        }
     }
 }

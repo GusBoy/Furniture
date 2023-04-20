@@ -1,0 +1,55 @@
+﻿@model Furniture5.Models.CoasterProductListViewModel
+
+@{
+    ViewBag.Title = "Coaster Products List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@if (Model.Products.Count > 0)
+{
+    <p>
+        <b>Total:</b> @Model.Products.Count, <b>Without images:</b> @Model.CountOfProductsWithoutImage 
+    </p>
+    <table>
+        <tr>
+            <th>Image</th>
+            <th>SKU</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Collection</th>
+            <th>Price</th>
+            <th>Inventory</th>
+        </tr>
+        @foreach(var product in Model.Products)
+        {
+    <tr>
+        <td>
+            <img src="@product.MainImageURL" width="100" />
+        </td>
+        <td>
+            @product.Product.Sku
+        </td>
+        <td>
+            @product.Product.ProductName
+        </td>
+        <td>
+            @product.Product.Category
+        </td>
+        <td>
+            @product.Product.Collection
+        </td>
+        <td>
+            $@product.Product.Price
+        </td>
+        <td>
+            @product.Product.InventoryCount
+        </td>
+    </tr>
+        }
+        
+    </table>
+}
+else
+{
+    <h4>There are not any Coaster Products</h4>
+}

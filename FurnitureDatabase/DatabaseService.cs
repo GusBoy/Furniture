@@ -3584,6 +3584,21 @@ namespace FurnitureDatabase
             }
         }
 
+        public IEnumerable<CoasterProductImportedDTO> GetCoasterProductAll()
+        {
+            string where = "";
+            using (var cn = new SqlConnection(ashleysql))
+            {
+
+                var res = cn.ExecuteQuery<CoasterProductImportedDTO>("Select " +
+                    "[Sku], [ProductName],[LastUpdate],[FullData],[Collection],[Category],[SubBrandName],[Sync2BC],[SyncError],[Sync2BCdate],[Dimensions],[Price],"+
+                    "[InventoryCount] from CoasterProductImported " + where);
+
+                return res;
+
+            }
+        }
+
         public IEnumerable<ProductImportedDTO> GetProductAllApi(bool includePKG=false)
         {
             string where = "";
