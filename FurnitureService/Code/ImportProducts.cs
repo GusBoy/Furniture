@@ -2468,6 +2468,28 @@ namespace FurnitureService
             return newProdCount;
         }
 
+        public async Task CoasterAPIProductsFillToDatabase()
+        {
+            DateTime? lastImported = null;
+            var start = DateTime.Now;
+            using (CoasterAPI.CoasterApiClient api = new CoasterAPI.CoasterApiClient(SSettings.CoasterBaseUrl, SSettings.CoasterKeyCode))
+            {
+
+                Program.LogIt(Program.LogType.Info, "CoasterAPI products loading start", "apiByPage");
+
+                var lastResultJson = await api.GetProductAllApiJson(1, 10);
+                /* var result = JsonConvert.DeserializeObject<EntityList>(lastResultJson);
+
+                if (result != null && result.entities != null)
+                {
+
+
+                }*/
+            }
+
+            Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", "apiByPage");
+        }
+
 
     }
 }

@@ -465,6 +465,33 @@ namespace FurnitureService
             }
         }
 
+        private static string coasterBaseUrl;
+        public static string CoasterBaseUrl
+        {
+            get
+            {
+                if (coasterBaseUrl == null)
+                {
+                    coasterBaseUrl = ConfigurationManager.AppSettings["CoasterBaseUrl"] + "";
+                }
+
+                return coasterBaseUrl;
+            }
+        }
+        private static string coasterKeyCode;
+        public static string CoasterKeyCode
+        {
+            get
+            {
+                if (coasterKeyCode == null)
+                {
+                    coasterKeyCode = ConfigurationManager.AppSettings["CoasterKeyCode"] + "";
+                }
+
+                return coasterKeyCode;
+            }
+        }
+
         private static string customer;
         public static string AshleyCustomer
         {
