@@ -365,6 +365,19 @@ namespace FurnitureService
                             }
 
                             break;
+                          
+                            case "UpdateVariants":
+                            try
+                            {
+                               new ExportProducts().ExportToBigCommerceVariantsV3();
+
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "UpdateVariants");
+                            }
+
+                            break;
                             case "ExportRemap":
                             try
                             {

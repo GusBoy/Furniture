@@ -621,7 +621,7 @@ namespace FurnitureDatabase
                         {
                             if (m.imageSet.Length > 1)
                             {
-                                if (m.imageSet[1].Contains("SWATCH"))
+                                if (m.imageSet[1].Contains("SWATCH-BODY"))
                                 {
                                     m.image = m.imageSet[0];
                                 }else
@@ -670,7 +670,7 @@ namespace FurnitureDatabase
 
                    if (m.imageSet.Length > 1)
                     {
-                        if (!m.imageSet[1].Contains("SWATCH"))
+                        if (!m.imageSet[1].Contains("SWATCH-BODY"))
                         { 
                             m.image = m.imageSet[1];
                         }
@@ -800,7 +800,7 @@ namespace FurnitureDatabase
                         {
                             if (m.imageSet.Length > 1)
                             {
-                                if (m.imageSet[1].Contains("SWATCH"))
+                                if (m.imageSet[1].Contains("SWATCH-BODY"))
                                 {
                                     m.image = m.imageSet[0];
                                 }else
@@ -849,7 +849,7 @@ namespace FurnitureDatabase
 
                    if (m.imageSet.Length > 1)
                     {
-                        if (!m.imageSet[1].Contains("SWATCH"))
+                        if (!m.imageSet[1].Contains("SWATCH-BODY"))
                         { 
                             m.image = m.imageSet[1];
                         }
@@ -972,7 +972,7 @@ namespace FurnitureDatabase
                         {
                             if (m.imageSet.Length > 1)
                             {
-                                if (m.imageSet[1].Contains("SWATCH"))
+                                if (m.imageSet[1].Contains("SWATCH-BODY"))
                                 {
                                     m.image = m.imageSet[0];
                                 }else
@@ -1021,7 +1021,7 @@ namespace FurnitureDatabase
 
                    if (m.imageSet.Length > 1)
                     {
-                        if (!m.imageSet[1].Contains("SWATCH"))
+                        if (!m.imageSet[1].Contains("SWATCH-BODY"))
                         { 
                             m.image = m.imageSet[1];
                         }
@@ -1201,7 +1201,7 @@ namespace FurnitureDatabase
                         {
                             if (m.imageSet.Length > 1)
                             {
-                                if (m.imageSet[1].Contains("SWATCH"))
+                                if (m.imageSet[1].Contains("SWATCH-BODY"))
                                 {
                                     m.image = m.imageSet[0];
                                 }else
@@ -1250,7 +1250,7 @@ namespace FurnitureDatabase
 
                    if (m.imageSet.Length > 1)
                     {
-                        if (!m.imageSet[1].Contains("SWATCH"))
+                        if (!m.imageSet[1].Contains("SWATCH-BODY"))
                         { 
                             m.image = m.imageSet[1];
                         }
