@@ -291,6 +291,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Stock\IsStock.cs" />
     <Compile Include="Stock\OutOfStock.cs" />
+    <Content Include="Images\image-coming-soon.jpg" />
     <Content Include="Views\ManageProduct\Duplicate.cshtml" />
     <Content Include="Views\Account\Login.cshtml" />
     <Content Include="Views\ManageProduct\DifferentProducts.cshtml" />

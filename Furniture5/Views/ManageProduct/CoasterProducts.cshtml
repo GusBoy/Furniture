@@ -7,10 +7,19 @@
 
 @if (Model.Products.Count > 0)
 {
-    <p>
-        <b>Total:</b> @Model.Products.Count, <b>Without images:</b> @Model.CountOfProductsWithoutImage 
-    </p>
-    <table>
+<p>
+    <b>Total:</b> <a href="@Url.Action("CoasterProducts", "ManageProduct")">@Model.CountOfAllProducts</a>,
+    <b>Without images:</b> <a href="@Url.Action("CoasterProducts", "ManageProduct", new { mode = "no_images" })">@Model.CountOfProductsWithoutImage</a>
+</p>
+<style>
+    table td{
+        vertical-align:top !important;
+    }
+    .body-content{
+        width: 90% !important;
+    }
+</style>
+    <table width="100%">
         <tr>
             <th>Image</th>
             <th>SKU</th>
@@ -22,15 +31,26 @@
         </tr>
         @foreach(var product in Model.Products)
         {
-    <tr>
-        <td>
+
+
+<tr>
+    <td>
+        @if (string.IsNullOrEmpty(product.MainImageURL))
+        {
+            <img src="~/Images/image-coming-soon.jpg" width="100" />
+        }
+        else
+        {
             <img src="@product.MainImageURL" width="100" />
-        </td>
+        }
+    </td>
         <td>
             @product.Product.Sku
         </td>
         <td>
             @product.Product.ProductName
+            <br />
+            <b>Description:</b> @product.Description
         </td>
         <td>
             @product.Product.Category

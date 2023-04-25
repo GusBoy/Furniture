@@ -193,7 +193,7 @@ namespace Furniture5.Controllers
         }
 
         [Authorize]
-        public ActionResult CoasterProducts()
+        public ActionResult CoasterProducts(string mode = "")
         {
             var viewModel = new CoasterProductListViewModel()
             {
@@ -202,6 +202,7 @@ namespace Furniture5.Controllers
             };
             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
             var productsAllAPI = db.GetCoasterProductAll().ToList();
+            viewModel.CountOfAllProducts = productsAllAPI.Count;
 
             foreach (var prodAPI in productsAllAPI)
             {
@@ -209,6 +210,7 @@ namespace Furniture5.Controllers
                 var prodFromJson = Newtonsoft.Json.JsonConvert.DeserializeObject<CoasterProductAPI>(prodAPI.FullData);
                 if (!string.IsNullOrEmpty(prodFromJson.PictureFullURLs))
                 {
+                    prodView.Description = prodFromJson.Description;
                     foreach (var sImage in prodFromJson.PictureFullURLs.Split(','))
                     {
                         if (string.IsNullOrEmpty(prodView.MainImageURL))
@@ -222,7 +224,17 @@ namespace Furniture5.Controllers
                 {
                     viewModel.CountOfProductsWithoutImage++;
                 }
-                viewModel.Products.Add(prodView);                                
+                
+                switch (mode)
+                {
+                    case "no_images": 
+                        if (string.IsNullOrEmpty(prodView.MainImageURL)) { 
+                            viewModel.Products.Add(prodView);                            
+                        }                        
+                        break;
+                    default: viewModel.Products.Add(prodView); break;
+                }
+                                                                
             }
 
             return View(viewModel);
