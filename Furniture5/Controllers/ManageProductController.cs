@@ -21,18 +21,18 @@ namespace Furniture5.Controllers
         {
             get
             {
-             
+
 
                 List<FurnitureCommon.MainProductDirect> manageProduct = null;
                 object oManageProduct = MemoryCache.Default.Get(keyManage);
                 if (oManageProduct == null)
                 {
                     var db = new FurnitureDatabase.FDatabase();
-                   
-                    manageProduct = db.GetProductsDirectDateAvailableCustomer(customer:SSettings.Customer,SSettings.IgnoreSKUs, null, checkDateAvail: false);// SSettings.IgnoreCategoriesExport
-                   
+
+                    manageProduct = db.GetProductsDirectDateAvailableCustomer(customer: SSettings.Customer, SSettings.IgnoreSKUs, null, checkDateAvail: false);// SSettings.IgnoreCategoriesExport
+
                     manageProduct = new GroupProducts().FillSingleProduct(manageProduct, ready4Export: false, SSettings.IgnoreCategories);
-                   
+
                     MemoryCache.Default.AddOrGetExisting(keyManage, manageProduct, DateTime.Now.AddHours(1));
                 }
                 else
@@ -42,103 +42,104 @@ namespace Furniture5.Controllers
 
                 return manageProduct;
             }
-          
+
         }
 
         // GET: ManageProduct
         [Authorize]
         public ActionResult Duplicate()
         {
-          
-            
+
+
             object omainsDuplicate = MemoryCache.Default.Get(keyDuplicate);
-         
+
             List<GroupMainProductDirect> listGroup = new List<GroupMainProductDirect>();
 
             if (omainsDuplicate == null)
             {
 
                 var mainsErrors = ManageProducts;
-                
-                foreach(var m in mainsErrors)
+
+                foreach (var m in mainsErrors)
                 {
-                   // m.Info.statusCode = m.Info.ProductName;
-                    m.Info.ProductName =FurnitureCommon.Utils.CreateProductName4Export(m);
+                    // m.Info.statusCode = m.Info.ProductName;
+                    m.Info.ProductName = FurnitureCommon.Utils.CreateProductName4Export(m);
                 }
 
-                    List<MainProductDirect> mainsWithErrors = mainsErrors.FindAll(f =>f.Info.SyncError!=null && f.Info.SyncError.StartsWith("HttpStatus:409 The product name is a duplicate"));
-                 
-                    var groupsByName = mainsWithErrors.GroupBy(m => m.Info.ProductName).ToList();
-                 
-                    foreach(var f in groupsByName)
-                    {
-                      listGroup.Add(new GroupMainProductDirect() { Description=f.Key, Entities = f.ToList() } );
-                    }
+                List<MainProductDirect> mainsWithErrors = mainsErrors.FindAll(f => f.Info.SyncError != null && f.Info.SyncError.StartsWith("HttpStatus:409 The product name is a duplicate"));
+
+                var groupsByName = mainsWithErrors.GroupBy(m => m.Info.ProductName).ToList();
+
+                foreach (var f in groupsByName)
+                {
+                    listGroup.Add(new GroupMainProductDirect() { Description = f.Key, Entities = f.ToList() });
+                }
 
 
-                listGroup =  listGroup.OrderBy(p=>p.Description).ToList();
+                listGroup = listGroup.OrderBy(p => p.Description).ToList();
                 MemoryCache.Default.AddOrGetExisting(keyDuplicate, listGroup, DateTime.Now.AddHours(1));
-                
-                
+
+
             }
             else
             {
                 listGroup = omainsDuplicate as List<GroupMainProductDirect>;
             }
 
-             var pv = new PageViewModel(listGroup.Count, 0, 99999);
+            var pv = new PageViewModel(listGroup.Count, 0, 99999);
 
             var model = new GroupMainProductDirectListViewModel
             {
                 EntityList = listGroup,
                 PageViewModel = pv
             };
-             
+
 
             return View(model);
         }
 
 
 
-         [HttpPost][Authorize]
+        [HttpPost]
+        [Authorize]
         public async Task<ActionResult> UpdateProdName(string id, string prodname)
         {
-       
+
             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-            await db.ProductNameCustomUpdateCustomer(id, prodname,SSettings.Customer);
+            await db.ProductNameCustomUpdateCustomer(id, prodname, SSettings.Customer);
 
             object omains = MemoryCache.Default.Get(keyDuplicate);
             if (omains != null)
             {
-                List<GroupMainProductDirect> mains1  = omains as List<GroupMainProductDirect>;
-                
+                List<GroupMainProductDirect> mains1 = omains as List<GroupMainProductDirect>;
 
-                foreach(var m in mains1)
+
+                foreach (var m in mains1)
                 {
                     var p = m.Entities.FirstOrDefault(mm => mm.Info.sku == id);
-                    if( p!=null)
+                    if (p != null)
                     {
-                         p.Info.ProductNameCustom = prodname;
+                        p.Info.ProductNameCustom = prodname;
                         break;
                     }
 
-                } 
+                }
             }
 
-            var founds = ManageProducts.FindAll(c => (c.Info.ProductName == prodname || c.Info.ProductNameCustom == prodname) && c.Info.sku!=id);
-            if(founds!=null && founds.Count>0)
+            var founds = ManageProducts.FindAll(c => (c.Info.ProductName == prodname || c.Info.ProductNameCustom == prodname) && c.Info.sku != id);
+            if (founds != null && founds.Count > 0)
             {
                 List<string> skus = new List<string>();
-                foreach(var f in founds)
+                foreach (var f in founds)
                 {
-                        skus.Add(f.Info.sku);
+                    skus.Add(f.Info.sku);
                 }
-                
-                return Json(new { Message = "Error", Error = "The products with the same name:"+ String.Join(",", skus) });
+
+                return Json(new { Message = "Error", Error = "The products with the same name:" + String.Join(",", skus) });
             }
 
 
-            return Json(new { Message="Saved",Error="" });
+            return Json(new { Message = "Saved", Error = "" });
         }
 
         // GET: ManageProduct
@@ -153,9 +154,9 @@ namespace Furniture5.Controllers
             var productsAllAPI = db.GetProductAllApi().ToList();
             var productsAllDirect = db.GetProductAll().ToList();
 
-            foreach(var prodAPI in productsAllAPI)
-            {                
-                if( prodAPI.Status!="Current" && prodAPI.Status!="New")
+            foreach (var prodAPI in productsAllAPI)
+            {
+                if (prodAPI.Status != "Current" && prodAPI.Status != "New")
                 {
                     continue;
                 }
@@ -167,23 +168,23 @@ namespace Furniture5.Controllers
                     double priceDirect = 0;
                     var jsonProdAPI = Newtonsoft.Json.Linq.JObject.Parse(prodAPI.Data);
                     if (jsonProdAPI["AllPrice"] != null && jsonProdAPI["AllPrice"]["basePrice"] != null)
-                    {                        
-                            priceAPI = double.Parse(jsonProdAPI["AllPrice"]["basePrice"].ToString());
+                    {
+                        priceAPI = double.Parse(jsonProdAPI["AllPrice"]["basePrice"].ToString());
                     }
                     var jsonProdDirect = Newtonsoft.Json.Linq.JObject.Parse(prodDirect.FullData);
                     if (jsonProdDirect["priceInfo"] != null && jsonProdDirect["priceInfo"].FirstOrDefault() != null
                         && jsonProdDirect["priceInfo"].FirstOrDefault()["itemPrice"] != null)
                     {
 
-                            priceDirect = double.Parse(jsonProdDirect["priceInfo"].FirstOrDefault()["itemPrice"].ToString());
+                        priceDirect = double.Parse(jsonProdDirect["priceInfo"].FirstOrDefault()["itemPrice"].ToString());
                     }
-                    
+
                     if (priceDirect != priceAPI)
                     {
                         viewModel.ProductsWithDifferentPrice.Add(
                             new ComparedProductResult() { Sku = prodAPI.Sku, ComplexSku = prodAPI.ComplexSku, PriceAPI = priceAPI, ProductName = jsonProdDirect["friendlyDescription"] + "", PriceDirect = priceDirect }
                             );
-                        
+
                     }
 
                 }
@@ -198,7 +199,9 @@ namespace Furniture5.Controllers
             var viewModel = new CoasterProductListViewModel()
             {
                 Products = new List<CoasterProductView>(),
-                CountOfProductsWithoutImage = 0
+                CountOfProductsWithoutImage = 0,
+                CountOfProductsOutOfStock = 0,
+                CountOfProductsWithoutDescription = 0
             };
             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
             var productsAllAPI = db.GetCoasterProductAll().ToList();
@@ -224,17 +227,37 @@ namespace Furniture5.Controllers
                 {
                     viewModel.CountOfProductsWithoutImage++;
                 }
-                
+                if (prodView.Product.InventoryCount == 0)
+                {
+                    viewModel.CountOfProductsOutOfStock++;
+                }
+                if (string.IsNullOrEmpty(prodView.Description))
+                {
+                    viewModel.CountOfProductsWithoutDescription++;
+                }
                 switch (mode)
                 {
-                    case "no_images": 
-                        if (string.IsNullOrEmpty(prodView.MainImageURL)) { 
-                            viewModel.Products.Add(prodView);                            
-                        }                        
+                    case "no_images":
+                        if (string.IsNullOrEmpty(prodView.MainImageURL))
+                        {
+                            viewModel.Products.Add(prodView);
+                        }
+                        break;
+                    case "no_desc":
+                        if (string.IsNullOrEmpty(prodView.Description))
+                        {
+                            viewModel.Products.Add(prodView);
+                        }
+                        break;
+                    case "out_of_stock":
+                        if (prodView.Product.InventoryCount == 0)
+                        {
+                            viewModel.Products.Add(prodView);
+                        }
                         break;
                     default: viewModel.Products.Add(prodView); break;
                 }
-                                                                
+
             }
 
             return View(viewModel);
