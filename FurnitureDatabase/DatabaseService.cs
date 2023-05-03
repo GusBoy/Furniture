@@ -1491,13 +1491,32 @@ namespace FurnitureDatabase
             return retVal;
         }
         public List<MapCategoryDTO> GetListMapCategoryDTOCustomer(string customer)
+        {            
+            return GetListMapCategoryDTOCustomerWithMode(customer, "ashley");
+        }
+        public List<MapCategoryDTO> GetListMapCategoryCoasterDTOCustomer(string customer)
+        {
+            return GetListMapCategoryDTOCustomerWithMode(customer, "coaster");
+        }
+        public List<MapCategoryDTO> GetListMapCategoryDTOCustomerWithMode(string customer, string mode)
         {
             List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
             using (var cn = new SqlConnection(ashleysql))
             {
-                var categories = cn.ExecuteQuery<MapCategoryDTO>("SELECT [MapCategoryId], [AshleyCategory], [GregCategory], SubCategoryRules, CheckForSize,Customer FROM [MapCategoryCustomer] where Customer=@Customer ",new { Customer =customer });
-                categoryDTOs.AddRange(categories);
-            }            
+                IEnumerable<MapCategoryDTO> categories = null;
+                if (mode == "ashley")
+                {
+                    categories = cn.ExecuteQuery<MapCategoryDTO>("SELECT [MapCategoryId], [AshleyCategory], [GregCategory], SubCategoryRules, CheckForSize,Customer FROM [MapCategoryCustomer] where Customer=@Customer ", new { Customer = customer });                    
+                }
+                if (mode == "coaster")
+                {
+                    categories = cn.ExecuteQuery<MapCategoryDTO>("SELECT [MapCategoryId], [AshleyCategory], [GregCategory], SubCategoryRules, CheckForSize,Customer FROM [CoasterMapCategory] where Customer=@Customer ", new { Customer = customer });
+                }
+                if (categories != null)
+                {
+                    categoryDTOs.AddRange(categories);
+                }
+            }
             return categoryDTOs;
         }
         public List<MapCategoryDTO> GetListMapCategoryDTO( )
@@ -1545,9 +1564,19 @@ namespace FurnitureDatabase
               
                 return await cn.ExecuteNonQueryAsync("UPDATE ProductImportedCustomer SET CategoryWondersign= null,  LastUpdateFull=GetDATE() where Category = (Select top 1 AshleyCategory from MapCategoryCustomer WHERE MapCategoryId=@Id and Customer=@Customer) ", new {  Id = id,Customer=customer  });
 
+            }            
+        }
+        public async Task<int> MapCategoryUpdateCustomerCoaster(int id, string gregCategory, string rules, string customer, bool CheckForSize = false)
+        {
+            List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
+
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                await cn.ExecuteNonQueryAsync("UPDATE CoasterMapCategory SET GregCategory=@GregCategory, SubCategoryRules=@SubCategoryRules, CheckForSize=@CheckForSize WHERE MapCategoryId=@Id and Customer=@Customer; ", new { GregCategory = gregCategory, Id = id, SubCategoryRules = rules, CheckForSize = CheckForSize, Customer = customer });
+
+                return await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET LastUpdateFull=GetDATE() where Category = (Select top 1 AshleyCategory from MapCategoryCustomer WHERE MapCategoryId=@Id and Customer=@Customer) ", new { Id = id, Customer = customer });
             }
 
-            
         }
         public async Task<int> MapCategoryUpdate(int id, string gregCategory, string rules, bool CheckForSize=false)
         {
@@ -2642,15 +2671,15 @@ namespace FurnitureDatabase
             return new List<WondersignProduct>( res);
         }
 
-        public async Task<int> CoasterProductInsert(string sku, string name, string fullData, string subbrand, string category, string collection, string dimensions, double price, int inventoryCount)
+        public async Task<int> CoasterProductInsert(string sku, string name, string fullData, string subbrand, string category, string collection, string dimensions, double price, int inventoryCount, string customer)
         {
-            string sql = "Insert into CoasterProductImported (Sku, ProductName, FullData, Collection, Category, SubBrandName, Dimensions, Price, InventoryCount, LastUpdate) " +
-                         "values (@Sku, @ProductName, @FullData, @Collection, @Category, @SubBrandName, @Dimensions, @Price, @InventoryCount, GETDATE())";
+            string sql = "Insert into CoasterProductImported (Sku, ProductName, FullData, Collection, Category, SubBrandName, Dimensions, Price, InventoryCount, LastUpdate, customer) " +
+                         "values (@Sku, @ProductName, @FullData, @Collection, @Category, @SubBrandName, @Dimensions, @Price, @InventoryCount, GETDATE(), @Customer)";
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
                 res = await cn.ExecuteNonQueryAsync(sql, new { Sku = sku, ProductName = name, FullData = fullData, Collection = collection, Category = category, 
-                    SubBrandName = subbrand, Dimensions = dimensions, Price = price, InventoryCount = inventoryCount });
+                    SubBrandName = subbrand, Dimensions = dimensions, Price = price, InventoryCount = inventoryCount, Customer=customer });
             }
 
             return res;

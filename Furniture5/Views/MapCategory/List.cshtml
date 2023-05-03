@@ -22,7 +22,7 @@
 
         $.post({
             url: "/MapCategory/UpdateCat",
-            data: 'id=' + id + '&cat=' + cat + "&rules=" + catrules + check,
+            data: 'id=' + id + '&cat=' + cat + "&rules=" + catrules + check + "&mode=@Request.QueryString["mode"]",
             success: function (result) {
                 $('#s' + id).html("saved");
             }
