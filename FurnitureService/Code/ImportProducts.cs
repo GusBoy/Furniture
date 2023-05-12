@@ -2496,11 +2496,25 @@ namespace FurnitureService
 
                 //var productListAPI = await api.GetProductsAll(1, 1);
                 var productListAPI = await api.GetProductsAll();
+                var changedProducts = await api.GetProductChanges();
                 foreach (var productAPI in productListAPI)
                 {
-                    if (productAPI.IsDiscontinued) continue;
-                    
                     var sku = productAPI.ProductNumber;
+                    bool isProductInDB = await db.IsCoasterProductAlreadyInDB(sku);
+                    bool isProductInChanged = changedProducts.Items.FirstOrDefault(x => x.ItemNo == sku) != null;
+                    if (isProductInDB && !isProductInChanged)
+                    {
+                        continue;
+                    }
+                    if (productAPI.IsDiscontinued)
+                    {
+                        if (isProductInDB)
+                        {
+                            await db.SetCoasterProductDiscontinued(sku, true);
+                        }
+                        continue;
+                    }
+                    
                     double price = -1;
                     string categoryFullName = "";
                     int inventoryCount = 0;
@@ -2543,7 +2557,14 @@ namespace FurnitureService
                             collectionName = collectionAPI.CollectionName;
                         }
                     }
-                    await db.CoasterProductInsert(sku, productAPI.Name, api.Serialize(productAPI), subBrand, categoryFullName, collectionName, dimensions, price, inventoryCount);
+                    if (isProductInDB)
+                    {
+                        await db.CoasterProductUpdate(sku, productAPI.Name, api.Serialize(productAPI), subBrand, categoryFullName, collectionName, dimensions, price, inventoryCount, SSettings.AshleyCustomer);
+                    }
+                    else
+                    {
+                        await db.CoasterProductInsert(sku, productAPI.Name, api.Serialize(productAPI), subBrand, categoryFullName, collectionName, dimensions, price, inventoryCount, SSettings.AshleyCustomer);
+                    }                    
                 }
 
 

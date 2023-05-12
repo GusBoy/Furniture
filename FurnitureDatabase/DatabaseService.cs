@@ -2684,6 +2684,30 @@ namespace FurnitureDatabase
 
             return res;
         }
+        public async Task<int> CoasterProductUpdate(string sku, string name, string fullData, string subbrand, string category, string collection, string dimensions, double price, int inventoryCount, string customer)
+        {
+            string sql = "UPDATE CoasterProductImported SET ProductName=@ProductName, FullData=@FullData, Collection=@Collection, Category=@Category, SubBrandName=@SubBrandName, "+
+                        "Dimensions=@Dimensions, Price=@Price, InventoryCount=@InventoryCount, LastUpdate=GETDATE(), customer=@Customer WHERE Sku=@Sku";
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = await cn.ExecuteNonQueryAsync(sql, new
+                {
+                    Sku = sku,
+                    ProductName = name,
+                    FullData = fullData,
+                    Collection = collection,
+                    Category = category,
+                    SubBrandName = subbrand,
+                    Dimensions = dimensions,
+                    Price = price,
+                    InventoryCount = inventoryCount,
+                    Customer = customer
+                });
+            }
+
+            return res;
+        }
 
         public async Task<int> ProductInsertWondersign(string sku, string brand, string name,  string category, string upc)
         {
@@ -3624,10 +3648,24 @@ namespace FurnitureDatabase
                     "[InventoryCount] from CoasterProductImported " + where);
 
                 return res;
-
             }
         }
-
+        public async Task<bool> IsCoasterProductAlreadyInDB(string sku)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var res = await cn.ExecuteQueryAsync<int>("Select count(*) from CoasterProductImported where sku=@Sku", new { Sku=sku });                
+                return res.First()>0;
+            }
+        }
+        public async Task SetCoasterProductDiscontinued(string sku, bool isDiscontinued)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET isDiscontinued = @IsDiscontinued where sku=@Sku", new { Sku = sku, IsDiscontinued= isDiscontinued });
+            }
+        }
+        
         public IEnumerable<ProductImportedDTO> GetProductAllApi(bool includePKG=false)
         {
             string where = "";
