@@ -57,9 +57,11 @@
     <Compile Include="CategoryDirect.cs" />
     <Compile Include="Coaster\CoasterCategoryAPI.cs" />
     <Compile Include="Coaster\CoasterCollectionAPI.cs" />
+    <Compile Include="Coaster\CoasterGroup.cs" />
     <Compile Include="Coaster\CoasterInventory.cs" />
     <Compile Include="Coaster\CoasterPriceAPI.cs" />
     <Compile Include="Coaster\CoasterProductAPI.cs" />
+    <Compile Include="Coaster\CoasterStyleAPI.cs" />
     <Compile Include="Coaster\ProductChangeAPI.cs" />
     <Compile Include="IAshleyApiClient.cs" />
     <Compile Include="GroupProducts.cs" />

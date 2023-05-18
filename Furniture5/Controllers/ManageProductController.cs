@@ -1,6 +1,7 @@
 ﻿using Furniture5.Code;
 using Furniture5.Models;
 using FurnitureCommon;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -210,10 +211,11 @@ namespace Furniture5.Controllers
             foreach (var prodAPI in productsAllAPI)
             {
                 var prodView = new CoasterProductView() { Product = prodAPI, ImageURLs = new List<string>() };
-                var prodFromJson = Newtonsoft.Json.JsonConvert.DeserializeObject<CoasterProductAPI>(prodAPI.FullData);
+                var prodFromJson = JsonConvert.DeserializeObject<CoasterProductAPI>(prodAPI.FullData);
+                prodView.Description = prodFromJson.Description;
+                prodView.Sku = CoasterProductAPI.SkuPrefix + "-" + prodFromJson.ProductNumber; ;
                 if (!string.IsNullOrEmpty(prodFromJson.PictureFullURLs))
                 {
-                    prodView.Description = prodFromJson.Description;
                     foreach (var sImage in prodFromJson.PictureFullURLs.Split(','))
                     {
                         if (string.IsNullOrEmpty(prodView.MainImageURL))
@@ -261,6 +263,13 @@ namespace Furniture5.Controllers
             }
 
             return View(viewModel);
+        }
+        [Authorize]
+        public ActionResult JsonForCoasterProducts(string productNumber)
+        {            
+            FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+                        
+            return View(JsonConvert.DeserializeObject<CoasterProductAPI>(db.GetCoasterProductByNumber(productNumber).FullData));                
         }
     }
 }

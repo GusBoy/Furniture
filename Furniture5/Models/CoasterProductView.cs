@@ -11,5 +11,6 @@ namespace Furniture5.Models
         public string MainImageURL { get; set; }
         public List<string> ImageURLs { get; set; }
         public string Description { get; set; }
+        public string Sku { get; set; }
     }
 }

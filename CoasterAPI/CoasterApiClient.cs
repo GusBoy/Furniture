@@ -85,7 +85,16 @@ namespace CoasterAPI
             var jsonResult = await ProcessWebRequest("product/GetCollectionList");
             return JsonConvert.DeserializeObject<CoasterCollectionAPI[]>(jsonResult);
         }
-
+        public async Task<CoasterGroupAPI[]> GetGroups()
+        {
+            var jsonResult = await ProcessWebRequest("product/GetGroupList");
+            return JsonConvert.DeserializeObject<CoasterGroupAPI[]>(jsonResult);
+        }
+        public async Task<CoasterStyleAPI[]> GetStyles()
+        {
+            var jsonResult = await ProcessWebRequest("product/GetStyleList");
+            return JsonConvert.DeserializeObject<CoasterStyleAPI[]>(jsonResult);
+        }
         public async Task<ProductChangeAPI> GetProductChanges()
         {
             var jsonResult = await ProcessWebRequest("product/GetProductChanges");

@@ -30,6 +30,7 @@
             <th>Collection</th>
             <th>Price</th>
             <th>Inventory</th>
+            <th style="padding-left:10px;">Json</th>
         </tr>
         @foreach(var product in Model.Products)
         {
@@ -47,12 +48,14 @@
         }
     </td>
         <td>
-            @product.Product.Sku
+            @product.Sku 
         </td>
         <td>
             @product.Product.ProductName
             <br />
             <b>Description:</b> @product.Description
+            <br />
+            @product.Product.Dimensions
         </td>
         <td>
             @product.Product.Category
@@ -65,6 +68,9 @@
         </td>
         <td>
             @product.Product.InventoryCount
+        </td>
+        <td  style="padding-left:10px;">
+            <a target="_blank" href="@Url.Action("JsonForCoasterProducts", "ManageProduct", new { productNumber = product.Product.Sku })">json</a>
         </td>
     </tr>
         }

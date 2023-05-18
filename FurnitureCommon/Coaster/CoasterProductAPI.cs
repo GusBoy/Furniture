@@ -45,6 +45,7 @@ namespace FurnitureCommon
 
     public class CoasterProductAPI
     {
+        public static string SkuPrefix = "CST";
         public string ProductNumber { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }
