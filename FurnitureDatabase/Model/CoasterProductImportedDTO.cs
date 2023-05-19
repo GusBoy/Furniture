@@ -26,6 +26,11 @@ namespace FurnitureDatabase.Model
 
         public double Price { get; set; }
         public int InventoryCount { get; set; }
+
+        public string GroupNumber { get; set; }
+        public bool IsMainProductInGroup { get; set; }
+        public string Style { get; set; }
+        
         
     }
 }

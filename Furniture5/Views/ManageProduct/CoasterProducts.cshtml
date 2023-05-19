@@ -3,6 +3,8 @@
 @{
     ViewBag.Title = "Coaster Products List";
     Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string prevGroupName = "";
 }
 
 @if (Model.Products.Count > 0)
@@ -21,61 +23,78 @@
         width: 90% !important;
     }
 </style>
-    <table width="100%">
-        <tr>
-            <th>Image</th>
-            <th>SKU</th>
-            <th>Name</th>
-            <th>Category</th>
-            <th>Collection</th>
-            <th>Price</th>
-            <th>Inventory</th>
-            <th style="padding-left:10px;">Json</th>
-        </tr>
-        @foreach(var product in Model.Products)
-        {
-
-
-<tr>
-    <td>
-        @if (string.IsNullOrEmpty(product.MainImageURL))
-        {
-            <img src="~/Images/image-coming-soon.jpg" width="100" />
-        }
-        else
-        {
-            <img src="@product.MainImageURL" width="100" />
-        }
-    </td>
-        <td>
-            @product.Sku 
-        </td>
-        <td>
-            @product.Product.ProductName
-            <br />
-            <b>Description:</b> @product.Description
-            <br />
-            @product.Product.Dimensions
-        </td>
-        <td>
-            @product.Product.Category
-        </td>
-        <td>
-            @product.Product.Collection
-        </td>
-        <td>
-            $@product.Product.Price
-        </td>
-        <td>
-            @product.Product.InventoryCount
-        </td>
-        <td  style="padding-left:10px;">
-            <a target="_blank" href="@Url.Action("JsonForCoasterProducts", "ManageProduct", new { productNumber = product.Product.Sku })">json</a>
-        </td>
+<table width="100%">
+    <tr>
+        <th>Image</th>
+        <th>SKU</th>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Collection</th>
+        <th>Price</th>
+        <th>Inventory</th>
+        <th style="padding-left:10px;">Json</th>
     </tr>
-        }
-        
-    </table>
+    @foreach (var product in Model.Products)
+    {
+<tr>
+    @if (prevGroupName != product.Product.GroupNumber)
+    {
+        prevGroupName = product.Product.GroupNumber;
+
+        <td colspan="2">
+            @if (string.IsNullOrEmpty(product.MainImageURL))
+            {
+                <img src="~/Images/image-coming-soon.jpg" width="100" />
+            }
+            else
+            {
+                <img src="@product.MainImageURL" width="100" />
+            }
+        </td>
+    }
+    else
+    {
+        <td style="background:lightgray;"></td>
+        <td>
+            @if (string.IsNullOrEmpty(product.MainImageURL))
+            {
+                <img src="~/Images/image-coming-soon.jpg" width="100" />
+            }
+            else
+            {
+                <img src="@product.MainImageURL" width="100" />
+            }
+        </td>
+    }
+    <td>
+        @product.Sku
+    </td>
+    <td>
+        @product.Product.ProductName
+        <br />
+        <b>Description:</b> @product.Description
+        <br />
+        @product.Product.Dimensions
+    </td>
+    <td>
+        @product.Product.Category
+    </td>
+    <td>
+        @product.Product.Collection
+    </td>
+    <td>
+        $@product.Product.Price
+    </td>
+    <td>
+        @product.Product.InventoryCount
+    </td>
+    <td style="padding-left:10px;">
+        <a target="_blank" href="@Url.Action("JsonForCoasterProducts", "ManageProduct", new { productNumber = product.Product.Sku })">json</a>
+    </td>
+</tr>
+    }
+
+</table>
 }
 else
 {

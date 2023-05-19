@@ -2493,6 +2493,9 @@ namespace FurnitureService
                 var priceListAPI = await api.GetPrices();
                 var inventoryListAPI = await api.GetInventoryList();
                 var collectionListAPI = await api.GetCollections();
+                var mainInGroupListAPI = (await api.GetGroups()).Select(x => x.MainProductNumber).Distinct().ToList();
+                
+                var stylesListAPI = await api.GetStyles();
 
                 //var productListAPI = await api.GetProductsAll(1, 1);
                 var productListAPI = await api.GetProductsAll();
@@ -2519,9 +2522,15 @@ namespace FurnitureService
                     string categoryFullName = "";
                     int inventoryCount = 0;
                     string collectionName = "";
+                    string styleName = "";
                     string subBrand = productAPI.SubBrand;
+                    string groupNumber = productAPI.GroupNumber;
                     double weight = productAPI.BoxWeight;
-                    string dimensions = productAPI.BoxSize.Length + "W x " + productAPI.BoxSize.Length + "D x " + productAPI.BoxSize.Height + "H " + productAPI.BoxWeight + " lbs"; 
+                    string dimensions = "";
+                    if (productAPI.BoxSize != null)
+                    {
+                        dimensions = productAPI.BoxSize.Length + "W x " + productAPI.BoxSize.Length + "D x " + productAPI.BoxSize.Height + "H " + productAPI.BoxWeight + " lbs";
+                    }
 
                     var categoryAPI = categoryListAPI.FirstOrDefault(x => x.CategoryCode == productAPI.CategoryCode);                    
                     if (categoryAPI != null)
@@ -2557,13 +2566,23 @@ namespace FurnitureService
                             collectionName = collectionAPI.CollectionName;
                         }
                     }
+                    if (stylesListAPI.Length > 0)
+                    {
+                        var styleAPI = stylesListAPI.FirstOrDefault(x => x.StyleCode  == productAPI.StyleCode);
+                        if (styleAPI != null)
+                        {
+                            styleName = styleAPI.StyleName;
+                        }
+                    }
+                    bool isMainProduct = mainInGroupListAPI.Contains(sku);
+
                     if (isProductInDB)
                     {
-                        await db.CoasterProductUpdate(sku, productAPI.Name, api.Serialize(productAPI), subBrand, categoryFullName, collectionName, dimensions, price, inventoryCount, SSettings.AshleyCustomer);
+                        await db.CoasterProductUpdate(sku, productAPI.Name, api.Serialize(productAPI), subBrand, categoryFullName, collectionName, dimensions, price, inventoryCount, SSettings.AshleyCustomer, groupNumber, isMainProduct, styleName);
                     }
                     else
                     {
-                        await db.CoasterProductInsert(sku, productAPI.Name, api.Serialize(productAPI), subBrand, categoryFullName, collectionName, dimensions, price, inventoryCount, SSettings.AshleyCustomer);
+                        await db.CoasterProductInsert(sku, productAPI.Name, api.Serialize(productAPI), subBrand, categoryFullName, collectionName, dimensions, price, inventoryCount, SSettings.AshleyCustomer, groupNumber, isMainProduct, styleName);
                     }                    
                 }
 

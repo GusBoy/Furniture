@@ -2671,23 +2671,28 @@ namespace FurnitureDatabase
             return new List<WondersignProduct>( res);
         }
 
-        public async Task<int> CoasterProductInsert(string sku, string name, string fullData, string subbrand, string category, string collection, string dimensions, double price, int inventoryCount, string customer)
+        public async Task<int> CoasterProductInsert(string sku, string name, string fullData, string subbrand, string category, string collection, string dimensions, double price, int inventoryCount, string customer, string groupNumber, bool isMainProductInGroup,string style)
         {
-            string sql = "Insert into CoasterProductImported (Sku, ProductName, FullData, Collection, Category, SubBrandName, Dimensions, Price, InventoryCount, LastUpdate, customer) " +
-                         "values (@Sku, @ProductName, @FullData, @Collection, @Category, @SubBrandName, @Dimensions, @Price, @InventoryCount, GETDATE(), @Customer)";
+            string sql = "Insert into CoasterProductImported (Sku, ProductName, FullData, Collection, Category, SubBrandName, Dimensions, Price, InventoryCount, LastUpdate, customer, GroupNumber,IsMainProductInGroup,Style) " +
+                         "values (@Sku, @ProductName, @FullData, @Collection, @Category, @SubBrandName, @Dimensions, @Price, @InventoryCount, GETDATE(), @Customer, @GroupNumber,@IsMainProductInGroup,@Style)";
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
                 res = await cn.ExecuteNonQueryAsync(sql, new { Sku = sku, ProductName = name, FullData = fullData, Collection = collection, Category = category, 
-                    SubBrandName = subbrand, Dimensions = dimensions, Price = price, InventoryCount = inventoryCount, Customer=customer });
+                    SubBrandName = subbrand, Dimensions = dimensions, Price = price, InventoryCount = inventoryCount, Customer=customer,
+                    GroupNumber = groupNumber,
+                    IsMainProductInGroup = isMainProductInGroup,
+                    Style = style
+                });
             }
 
             return res;
         }
-        public async Task<int> CoasterProductUpdate(string sku, string name, string fullData, string subbrand, string category, string collection, string dimensions, double price, int inventoryCount, string customer)
+        public async Task<int> CoasterProductUpdate(string sku, string name, string fullData, string subbrand, string category, string collection, string dimensions, double price, int inventoryCount, string customer, string groupNumber, bool isMainProductInGroup, string style)
         {
             string sql = "UPDATE CoasterProductImported SET ProductName=@ProductName, FullData=@FullData, Collection=@Collection, Category=@Category, SubBrandName=@SubBrandName, "+
-                        "Dimensions=@Dimensions, Price=@Price, InventoryCount=@InventoryCount, LastUpdate=GETDATE(), customer=@Customer WHERE Sku=@Sku";
+                        "Dimensions=@Dimensions, Price=@Price, InventoryCount=@InventoryCount, LastUpdate=GETDATE(), customer=@Customer, "+
+                        " GroupNumber=@GroupNumber, IsMainProductInGroup=@IsMainProductInGroup, Style=@Style WHERE Sku=@Sku";
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
@@ -2702,7 +2707,10 @@ namespace FurnitureDatabase
                     Dimensions = dimensions,
                     Price = price,
                     InventoryCount = inventoryCount,
-                    Customer = customer
+                    Customer = customer,
+                    GroupNumber = groupNumber,
+                    IsMainProductInGroup = isMainProductInGroup,
+                    Style = style
                 });
             }
 
@@ -3644,15 +3652,19 @@ namespace FurnitureDatabase
                 return res.FirstOrDefault();
             }
         }
-        public IEnumerable<CoasterProductImportedDTO> GetCoasterProductAll()
+        public IEnumerable<CoasterProductImportedDTO> GetCoasterProductAll(string customer)
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-
-                var res = cn.ExecuteQuery<CoasterProductImportedDTO>("Select " +
-                    "[Sku], [ProductName],[LastUpdate],[FullData],[Collection],[Category],[SubBrandName],[Sync2BC],[SyncError],[Sync2BCdate],[Dimensions],[Price],"+
-                    "[InventoryCount] from CoasterProductImported ");
-
+                var res = cn.ExecuteQuery<CoasterProductImportedDTO>("Select * from CoasterProductImported where Customer=@Customer OR 1=1", new { Customer = customer });
+                return res;
+            }
+        }
+        public IEnumerable<CoasterProductImportedDTO> GetCoasterProductAllOrderedByGroupNumber(string customer)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var res = cn.ExecuteQuery<CoasterProductImportedDTO>("Select * from CoasterProductImported where Customer=@Customer OR 1=1 order by GroupNumber", new { Customer = customer });
                 return res;
             }
         }

@@ -205,7 +205,7 @@ namespace Furniture5.Controllers
                 CountOfProductsWithoutDescription = 0
             };
             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-            var productsAllAPI = db.GetCoasterProductAll().ToList();
+            var productsAllAPI = db.GetCoasterProductAllOrderedByGroupNumber(SSettings.Customer).ToList();
             viewModel.CountOfAllProducts = productsAllAPI.Count;
 
             foreach (var prodAPI in productsAllAPI)
