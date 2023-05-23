@@ -271,5 +271,43 @@ namespace Furniture5.Controllers
                         
             return View(JsonConvert.DeserializeObject<CoasterProductAPI>(db.GetCoasterProductByNumber(productNumber).FullData));                
         }
+
+        [Authorize]
+        public ActionResult CoasterAdditionalFieldsList()
+        {
+            var viewModel = new CoasterAdditionalFieldsListViewModel()
+            {
+               CountOfProductsWith  = 0,
+               List = new Dictionary<string, string>()
+            };
+            FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+            var productsAllAPI = db.GetCoasterProductAllOrderedByGroupNumber(SSettings.Customer).ToList();
+
+            foreach (var prodAPI in productsAllAPI)
+            {
+                var prodView = new CoasterProductView() { Product = prodAPI, ImageURLs = new List<string>() };
+                var prodFromJson = JsonConvert.DeserializeObject<CoasterProductAPI>(prodAPI.FullData);
+                if(prodFromJson.AdditionalFieldList!=null && prodFromJson.AdditionalFieldList.Count > 0)
+                {
+                    viewModel.CountOfProductsWith++;
+                    foreach (var field in prodFromJson.AdditionalFieldList)
+                    {                        
+                        if (!viewModel.List.ContainsKey(field.Field))
+                        {
+                            viewModel.List.Add(field.Field, field.Value);
+                        }
+                        else
+                        {
+                            if (!viewModel.List[field.Field].Contains(field.Value))
+                            {
+                                viewModel.List[field.Field] += ", " + field.Value;
+                            }
+                        }
+                    }
+                }
+            }
+
+            return View(viewModel);
+        }
     }
 }

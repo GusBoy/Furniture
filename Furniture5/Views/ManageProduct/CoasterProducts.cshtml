@@ -25,8 +25,9 @@
 </style>
 <table width="100%">
     <tr>
-        <th>Image</th>
-        <th>SKU</th>
+        <th></th>
+        <th></th>
+        <th></th>
         <th>Name</th>
         <th>Category</th>
         <th>Collection</th>
@@ -37,10 +38,7 @@
     @foreach (var product in Model.Products)
     {
 <tr>
-    @if (prevGroupName != product.Product.GroupNumber)
-    {
-        prevGroupName = product.Product.GroupNumber;
-
+    
         <td colspan="2">
             @if (string.IsNullOrEmpty(product.MainImageURL))
             {
@@ -51,24 +49,27 @@
                 <img src="@product.MainImageURL" width="100" />
             }
         </td>
+    
+    @if (prevGroupName != product.Product.GroupNumber)
+    {
+        prevGroupName = product.Product.GroupNumber;
+
+<td>
+    @product.Sku
+    <br />    
+    <font style="font-size:10px;">Group: @product.Product.GroupNumber</font>
+    
+</td>
     }
     else
     {
-        <td style="background:lightgray;"></td>
-        <td>
-            @if (string.IsNullOrEmpty(product.MainImageURL))
-            {
-                <img src="~/Images/image-coming-soon.jpg" width="100" />
-            }
-            else
-            {
-                <img src="@product.MainImageURL" width="100" />
-            }
-        </td>
+<td style="background:lightgray;">
+    @product.Sku
+    <br />
+    <font style="font-size:10px;">Group: @product.Product.GroupNumber</font>
+</td>
     }
-    <td>
-        @product.Sku
-    </td>
+    
     <td>
         @product.Product.ProductName
         <br />
