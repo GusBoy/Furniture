@@ -27,7 +27,7 @@
     <tr>
         <th></th>
         <th></th>
-        <th></th>
+        <th>SKU</th>
         <th>Name</th>
         <th>Category</th>
         <th>Collection</th>
@@ -37,7 +37,7 @@
     </tr>
     @foreach (var product in Model.Products)
     {
-<tr>
+<tr style="border-bottom: 1px solid lightgray;">
     
         <td colspan="2">
             @if (string.IsNullOrEmpty(product.MainImageURL))
@@ -70,16 +70,18 @@
 </td>
     }
     
-    <td>
-        @product.Product.ProductName
-        <br />
-        <b>Description:</b> @product.Description
-        <br />
-        @product.Product.Dimensions
-    </td>
-    <td>
-        @product.Product.Category
-    </td>
+<td>
+    @product.Product.ProductName
+    <br />
+    <b>Description:</b>
+    @Html.Raw(product.Description)
+        
+</td>
+<td>
+    @product.Product.Category
+    <br />
+    <b>Style: </b> @product.Product.Style
+</td>
     <td>
         @product.Product.Collection
     </td>

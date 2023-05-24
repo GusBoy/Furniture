@@ -213,7 +213,32 @@ namespace Furniture5.Controllers
                 var prodView = new CoasterProductView() { Product = prodAPI, ImageURLs = new List<string>() };
                 var prodFromJson = JsonConvert.DeserializeObject<CoasterProductAPI>(prodAPI.FullData);
                 prodView.Description = prodFromJson.Description;
-                prodView.Sku = CoasterProductAPI.SkuPrefix + "-" + prodFromJson.ProductNumber; ;
+                if (!string.IsNullOrEmpty(prodView.Product.Dimensions))
+                {
+                    prodView.Description += "<b>Dimensions:</b> " + prodView.Product.Dimensions;
+                }
+                prodView.Description += "<table><tr>";
+                if (prodFromJson.AdditionalFieldList!=null && prodFromJson.AdditionalFieldList.Count > 0)
+                {
+                    prodView.Description += "<td><b>Additional fields:</b> <ul>";
+                    foreach(var field in prodFromJson.AdditionalFieldList)
+                    {
+                        prodView.Description += "<li>" + field.Field + ": " + field.Value + "</li>";
+                    }
+                    prodView.Description += "</ul></td>";
+                }
+                if (prodFromJson.MaterialList != null && prodFromJson.MaterialList.Count > 0)
+                {
+                    prodView.Description += "<td><b>Materials:</b> <ul>";
+                    foreach (var material in prodFromJson.MaterialList)
+                    {
+                        prodView.Description += "<li>" + material.Field + ": " + material.Value + "</li>";
+                    }
+                    prodView.Description += "</ul></td>";
+                }
+                prodView.Description += "</tr></table>";
+
+                prodView.Sku = CoasterProductAPI.SkuPrefix + "-" + prodFromJson.ProductNumber;
                 if (!string.IsNullOrEmpty(prodFromJson.PictureFullURLs))
                 {
                     foreach (var sImage in prodFromJson.PictureFullURLs.Split(','))
@@ -306,7 +331,7 @@ namespace Furniture5.Controllers
                     }
                 }
             }
-
+            viewModel.List = viewModel.List.OrderBy(x => x.Key).ToDictionary(t => t.Key, t => t.Value);
             return View(viewModel);
         }
     }
