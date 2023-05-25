@@ -85,7 +85,15 @@ namespace FurnitureService
 
             //var resultI = db.IsEqualSKUs("50301/16/57/46/77/19/57/41", "50301/16/19/41/46/57/77");
 
-            Program.LogIt(Program.LogType.Info, "Server started.");
+             Program.LogIt(Program.LogType.Info, "Server started.");
+
+            //NotifyLog log = new NotifyLog();
+            //log.AddNotify("test", "valtest");
+            //log.SendEmailNotification = true;
+            //log.SendLog("test").Wait();
+
+            // Program.LogIt(Program.LogType.Info, "Server Ended.");
+            // return;
 
             //string dberror = db.ConnectionCheckDatabase();
             //if (dberror != string.Empty)
@@ -112,7 +120,7 @@ namespace FurnitureService
             //  new ImportProducts().FillComplexSku();
 
 
-            new ImportProducts().CoasterAPIProductsFillToDatabase().Wait();
+
 
 
             #region FillByDirect
@@ -120,22 +128,25 @@ namespace FurnitureService
           
             taskAllProcessDirect.action = new Action(async () =>
             {
-                await new ImportProducts().FillAshleyProductsByDivisions();
+                NotifyLog notifyLog = new NotifyLog();
+                
+                await new ImportProducts(notifyLog).FillAshleyProductsByDivisions();
 
-                await new ImportProducts().FillAshleyProductsByPage();
+                await new ImportProducts(notifyLog).FillAshleyProductsByPage();
 
-                await new ImportProducts().FillAshleyPackageApiByPage(saveonlypageinfo: false);
+                await new ImportProducts(notifyLog).FillAshleyPackageApiByPage(saveonlypageinfo: false);
 
-                (new ImportProducts()).FillComplexSkuProductsCustomer();
+                (new ImportProducts(notifyLog)).FillComplexSkuProductsCustomer();
 
-               // (new ImportProducts()).FillComplexSkuAPIPackageProducts();
+               // (new ImportProducts(notifyLog)).FillComplexSkuAPIPackageProducts();
 
-                new ImportProducts().FillAshleyProductsByItem();
+                new ImportProducts(notifyLog).FillAshleyProductsByItem();
 
+                await new ExportProducts(notifyLog).ExportToBigCommerceV3();
 
+               await notifyLog.SendLog("FillByDirect Report "+DateTime.Now);
 
-                await new ExportProducts().ExportToBigCommerceV3();
-
+                 notifyLog.Reset();
 
                 taskAllProcessDirect.StartTimer();
             });
@@ -146,20 +157,31 @@ namespace FurnitureService
              FSTask taskAshleyDirect = FSTask.Create(SSettings.AshleyDirectUpdateByPageTime);
             taskAshleyDirect.action = new Action(async () =>
             {
+                 NotifyLog notifyLog = new NotifyLog();
 
-               //  await new ImportProducts().FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: false);
-               //await new ImportProducts().FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: true);
-               // new ImportProducts().FillAshleyDirectUpdateProductsByCustomer();
-               //  new ImportProducts().FillComplexSkuProductsCustomer();
-                await new ExportProducts().ExportToBigCommerceV3Customer();
+                await new ImportProducts(notifyLog).FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: false);
+                await new ImportProducts(notifyLog).FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: true);
+                new ImportProducts(notifyLog).FillAshleyDirectUpdateProductsByCustomer();
+                new ImportProducts(notifyLog).FillComplexSkuProductsCustomer();
+                await new ExportProducts(notifyLog).ExportToBigCommerceV3Customer();
+
+                await notifyLog.SendLog("Ashley Direct Search Report "+DateTime.Now);
+
+                notifyLog.Reset();
 
             });
 
             //Fill products by Direct.
             FSTask taskAshleyFillProductDirect = FSTask.Create(SSettings.AshleyDirectUpdateByItemTime);
-            taskAshleyFillProductDirect.action = new Action( () =>
+            taskAshleyFillProductDirect.action = new Action(async () =>
             {
-                 new ImportProducts().FillAshleyDirectUpdateProductsByItem();
+                NotifyLog notifyLog = new NotifyLog();
+               
+                new ImportProducts(notifyLog).FillAshleyDirectUpdateProductsByItem();
+                  
+                await notifyLog.SendLog("Fill products by Direct. "+DateTime.Now);
+
+                notifyLog.Reset();
             });
             #endregion
 
@@ -171,20 +193,25 @@ namespace FurnitureService
           
             taskAllProcess.action = new Action(async () =>
             {
-                await new ImportProducts().FillAshleyProductsByPage();
+                  NotifyLog notifyLog = new NotifyLog();
+
+                await new ImportProducts(notifyLog).FillAshleyProductsByPage();
                  
-                await new ImportProducts().FillAshleyPackageApiByPage(saveonlypageinfo: true);
+                await new ImportProducts(notifyLog).FillAshleyPackageApiByPage(saveonlypageinfo: true);
 
-                 (new ImportProducts()).FillComplexSkuAPIProducts();
+                 (new ImportProducts(notifyLog)).FillComplexSkuAPIProducts();
 
-                 //(new ImportProducts()).FillComplexSkuAPIPackageProducts();
+                 //(new ImportProducts(notifyLog)).FillComplexSkuAPIPackageProducts();
 
-                new ImportProducts().FillDirectItemFullDataByApisSku();
+                new ImportProducts(notifyLog).FillDirectItemFullDataByApisSku();
 
-                 (new ImportProducts()).FillComplexSku();
+                 (new ImportProducts(notifyLog)).FillComplexSku();
 
-                 await new ExportProducts().ExportToBigCommerceV3();
+                 await new ExportProducts(notifyLog).ExportToBigCommerceV3();
+               
+                await notifyLog.SendLog("FurnitureService.All Process. "+DateTime.Now.ToLongDateString());
 
+                notifyLog.Reset();
 
                 taskAllProcess.StartTimer();
             });
@@ -195,15 +222,28 @@ namespace FurnitureService
             taskAshleyApi.action =
             taskAshleyApi.action = new Action(async () =>
             {
-              await new ImportProducts().FillAshleyProductsByPage();
+                  NotifyLog notifyLog = new NotifyLog();
+
+              await new ImportProducts(notifyLog).FillAshleyProductsByPage();
+                 await notifyLog.SendLog("Search by list api. "+DateTime.Now);
+
+                notifyLog.Reset();
+
                 taskAshleyApi.StartTimer();
             });
 
             //Fill search by API.
             FSTask taskAshleyApiFillProducts = FSTask.Create(SSettings.AshleyUpdateByItemTime);
-            taskAshleyApiFillProducts.action = new Action( () =>
+            taskAshleyApiFillProducts.action = new Action(async () =>
             {
-                 new ImportProducts().FillAshleyProductsByItem();
+                  NotifyLog notifyLog = new NotifyLog();
+                
+                new ImportProducts(notifyLog).FillAshleyProductsByItem();
+
+                   await notifyLog.SendLog("Fill search by API."+DateTime.Now);
+
+                notifyLog.Reset();
+               
                 taskAshleyApiFillProducts.StartTimer();
             });
 
@@ -212,9 +252,16 @@ namespace FurnitureService
             // search by list api.
             FSTask taskDirectDetailsByApi = FSTask.Create(SSettings.AshleyUpdateByPageTime);
 
-            taskDirectDetailsByApi.action = new Action( () =>
+            taskDirectDetailsByApi.action = new Action(async () =>
             {
-                new ImportProducts().FillDirectItemFullDataByApisSku();
+                NotifyLog notifyLog = new NotifyLog();
+
+                new ImportProducts(notifyLog).FillDirectItemFullDataByApisSku();
+
+                await notifyLog.SendLog("taskDirectDetailsByApi "+DateTime.Now);
+
+                notifyLog.Reset();
+
                 taskDirectDetailsByApi.StartTimer();
             });
 
@@ -233,7 +280,13 @@ namespace FurnitureService
             FSTask taskExportBigCommerce = FSTask.Create(SSettings.ExportBigCommerceTime);
             taskExportBigCommerce.action = new Action(async () =>
             {
-                await new ExportProducts().ExportToBigCommerceV3();
+                 NotifyLog notifyLog = new NotifyLog();
+
+                await new ExportProducts(notifyLog).ExportToBigCommerceV3();
+
+                await notifyLog.SendLog("taskExportBigCommerce "+DateTime.Now);
+
+                notifyLog.Reset();
 
                 taskExportBigCommerce.StartTimer();
             });
@@ -241,7 +294,14 @@ namespace FurnitureService
             FSTask taskExportRemap = FSTask.Create(SSettings.ExportBigCommerceTime);
             taskExportRemap.action = new Action(async () =>
             {
-                await new ExportProducts().ExportRemapV3Customer();
+                  NotifyLog notifyLog = new NotifyLog();
+
+                await new ExportProducts(notifyLog).ExportRemapV3Customer();
+
+                 await notifyLog.SendLog("taskExportRemap "+DateTime.Now);
+
+                notifyLog.Reset();
+
 
                 taskExportRemap.StartTimer();
             });
@@ -251,6 +311,9 @@ namespace FurnitureService
 
             if (!String.IsNullOrEmpty(SSettings.RunActionOnStart))
             {
+                NotifyLog notifyLogAll = new NotifyLog();
+                notifyLogAll.SendEmailNotification = SSettings.SendEmailNotification;
+
                 string[] arrayRunTask = SSettings.RunActionOnStart.Split(',');
                 //DirectPage,DirectDetails,ApiPage,ApiDetails,ExportBigCommerce
                 foreach (var run in arrayRunTask)
@@ -291,8 +354,9 @@ namespace FurnitureService
                           //  (new ImportProducts()).FillComplexSkuAPIProducts();
 
                            // (new ImportProducts()).FillComplexSkuAPIPackageProducts();
-
-                            (new ImportProducts()).FillComplexSku();
+                            
+                            (new ImportProducts(notifyLogAll)).FillComplexSku();
+                            notifyLogAll.Reset();
                             Program.LogIt(Program.LogType.Info, "End FillComplexSku");
                             break;
 
@@ -301,8 +365,11 @@ namespace FurnitureService
                           //  (new ImportProducts()).FillComplexSkuAPIProducts();
 
                            // (new ImportProducts()).FillComplexSkuAPIPackageProducts();
-
-                            (new ExportProducts()).ExportUpdateOptionsSetDefault();
+                          
+                         
+                            (new ExportProducts(notifyLogAll)).ExportUpdateOptionsSetDefault();
+                             
+                            notifyLogAll.Reset();
 
                             Program.LogIt(Program.LogType.Info, "End OptionsSetDefault");
                             break;
@@ -310,7 +377,9 @@ namespace FurnitureService
                            case "AutomapCategories":
                             try
                             {
-                                new ImportProducts().AutoMapCustomCategory();
+                                 
+                                new ImportProducts(notifyLogAll).AutoMapCustomCategory();
+                                  notifyLogAll.Reset();
 
                             }
                             catch (Exception ex)
@@ -323,7 +392,9 @@ namespace FurnitureService
                             case "RenameProducts":
                             try
                             {
-                              _=  new ExportProducts().ExportRenameProducts();
+                                
+                               _=  new ExportProducts(notifyLogAll).ExportRenameProducts();
+                                notifyLogAll.Reset();
 
                             }
                             catch (Exception ex)
@@ -334,7 +405,9 @@ namespace FurnitureService
                             case "ProductUpdateChannel":
                             try
                             {
-                                new ExportProducts().ExportProductUpdateChannel();
+                                 
+                                new ExportProducts(notifyLogAll).ExportProductUpdateChannel();
+                                  notifyLogAll.Reset();
 
                             }
                             catch (Exception ex)
@@ -345,7 +418,9 @@ namespace FurnitureService
                              case "DeleteFbt-Product":
                             try
                             {
-                                new ExportProducts().ExportToDeleteCustomFields("Fbt-Product");
+                                 
+                                new ExportProducts(notifyLogAll).ExportToDeleteCustomFields("Fbt-Product");
+                               notifyLogAll.Reset();
 
                             }
                             catch (Exception ex)
@@ -356,7 +431,9 @@ namespace FurnitureService
                             case "DeleteVariants":
                             try
                             {
-                               new ExportProducts().ExportToDeleteVariantsV2();
+                                
+                               new ExportProducts(notifyLogAll).ExportToDeleteVariantsV2();
+                                notifyLogAll.Reset();
 
                             }
                             catch (Exception ex)
@@ -369,7 +446,10 @@ namespace FurnitureService
                             case "UpdateVariants":
                             try
                             {
-                               new ExportProducts().ExportToBigCommerceVariantsV3();
+                                 
+                               new ExportProducts(notifyLogAll).ExportToBigCommerceVariantsV3();
+                             notifyLogAll.Reset();
+
 
                             }
                             catch (Exception ex)
@@ -381,6 +461,7 @@ namespace FurnitureService
                             case "ExportRemap":
                             try
                             {
+
                                 taskExportRemap.Execute(null, null);
 
                             }
@@ -393,7 +474,9 @@ namespace FurnitureService
                         case "SyncCategory":
                             try
                             {
-                                new ExportProducts().SyncCategoryBigCommerce();
+                                 
+                                new ExportProducts(notifyLogAll).SyncCategoryBigCommerce();
+                                notifyLogAll.Reset();
 
                             }
                             catch (Exception ex)
@@ -404,8 +487,8 @@ namespace FurnitureService
                             case "DeleteProducts":
                             try
                             {
-                               _= new ExportProducts().ExportToDeleteProductsV2();
-
+                               _= new ExportProducts(notifyLogAll).ExportToDeleteProductsV2();
+                                 notifyLogAll.Reset();
                             }
                             catch (Exception ex)
                             {
@@ -417,7 +500,8 @@ namespace FurnitureService
                             case "FillPackageApiByPage":
                             try
                             {
-                             _= new ImportProducts().FillAshleyPackageApiByPage(saveonlypageinfo: false);
+                             _= new ImportProducts(notifyLogAll).FillAshleyPackageApiByPage(saveonlypageinfo: false);
+                                   notifyLogAll.Reset();
                             }
                             catch (Exception ex)
                             {
@@ -428,7 +512,8 @@ namespace FurnitureService
                             case "DeleteDiscontinued":
                             try
                             {
-                                 new ExportProducts().DeleteDiscontinuedProducts();
+                                 new ExportProducts(notifyLogAll).DeleteDiscontinuedProducts();
+                                   notifyLogAll.Reset();
                             }
                             catch (Exception ex)
                             {
@@ -439,7 +524,8 @@ namespace FurnitureService
                             case "ExportDescriptionFixProducts":
                             try
                             {
-                                _ = new ExportProducts().ExportDescriptionFixProducts();
+                                _ = new ExportProducts(notifyLogAll).ExportDescriptionFixProducts();  
+                                notifyLogAll.Reset();
                             }
                             catch (Exception ex)
                             {
@@ -451,7 +537,8 @@ namespace FurnitureService
                             case "ExportAuditProducts":
                             try
                             {
-                                _ = new ExportProducts().ExportAuditProducts();
+                                _ = new ExportProducts(notifyLogAll).ExportAuditProducts();
+                                notifyLogAll.Reset();
                             }
                             catch (Exception ex)
                             {
@@ -462,18 +549,21 @@ namespace FurnitureService
                              case "ExportAuditProductsDelete":
                             try
                             {
-                                _ = new ExportProducts().ExportAuditProducts(false);
+                                _ = new ExportProducts(notifyLogAll).ExportAuditProducts(false);
+                                   notifyLogAll.Reset();
                             }
                             catch (Exception ex)
                             {
                                 Program.LogIt(Program.LogType.Error, ex, "ExportAuditProducts");
+
                             }
                             break;
                             
                             case "AuditDBviaAPI":
                               try
                             {
-                                _ = new ImportProducts().AuditDBviaAPI();
+                                _ = new ImportProducts(notifyLogAll).AuditDBviaAPI();
+                                  notifyLogAll.Reset();
                             }
                             catch (Exception ex)
                             {

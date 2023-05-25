@@ -35,7 +35,7 @@ namespace FurnitureService
                 {
                     Console.WriteLine(DateTime.Now.ToString() +" "+message);
                 }
-                string shortDate = DateTime.Now.ToShortDateString().Replace("/", "-");
+                string shortDate = DateTime.Now.ToString("yyyy-MM-dd");
                
                 if (currrentDateFolder != shortDate)
                 {
@@ -66,7 +66,7 @@ namespace FurnitureService
                     Console.Write(DateTime.Now.ToString()+" "+message);
                 }
 
-                 string shortDate = DateTime.Now.ToShortDateString().Replace("/", "-");
+                 string shortDate = DateTime.Now.ToString("yyyy-MM-dd");
                
                 if (currrentDateFolder != shortDate)
                 {
@@ -96,6 +96,9 @@ namespace FurnitureService
         {
             try
             {
+
+                 
+
                 if (!System.IO.Directory.Exists("logs"))
                 {
                     System.IO.Directory.CreateDirectory("logs");

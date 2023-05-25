@@ -1675,7 +1675,29 @@ namespace FurnitureDatabase
             }
             return categoryDTOs;
         }
+        public async Task<List<DicStringString>> GetErrorStatistics()
+        {
+            string sql = "SELECT  'No Images' as [Key],COUNT(*) as [Value]  FROM [ProductImported]  where SyncError is not null   and SyncError like 'HttpStatus:400%' ";
+            sql += "\r\n union  SELECT 'Duplicate name' as [Key],COUNT(*)  as [Value] FROM [ProductImported]  where SyncError is not null  and SyncError  like 'HttpStatus:409 The product name is a duplicate%' ";
+            sql += "\r\n union  SELECT 'Variant problems' as [Key],COUNT(*) as [Value]  FROM [ProductImported]  where SyncError is not null   and SyncError not like 'HttpStatus:400%'  and SyncError not  like 'HttpStatus:409 The product name is a duplicate%' and SyncError not  like 'HttpStatus:409 Variant%' and  SyncError not  like 'HttpStatus:409 A variant%' ";
+            sql += "\r\n union  SELECT 'Video problems' as [Key],COUNT(*) as [Value]   FROM [ProductImported]   where SyncError is not null   and SyncError not like 'HttpStatus:400%'   and SyncError not  like 'HttpStatus:409 The product name is a duplicate%'  and SyncError not  like 'HttpStatus:409 Variant%' and  SyncError not  like 'HttpStatus:409 A variant%'  and SyncError like 'HttpStatus:409 Video%' ";
+            sql += "\r\n union  SELECT 'Sort_order missing field' as [Key],COUNT(*) as [Value]   FROM [ProductImported]   where SyncError is not null   and SyncError not like 'HttpStatus:400%'   and SyncError not  like 'HttpStatus:409 The product name is a duplicate%'  and SyncError not  like 'HttpStatus:409 Variant%' and  SyncError not  like 'HttpStatus:409 A variant%' and SyncError not  like 'HttpStatus:409 Video%'   and SyncError     like '%sort_order, Please provide a sort_order.%' ";
+            sql += "\r\n union  SELECT 'Weight missing field'  as [Key],COUNT(*) as [Value]  FROM [ProductImported]  where SyncError is not null  and SyncError not like 'HttpStatus:400%'  and SyncError not  like 'HttpStatus:409 The product name is a duplicate%' and SyncError not  like 'HttpStatus:409 Variant%' and  SyncError not  like 'HttpStatus:409 A variant%' and SyncError not  like 'HttpStatus:409 Video%'  and SyncError  not   like '%sort_order, Please provide a sort_order.%' and SyncError     like '%weight, Please provide%' ";
+            sql += "\r\n union  SELECT 'BigCommerce Server error'  as [Key],COUNT(*) as [Value]  FROM [ProductImported]  where SyncError is not null  and SyncError not like 'HttpStatus:400%'  and SyncError not  like 'HttpStatus:409 The product name is a duplicate%'  and SyncError not  like 'HttpStatus:409 Variant%' and  SyncError not  like 'HttpStatus:409 A variant%' and SyncError not  like 'HttpStatus:409 Video%'  and SyncError  not   like '%sort_order, Please provide a sort_order.%' and SyncError  not   like '%weight, Please provide%'  and SyncError     like 'HttpStatus:500 The remote server returned an error: (500) Internal Server Error.%' ";
+            sql += "\r\n union  SELECT 'Error on our side null values'  as [Key],COUNT(*) as [Value]  FROM [ProductImported]  where SyncError is not null  and SyncError not like 'HttpStatus:400%'  and SyncError not  like 'HttpStatus:409 The product name is a duplicate%' and SyncError not  like 'HttpStatus:409 Variant%' and  SyncError not  like 'HttpStatus:409 A variant%' and SyncError not  like 'HttpStatus:409 Video%' and SyncError  not   like '%sort_order, Please provide a sort_order.%' and SyncError  not   like '%weight, Please provide%' and SyncError  not   like 'HttpStatus:500 The remote server returned an error: (500) Internal Server Error.%' and SyncError    like 'Object reference not set to an instance of an object.%' ";
+            sql += "\r\n union  SELECT 'Other error'  as [Key],COUNT(*)  as [Value] FROM [ProductImported]  where SyncError is not null  and SyncError not like 'HttpStatus:400%'  and SyncError not  like 'HttpStatus:409 The product name is a duplicate%' and SyncError not  like 'HttpStatus:409 Variant%' and  SyncError not  like 'HttpStatus:409 A variant%' and SyncError not  like 'HttpStatus:409 Video%' and SyncError  not   like '%sort_order, Please provide a sort_order.%' and SyncError  not   like '%weight, Please provide%' and SyncError  not   like 'HttpStatus:500 The remote server returned an error: (500) Internal Server Error.%' and SyncError  not  like 'Object reference not set to an instance of an object.%' ";
+            sql += "\r\n union  SELECT 'Out of Stock'  as [Key],count(*) as [Value] FROM ProductImported p where p.Status in ('C','N') and Category not like 'Component%'  and (Select top 1  IsOutOfStock from ProductAvailable  Where sku=p.Sku order by LastUpdate desc)=1 ";
+            sql += "\r\n union  SELECT 'In stock '  as [Key],count(*)  as [Value] FROM ProductImported p where p.Status in ('C','N') and Category not like 'Component%' and (Select top 1  IsOutOfStock from ProductAvailable Where sku=p.Sku order by LastUpdate desc)=0 ";
 
+           
+            using (var cn = new SqlConnection(ashleysql))
+            {
+               var results = (await cn.ExecuteQueryAsync<DicStringString>(sql)).ToList();   
+                
+               return results;
+            }
+       
+        }
         public List<BrandDTO> GetBrandsListDirect()
         {
             List<BrandDTO> brands = new List<BrandDTO>();

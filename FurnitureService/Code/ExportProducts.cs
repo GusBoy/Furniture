@@ -12,6 +12,11 @@ namespace FurnitureService
 {
     public class ExportProducts
     {
+        private NotifyLog notifyLog = null;
+        public ExportProducts(NotifyLog notifyLog)
+        {
+            this.notifyLog = notifyLog;
+        }
          
         public Category GetLeveledName(List<Category> bcats, string leveledName, ref int? parentId)
         {
@@ -87,10 +92,10 @@ namespace FurnitureService
                     string brandCmp =  "/" +Utils.CleanString(brand.BrandName)+"/"; 
                     Brand ifExist = null;
 
-                    string cleanBrand = brand.BrandName.Replace("®", "").Replace("-"," ");
+                    string cleanBrand = Utils.CleanString(brand.BrandName);
                     foreach(var br in bigBrands)
                     {
-                        if( br.name.Replace("®", "").Replace("-"," ") == cleanBrand)
+                        if( Utils.CleanString(br.name) == cleanBrand)
                         {
                             ifExist = br;
                             break;
@@ -601,6 +606,9 @@ namespace FurnitureService
                             try
                             {
                                 bcapi.ProductDelete("" + prodDiscontinued.id);
+
+                                
+
                                 Program.LogIt(Program.LogType.Info, "delete discontinued product =" + prodDiscontinued.sku, log);
                             }catch(Exception exx3)
                             {
@@ -610,7 +618,10 @@ namespace FurnitureService
                         }
 
                         _=db.ProductDeleteFullDirectAndApi(mainSku.Sku);
-                             Program.LogIt(Program.LogType.Info, "delete db discontinued product ="+mainSku.Sku+" "+mainSku.ComplexSku, log);
+                        
+                        notifyLog.AddNotify(notifyLog.DiscontinuedProducts, mainSku.ComplexSku);
+
+                            Program.LogIt(Program.LogType.Info, "delete db discontinued product ="+mainSku.Sku+" "+mainSku.ComplexSku, log);
                          
                         }
                         catch (Exception ex)
@@ -903,7 +914,7 @@ namespace FurnitureService
              string log = "ExportToBigCommerceV3Customer";
             try
             {
-                new ImportProducts().AutoMapCustomCategoryCustomer();
+                new ImportProducts(notifyLog).AutoMapCustomCategoryCustomer();
 
                 DeleteDiscontinuedProductsCustomer();
 
@@ -1244,11 +1255,13 @@ namespace FurnitureService
 
         public async Task ExportToBigCommerceV3()
           {
+            DateTime Start = DateTime.Now;
+
              string log = "BigCom";
             try
             {
                  Program.LogIt(Program.LogType.Info, "ExportToBigCommerceV3 Start", log);
-                new ImportProducts().AutoMapCustomCategory();
+                new ImportProducts(notifyLog).AutoMapCustomCategory();
 
                 DeleteDiscontinuedProducts();
 
@@ -1270,6 +1283,7 @@ namespace FurnitureService
                    ignoreSeries:SSettings.IgnoreSeriesExport,
                    checkDateAvail:false);// SSettings.IgnoreCategoriesExport
                  
+
             
                 Program.LogIt(Program.LogType.Info, "End GetProductsDirectDateAvailable", log);
                
@@ -1281,9 +1295,9 @@ namespace FurnitureService
                 mains = new GroupProducts().GroupByAll2All(mains);
 
                 Program.LogIt(Program.LogType.Info, "End GroupByAll2All", log);
-             //  mains = mains.FindAll(c => c.Info.ComplexSku == "39122/17/34/55/77" );
-               //mains = mains.FindAll(c => c.Info.ComplexSku == "70200/17/66" || c.Info.ComplexSku == "70200/16/67" );
- 
+                //  mains = mains.FindAll(c => c.Info.ComplexSku == "39122/17/34/55/77" );
+                //mains = mains.FindAll(c => c.Info.ComplexSku == "70200/17/66" || c.Info.ComplexSku == "70200/16/67" );
+
                 //mains = mains.FindAll(c => c.Info.sku == "A3000045" || c.Info.sku == "A3000144" || c.Info.sku == "A3000145" || c.Info.sku == "A3000146");
                 //mains = mains.FindAll(c => c.Info.sku == "7500118" || c.Info.sku == "7500418"
                 //|| c.Info.sku == "7500918" || c.Info.sku == "7500218" || c.Info.sku == "7500518"
@@ -1291,6 +1305,8 @@ namespace FurnitureService
                 //);
 
                 //mains = mains.FindAll(cc => cc.Info.SyncError != null);
+
+                notifyLog.AddNotify(notifyLog.PrepareExportToBigcommerce, mains.Count);
 
                 var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken,SSettings.ExportBigCommercePause,
                       new Action( () =>{
@@ -1315,6 +1331,7 @@ namespace FurnitureService
 
                         if(channel==null)
                         {
+                             notifyLog.AddNotify(notifyLog.ChannelNotFound, SSettings.BigCommmerceChannel);
                               Program.LogIt(Program.LogType.Error, "Channel "+SSettings.BigCommmerceChannel+" not found", log);
                               return;
                         }
@@ -1323,7 +1340,8 @@ namespace FurnitureService
 
                     }catch(Exception ex)
                     {
-                         Program.LogIt(Program.LogType.Error, "Channel "+SSettings.BigCommmerceChannel+" not found", log);
+                          notifyLog.AddNotify(notifyLog.ChannelNotFound, SSettings.BigCommmerceChannel);
+                        Program.LogIt(Program.LogType.Error, "Channel "+SSettings.BigCommmerceChannel+" not found", log);
                         return;
                    
                     }
@@ -1373,12 +1391,12 @@ namespace FurnitureService
                     mains.RemoveRange(0, cnt);
                 }
 
+                notifyLog.AddNotify(notifyLog.SkippedExportToBigcommerce, cnt);
+                int productsRealUpdated = 0;
                 var FirstLevel = true;
                  int cntThreads = SSettings.ExportBigCommerceThreadCount;
                 if (FirstLevel)
                 {
-                   
-
                     Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism = cntThreads }, main =>
                      {
                          cnt++;
@@ -1402,6 +1420,7 @@ namespace FurnitureService
                              Program.LogIt(Program.LogType.Info, "Try Save " + main.Info.sku, log);
 
                              var ProductReturn1 = AddProductOrUpdateV3(bcapi, bigCategories, main, bigBrands,ChannelId);
+                                 productsRealUpdated++;
 
                              Program.LogIt(Program.LogType.Info, "Saved " + main.Info.sku + " Left:"
                                  + bcapi.LastJsonRequest?.xRateLimitRequestsLeft + " Quota:"
@@ -1437,11 +1456,13 @@ namespace FurnitureService
                 }
 
                      });//foreach 
-
                 }
 
-              
-            cnt = 0;
+                notifyLog.AddNotify(notifyLog.ProductsRealUpdated, productsRealUpdated);
+
+
+                cnt = 0;
+           var variantProductRealUpdated = 0;
             Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism =cntThreads }, main =>
             {  
                 cnt++;
@@ -1454,13 +1475,13 @@ namespace FurnitureService
 
                     var locDb = new FurnitureDatabase.FDatabase();
 
-                    Program.LogIt(Program.LogType.Info, "Saved " + main.Info.sku+" Left:"
+                    Program.LogIt(Program.LogType.Info, "Try variants for " + main.Info.sku+" Left:"
                         +bcapi.LastJsonRequest?.xRateLimitRequestsLeft+" Quota:"
                         +bcapi.LastJsonRequest?.xRateLimitRequestsQuota + " TimeResetMs:" 
                         +bcapi.LastJsonRequest?.xRateLimitTimeResetMs + " TimeWindowMs:" 
                         +bcapi.LastJsonRequest?.xRateLimitTimeWindowMs );
-
-                  
+                        
+                        
                     if(main.Info.Sync2BC==null)
                     {
                          Program.LogIt(Program.LogType.Error, "" + main.Info.ComplexSku+" no Sync2BC",log + "variants");
@@ -1476,20 +1497,19 @@ namespace FurnitureService
                     ProductReturn1.id = main.Info.Sync2BC.Value;
                     ProductReturn1.sku = main.Info.ComplexSku;
                     
-
-
+                     
                     if (main.Entities != null && main.Entities.Count > 0)
                     {
-                            var ArrayOptionsOriginal = bcapi.OptionsGetByProduct(ProductReturn1.id);
-                            var OptionOriginal = ArrayOptionsOriginal.data.FirstOrDefault(nn => nn.display_name == "Color" || 
-                            nn.display_name =="Right/Left" || 
-                            nn.display_name =="Left/Right" 
-                            );
+                        var ArrayOptionsOriginal = bcapi.OptionsGetByProduct(ProductReturn1.id);
+                        var OptionOriginal = ArrayOptionsOriginal.data.FirstOrDefault(nn => nn.display_name == "Color" ||
+                        nn.display_name == "Right/Left" ||
+                        nn.display_name == "Left/Right"
+                        );
 
-                            if (OptionOriginal != null)
-                            {
-                                bcapi.OptionsDeleteById(ProductReturn1.id, OptionOriginal);
-                            }
+                        if (OptionOriginal != null)
+                        {
+                            bcapi.OptionsDeleteById(ProductReturn1.id, OptionOriginal);
+                        }
 
                         if (main.OptionSelected == "Colors")
                         {
@@ -1513,12 +1533,15 @@ namespace FurnitureService
                         {
                               CreateOrUpdateColorOptionsV3(bcapi, main, ProductReturn1,new string[] {  "Right Arm","Left Arm" });
                         }
-
+                        
+                        variantProductRealUpdated++;
                         //Left/Right-Colors
 
                     }
                     else //delete options and variants
                     {
+                        bool deletedOptionsOrVariant = false;
+
                         var ArrayOptionsOriginal = bcapi.OptionsGetByProduct(ProductReturn1.id);
 
                         if (ArrayOptionsOriginal != null)
@@ -1526,20 +1549,28 @@ namespace FurnitureService
                             foreach (var opt in ArrayOptionsOriginal.data)
                             {
                                 bcapi.OptionsDeleteById(ProductReturn1.id, opt);
+                                deletedOptionsOrVariant = true;
                             }
                         }
 
-                          var variantArrayResponse = bcapi.VariantsGetAll(ProductReturn1.id);
-                          if(variantArrayResponse!=null)
-                          {
+                        var variantArrayResponse = bcapi.VariantsGetAll(ProductReturn1.id);
+                        if (variantArrayResponse != null)
+                        {
                             foreach (var v in variantArrayResponse.data)
                             {
                                 if (v.sku != ProductReturn1.sku)
                                 {
                                     bcapi.VariantsDelete(v);
+                                    deletedOptionsOrVariant = true;
                                 }
                             }
                         }
+
+                        if (deletedOptionsOrVariant)
+                        {
+                          variantProductRealUpdated++;
+                        }
+
 
 
                     }
@@ -1572,10 +1603,21 @@ namespace FurnitureService
 
             });//foreach 
 
+            notifyLog.AddNotify(notifyLog.VariantProductRealUpdated, variantProductRealUpdated+" time:"+(DateTime.Now-Start).TotalMinutes+" minutes" );
 
 
             await db.StateLastBigCommerceUploadUpdate2NULL(SSettings.AshleyCustomer);
             Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Finished.", log);
+
+             var stats = await db.GetErrorStatistics();
+
+            notifyLog.AddNotify("-------------------------","----------------------------");
+
+            foreach (var stat in stats)
+            {
+               notifyLog.AddNotify(stat.Key,stat.Value);
+            }
+
             }
             catch (Exception ex)
             {
@@ -1809,7 +1851,7 @@ namespace FurnitureService
              string sfx = "ExportAuditProducts";
             try
             {
-                var imports = new ImportProducts();
+                var imports = new ImportProducts(notifyLog);
                 AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(
                     SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
                        SSettings.AshleyClientId, SSettings.AshleyUserPassword,

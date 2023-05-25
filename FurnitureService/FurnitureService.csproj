@@ -211,7 +211,9 @@
   <ItemGroup>
     <Compile Include="Code\ExportProducts.cs" />
     <Compile Include="Code\ImportProducts.cs" />
+    <Compile Include="Code\NotifyLog.cs" />
     <Compile Include="Code\Stock.cs" />
+    <Compile Include="Code\Utils.cs" />
     <Compile Include="Controllers\PrintController.cs" />
     <Compile Include="Helper\Extensions.cs" />
     <Compile Include="Helper\SSettings.cs" />

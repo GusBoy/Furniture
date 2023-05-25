@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
+using System.Net.Configuration;
 using System.Web;
 
 namespace FurnitureService
@@ -265,6 +266,64 @@ namespace FurnitureService
                 }
 
                 return ashleyUpdateByItemTime.Value;
+            }
+        }
+        private static SmtpSection smtpSection;
+        public static SmtpSection SmtpSectionMail
+        {
+            get
+            {
+                if (smtpSection == null)
+                {
+                   smtpSection = (SmtpSection)ConfigurationManager.GetSection("system.net/mailSettings/smtp");;
+                }
+
+                return smtpSection;
+            }
+        }
+
+        private static bool? sendEmailNotification;
+        public static bool SendEmailNotification
+        {
+            get
+            {
+                if (sendEmailNotification == null)
+                {
+                    var sData = ConfigurationManager.AppSettings["SendEmailNotification"] + "";
+
+                    if (sData=="1" ||  sData=="true")
+                    {
+                        sendEmailNotification = true;
+                    }
+                    else
+                    {
+                        sendEmailNotification = false;
+                    }
+                }
+
+                return sendEmailNotification.Value;
+            }
+        }
+        private static List<string> sendEmailNotificationEmails;
+        public static List<string> SendEmailNotificationEmails
+        {
+            get
+            {
+                if (sendEmailNotificationEmails == null)
+                {
+                    var sData = ConfigurationManager.AppSettings["SendEmailNotificationEmails"] + "";
+
+                    if (String.IsNullOrEmpty(sData))
+                    {
+                        sendEmailNotificationEmails = new List<string>();
+                    }
+                    else
+                    {
+                        sendEmailNotificationEmails = new List<string>(sData.Split(','));
+                    }
+                }
+
+                return sendEmailNotificationEmails;
             }
         }
         private static List<string> ignoreSkusExport;
