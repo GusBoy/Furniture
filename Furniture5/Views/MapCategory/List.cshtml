@@ -22,7 +22,7 @@
 
         $.post({
             url: "/MapCategory/UpdateCat",
-            data: 'id=' + id + '&cat=' + cat + "&rules=" + catrules + check,
+            data: 'id=' + id + '&cat=' + cat + "&rules=" + catrules + check + "&mode=@Request.QueryString["mode"]",
             success: function (result) {
                 $('#s' + id).html("saved");
             }
@@ -52,10 +52,10 @@
             Map Category Id
         </th>
         <th width="20%">
-            @Html.DisplayNameFor(model => model.AshleyCategory)
+            API Category
         </th>
         <th width="60%">
-            @Html.DisplayNameFor(model => model.GregCategory)
+            BigCommerce Category
         </th>
         <th width="10%"></th>
     </tr>

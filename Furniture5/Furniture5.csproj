@@ -269,6 +269,9 @@
     <Compile Include="Controllers\ManageProductController.cs" />
     <Compile Include="Controllers\MapCategoryController.cs" />
     <Compile Include="Import\ImportGreg.cs" />
+    <Compile Include="Models\CoasterAdditionalFieldsListViewModel.cs" />
+    <Compile Include="Models\CoasterProductListViewModel.cs" />
+    <Compile Include="Models\CoasterProductView.cs" />
     <Compile Include="Models\CompareProductViewModel.cs" />
     <Compile Include="Models\AllColorsViewModel.cs" />
     <Compile Include="Models\AvalableModel.cs" />
@@ -289,11 +292,15 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Stock\IsStock.cs" />
     <Compile Include="Stock\OutOfStock.cs" />
+    <Content Include="Images\image-coming-soon.jpg" />
     <Content Include="Views\ManageProduct\Duplicate.cshtml" />
     <Content Include="Views\Account\Login.cshtml" />
     <Content Include="Views\ManageProduct\DifferentProducts.cshtml" />
     <Content Include="json.json" />
     <Content Include="Views\Account\Register.cshtml" />
+    <Content Include="Views\ManageProduct\CoasterProducts.cshtml" />
+    <Content Include="Views\ManageProduct\JsonForCoasterProducts.cshtml" />
+    <Content Include="Views\ManageProduct\CoasterAdditionalFieldsList.cshtml" />
     <None Include="Web.ExportToServer.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

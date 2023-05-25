@@ -183,6 +183,7 @@
     <Compile Include="Model\DicStringString.cs" />
     <Compile Include="Model\ProdoctShortData.cs" />
     <Compile Include="Model\AshleyCustomer.cs" />
+    <Compile Include="Model\CoasterProductImportedDTO.cs" />
     <Compile Include="Model\SkuCategory.cs" />
     <Compile Include="Model\CategoryDTO.cs" />
     <Compile Include="Model\ProductAvailable.cs" />
