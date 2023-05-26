@@ -214,10 +214,25 @@ namespace Furniture5.Controllers
                 var prodFromJson = JsonConvert.DeserializeObject<CoasterProductAPI>(prodAPI.FullData);
                 prodView.Description = prodFromJson.Description;
                 if (!string.IsNullOrEmpty(prodView.Product.Dimensions))
-                {
+                {                 
                     prodView.Description += "<b>Dimensions:</b> " + prodView.Product.Dimensions;
-                }
+                }                
                 prodView.Description += "<table><tr>";
+                if (prodFromJson.MeasurementList != null && prodFromJson.MeasurementList.Count > 0)
+                {
+                    prodView.Description += "<td><b>Measurement list:</b> <ul>";
+                    foreach (var field in prodFromJson.MeasurementList)
+                    {
+                        prodView.Description += "<li>" + field.PieceName + ": ";
+                        if (field.Diameter > 0)
+                        {
+                            prodView.Description += field.Diameter + "D x ";
+                        }
+                        prodView.Description += field.Height + "H x "+field.Weight + "lbl";
+                        prodView.Description += "</li>";
+                    }
+                    prodView.Description += "</ul></td>";
+                }
                 if (prodFromJson.AdditionalFieldList!=null && prodFromJson.AdditionalFieldList.Count > 0)
                 {
                     prodView.Description += "<td><b>Additional fields:</b> <ul>";
@@ -258,7 +273,7 @@ namespace Furniture5.Controllers
                 {
                     viewModel.CountOfProductsOutOfStock++;
                 }
-                if (string.IsNullOrEmpty(prodView.Description))
+                if (string.IsNullOrEmpty(prodFromJson.Description))
                 {
                     viewModel.CountOfProductsWithoutDescription++;
                 }
@@ -271,7 +286,7 @@ namespace Furniture5.Controllers
                         }
                         break;
                     case "no_desc":
-                        if (string.IsNullOrEmpty(prodView.Description))
+                        if (string.IsNullOrEmpty(prodFromJson.Description))
                         {
                             viewModel.Products.Add(prodView);
                         }
