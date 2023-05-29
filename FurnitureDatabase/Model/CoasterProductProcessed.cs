@@ -1,15 +1,15 @@
-﻿using FurnitureDatabase.Model;
-using System;
+﻿using FurnitureCommon;
 using System.Collections.Generic;
 
-namespace Furniture5.Models
+namespace FurnitureDatabase.Model
 {
-    public class CoasterProductView
+    public class CoasterProductProcessed
     {
         public CoasterProductImportedDTO Product { get; set; }
 
         public string MainImageURL { get; set; }
         public List<string> ImageURLs { get; set; }
+        public List<AdditionalFieldList> AdditionalFieldList { get; set; }
         public string Description { get; set; }
         public string Sku { get; set; }
     }

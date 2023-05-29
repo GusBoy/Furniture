@@ -1,6 +1,7 @@
 ﻿using Furniture5.Code;
 using Furniture5.Models;
 using FurnitureCommon;
+using FurnitureDatabase.Model;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -199,7 +200,7 @@ namespace Furniture5.Controllers
         {
             var viewModel = new CoasterProductListViewModel()
             {
-                Products = new List<CoasterProductView>(),
+                Products = new List<CoasterProductProcessed>(),
                 CountOfProductsWithoutImage = 0,
                 CountOfProductsOutOfStock = 0,
                 CountOfProductsWithoutDescription = 0
@@ -210,62 +211,9 @@ namespace Furniture5.Controllers
 
             foreach (var prodAPI in productsAllAPI)
             {
-                var prodView = new CoasterProductView() { Product = prodAPI, ImageURLs = new List<string>() };
-                var prodFromJson = JsonConvert.DeserializeObject<CoasterProductAPI>(prodAPI.FullData);
-                prodView.Description = prodFromJson.Description;
-                if (!string.IsNullOrEmpty(prodView.Product.Dimensions))
-                {                 
-                    prodView.Description += "<b>Dimensions:</b> " + prodView.Product.Dimensions;
-                }                
-                prodView.Description += "<table><tr>";
-                if (prodFromJson.MeasurementList != null && prodFromJson.MeasurementList.Count > 0)
-                {
-                    prodView.Description += "<td><b>Measurement list:</b> <ul>";
-                    foreach (var field in prodFromJson.MeasurementList)
-                    {
-                        prodView.Description += "<li>" + field.PieceName + ": ";
-                        if (field.Diameter > 0)
-                        {
-                            prodView.Description += field.Diameter + "D x ";
-                        }
-                        prodView.Description += field.Height + "H x "+field.Weight + "lbl";
-                        prodView.Description += "</li>";
-                    }
-                    prodView.Description += "</ul></td>";
-                }
-                if (prodFromJson.AdditionalFieldList!=null && prodFromJson.AdditionalFieldList.Count > 0)
-                {
-                    prodView.Description += "<td><b>Additional fields:</b> <ul>";
-                    foreach(var field in prodFromJson.AdditionalFieldList)
-                    {
-                        prodView.Description += "<li>" + field.Field + ": " + field.Value + "</li>";
-                    }
-                    prodView.Description += "</ul></td>";
-                }
-                if (prodFromJson.MaterialList != null && prodFromJson.MaterialList.Count > 0)
-                {
-                    prodView.Description += "<td><b>Materials:</b> <ul>";
-                    foreach (var material in prodFromJson.MaterialList)
-                    {
-                        prodView.Description += "<li>" + material.Field + ": " + material.Value + "</li>";
-                    }
-                    prodView.Description += "</ul></td>";
-                }
-                prodView.Description += "</tr></table>";
+                var prodView = db.GetProcessedCoasterProduct(prodAPI);
 
-                prodView.Sku = CoasterProductAPI.SkuPrefix + "-" + prodFromJson.ProductNumber;
-                if (!string.IsNullOrEmpty(prodFromJson.PictureFullURLs))
-                {
-                    foreach (var sImage in prodFromJson.PictureFullURLs.Split(','))
-                    {
-                        if (string.IsNullOrEmpty(prodView.MainImageURL))
-                        {
-                            prodView.MainImageURL = sImage;
-                        }
-                        prodView.ImageURLs.Add(sImage);
-                    }
-                }
-                else
+                if (string.IsNullOrEmpty(prodView.MainImageURL))
                 {
                     viewModel.CountOfProductsWithoutImage++;
                 }
@@ -273,20 +221,10 @@ namespace Furniture5.Controllers
                 {
                     viewModel.CountOfProductsOutOfStock++;
                 }
-                if (string.IsNullOrEmpty(prodFromJson.Description))
-                {
-                    viewModel.CountOfProductsWithoutDescription++;
-                }
                 switch (mode)
                 {
                     case "no_images":
                         if (string.IsNullOrEmpty(prodView.MainImageURL))
-                        {
-                            viewModel.Products.Add(prodView);
-                        }
-                        break;
-                    case "no_desc":
-                        if (string.IsNullOrEmpty(prodFromJson.Description))
                         {
                             viewModel.Products.Add(prodView);
                         }
@@ -325,12 +263,11 @@ namespace Furniture5.Controllers
 
             foreach (var prodAPI in productsAllAPI)
             {
-                var prodView = new CoasterProductView() { Product = prodAPI, ImageURLs = new List<string>() };
-                var prodFromJson = JsonConvert.DeserializeObject<CoasterProductAPI>(prodAPI.FullData);
-                if(prodFromJson.AdditionalFieldList!=null && prodFromJson.AdditionalFieldList.Count > 0)
+                var prodView = db.GetProcessedCoasterProduct(prodAPI);
+                if(prodView.AdditionalFieldList!=null && prodView.AdditionalFieldList.Count > 0)
                 {
                     viewModel.CountOfProductsWith++;
-                    foreach (var field in prodFromJson.AdditionalFieldList)
+                    foreach (var field in prodView.AdditionalFieldList)
                     {                        
                         if (!viewModel.List.ContainsKey(field.Field))
                         {
