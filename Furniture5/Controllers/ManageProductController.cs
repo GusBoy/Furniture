@@ -29,8 +29,8 @@ namespace Furniture5.Controllers
                 if (oManageProduct == null)
                 {
                     var db = new FurnitureDatabase.FDatabase();
-
-                    manageProduct = db.GetProductsDirectDateAvailableCustomer(customer: SSettings.Customer, SSettings.IgnoreSKUs, null, checkDateAvail: false);// SSettings.IgnoreCategoriesExport
+                 
+                    manageProduct = db.GetProductsDirectDateAvailable(SSettings.IgnoreSKUs, null, checkDateAvail: false);// SSettings.IgnoreCategoriesExport
 
                     manageProduct = new GroupProducts().FillSingleProduct(manageProduct, ready4Export: false, SSettings.IgnoreCategories);
 
@@ -107,7 +107,7 @@ namespace Furniture5.Controllers
         {
 
             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-            await db.ProductNameCustomUpdateCustomer(id, prodname, SSettings.Customer);
+            await db.ProductNameCustomUpdate(id, prodname);
 
             object omains = MemoryCache.Default.Get(keyDuplicate);
             if (omains != null)

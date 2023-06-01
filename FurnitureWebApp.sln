@@ -17,6 +17,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FurnitureCommon", "Furnitur
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{10837EB6-EE61-42C8-8958-A821792F1D55}"
 	ProjectSection(SolutionItems) = preProject
+		DatabaseWithCustomerDivided.sql = DatabaseWithCustomerDivided.sql
 		ErrorStats.sql = ErrorStats.sql
 		GregsCats.sql = GregsCats.sql
 		ProdNameCustom.sql = ProdNameCustom.sql

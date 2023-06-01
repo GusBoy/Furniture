@@ -551,7 +551,9 @@ namespace FurnitureService
                         mains.Add(m);
                     }
                 }
-                    
+                int realDeletedDisconProd = 0;
+                int realDeletedDisconProdVariant = 0;
+                object locker = new object();
                 Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, mainSku =>
                 {
                        try
@@ -584,6 +586,7 @@ namespace FurnitureService
                                                 try
                                                 {
                                                     bcapi.OptionValuesDeleteProduct(prodWithVariant.id, op.option_id, op.id);
+                                                    
 
                                                     Program.LogIt(Program.LogType.Info, "delete opvalueid=" + op.id, log);
                                                 }catch(Exception exx1)
@@ -594,6 +597,11 @@ namespace FurnitureService
                                             try
                                             {
                                                 bcapi.VariantsDelete(v);
+                                                lock (locker)
+                                                {
+                                                    realDeletedDisconProdVariant++;
+                                                }
+
                                                 Program.LogIt(Program.LogType.Info, "delete variant=" + v.sku, log);
                                             }catch(Exception exx2)
                                             {
@@ -607,9 +615,13 @@ namespace FurnitureService
                             {
                                 bcapi.ProductDelete("" + prodDiscontinued.id);
 
-                                
+                                lock(locker)
+                                {
+                                    realDeletedDisconProd++;
+                                }
 
                                 Program.LogIt(Program.LogType.Info, "delete discontinued product =" + prodDiscontinued.sku, log);
+
                             }catch(Exception exx3)
                             {
                                  Program.LogIt(Program.LogType.Error, "delete discontinued product =" + prodDiscontinued.sku+" "+exx3, log);
@@ -621,14 +633,17 @@ namespace FurnitureService
                         
                         notifyLog.AddNotify(notifyLog.DiscontinuedProducts, mainSku.ComplexSku);
 
-                            Program.LogIt(Program.LogType.Info, "delete db discontinued product ="+mainSku.Sku+" "+mainSku.ComplexSku, log);
+                         Program.LogIt(Program.LogType.Info, "delete db discontinued product ="+mainSku.Sku+" "+mainSku.ComplexSku, log);
                          
                         }
                         catch (Exception ex)
                         {
                             Program.LogIt(Program.LogType.Error, "DeleteDiscontinuedProducts s:"+mainSku.Sku+" "+mainSku.ComplexSku +"\r\n"+ ex.ToString());
                         }
+
                 });
+
+               notifyLog.AddNotify(notifyLog.DiscontinuedProductsCount, realDeletedDisconProd+" variants:"+realDeletedDisconProdVariant );
 
                 Program.LogIt(Program.LogType.Info, "DeleteDiscontinuedProducts Finished", log);
             }
@@ -1395,6 +1410,8 @@ namespace FurnitureService
                 int productsRealUpdated = 0;
                 var FirstLevel = true;
                  int cntThreads = SSettings.ExportBigCommerceThreadCount;
+                int newAddedProducts = 0;
+                    object locker = new object();
                 if (FirstLevel)
                 {
                     Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism = cntThreads }, main =>
@@ -1420,7 +1437,14 @@ namespace FurnitureService
                              Program.LogIt(Program.LogType.Info, "Try Save " + main.Info.sku, log);
 
                              var ProductReturn1 = AddProductOrUpdateV3(bcapi, bigCategories, main, bigBrands,ChannelId);
+                             lock (locker)
+                             {
                                  productsRealUpdated++;
+                                 if(ProductReturn1.IsNew)
+                                 {
+                                     newAddedProducts++;
+                                 }
+                             }
 
                              Program.LogIt(Program.LogType.Info, "Saved " + main.Info.sku + " Left:"
                                  + bcapi.LastJsonRequest?.xRateLimitRequestsLeft + " Quota:"
@@ -1459,7 +1483,8 @@ namespace FurnitureService
                 }
 
                 notifyLog.AddNotify(notifyLog.ProductsRealUpdated, productsRealUpdated);
-
+                notifyLog.AddNotify(notifyLog.NewAddedProducts, newAddedProducts);
+                
 
                 cnt = 0;
            var variantProductRealUpdated = 0;
@@ -4571,6 +4596,8 @@ namespace FurnitureService
             }
 
             productReturn  = bcapi.ProductCreate(prod).data;
+            productReturn.IsNew = true;
+           
 
             if (ChannelId != null)
             {

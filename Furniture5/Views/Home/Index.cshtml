@@ -39,14 +39,23 @@
 
     <p><a href="/HOME/EntityWondersign" class="btn btn-primary btn-lg">Entity Wondersign Group By SerialId </a></p>
 
-    <h3>BigCommerce</h3>
-
+    <h3>BigCommerce Classic Database</h3>
     <p>
         <a href="/HOME/BigCommerceList" class="btn btn-primary btn-lg">BigCommerce List</a>
         <a href="/ManageProduct/Duplicate" class="btn btn-primary btn-lg">Duplicate List</a>
         <a href="/MapCategory/List" class="btn btn-primary btn-lg">Mapping Category List</a>
     </p>
 
+    <br />    <br />
+    @if (Furniture5.Code.SSettings.UseNewVersion)
+    {
+    <h3 class="disabled">BigCommerce Modern Database divided by Customer settings</h3>
+    <p>
+        <a href="/HOME/BigCommerceList" class="btn btn-primary btn-lg disabled">BigCommerce List</a>
+        <a href="/ManageProductCustomer/Duplicate" class="btn btn-primary btn-lg disabled">Duplicate List</a>
+        <a href="/MapCategoryCustomer/List" class="btn btn-primary btn-lg disabled">Mapping Category List</a>
+    </p>
+    }
 
     <hr />   <h3>Inventory </h3>
 
@@ -67,10 +76,10 @@
 
     <hr />   <h3>Coaster API</h3>
 
-             <p>
-                 <a href="/ManageProduct/CoasterProducts" class="btn btn-primary btn-lg">Products from API</a>
-                 <a href="/MapCategory/List?mode=coaster" class="btn btn-primary btn-lg">Mapping Category List</a>
-             </p>
+    <p>
+        <a href="/ManageProduct/CoasterProducts" class="btn btn-primary btn-lg">Products from API</a>
+        <a href="/MapCategory/List?mode=coaster" class="btn btn-primary btn-lg">Mapping Category List</a>
+    </p>
 </div>
 
 <div class="row">

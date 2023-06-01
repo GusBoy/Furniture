@@ -196,7 +196,8 @@ namespace BigCommerceAPI.Data
         public object[] modifiers { get; set; }
         public object[] parent_relations { get; set; }
 
-
+        [JsonIgnore]
+        public bool IsNew { get; set; }
     }
 
     public class VideoResponse

@@ -88,12 +88,12 @@ namespace FurnitureService
              Program.LogIt(Program.LogType.Info, "Server started.");
 
             //NotifyLog log = new NotifyLog();
-            //log.AddNotify("test", "valtest");
+            //log.AddNotify("test", "valtest "+DateTime.Now);
             //log.SendEmailNotification = true;
-            //log.SendLog("test").Wait();
+            //log.SendLog("test");
 
-            // Program.LogIt(Program.LogType.Info, "Server Ended.");
-            // return;
+            //Program.LogIt(Program.LogType.Info, "Server Ended.");
+            //return;
 
             //string dberror = db.ConnectionCheckDatabase();
             //if (dberror != string.Empty)
@@ -144,7 +144,7 @@ namespace FurnitureService
 
                 await new ExportProducts(notifyLog).ExportToBigCommerceV3();
 
-               await notifyLog.SendLog("FillByDirect Report "+DateTime.Now);
+               await notifyLog.SendLogAsync("FillByDirect Report "+DateTime.Now);
 
                  notifyLog.Reset();
 
@@ -165,7 +165,7 @@ namespace FurnitureService
                 new ImportProducts(notifyLog).FillComplexSkuProductsCustomer();
                 await new ExportProducts(notifyLog).ExportToBigCommerceV3Customer();
 
-                await notifyLog.SendLog("Ashley Direct Search Report "+DateTime.Now);
+                await notifyLog.SendLogAsync("Ashley Direct Search Report "+DateTime.Now);
 
                 notifyLog.Reset();
 
@@ -179,7 +179,7 @@ namespace FurnitureService
                
                 new ImportProducts(notifyLog).FillAshleyDirectUpdateProductsByItem();
                   
-                await notifyLog.SendLog("Fill products by Direct. "+DateTime.Now);
+                await notifyLog.SendLogAsync("Fill products by Direct. "+DateTime.Now);
 
                 notifyLog.Reset();
             });
@@ -209,7 +209,7 @@ namespace FurnitureService
 
                  await new ExportProducts(notifyLog).ExportToBigCommerceV3();
                
-                await notifyLog.SendLog("FurnitureService.All Process. "+DateTime.Now.ToLongDateString());
+                await notifyLog.SendLogAsync("FurnitureService.All Process. "+DateTime.Now.ToLongDateString());
 
                 notifyLog.Reset();
 
@@ -225,7 +225,7 @@ namespace FurnitureService
                   NotifyLog notifyLog = new NotifyLog();
 
               await new ImportProducts(notifyLog).FillAshleyProductsByPage();
-                 await notifyLog.SendLog("Search by list api. "+DateTime.Now);
+                 await notifyLog.SendLogAsync("Search by list api. "+DateTime.Now);
 
                 notifyLog.Reset();
 
@@ -240,7 +240,7 @@ namespace FurnitureService
                 
                 new ImportProducts(notifyLog).FillAshleyProductsByItem();
 
-                   await notifyLog.SendLog("Fill search by API."+DateTime.Now);
+                   await notifyLog.SendLogAsync("Fill search by API."+DateTime.Now);
 
                 notifyLog.Reset();
                
@@ -258,7 +258,7 @@ namespace FurnitureService
 
                 new ImportProducts(notifyLog).FillDirectItemFullDataByApisSku();
 
-                await notifyLog.SendLog("taskDirectDetailsByApi "+DateTime.Now);
+                await notifyLog.SendLogAsync("taskDirectDetailsByApi "+DateTime.Now);
 
                 notifyLog.Reset();
 
@@ -284,7 +284,7 @@ namespace FurnitureService
 
                 await new ExportProducts(notifyLog).ExportToBigCommerceV3();
 
-                await notifyLog.SendLog("taskExportBigCommerce "+DateTime.Now);
+                await notifyLog.SendLogAsync("taskExportBigCommerce "+DateTime.Now);
 
                 notifyLog.Reset();
 
@@ -298,7 +298,7 @@ namespace FurnitureService
 
                 await new ExportProducts(notifyLog).ExportRemapV3Customer();
 
-                 await notifyLog.SendLog("taskExportRemap "+DateTime.Now);
+                 await notifyLog.SendLogAsync("taskExportRemap "+DateTime.Now);
 
                 notifyLog.Reset();
 

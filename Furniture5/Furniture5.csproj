@@ -266,7 +266,9 @@
     <Compile Include="Code\Utils.cs" />
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\ManageProductCustomerController.cs" />
     <Compile Include="Controllers\ManageProductController.cs" />
+    <Compile Include="Controllers\MapCategoryCustomerController.cs" />
     <Compile Include="Controllers\MapCategoryController.cs" />
     <Compile Include="Import\ImportGreg.cs" />
     <Compile Include="Models\CoasterAdditionalFieldsListViewModel.cs" />

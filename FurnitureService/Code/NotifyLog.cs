@@ -17,6 +17,8 @@ namespace FurnitureService
         public  string TotalProductsApiByPage= "The AshleyApi server returns total api products";
         public  string TotalProductsApiRealByPage= "The AshleyApi server real returns total api products";
 
+        public string NewAddedProducts = "New added products and PKG";
+
         public  string AllAPIDBPKG= "API PKG in the db";
         public  string LastImportedDatePKG= "Last Imported  Date PKG";
         public  string TotalPKGApiByPage= "The AshleyApi server returns total api PKGs";
@@ -25,6 +27,7 @@ namespace FurnitureService
         public string FillDirectItemFullDataByApisSku= "Items imported DirectItemFullDataByApisSku";
 
         public string DiscontinuedProducts = "Discontinued products";
+        public string DiscontinuedProductsCount = "Discontinued products count";
 
         public string PrepareExportToBigcommerce = "Prepare export to Bigcommerce";
         public string ChannelNotFound = "Product Channel not found";
@@ -61,30 +64,63 @@ namespace FurnitureService
         public string GetText()
         {
             StringBuilder sResult = new StringBuilder();
-            if(notifies!=null)
+            if (notifies != null)
             {
-                foreach(var key in notifies.Keys)
+                foreach (var key in notifies.Keys)
                 {
+                    if (key == DiscontinuedProducts)
+                    {
+                        continue; // Skip the "DiscontinuedProducts" record for now
+                    }
+
                     sResult.Append(key);
                     sResult.Append(": ");
                     sResult.AppendLine(notifies[key]);
+                }
+
+                // Check if "DiscontinuedProducts" record exists and append it at the end
+                if (notifies.ContainsKey(DiscontinuedProducts))
+                {
+                    sResult.Append(DiscontinuedProducts);
+                     sResult.Append(": ");
+                    sResult.AppendLine(notifies[DiscontinuedProducts]);
                 }
             }
 
             return sResult.ToString();
         }
 
-        public async Task SendLog(string subject)
+        public async Task SendLogAsync(string subject)
         {
-            
-            await Utils.SendEmail(subject, GetText(),SSettings.SendEmailNotificationEmails, 
-                from:SSettings.SmtpSectionMail.From,
-                port:SSettings.SmtpSectionMail.Network.Port, 
-                enableSSL:SSettings.SmtpSectionMail.Network.EnableSsl,
-                sendEmailNotification:SendEmailNotification,
-                smtpUser:SSettings.SmtpSectionMail.Network.UserName,
-                smtpPwd:SSettings.SmtpSectionMail.Network.Password
+             var section = SSettings.SmtpSectionMail;
+             
+            await Utils.SendEmailAsync(subject, GetText(),SSettings.SendEmailNotificationEmails, 
+                 from:section.From,
+                port:section.Network.Port, 
+                enableSSL:section.Network.EnableSsl,
+                 sendEmailNotification:SSettings.SendEmailNotification,
+                smtpUser:section.Network.UserName,
+                smtpPwd:section.Network.Password,
+                smtpserver:section.Network.Host
                 );
+
+        }
+
+        public bool SendLog(string subject)
+        {
+            var section = SSettings.SmtpSectionMail;
+
+          var res=  Utils.SendEmail(subject, GetText(),SSettings.SendEmailNotificationEmails, 
+                from:section.From,
+                port:section.Network.Port, 
+                enableSSL:section.Network.EnableSsl,
+                 sendEmailNotification:SSettings.SendEmailNotification,
+                smtpUser:section.Network.UserName,
+                smtpPwd:section.Network.Password,
+                smtpserver:section.Network.Host
+                );
+
+            return res;
 
         }
 

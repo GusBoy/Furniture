@@ -25,8 +25,9 @@ namespace Furniture5.Controllers
                 return View(db.GetListMapCategoryCoasterDTOCustomer(Code.SSettings.Customer));
             }
             else
-            {
-                return View(db.GetListMapCategoryDTOCustomer(Code.SSettings.Customer));
+            { 
+                return View(db.GetListMapCategoryDTO());
+               
             }
         }      
 
@@ -42,7 +43,7 @@ namespace Furniture5.Controllers
             }
             else
             {
-                await db.MapCategoryUpdateCustomer(id, cat, rules, Code.SSettings.Customer, checksize == "true");
+                await db.MapCategoryUpdate(id, cat, rules, checksize == "true");
             }
             
 

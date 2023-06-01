@@ -1,65 +1,142 @@
-﻿using System;
+﻿using MailKit.Net.Smtp;
+using MailKit.Security;
+using MimeKit;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Net.Mail;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace FurnitureService.Code
 {
     public static class Utils
     {
-        
-        public static async Task<bool> SendEmail(string subject, string body, List<string> to,string from="",
-            string smtpserver="",bool? enableSSL=false,int port=25,string smtpUser="",string smtpPwd="",bool isBodyHtml=false,bool sendEmailNotification =false)
+        public static bool SendEmail(string subject, string body, List<string> to, string from = "",
+            string smtpserver = "", bool? enableSSL = false, int port = 25, string smtpUser = "", string smtpPwd = "",
+            bool isBodyHtml = false, bool sendEmailNotification = false)
         {
             string log = "Email";
-              try
+            try
             {
-                 
-                MailMessage newMail = new MailMessage();
-
-                if( !string.IsNullOrEmpty(from))
+                var message = new MimeMessage();
+                if (!string.IsNullOrEmpty(from))
                 {
-                    newMail.From = new MailAddress(from,from);
+                    message.From.Add(new MailboxAddress(from, from));
                 }
 
-                
-                foreach (var t in to)
+                foreach (var recipient in to)
                 {
-                    newMail.To.Add(t);
+                    message.To.Add(new MailboxAddress(recipient,recipient));
                 }
-                newMail.Subject = subject; // use HTML for the email body
-                newMail.IsBodyHtml = isBodyHtml;
-                newMail.Body = body;
+
+                message.Subject = subject;
+                message.Body = new TextPart(isBodyHtml ? "html" : "plain")
+                {
+                    Text = body
+                };
+
                 using (var client = new SmtpClient())
                 {
-                    client.EnableSsl = enableSSL.Value;
-                    client.Port = port;
-                    if (!string.IsNullOrEmpty(smtpUser))
-                    {
-                        client.Credentials = new System.Net.NetworkCredential(smtpUser, smtpPwd);
-                    }
-
                     if (sendEmailNotification)
                     {
-                        await client.SendMailAsync(newMail);
-                        Program.LogIt(Program.LogType.Info,"sent:"+string.Join(",",to)+" "+subject+" body:"+body,log);
-                    }else
+                    client.ServerCertificateValidationCallback = (s, c, h, e) => true;
+
+                    if (!string.IsNullOrEmpty(smtpserver))
                     {
-                        Program.LogIt(Program.LogType.Info,"fake sent:"+string.Join(",",to)+" "+subject+" body:"+body,log);
+                        client.Connect(smtpserver, port, enableSSL.Value ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls);
                     }
-                     
+                    else
+                    {
+                        client.Connect("localhost");
+                    }
+
+                    if (!string.IsNullOrEmpty(smtpUser))
+                    {
+                        client.Authenticate(smtpUser, smtpPwd);
+                    }
+
+                   
+                        client.Send(message);
+                        Program.LogIt(Program.LogType.Info, "sent:" + string.Join(",", to) + " " + subject + " body:" + body, log);
+                    }
+                    else
+                    {
+                        Program.LogIt(Program.LogType.Info, "fake sent:" + string.Join(",", to) + " " + subject + " body:" + body, log);
+                    }
+
+                    client.Disconnect(true);
                     return true;
                 }
-                
             }
             catch (Exception ex)
             {
-                Program.LogIt(Program.LogType.Error,string.Join(",",to)+" "+subject+" body:"+body+"\r\n"+ex.ToString(),log);
+                Program.LogIt(Program.LogType.Error, string.Join(",", to) + " " + subject + " body:" + body + "\r\n" + ex.ToString(), log);
                 return false;
             }
         }
+
+        public static async Task<bool> SendEmailAsync(string subject, string body, List<string> to, string from = "",
+            string smtpserver = "", bool? enableSSL = false, int port = 25, string smtpUser = "", string smtpPwd = "",
+            bool isBodyHtml = false, bool sendEmailNotification = false)
+        {
+            string log = "Email";
+            try
+            {
+                var message = new MimeMessage();
+                if (!string.IsNullOrEmpty(from))
+                {
+                    message.From.Add(new MailboxAddress(from, from));
+                }
+
+                foreach (var recipient in to)
+                {
+                    message.To.Add(new MailboxAddress(recipient,recipient));
+                }
+
+                message.Subject = subject;
+                message.Body = new TextPart(isBodyHtml ? "html" : "plain")
+                {
+                    Text = body
+                };
+
+                using (var client = new SmtpClient())
+                {
+                    if (sendEmailNotification)
+                    {
+                    client.ServerCertificateValidationCallback = (s, c, h, e) => true;
+
+                    if (!string.IsNullOrEmpty(smtpserver))
+                    {
+                        await client.ConnectAsync(smtpserver, port, enableSSL.Value ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls);
+                    }
+                    else
+                    {
+                        await client.ConnectAsync("localhost");
+                    }
+
+                    if (!string.IsNullOrEmpty(smtpUser))
+                    {
+                        await client.AuthenticateAsync(smtpUser, smtpPwd);
+                    }
+
+                   
+                        await client.SendAsync(message);
+                        Program.LogIt(Program.LogType.Info, "sent:" + string.Join(",", to) + " " + subject + " body:" + body, log);
+                    }
+                    else
+                    {
+                        Program.LogIt(Program.LogType.Info, "fake sent:" + string.Join(",", to) + " " + subject + " body:" + body, log);
+                    }
+
+                    await client.DisconnectAsync(true);
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, string.Join(",", to) + " " + subject + " body:" + body + "\r\n" + ex.ToString(), log);
+                return false;
+            }
         }
     }
+}
+
  
