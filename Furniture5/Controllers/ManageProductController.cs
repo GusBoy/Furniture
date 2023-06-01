@@ -206,9 +206,24 @@ namespace Furniture5.Controllers
                 CountOfProductsWithoutDescription = 0
             };
             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-            var productsAllAPI = db.GetCoasterProductAllOrderedByGroupNumber(SSettings.Customer).ToList();
-            viewModel.CountOfAllProducts = productsAllAPI.Count;
 
+            if (mode == "duplicated")
+            {
+                db.CoasterMarkDuplicatedNames();
+            }
+
+            List<CoasterProductImportedDTO> productsAllAPI = null;
+            if (mode == "duplicated")
+            {
+                productsAllAPI = db.GetCoasterProductDuplicated(SSettings.Customer).ToList();
+            }
+            else
+            {
+                productsAllAPI = db.GetCoasterProductAllOrderedByGroupNumber(SSettings.Customer).ToList();
+            }
+            
+            viewModel.CountOfAllProducts = productsAllAPI.Count;
+            // check description and price and 
             foreach (var prodAPI in productsAllAPI)
             {
                 var prodView = db.GetProcessedCoasterProduct(prodAPI);

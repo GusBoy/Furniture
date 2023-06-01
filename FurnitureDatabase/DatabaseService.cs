@@ -2739,6 +2739,19 @@ namespace FurnitureDatabase
             return res;
         }
 
+        public int CoasterMarkDuplicatedNames()
+        {
+            string sql = " UPDATE CoasterProductImported SET isDuplicatedName = 1 " +
+                         " WHERE(select count(*) from CoasterProductImported as cp1 where cp1.ProductName = CoasterProductImported.ProductName) > 1 ";
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = cn.ExecuteNonQuery(sql);
+            }
+
+            return res;
+        }
+
         public CoasterProductProcessed GetProcessedCoasterProduct(CoasterProductImportedDTO productDTO)
         {
             var prodView = new CoasterProductProcessed() { Product = productDTO, ImageURLs = new List<string>() };
@@ -3748,6 +3761,14 @@ namespace FurnitureDatabase
             using (var cn = new SqlConnection(ashleysql))
             {
                 var res = cn.ExecuteQuery<CoasterProductImportedDTO>("Select * from CoasterProductImported where Customer=@Customer OR 1=1 order by GroupNumber", new { Customer = customer });
+                return res;
+            }
+        }
+        public IEnumerable<CoasterProductImportedDTO> GetCoasterProductDuplicated(string customer)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var res = cn.ExecuteQuery<CoasterProductImportedDTO>("Select * from CoasterProductImported where (Customer=@Customer OR 1=1) AND isDuplicatedName=1 order by ProductName", new { Customer = customer });
                 return res;
             }
         }
