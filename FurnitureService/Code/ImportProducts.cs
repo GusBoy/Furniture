@@ -2425,6 +2425,67 @@ namespace FurnitureService
 
         #endregion
 
+        public async Task<int> AddCosterProduct(CoasterProductAPI c)
+        {
+            //    ProductDirect dir = new ProductDirect();
+
+            //    dir.AllPrice = new ExtPriceProductAPI();
+            //    dir.AllPrice.basePrice = 0;//c.price;
+            //    dir.alternateDescription3 = "short description";
+            //    dir.BrandName = "brand";
+            //    dir.defaultNavigableCategory =dir.CategoryWondersign = "cat";
+            //    dir.color = "";
+            //    dir.sku = CoasterProductAPI.SkuPrefix + "-" + c.ProductNumber;
+            //    dir.ComplexSku = CoasterProductAPI.SkuPrefix + "-" + c.ProductNumber;//need generate
+            //    dir.customStyle = "";
+            //    dir.Dimensions = "";
+            //    dir.friendlyDescription = "";
+            //    dir.image = "url";
+            //    dir.imageSet = c.ListNextGenImages.Split(',');
+            //    dir.itemColorSwatch = "";// url to picture of texture.
+            //    dir.itemDescription = ""; //long description;
+            //dir.standardDepth = 0;//need size
+            //dir.standardHeight = 0;////need size
+            //dir.standardWidth = 0;//need size
+            //dir.productDetails = null;
+          
+            // dir.standardCartonDepth = 0;//need size
+            //dir.standardCartonHeight = 0;////need size
+            //dir.standardCartonWidth = 0;//need size
+
+            //dir.qtyPerBox = 1;
+
+            //dir.seriesName = "";
+
+             //dir.priceInfo = new [] Priceinfo;
+             // Variantitem[] variantItems
+
+        //    public Itemcomponentquantity[] itemComponentQuantities { get; set; }
+        //public Packageitemquantitylist[] packageItemQuantityList { get; set; }
+
+            //upc { get; set; }
+
+                //await db.ProductUpdateOrInsertDirect(new ProductAvailableDTO()
+                //{
+                //    Sku = c,
+                //    IsOutOfStock = isOutOfStock,
+                //    Quantity = qnty,
+                //    Price = price,
+                //    Unavailable = unavailable,
+                //    Warehouse = warehouse
+                //}, Serialize(dir), 1);
+
+                //await db.UpdateProductDirectCategoryBrandSeria(sku,
+                //     Serialize(dir),
+                //    category,
+                //    productJSON["seriesID"].ToString() != null ? productJSON["seriesID"].ToString() : "",
+                //    brandName,
+                //    productJSON["statusCode"] != null ? productJSON["statusCode"].ToString() : "");
+
+                return 1;
+            
+        }
+
         public async Task<int> AddDirectProductFromAshleyDirect(string sku, string category, string brandName)
         {
             using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
