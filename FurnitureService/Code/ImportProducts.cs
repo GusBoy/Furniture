@@ -2621,10 +2621,7 @@ namespace FurnitureService
                         await db.CoasterProductInsert(sku, productAPI.Name, api.Serialize(productAPI), subBrand, categoryFullName, collectionName, dimensions, price, inventoryCount, SSettings.AshleyCustomer, groupNumber, isMainProduct, styleName);
                     }                    
                 }
-
-
             }
-
             Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", "apiByPage");
         }
 

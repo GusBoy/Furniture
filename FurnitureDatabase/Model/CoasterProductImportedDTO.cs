@@ -33,5 +33,7 @@ namespace FurnitureDatabase.Model
 
         public bool isDuplicatedName { get; set; }
 
+        public bool isDiscontinued { get; set; }
+        
     }
 }

@@ -2755,7 +2755,9 @@ namespace FurnitureDatabase
         public CoasterProductProcessed GetProcessedCoasterProduct(CoasterProductImportedDTO productDTO)
         {
             var prodView = new CoasterProductProcessed() { Product = productDTO, ImageURLs = new List<string>() };
+            
             var prodFromJson = JsonConvert.DeserializeObject<CoasterProductAPI>(productDTO.FullData);
+            prodView.ProductFromAPI = prodFromJson;
             prodView.AdditionalFieldList = prodFromJson.AdditionalFieldList;
             prodView.Description = prodFromJson.Description;
             if (!string.IsNullOrEmpty(prodView.Product.Dimensions))
@@ -3820,6 +3822,86 @@ namespace FurnitureDatabase
 
             }
         }
+
+        public async Task<int> AddCoasterProductToProductDirect(CoasterProductImportedDTO coasterProduct)
+        {
+            if (coasterProduct.isDuplicatedName) return -1;
+
+            ProductDirect productDirect = new ProductDirect();
+            var coasterProductView = GetProcessedCoasterProduct(coasterProduct);
+            var productFromAPI = coasterProductView.ProductFromAPI;
+
+            if (string.IsNullOrEmpty(coasterProductView.MainImageURL))
+            {
+                coasterProductView.MainImageURL = "http://furniture.orange5.com/Images/image-coming-soon.jpg";
+            }
+
+            productDirect.AllPrice = new ExtPriceProductAPI();
+            productDirect.AllPrice.basePrice = (float)coasterProduct.Price;
+            productDirect.alternateDescription3 = productFromAPI.Description; // "short description"
+            productDirect.BrandName = coasterProduct.SubBrandName;
+            productDirect.defaultNavigableCategory = coasterProduct.Category;
+            productDirect.color = "";
+            productDirect.sku = coasterProductView.Sku;
+            productDirect.ComplexSku = coasterProductView.Sku;
+            productDirect.customStyle = coasterProduct.Style;
+            productDirect.Dimensions = coasterProduct.Dimensions;
+            productDirect.friendlyDescription = "";
+            productDirect.image = coasterProductView.MainImageURL;
+            productDirect.imageSet = coasterProductView.ImageURLs.ToArray();
+            productDirect.itemColorSwatch = "";// url to picture of texture.
+            productDirect.itemDescription = coasterProductView.Description; //long description;
+            productDirect.standardDepth = (float)productFromAPI.BoxSize.Length;//need size
+            productDirect.standardHeight = (float)productFromAPI.BoxSize.Height;//need size
+            productDirect.standardWidth = (float)productFromAPI.BoxSize.Width;//need size
+            productDirect.productDetails = null;
+
+            productDirect.standardCartonDepth = (float)productFromAPI.BoxSize.Length;//need size
+            productDirect.standardCartonHeight = (float)productFromAPI.BoxSize.Height;//need size
+            productDirect.standardCartonWidth = (float)productFromAPI.BoxSize.Width;//need size
+
+            productDirect.qtyPerBox = productFromAPI.PackQty;
+            productDirect.seriesName = coasterProduct.Collection;
+            productDirect.upc = productFromAPI.Upc;
+
+            // dir.priceInfo = new [] Priceinfo;
+            // Variantitem[] variantItems
+
+            // public Itemcomponentquantity[] itemComponentQuantities { get; set; }
+            //public Packageitemquantitylist[] packageItemQuantityList { get; set; }
+
+            await ProductUpdateOrInsertDirect(new ProductAvailableDTO()
+            {
+                Sku = productDirect.sku,
+                IsOutOfStock = coasterProduct.InventoryCount<=0,
+                Quantity = coasterProduct.InventoryCount,
+                Price = (float) coasterProduct.Price,
+                Unavailable = coasterProduct.InventoryCount <= 0,
+                Warehouse = ""
+            }, JsonConvert.SerializeObject(productDirect, Formatting.Indented), 1);
+
+            await UpdateProductDirectCategoryBrandSeria(productDirect.sku,
+                JsonConvert.SerializeObject(productDirect, Formatting.Indented),
+                coasterProduct.Category,
+                coasterProduct.GroupNumber,
+                coasterProduct.SubBrandName,
+                coasterProduct.isDiscontinued ? "D" : "");
+            
+            return 1;
+
+        }
+        public async Task<int> SaveAllCoasterProductsToProductImported(string customer)
+        {
+            var productsList = GetCoasterProductAllOrderedByGroupNumber(customer).ToList();
+            int countOfMoved = 0;
+            foreach(var product in productsList)
+            {                
+                var result = await AddCoasterProductToProductDirect(product);
+                if (result > 0) countOfMoved++;
+            }
+            return countOfMoved;
+        }
+
 
         public IEnumerable<ProductImportedDTO> GetPackageAllApi(string statusin="")
         {
