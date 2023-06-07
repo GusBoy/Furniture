@@ -223,6 +223,7 @@ namespace Furniture5.Controllers
             }
             
             viewModel.CountOfAllProducts = productsAllAPI.Count;
+            var countOfProductsWithoutWeight = 0;
             // check description and price and 
             foreach (var prodAPI in productsAllAPI)
             {
@@ -232,6 +233,11 @@ namespace Furniture5.Controllers
                 {
                     viewModel.CountOfProductsWithoutImage++;
                 }
+                if (prodView.ProductFromAPI.BoxWeight<=0)
+                {
+                    viewModel.CountOfProductsWithoutWeight++;
+                }
+                
                 if (prodView.Product.InventoryCount == 0)
                 {
                     viewModel.CountOfProductsOutOfStock++;
@@ -250,6 +256,12 @@ namespace Furniture5.Controllers
                             viewModel.Products.Add(prodView);
                         }
                         break;
+                    case "no_weight":
+                        if (prodView.ProductFromAPI.BoxWeight <= 0)
+                        {
+                            viewModel.Products.Add(prodView);
+                        }
+                        break;                        
                     default: viewModel.Products.Add(prodView); break;
                 }
 

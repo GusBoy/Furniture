@@ -3847,6 +3847,7 @@ namespace FurnitureDatabase
             productDirect.ComplexSku = coasterProductView.Sku;
             productDirect.customStyle = coasterProduct.Style;
             productDirect.Dimensions = coasterProduct.Dimensions;
+            productDirect.standardShippingWeight = (float) productFromAPI.BoxWeight;
             productDirect.friendlyDescription = "";
             productDirect.image = coasterProductView.MainImageURL;
             productDirect.imageSet = coasterProductView.ImageURLs.ToArray();

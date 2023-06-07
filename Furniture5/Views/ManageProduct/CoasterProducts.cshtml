@@ -14,6 +14,8 @@
     <b>Total:</b> <a href="@Url.Action("CoasterProducts", "ManageProduct")">@Model.CountOfAllProducts</a>,
     <b>Without images:</b> <a href="@Url.Action("CoasterProducts", "ManageProduct", new { mode = "no_images" })">@Model.CountOfProductsWithoutImage</a>,
     <b>Out of stock:</b> <a href="@Url.Action("CoasterProducts", "ManageProduct", new { mode = "out_of_stock" })">@Model.CountOfProductsOutOfStock</a>
+    <b>No weight:</b> <a href="@Url.Action("CoasterProducts", "ManageProduct", new { mode = "no_weight" })">@Model.CountOfProductsWithoutWeight</a>
+    
 </p>
 <style>
     table td{
