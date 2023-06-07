@@ -2760,6 +2760,7 @@ namespace FurnitureDatabase
             prodView.ProductFromAPI = prodFromJson;
             prodView.AdditionalFieldList = prodFromJson.AdditionalFieldList;
             prodView.Description = prodFromJson.Description;
+
             if (!string.IsNullOrEmpty(prodView.Product.Dimensions))
             {
                 prodView.Description += "<b>Dimensions:</b> " + prodView.Product.Dimensions;
@@ -2800,7 +2801,7 @@ namespace FurnitureDatabase
             }
             prodView.Description += "</tr></table>";
 
-            prodView.Sku = CoasterProductAPI.SkuPrefix + "-" + prodFromJson.ProductNumber;
+            prodView.Sku = CoasterProductAPIUtils.SkuPrefix + "-" + prodFromJson.ProductNumber;
             if (!string.IsNullOrEmpty(prodFromJson.PictureFullURLs))
             {
                 foreach (var sImage in prodFromJson.PictureFullURLs.Split(','))
@@ -3839,9 +3840,9 @@ namespace FurnitureDatabase
             productDirect.AllPrice = new ExtPriceProductAPI();
             productDirect.AllPrice.basePrice = (float)coasterProduct.Price;
             productDirect.alternateDescription3 = productFromAPI.Description; // "short description"
-            productDirect.BrandName = coasterProduct.SubBrandName;
+            productDirect.BrandName = "Coaster";  // coasterProduct.SubBrandName;
             productDirect.defaultNavigableCategory = coasterProduct.Category;
-            productDirect.color = "";
+            productDirect.color = productFromAPI.MainColor;
             productDirect.sku = coasterProductView.Sku;
             productDirect.ComplexSku = coasterProductView.Sku;
             productDirect.customStyle = coasterProduct.Style;
@@ -3850,15 +3851,22 @@ namespace FurnitureDatabase
             productDirect.image = coasterProductView.MainImageURL;
             productDirect.imageSet = coasterProductView.ImageURLs.ToArray();
             productDirect.itemColorSwatch = "";// url to picture of texture.
+
+            var boxSize = CoasterProductAPIUtils.GetBoxSizeForProduct(productFromAPI);
+            if (boxSize != null)
+            {
+                productDirect.standardDepth = (float)boxSize.Length;//need size
+                productDirect.standardHeight = (float)boxSize.Height;//need size
+                productDirect.standardWidth = (float)boxSize.Width;//need size
+                productDirect.standardCartonDepth = (float)boxSize.Length;//need size
+                productDirect.standardCartonHeight = (float)boxSize.Height;//need size
+                productDirect.standardCartonWidth = (float)boxSize.Width;//need size
+            }
+
             productDirect.itemDescription = coasterProductView.Description; //long description;
-            productDirect.standardDepth = (float)productFromAPI.BoxSize.Length;//need size
-            productDirect.standardHeight = (float)productFromAPI.BoxSize.Height;//need size
-            productDirect.standardWidth = (float)productFromAPI.BoxSize.Width;//need size
             productDirect.productDetails = null;
 
-            productDirect.standardCartonDepth = (float)productFromAPI.BoxSize.Length;//need size
-            productDirect.standardCartonHeight = (float)productFromAPI.BoxSize.Height;//need size
-            productDirect.standardCartonWidth = (float)productFromAPI.BoxSize.Width;//need size
+            
 
             productDirect.qtyPerBox = productFromAPI.PackQty;
             productDirect.seriesName = coasterProduct.Collection;

@@ -66,7 +66,7 @@
 <td style="background:lightgray;">
     @product.Sku
     <br />
-    <font style="font-size:10px;">Group: @product.Product.GroupNumber</font>
+    <font style="font-size:10px;">Group: @product.Product.GroupNumber</font>    
 </td>
     }
     
@@ -84,6 +84,9 @@
     @product.Product.Category
     <br />
     <b>Style: </b> @product.Product.Style
+    <br />
+    <b>Color:</b> @product.ProductFromAPI.MainColor <br />
+    @product.ProductFromAPI.MainFinish
 </td>
     <td>
         @product.Product.Collection

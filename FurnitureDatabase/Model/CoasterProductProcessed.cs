@@ -13,5 +13,7 @@ namespace FurnitureDatabase.Model
         public List<AdditionalFieldList> AdditionalFieldList { get; set; }
         public string Description { get; set; }
         public string Sku { get; set; }
+
+        public BoxSize boxSize { get; set; }
     }
 }
