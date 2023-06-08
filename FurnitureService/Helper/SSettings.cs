@@ -123,7 +123,24 @@ namespace FurnitureService
                 return allProcessImportAndExport.Value;
             }
         }
+        private static TimeSpan? allProcessDirectImportAndExport;
+        public static TimeSpan AllProcessDirectImportAndExport
+        {
+            get
+            {
+                if (allProcessDirectImportAndExport == null)
+                {
+                    string s = ConfigurationManager.AppSettings["AllProcessDirectImportAndExport"] + "";
+                    if (string.IsNullOrEmpty(s))
+                    {
+                        return TimeSpan.MaxValue;
+                    }
+                    allProcessDirectImportAndExport = TimeSpan.Parse(s);
+                }
 
+                return allProcessDirectImportAndExport.Value;
+            }
+        }
         private static TimeSpan? exportBigCommerceTime;
         public static TimeSpan  ExportBigCommerceTime
         {

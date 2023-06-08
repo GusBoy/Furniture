@@ -124,7 +124,7 @@ namespace FurnitureService
 
 
             #region FillByDirect
-            FSTask taskAllProcessDirect = FSTask.Create(SSettings.AllProcessImportAndExport);
+            FSTask taskAllProcessDirect = FSTask.Create(SSettings.AllProcessDirectImportAndExport);
           
             taskAllProcessDirect.action = new Action(async () =>
             {

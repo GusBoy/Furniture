@@ -2427,8 +2427,8 @@ namespace FurnitureService
 
         public async Task<int> AddCosterProduct(CoasterProductAPI c)
         {
-            //    ProductDirect dir = new ProductDirect();
-
+                ProductDirect dir = new ProductDirect();
+            
             //    dir.AllPrice = new ExtPriceProductAPI();
             //    dir.AllPrice.basePrice = 0;//c.price;
             //    dir.alternateDescription3 = "short description";

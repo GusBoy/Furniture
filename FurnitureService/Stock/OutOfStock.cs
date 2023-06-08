@@ -144,11 +144,11 @@ namespace Furniture5.Stock
             using (MailMessage emailMessage = new MailMessage())
             {
                 emailMessage.From = new MailAddress("usicov@gmail.com", "Igor");
-               /* emailMessage.To.Add(new MailAddress("usicov@gmail.com", "Igor"));
-                emailMessage.To.Add(new MailAddress("rulevoy@gmail.com", "Yury"));
+                emailMessage.To.Add(new MailAddress("usicov@gmail.com", "Igor"));
+               /* emailMessage.To.Add(new MailAddress("rulevoy@gmail.com", "Yury"));
                 emailMessage.To.Add(new MailAddress("s.roscovan@gmail.com", "Sergey"));
                 emailMessage.To.Add(new MailAddress("sergei@orange5.com", "Sergey"));*/
-                emailMessage.To.Add(new MailAddress("zadnipro@gmail.com ", "Vika"));
+              //  emailMessage.To.Add(new MailAddress("zadnipro@gmail.com ", "Vika"));
                 emailMessage.Subject = "Ashley new In Stock products";
                 emailMessage.Body = template.Replace("[template]", trTemplateAll);
                 emailMessage.IsBodyHtml = true;
