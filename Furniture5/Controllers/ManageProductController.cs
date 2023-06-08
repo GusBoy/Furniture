@@ -223,7 +223,7 @@ namespace Furniture5.Controllers
             }
             
             viewModel.CountOfAllProducts = productsAllAPI.Count;
-            var countOfProductsWithoutWeight = 0;
+            
             // check description and price and 
             foreach (var prodAPI in productsAllAPI)
             {

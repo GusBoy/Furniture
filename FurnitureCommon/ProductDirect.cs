@@ -240,7 +240,7 @@ namespace FurnitureCommon
         public string friendlyDescription { get; set; }
         public string[] lifestyles { get; set; }
         public string color { get; set; }
-        public object[] colorSet { get; set; }
+        public string[] colorSet { get; set; }
         public bool isCommodity { get; set; }
         public bool isExclusive { get; set; }
         public bool isExpressShip { get; set; }

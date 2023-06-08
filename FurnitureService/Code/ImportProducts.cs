@@ -50,7 +50,40 @@ namespace FurnitureService
 
 
         }
+        public async Task<int> SaveAllCoasterProductsToProductImported(string customer)
+        {
+            string log = "Coaster";
+            Program.LogIt(Program.LogType.Info, "Begin SaveAllCoasterProductsToProductImported", log);
+            try
+            {
+                var productsList = db.GetCoasterProductAllOrderedByGroupNumber(customer).ToList();
 
+                int countOfMoved = 0, cnt = 0;
+                foreach (var product in productsList)
+                {
+
+                    var result = await db.AddCoasterProductToProductDirect(product);
+                    cnt++;
+                    if (result > 0)
+                    {
+                        countOfMoved++;
+                        Program.LogIt(Program.LogType.Info, cnt + " of " + productsList.Count + " sku:"+product.Sku, log);
+                    }else
+                    {
+                        Program.LogIt(Program.LogType.Info, cnt + " of " + productsList.Count + "IGNORE sku:"+product.Sku, log);
+                    }
+                }
+
+                Program.LogIt(Program.LogType.Info, "Imported Coaster Products:"+countOfMoved, log);
+                return countOfMoved;
+            }
+            catch (Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, ex.ToString(), log);
+            }
+
+            return -1;
+        }
 
 
         public void AutoMapCustomCategory(string filterCategory = null, string filterSku = null)
