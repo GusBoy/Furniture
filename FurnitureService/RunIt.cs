@@ -40,9 +40,40 @@ namespace FurnitureService
             //hostServer = new HttpSelfHostServer(config);
             //hostServer.OpenAsync().Wait();
 
+            //  string sku = "PKG010381";//A8010364 PKG014544
+            //Console.WriteLine("Wait a key "+sku);
+            //Console.ReadLine();
+            //var p = new ImportProducts().GetPrices(sku).Result;
+            //Program.LogIt(Program.LogType.Info, "p=" + p.entities.Length, "info");
 
-            // var p = new ImportProducts().GetPrices("B2119B6").Result;
+            //using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
+            //            SSettings.AshleyClientId, SSettings.AshleyUserPassword,
+            //            SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress, SSettings.AshleyWarehouse))
+            //{
 
+            //    var result = api.GetProductBySkuApi(sku).Result;
+            //    Console.ForegroundColor = ConsoleColor.Green;
+            //    Program.LogIt(Program.LogType.Info, "result=" + result.Json, "info");
+            //    Console.ForegroundColor = ConsoleColor.White;
+
+            //    try
+            //    {
+            //        var res = api.GetProductDetailsDirectWithJson(sku);
+            //        Program.LogIt(Program.LogType.Info, "\r\n" + res.Json, "info");
+            //    }
+            //    catch (Exception ex)
+            //    {
+            //        Console.ForegroundColor = ConsoleColor.Red;
+            //        Program.LogIt(Program.LogType.Info, "\r\n\r\n\r\n" + ex.ToString(), "info");
+            //        Console.ForegroundColor = ConsoleColor.White;
+            //    }
+
+            //}
+            //System.Threading.Thread.Sleep(70000);
+            //return;
+
+
+            //return;
             //using (AshleyApi.AshleyApiClient api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
             //            SSettings.AshleyClientId, SSettings.AshleyUserPassword,
             //            SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress))
@@ -56,47 +87,112 @@ namespace FurnitureService
 
             Program.LogIt(Program.LogType.Info, "Server started.");
 
-            //string dberror = db.ConnectionCheckDatabase();
-            //if (dberror != string.Empty)
-            //{
-            //    Program.LogIt(logtype: Program.LogType.Error, dberror);
-            //    return;
-            //}
- 
-           //var productsAll = db.GetProductAllApi().ToList();
-           //foreach(var prod in productsAll)
-           // {
-           //     prod.SeriesId = Newtonsoft.Json.Linq.JObject.Parse(prod.Data)["seriesId"]+"";
-           // }
+            var db = new FurnitureDatabase.FDatabase();
 
-         //  var retVal =  db.GetPriceForComplexSku(productsAll, "B211/31/36/46/58/56/160/B100-14/92(2)");
-            
+            string dberror = new FurnitureDatabase.FDatabase().ConnectionCheckDatabase();
+            if (dberror != string.Empty)
+            {
+                Program.LogIt(logtype: Program.LogType.Error, dberror);
+                return;
+            }
+
+           // NotifyLog log = new NotifyLog();
+
+           //var res = new ImportProducts(log).SaveAllCoasterProductsToProductImported(SSettings.AshleyCustomer).Result;
+
+
+           //  return;
+
+            //NotifyLog log = new NotifyLog();
+            //log.AddNotify("test", "valtest "+DateTime.Now);
+            //log.SendEmailNotification = true;
+            //log.SendLog("test");
+
+            //Program.LogIt(Program.LogType.Info, "Server Ended.");
+            //return;
+
+
+
+            //var productsAll = db.GetProductAllApi().ToList();
+            //foreach(var prod in productsAll)
+            // {
+            //     prod.SeriesId = Newtonsoft.Json.Linq.JObject.Parse(prod.Data)["seriesId"]+"";
+            // }
+
+            //  var retVal =  db.GetPriceForComplexSku(productsAll, "B211/31/36/46/58/56/160/B100-14/92(2)");
+
 
             //var testProduct = productsAll.FirstOrDefault(x => x.sku == "PKG003402");
             //if (testProduct != null)
             //{
             //    var complex = db.GetComplexSkuAndNameByProductData(productsAll, testProduct);
             //}
-          
-          //  new ImportProducts().FillComplexSku();
+
+            //  new ImportProducts().FillComplexSku();
 
 
+            //new ImportProducts(new NotifyLog()).CoasterAPIProductsFillToDatabase().Wait();
+            //return;
 
             #region FillByDirect
+            FSTask taskAllProcessDirect = FSTask.Create(SSettings.AllProcessDirectImportAndExport);
+          
+            taskAllProcessDirect.action = new Action(async () =>
+            {
+                NotifyLog notifyLog = new NotifyLog();
+
+                await new ImportProducts(notifyLog).FillAshleyProductsByDivisions();
+
+                await new ImportProducts(notifyLog).FillAshleyProductsByPage();
+
+                await new ImportProducts(notifyLog).FillAshleyPackageApiByPage(saveonlypageinfo: false);
+
+                (new ImportProducts(notifyLog)).FillComplexSkuProductsCustomer();
+
+               // (new ImportProducts(notifyLog)).FillComplexSkuAPIPackageProducts();
+
+                new ImportProducts(notifyLog).FillAshleyProductsByItem();
+
+                await new ExportProducts(notifyLog).ExportToBigCommerceV3();
+
+               await notifyLog.SendLogAsync("FillByDirect Report "+DateTime.Now);
+
+                 notifyLog.Reset();
+
+                taskAllProcessDirect.StartTimer();
+            });
+
+
+
             // Ashley Direct Search
              FSTask taskAshleyDirect = FSTask.Create(SSettings.AshleyDirectUpdateByPageTime);
             taskAshleyDirect.action = new Action(async () =>
             {
+                 NotifyLog notifyLog = new NotifyLog();
 
-                await new ImportProducts().FillAshleyDirectUpdateProductsByPage();
-                
+                await new ImportProducts(notifyLog).FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: false);
+                await new ImportProducts(notifyLog).FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: true);
+                new ImportProducts(notifyLog).FillAshleyDirectUpdateProductsByCustomer();
+                new ImportProducts(notifyLog).FillComplexSkuProductsCustomer();
+                await new ExportProducts(notifyLog).ExportToBigCommerceV3Customer();
+
+                await notifyLog.SendLogAsync("Ashley Direct Search Report "+DateTime.Now);
+
+                notifyLog.Reset();
+
             });
 
             //Fill products by Direct.
             FSTask taskAshleyFillProductDirect = FSTask.Create(SSettings.AshleyDirectUpdateByItemTime);
-            taskAshleyFillProductDirect.action = new Action( () =>
+            taskAshleyFillProductDirect.action = new Action(async () =>
             {
-                 new ImportProducts().FillAshleyDirectUpdateProductsByItem();
+                NotifyLog notifyLog = new NotifyLog();
+               
+                new ImportProducts(notifyLog).FillAshleyDirectUpdateProductsByItem();
+                  
+                await notifyLog.SendLogAsync("Fill products by Direct. "+DateTime.Now);
+
+                notifyLog.Reset();
             });
             #endregion
 
@@ -108,18 +204,25 @@ namespace FurnitureService
           
             taskAllProcess.action = new Action(async () =>
             {
-                await new ImportProducts().FillAshleyProductsByPage();
+                  NotifyLog notifyLog = new NotifyLog();
+
+                await new ImportProducts(notifyLog).FillAshleyProductsByPage();
                  
-                await new ImportProducts().FillAshleyPackageApiByPage(saveonlypageinfo: true);
+                await new ImportProducts(notifyLog).FillAshleyPackageApiByPage(saveonlypageinfo: true);
 
-                (new ImportProducts()).FillComplexSkuAPIProducts();
+                 (new ImportProducts(notifyLog)).FillComplexSkuAPIProducts();
 
-                (new ImportProducts()).FillComplexSkuAPIPackageProducts();
+                 //(new ImportProducts(notifyLog)).FillComplexSkuAPIPackageProducts();
 
-                new ImportProducts().FillDirectItemFullDataByApisSku();
+                new ImportProducts(notifyLog).FillDirectItemFullDataByApisSku();
 
-                await new ExportProducts().ExportToBigCommerceV3();
+                 (new ImportProducts(notifyLog)).FillComplexSku();
 
+                 await new ExportProducts(notifyLog).ExportToBigCommerceV3();
+               
+                await notifyLog.SendLogAsync("FurnitureService.All Process. "+DateTime.Now.ToLongDateString());
+
+                notifyLog.Reset();
 
                 taskAllProcess.StartTimer();
             });
@@ -130,15 +233,28 @@ namespace FurnitureService
             taskAshleyApi.action =
             taskAshleyApi.action = new Action(async () =>
             {
-              await new ImportProducts().FillAshleyProductsByPage();
+                  NotifyLog notifyLog = new NotifyLog();
+
+              await new ImportProducts(notifyLog).FillAshleyProductsByPage();
+                 await notifyLog.SendLogAsync("Search by list api. "+DateTime.Now);
+
+                notifyLog.Reset();
+
                 taskAshleyApi.StartTimer();
             });
 
             //Fill search by API.
             FSTask taskAshleyApiFillProducts = FSTask.Create(SSettings.AshleyUpdateByItemTime);
-            taskAshleyApiFillProducts.action = new Action( () =>
+            taskAshleyApiFillProducts.action = new Action(async () =>
             {
-                 new ImportProducts().FillAshleyProductsByItem();
+                  NotifyLog notifyLog = new NotifyLog();
+                
+                new ImportProducts(notifyLog).FillAshleyProductsByItem();
+
+                   await notifyLog.SendLogAsync("Fill search by API."+DateTime.Now);
+
+                notifyLog.Reset();
+               
                 taskAshleyApiFillProducts.StartTimer();
             });
 
@@ -147,9 +263,16 @@ namespace FurnitureService
             // search by list api.
             FSTask taskDirectDetailsByApi = FSTask.Create(SSettings.AshleyUpdateByPageTime);
 
-            taskDirectDetailsByApi.action = new Action( () =>
+            taskDirectDetailsByApi.action = new Action(async () =>
             {
-                new ImportProducts().FillDirectItemFullDataByApisSku();
+                NotifyLog notifyLog = new NotifyLog();
+
+                new ImportProducts(notifyLog).FillDirectItemFullDataByApisSku();
+
+                await notifyLog.SendLogAsync("taskDirectDetailsByApi "+DateTime.Now);
+
+                notifyLog.Reset();
+
                 taskDirectDetailsByApi.StartTimer();
             });
 
@@ -159,7 +282,6 @@ namespace FurnitureService
             taskAshleyNewProductToday.action = new Action(() =>
             {
                 new OutOfStock().SendEmails();
-                new OutOfStock().SendEmails(subscribe: true);
                 taskAshleyNewProductToday.StartTimer();
             });
 
@@ -169,7 +291,13 @@ namespace FurnitureService
             FSTask taskExportBigCommerce = FSTask.Create(SSettings.ExportBigCommerceTime);
             taskExportBigCommerce.action = new Action(async () =>
             {
-                await new ExportProducts().ExportToBigCommerceV3();
+                 NotifyLog notifyLog = new NotifyLog();
+
+                await new ExportProducts(notifyLog).ExportToBigCommerceV3();
+
+                await notifyLog.SendLogAsync("taskExportBigCommerce "+DateTime.Now);
+
+                notifyLog.Reset();
 
                 taskExportBigCommerce.StartTimer();
             });
@@ -177,7 +305,14 @@ namespace FurnitureService
             FSTask taskExportRemap = FSTask.Create(SSettings.ExportBigCommerceTime);
             taskExportRemap.action = new Action(async () =>
             {
-                await new ExportProducts().ExportRemapV2();
+                  NotifyLog notifyLog = new NotifyLog();
+
+                await new ExportProducts(notifyLog).ExportRemapV3Customer();
+
+                 await notifyLog.SendLogAsync("taskExportRemap "+DateTime.Now);
+
+                notifyLog.Reset();
+
 
                 taskExportRemap.StartTimer();
             });
@@ -187,13 +322,20 @@ namespace FurnitureService
 
             if (!String.IsNullOrEmpty(SSettings.RunActionOnStart))
             {
+                NotifyLog notifyLogAll = new NotifyLog();
+                notifyLogAll.SendEmailNotification = SSettings.SendEmailNotification;
+
                 string[] arrayRunTask = SSettings.RunActionOnStart.Split(',');
                 //DirectPage,DirectDetails,ApiPage,ApiDetails,ExportBigCommerce
                 foreach (var run in arrayRunTask)
                 {
 
                     switch (run)
-                    {
+                    {  
+                        case "DirectByCustomer":
+                            taskAshleyDirect.Execute(null, null);
+                            break;
+
                         case "AllProcess":
                             taskAllProcess.Execute(null, null);
                             break;
@@ -205,9 +347,7 @@ namespace FurnitureService
                         case "DirectDetailsByApi":
                             taskDirectDetailsByApi.Execute(null, null);
                             break;
-                        case "DirectPage":
-                            taskAshleyDirect.Execute(null, null);
-                            break;
+                     
                         case "DirectDetails":
                             taskAshleyFillProductDirect.Execute(null, null);
                             break;
@@ -219,24 +359,38 @@ namespace FurnitureService
                         case "ExportBigCommerce":
                             taskExportBigCommerce.Execute(null, null);
                             break;
-                        case "AshleyNewProductToday":
-                            taskAshleyNewProductToday.Execute(null, null);
+                         
+                       case "FillComplexSku":
+                            Program.LogIt(Program.LogType.Info, "Try FillComplexSku");
+                          //  (new ImportProducts()).FillComplexSkuAPIProducts();
+
+                           // (new ImportProducts()).FillComplexSkuAPIPackageProducts();
+                            
+                            (new ImportProducts(notifyLogAll)).FillComplexSku();
+                            notifyLogAll.Reset();
+                            Program.LogIt(Program.LogType.Info, "End FillComplexSku");
                             break;
 
-                        case "FillComplexSku":
-                            Program.LogIt(Program.LogType.Info, "Try FillComplexSku");
-                            (new ImportProducts()).FillComplexSkuAPIProducts();
+                        case "OptionsSetDefault":
+                            Program.LogIt(Program.LogType.Info, "Try OptionsSetDefault");
+                          //  (new ImportProducts()).FillComplexSkuAPIProducts();
 
-                            (new ImportProducts()).FillComplexSkuAPIPackageProducts();
+                           // (new ImportProducts()).FillComplexSkuAPIPackageProducts();
+                          
+                         
+                            (new ExportProducts(notifyLogAll)).ExportUpdateOptionsSetDefault();
+                             
+                            notifyLogAll.Reset();
 
-                            (new ImportProducts()).FillComplexSku();
-                            Program.LogIt(Program.LogType.Info, "End FillComplexSku");
+                            Program.LogIt(Program.LogType.Info, "End OptionsSetDefault");
                             break;
 
                            case "AutomapCategories":
                             try
                             {
-                                new ImportProducts().AutoMapCustomCategory();
+                                 
+                                new ImportProducts(notifyLogAll).AutoMapCustomCategory();
+                                  notifyLogAll.Reset();
 
                             }
                             catch (Exception ex)
@@ -249,7 +403,9 @@ namespace FurnitureService
                             case "RenameProducts":
                             try
                             {
-                              _=  new ExportProducts().ExportRenameProducts();
+                                
+                               _=  new ExportProducts(notifyLogAll).ExportRenameProducts();
+                                notifyLogAll.Reset();
 
                             }
                             catch (Exception ex)
@@ -260,7 +416,9 @@ namespace FurnitureService
                             case "ProductUpdateChannel":
                             try
                             {
-                                new ExportProducts().ExportProductUpdateChannel();
+                                 
+                                new ExportProducts(notifyLogAll).ExportProductUpdateChannel();
+                                  notifyLogAll.Reset();
 
                             }
                             catch (Exception ex)
@@ -271,7 +429,9 @@ namespace FurnitureService
                              case "DeleteFbt-Product":
                             try
                             {
-                                new ExportProducts().ExportToDeleteCustomFields("Fbt-Product");
+                                 
+                                new ExportProducts(notifyLogAll).ExportToDeleteCustomFields("Fbt-Product");
+                               notifyLogAll.Reset();
 
                             }
                             catch (Exception ex)
@@ -282,7 +442,9 @@ namespace FurnitureService
                             case "DeleteVariants":
                             try
                             {
-                               new ExportProducts().ExportToDeleteVariantsV2();
+                                
+                               new ExportProducts(notifyLogAll).ExportToDeleteVariantsV2();
+                                notifyLogAll.Reset();
 
                             }
                             catch (Exception ex)
@@ -291,9 +453,26 @@ namespace FurnitureService
                             }
 
                             break;
+                          
+                            case "UpdateVariants":
+                            try
+                            {
+                                 
+                               new ExportProducts(notifyLogAll).ExportToBigCommerceVariantsV3();
+                             notifyLogAll.Reset();
+
+
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "UpdateVariants");
+                            }
+
+                            break;
                             case "ExportRemap":
                             try
                             {
+
                                 taskExportRemap.Execute(null, null);
 
                             }
@@ -306,7 +485,9 @@ namespace FurnitureService
                         case "SyncCategory":
                             try
                             {
-                                new ExportProducts().SyncCategoryBigCommerce();
+                                 
+                                new ExportProducts(notifyLogAll).SyncCategoryBigCommerce();
+                                notifyLogAll.Reset();
 
                             }
                             catch (Exception ex)
@@ -317,8 +498,8 @@ namespace FurnitureService
                             case "DeleteProducts":
                             try
                             {
-                               _= new ExportProducts().ExportToDeleteProductsV2();
-
+                               _= new ExportProducts(notifyLogAll).ExportToDeleteProductsV2();
+                                 notifyLogAll.Reset();
                             }
                             catch (Exception ex)
                             {
@@ -330,7 +511,8 @@ namespace FurnitureService
                             case "FillPackageApiByPage":
                             try
                             {
-                             _= new ImportProducts().FillAshleyPackageApiByPage(saveonlypageinfo: true);
+                             _= new ImportProducts(notifyLogAll).FillAshleyPackageApiByPage(saveonlypageinfo: false);
+                                   notifyLogAll.Reset();
                             }
                             catch (Exception ex)
                             {
@@ -341,7 +523,8 @@ namespace FurnitureService
                             case "DeleteDiscontinued":
                             try
                             {
-                                 new ExportProducts().DeleteDiscontinuedProducts();
+                                 new ExportProducts(notifyLogAll).DeleteDiscontinuedProducts();
+                                   notifyLogAll.Reset();
                             }
                             catch (Exception ex)
                             {
@@ -352,7 +535,8 @@ namespace FurnitureService
                             case "ExportDescriptionFixProducts":
                             try
                             {
-                                _ = new ExportProducts().ExportDescriptionFixProducts();
+                                _ = new ExportProducts(notifyLogAll).ExportDescriptionFixProducts();  
+                                notifyLogAll.Reset();
                             }
                             catch (Exception ex)
                             {
@@ -364,7 +548,8 @@ namespace FurnitureService
                             case "ExportAuditProducts":
                             try
                             {
-                                _ = new ExportProducts().ExportAuditProducts();
+                                _ = new ExportProducts(notifyLogAll).ExportAuditProducts();
+                                notifyLogAll.Reset();
                             }
                             catch (Exception ex)
                             {
@@ -375,18 +560,21 @@ namespace FurnitureService
                              case "ExportAuditProductsDelete":
                             try
                             {
-                                _ = new ExportProducts().ExportAuditProducts(false);
+                                _ = new ExportProducts(notifyLogAll).ExportAuditProducts(false);
+                                   notifyLogAll.Reset();
                             }
                             catch (Exception ex)
                             {
                                 Program.LogIt(Program.LogType.Error, ex, "ExportAuditProducts");
+
                             }
                             break;
                             
                             case "AuditDBviaAPI":
                               try
                             {
-                                _ = new ImportProducts().AuditDBviaAPI();
+                                _ = new ImportProducts(notifyLogAll).AuditDBviaAPI();
+                                  notifyLogAll.Reset();
                             }
                             catch (Exception ex)
                             {
@@ -402,7 +590,7 @@ namespace FurnitureService
             }
             else
             {
-            /*    taskAllProcess.StartTimer();
+                taskAllProcess.StartTimer();
 
                 taskAshleyApi.StartTimer();
                 taskAshleyApiFillProducts.StartTimer();
@@ -410,8 +598,7 @@ namespace FurnitureService
                 taskAshleyDirect.StartTimer();
                 taskAshleyFillProductDirect.StartTimer();
 
-                taskExportBigCommerce.StartTimer();*/
-                taskAshleyNewProductToday.StartTimer();
+                taskExportBigCommerce.StartTimer();
             }
 
 

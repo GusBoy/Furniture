@@ -146,6 +146,8 @@ namespace FurnitureCommon
         public string ashleyDirectCatalogLink { get; set; }
         public string showroomMarketStatus { get; set; }
         public string friendlyDimensions { get; set; }
+
+        public PackageitemFullquantitylist [] packageItemQuantityList { get; set; }
     }
 
 

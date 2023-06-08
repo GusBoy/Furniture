@@ -243,7 +243,7 @@ namespace FurnitureCommon
         public string friendlyDescription { get; set; }
         public string[] lifestyles { get; set; }
         public string color { get; set; }
-        public object[] colorSet { get; set; }
+        public string[] colorSet { get; set; }
         public bool isCommodity { get; set; }
         public bool isExclusive { get; set; }
         public bool isExpressShip { get; set; }
@@ -294,6 +294,8 @@ namespace FurnitureCommon
         public string itemConsumerAssembly { get; set; }
         public string itemScene7ImageSet { get; set; }
         public string itemRollOverimage { get; set; }
+
+        public string itemFPOImage{ get; set; }
         public string itemKnockout { get; set; }
         public string itemColorSwatch { get; set; }
         public string itemDimensionSketch { get; set; }
@@ -313,6 +315,8 @@ namespace FurnitureCommon
         public Variantitem[] variantItems { get; set; }
         public Masterproduct[] masterProducts { get; set; }
         public Itemcomponentquantity[] itemComponentQuantities { get; set; }
+        public Packageitemquantitylist[] packageItemQuantityList { get; set; }
+        
         public string seriesShowroom { get; set; }
         public Catalogsheet[] catalogSheets { get; set; }
         public Controllediteminformation controlledItemInformation { get; set; }

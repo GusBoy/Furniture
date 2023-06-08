@@ -386,6 +386,7 @@ namespace FurnitureCommon
         {
             try
             {
+                if (colorName == null) return "Unknown";
 
                 if (colorName.Contains("/"))
                 {
@@ -506,7 +507,7 @@ namespace FurnitureCommon
         {
             if (inp == null) return "";
 
-            return new String(inp.Where(c => Char.IsLetterOrDigit(c) || c=='/').ToArray());
+            return new String(inp.Where(c => Char.IsLetterOrDigit(c) || c=='/' || c==' ').ToArray()).Trim();
 
             //return inp.Replace(" ", "").Replace("(", "").Replace(")", "").Replace(",", "").Replace("&","").Replace("®", "");
         }

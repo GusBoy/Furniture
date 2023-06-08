@@ -26,6 +26,7 @@ namespace FurnitureService
 
             LogIt(logtype, pEx.ToString(),suffix);
         }
+        private static string currrentDateFolder = string.Empty;
         public static void LogIt(LogType logtype,string message,string suffix="")
         {
             try
@@ -34,7 +35,18 @@ namespace FurnitureService
                 {
                     Console.WriteLine(DateTime.Now.ToString() +" "+message);
                 }
-                string filePath = @"logs\" + DateTime.Now.ToShortDateString().Replace("/", "-") +"-"+(logtype.ToString())+"-"+suffix + ".log";
+                string shortDate = DateTime.Now.ToString("yyyy-MM-dd");
+               
+                if (currrentDateFolder != shortDate)
+                {
+                    if (!System.IO.Directory.Exists(@"logs\"+shortDate))
+                    {
+                        System.IO.Directory.CreateDirectory(@"logs\"+shortDate);
+                    }
+                    currrentDateFolder = shortDate;
+                }
+
+                string filePath = @"logs\"+ currrentDateFolder+"\\" + shortDate+"-"+(logtype.ToString())+"-"+suffix + ".log";
 
                 using (System.IO.StreamWriter w = System.IO.File.AppendText(filePath))
                 {
@@ -53,7 +65,19 @@ namespace FurnitureService
                 {
                     Console.Write(DateTime.Now.ToString()+" "+message);
                 }
-                string filePath = @"logs\" + DateTime.Now.ToShortDateString().Replace("/", "-") + "-" + (logtype.ToString()) + "-" + suffix ;
+
+                 string shortDate = DateTime.Now.ToString("yyyy-MM-dd");
+               
+                if (currrentDateFolder != shortDate)
+                {
+                    if (!System.IO.Directory.Exists(@"logs\"+shortDate))
+                    {
+                        System.IO.Directory.CreateDirectory(@"logs\"+shortDate);
+                    }
+                    currrentDateFolder = shortDate;
+                }
+
+                 string filePath = @"logs\"+ currrentDateFolder+"\\" + shortDate+"-"+(logtype.ToString())+"-"+suffix + ".log";
 
                 using (System.IO.StreamWriter w = System.IO.File.AppendText(filePath))
                 {
@@ -72,6 +96,9 @@ namespace FurnitureService
         {
             try
             {
+
+                 
+
                 if (!System.IO.Directory.Exists("logs"))
                 {
                     System.IO.Directory.CreateDirectory("logs");

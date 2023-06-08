@@ -17,23 +17,35 @@ namespace Furniture5.Controllers
             return View();
         }
          [Authorize]
-        public ActionResult List()
+        public ActionResult List(string mode = "")
         {
             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-
-
-
-            return View(db.GetListMapCategoryDTO());
-        }
+            if (mode == "coaster")
+            {
+                return View(db.GetListMapCategoryCoasterDTOCustomer(Code.SSettings.Customer));
+            }
+            else
+            { 
+                return View(db.GetListMapCategoryDTO());
+               
+            }
+        }      
 
         [HttpPost]
          [Authorize]
-        public async Task<ActionResult> UpdateCat(int id, string cat, string rules, string checksize)
+        public async Task<ActionResult> UpdateCat(int id, string cat, string rules, string checksize, string mode = "")
         {
 
             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-
-            await db.MapCategoryUpdate(id, cat, rules, checksize=="true");
+            if (mode == "coaster")
+            {
+                await db.MapCategoryUpdateCustomerCoaster(id, cat, rules, Code.SSettings.Customer, checksize == "true");
+            }
+            else
+            {
+                await db.MapCategoryUpdate(id, cat, rules, checksize == "true");
+            }
+            
 
             return Json("ok");
         }

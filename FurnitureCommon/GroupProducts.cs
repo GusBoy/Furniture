@@ -232,17 +232,17 @@ namespace FurnitureCommon
                     }
                     p.Description += "</ul>";
                 }
-                if (p.Entities != null && p.Entities?.Count > 0)
-                {
-                    foreach (var dim in p.Entities)
-                    {
-                        p.Description += dim.Dimensions;
-                    }
-                }
-                else
-                {
+                //if (p.Entities != null && p.Entities?.Count > 0)
+                //{
+                //    foreach (var dim in p.Entities)
+                //    {
+                //        p.Description += dim.Dimensions;
+                //    }
+                //}
+                //else
+                //{
                     p.Description += p.Info.Dimensions;
-                }
+                //}
 
             }
 
@@ -533,7 +533,7 @@ namespace FurnitureCommon
         }
 
 
-         public List<MainProductDirect> FillSingleProduct(List<MainProductDirect> mains, bool ready4Export = false,List<string> IgnoreCategoriesExport=null)
+         public List<MainProductDirect> FillSingleProduct(List<MainProductDirect> mains, bool ready4Export = false,List<string> IgnoreCategoriesExport=null, List<string> IgnoreSeriesExport=null)
         {
             var Product2Show = new List<MainProductDirect>();
 
@@ -556,6 +556,19 @@ namespace FurnitureCommon
                         }
                     }
                 }
+
+                if( IgnoreSeriesExport != null)
+                {   
+                        foreach (var sIgnore in IgnoreSeriesExport)
+                        {
+                            if (main.Info.seriesID==sIgnore)
+                            {
+                                Ignore = true;
+                                break;
+                            }
+                        }
+                }
+
 
                 if (!Ignore)
                 {
@@ -613,8 +626,16 @@ namespace FurnitureCommon
                         p.Description = p.Description + "<p>Avalaible to ship by <span class=\"availdate\">" + avail.firstDate.Value.ToString("d MMM, yyyy") + "</span></p>";
                     }
                 }
+                if (p.Info.itemComponentQuantities != null && p.Info.itemComponentQuantities.Length > 0)
+                {
+                     p.Description += "<div class=\"dimbox\" data-sku=\"" + p.Info.ComplexSku + "\"><p>" + p.Info.Dimensions + "</p></div><!--/descbox--></div>";
+              
 
-                p.Description += "<div class=\"dimbox\" data-sku=\"" + p.Info.ComplexSku + "\"><b>" + fullProdName + "</b><p>" + p.Info.Dimensions + "</p></div><!--/descbox--></div>";
+                }
+                else
+                {
+                     p.Description += "<div class=\"dimbox\" data-sku=\"" + p.Info.ComplexSku + "\"><b>" + fullProdName + "</b><p>" + p.Info.Dimensions + "</p></div><!--/descbox--></div>";
+                }
                
 
                 

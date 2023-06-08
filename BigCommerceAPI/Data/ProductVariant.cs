@@ -119,6 +119,7 @@ namespace BigCommerceAPI.Data
         public Meta meta { get; set; }
     }
      
+     
     //public class OptionValue
     //{
     //    public int id { get; set; }

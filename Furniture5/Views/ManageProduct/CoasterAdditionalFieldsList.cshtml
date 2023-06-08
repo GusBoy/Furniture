@@ -1,0 +1,35 @@
+﻿@model Furniture5.Models.CoasterAdditionalFieldsListViewModel
+
+@{
+    ViewBag.Title = "Coaster Products List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@if (Model.List.Count > 0)
+{
+<p>
+    <b>Total fields:</b> @Model.List.Count,
+    <b>Total products wich have fields:</b> @Model.CountOfProductsWith
+</p>
+<table>
+    <tr>
+        <th>Field Name</th>
+        <th>Values</th>
+    </tr>
+    @foreach(var field in Model.List)
+                {
+<tr style="border-bottom:1px solid gray;">
+    <td valign="top" nowrap>
+        @field.Key
+    </td>
+    <td valign="top">
+        @field.Value
+    </td>
+</tr>
+                }
+</table>
+            }
+            else
+            {
+                <h4>There are no products with Additional Fields</h4>
+            }

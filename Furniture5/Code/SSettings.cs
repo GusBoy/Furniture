@@ -30,6 +30,27 @@ namespace Furniture5.Code
                 return ignoreSKUs;
             }
         }
+        private static List<string> ignoreSeriesExport;
+        public static List<string> IgnoreSeriesExport
+        {
+            get
+            {
+                if (ignoreSeriesExport == null)
+                {
+                    var sData = ConfigurationManager.AppSettings["IgnoreSeriesExport"] + "";
+                    if (String.IsNullOrEmpty(sData))
+                    {
+                        ignoreSeriesExport = new List<string>();
+                    }
+                    else
+                    {
+                        ignoreSeriesExport = new List<string>(sData.Split(','));
+                    }
+                }
+
+                return ignoreSeriesExport;
+            }
+        }
 
         private static List<string> ignoreCategories;
         public static List<string> IgnoreCategories
@@ -50,6 +71,35 @@ namespace Furniture5.Code
                 }
 
                 return ignoreCategories;
+            }
+        }
+        
+        private static bool?  useNewVersion;
+        public static bool UseNewVersion
+        {
+            get
+            {
+                if (useNewVersion == null)
+                {
+                    useNewVersion = (ConfigurationManager.AppSettings["UseNewVersion"] + "")=="true";
+                }
+
+                return useNewVersion.Value;
+            }
+        }
+
+
+        private static string warehouse;
+        public static string Warehouse
+        {
+            get
+            {
+                if (warehouse == null)
+                {
+                    warehouse = ConfigurationManager.AppSettings["Warehouse"] + "";
+                }
+
+                return warehouse;
             }
         }
 

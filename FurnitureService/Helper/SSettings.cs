@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
+using System.Net.Configuration;
 using System.Web;
 
 namespace FurnitureService
@@ -34,7 +35,22 @@ namespace FurnitureService
                 return exportBigCommercePause.Value;
             }
         }
-        
+         private static string service;
+        /// <summary>
+        /// Direct to your Door
+        /// </summary>
+        public static string Service
+        {
+            get
+            {
+                if (service == null)
+                {
+                    service = (ConfigurationManager.AppSettings["Service"] +"");
+                }
+
+                return service;
+            }
+        }
         private static string expressCategory;
         /// <summary>
         /// Direct to your Door
@@ -107,7 +123,24 @@ namespace FurnitureService
                 return allProcessImportAndExport.Value;
             }
         }
+        private static TimeSpan? allProcessDirectImportAndExport;
+        public static TimeSpan AllProcessDirectImportAndExport
+        {
+            get
+            {
+                if (allProcessDirectImportAndExport == null)
+                {
+                    string s = ConfigurationManager.AppSettings["AllProcessDirectImportAndExport"] + "";
+                    if (string.IsNullOrEmpty(s))
+                    {
+                        return TimeSpan.MaxValue;
+                    }
+                    allProcessDirectImportAndExport = TimeSpan.Parse(s);
+                }
 
+                return allProcessDirectImportAndExport.Value;
+            }
+        }
         private static TimeSpan? exportBigCommerceTime;
         public static TimeSpan  ExportBigCommerceTime
         {
@@ -252,6 +285,64 @@ namespace FurnitureService
                 return ashleyUpdateByItemTime.Value;
             }
         }
+        private static SmtpSection smtpSection;
+        public static SmtpSection SmtpSectionMail
+        {
+            get
+            {
+                if (smtpSection == null)
+                {
+                   smtpSection = (SmtpSection)ConfigurationManager.GetSection("system.net/mailSettings/smtp");;
+                }
+
+                return smtpSection;
+            }
+        }
+
+        private static bool? sendEmailNotification;
+        public static bool SendEmailNotification
+        {
+            get
+            {
+                if (sendEmailNotification == null)
+                {
+                    var sData = ConfigurationManager.AppSettings["SendEmailNotification"] + "";
+
+                    if (sData=="1" ||  sData=="true")
+                    {
+                        sendEmailNotification = true;
+                    }
+                    else
+                    {
+                        sendEmailNotification = false;
+                    }
+                }
+
+                return sendEmailNotification.Value;
+            }
+        }
+        private static List<string> sendEmailNotificationEmails;
+        public static List<string> SendEmailNotificationEmails
+        {
+            get
+            {
+                if (sendEmailNotificationEmails == null)
+                {
+                    var sData = ConfigurationManager.AppSettings["SendEmailNotificationEmails"] + "";
+
+                    if (String.IsNullOrEmpty(sData))
+                    {
+                        sendEmailNotificationEmails = new List<string>();
+                    }
+                    else
+                    {
+                        sendEmailNotificationEmails = new List<string>(sData.Split(','));
+                    }
+                }
+
+                return sendEmailNotificationEmails;
+            }
+        }
         private static List<string> ignoreSkusExport;
         public static List<string> IgnoreSkusExport
         {
@@ -274,7 +365,28 @@ namespace FurnitureService
                 return ignoreSkusExport;
             }
         }
+        private static List<string> ignoreSeriesExport;
+        public static List<string> IgnoreSeriesExport
+        {
+            get
+            {
+                if (ignoreSeriesExport == null)
+                {
+                    var sData = ConfigurationManager.AppSettings["IgnoreSeriesExport"] + "";
 
+                    if (String.IsNullOrEmpty(sData))
+                    {
+                        ignoreSeriesExport = new List<string>();
+                    }
+                    else
+                    {
+                        ignoreSeriesExport = new List<string>(sData.Split(','));
+                    }
+                }
+
+                return ignoreSeriesExport;
+            }
+        }
 
         private static List<string> ignoreSKUs;
         public static List<string> IgnoreSKUs
@@ -429,7 +541,20 @@ namespace FurnitureService
                 return bigCommmerceClientId;
             }
         }
+        
+        private static string ashleyWarehouse;
+        public static string AshleyWarehouse
+        {
+            get
+            {
+                if (ashleyWarehouse == null)
+                {
+                    ashleyWarehouse = ConfigurationManager.AppSettings["AshleyWarehouse"] + "";
+                }
 
+                return ashleyWarehouse;
+            }
+        }
         private static string baseUrl;
         public static string AshleyBaseUrl
         {
@@ -441,6 +566,33 @@ namespace FurnitureService
                 }
 
                 return baseUrl;
+            }
+        }
+
+        private static string coasterBaseUrl;
+        public static string CoasterBaseUrl
+        {
+            get
+            {
+                if (coasterBaseUrl == null)
+                {
+                    coasterBaseUrl = ConfigurationManager.AppSettings["CoasterBaseUrl"] + "";
+                }
+
+                return coasterBaseUrl;
+            }
+        }
+        private static string coasterKeyCode;
+        public static string CoasterKeyCode
+        {
+            get
+            {
+                if (coasterKeyCode == null)
+                {
+                    coasterKeyCode = ConfigurationManager.AppSettings["CoasterKeyCode"] + "";
+                }
+
+                return coasterKeyCode;
             }
         }
 

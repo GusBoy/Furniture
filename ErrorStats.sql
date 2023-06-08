@@ -4,12 +4,7 @@
   and SyncError like 'HttpStatus:400%'
   
 
-SELECT 'Duplicate name',COUNT(*)
-  FROM [ProductImported]
-  where SyncError is not null
-    --and SyncError like 'HttpStatus:400%'
-  and SyncError  like 'HttpStatus:409 The product name is a duplicate%'
-  
+
   
    
 SELECT 'Variant problems',COUNT(*)
@@ -107,3 +102,11 @@ where p.Status in ('C','N') and Category not like 'Component%'  and (Select top 
 SELECT    'In stock ' ,   count(*)
 FROM            ProductImported p
 where p.Status in ('C','N') and Category not like 'Component%' and (Select top 1  IsOutOfStock from ProductAvailable Where sku=p.Sku order by LastUpdate desc)=0
+
+
+SELECT 'Products does not exist ',COUNT(*)
+  FROM [ProductImported]
+  where SyncError is not null
+    --and SyncError like 'HttpStatus:400%'
+  and SyncError  like 'HttpStatus:404%'
+  

@@ -171,14 +171,20 @@
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Crypto.cs" />
     <Compile Include="DatabaseService.cs" />
     <Compile Include="Model\BaseDTO.cs" />
     <Compile Include="Model\BrandDTO.cs" />
+    <Compile Include="Model\CoasterProductProcessed.cs" />
     <Compile Include="Model\ColorSwatchURL.cs" />
     <Compile Include="Model\ComplexSkuAndName.cs" />
     <Compile Include="Model\InventoryModel.cs" />
+    <Compile Include="Model\ItemStatusWeeklyResultsDirectDB.cs" />
     <Compile Include="Model\MapCategory.cs" />
+    <Compile Include="Model\DicStringString.cs" />
     <Compile Include="Model\ProdoctShortData.cs" />
+    <Compile Include="Model\AshleyCustomer.cs" />
+    <Compile Include="Model\CoasterProductImportedDTO.cs" />
     <Compile Include="Model\SkuCategory.cs" />
     <Compile Include="Model\CategoryDTO.cs" />
     <Compile Include="Model\ProductAvailable.cs" />

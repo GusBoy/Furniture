@@ -133,6 +133,8 @@ namespace BigCommerceAPI.Data
         public bool is_default { get; set; }
     }
 
+   
+
     public class Value_Data
     {
         public string image_url { get; set; }

@@ -1,0 +1,113 @@
+﻿@model Furniture5.Models.CoasterProductListViewModel
+
+@{
+    ViewBag.Title = "Coaster Products List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string prevGroupName = "";
+}
+
+@if (Model.Products.Count > 0)
+{
+<h4>Coaster API products </h4>
+<p>
+    <b>Total:</b> <a href="@Url.Action("CoasterProducts", "ManageProduct")">@Model.CountOfAllProducts</a>,
+    <b>Without images:</b> <a href="@Url.Action("CoasterProducts", "ManageProduct", new { mode = "no_images" })">@Model.CountOfProductsWithoutImage</a>,
+    <b>Out of stock:</b> <a href="@Url.Action("CoasterProducts", "ManageProduct", new { mode = "out_of_stock" })">@Model.CountOfProductsOutOfStock</a>
+    <b>No weight:</b> <a href="@Url.Action("CoasterProducts", "ManageProduct", new { mode = "no_weight" })">@Model.CountOfProductsWithoutWeight</a>
+    
+</p>
+<style>
+    table td{
+        vertical-align:top !important;
+    }
+    .body-content{
+        width: 90% !important;
+    }
+</style>
+<table width="100%">
+    <tr>
+        <th></th>
+        <th></th>
+        <th>SKU</th>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Collection</th>
+        <th>Price</th>
+        <th>Inventory</th>
+        <th style="padding-left:10px;">Json</th>
+    </tr>
+    @foreach (var product in Model.Products)
+    {
+<tr style="border-bottom: 1px solid lightgray;">
+    
+        <td colspan="2">
+            @if (string.IsNullOrEmpty(product.MainImageURL))
+            {
+                <img src="~/Images/image-coming-soon.jpg" width="100" />
+            }
+            else
+            {
+                <img src="@product.MainImageURL" width="100" />
+            }
+        </td>
+    
+    @if (prevGroupName != product.Product.GroupNumber)
+    {
+        prevGroupName = product.Product.GroupNumber;
+
+<td>
+    @product.Sku
+    <br />    
+    <font style="font-size:10px;">Group: @product.Product.GroupNumber</font>
+    
+</td>
+    }
+    else
+    {
+<td style="background:lightgray;">
+    @product.Sku
+    <br />
+    <font style="font-size:10px;">Group: @product.Product.GroupNumber</font>    
+</td>
+    }
+    
+<td>
+    @product.Product.ProductName  
+    @if (product.Product.isDuplicatedName) { 
+        <b style="color:red;padding-left:25px;">DUPLICATED</b>
+    }
+    <br />
+    <b>Description:</b>
+    @Html.Raw(product.Description)
+        
+</td>
+<td>
+    @product.Product.Category
+    <br />
+    <b>Style: </b> @product.Product.Style
+    <br />
+    <b>Color:</b> @product.ProductFromAPI.MainColor <br />
+    @product.ProductFromAPI.MainFinish
+</td>
+    <td>
+        @product.Product.Collection
+    </td>
+    <td>
+        $@product.Product.Price
+    </td>
+    <td>
+        @product.Product.InventoryCount
+    </td>
+    <td style="padding-left:10px;">
+        <a target="_blank" href="@Url.Action("JsonForCoasterProducts", "ManageProduct", new { productNumber = product.Product.Sku })">json</a>
+    </td>
+</tr>
+    }
+
+</table>
+}
+else
+{
+    <h4>There are not any Coaster Products</h4>
+}
