@@ -273,7 +273,6 @@
     <Compile Include="Import\ImportGreg.cs" />
     <Compile Include="Models\CoasterAdditionalFieldsListViewModel.cs" />
     <Compile Include="Models\CoasterProductListViewModel.cs" />
-    <Compile Include="Models\CoasterProductView.cs" />
     <Compile Include="Models\CompareProductViewModel.cs" />
     <Compile Include="Models\AllColorsViewModel.cs" />
     <Compile Include="Models\AvalableModel.cs" />

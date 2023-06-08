@@ -119,17 +119,17 @@ namespace FurnitureService
 
             //  new ImportProducts().FillComplexSku();
 
-
-
-
-
+            
+            //new ImportProducts(new NotifyLog()).CoasterAPIProductsFillToDatabase().Wait();
+            //return;
+            
             #region FillByDirect
             FSTask taskAllProcessDirect = FSTask.Create(SSettings.AllProcessDirectImportAndExport);
           
             taskAllProcessDirect.action = new Action(async () =>
             {
                 NotifyLog notifyLog = new NotifyLog();
-                
+
                 await new ImportProducts(notifyLog).FillAshleyProductsByDivisions();
 
                 await new ImportProducts(notifyLog).FillAshleyProductsByPage();

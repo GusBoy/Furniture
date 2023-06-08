@@ -213,13 +213,14 @@
         </dd>
 
         <dt>
-            @Html.DisplayNameFor(model => model.PictureFullURLs)
+            @if (!string.IsNullOrEmpty(Model.PictureFullURLs))
+            {
+                foreach (var sImage in Model.PictureFullURLs.Split(','))
+                {
+                    <img width="100" src="@sImage" />
+                }
+            }
         </dt>
-
-        <dd>
-            @Html.DisplayFor(model => model.PictureFullURLs)
-        </dd>
-
         <dt>
             @Html.DisplayNameFor(model => model.LGE)
         </dt>

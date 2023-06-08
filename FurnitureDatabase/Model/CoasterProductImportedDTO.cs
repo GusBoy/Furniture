@@ -30,7 +30,10 @@ namespace FurnitureDatabase.Model
         public string GroupNumber { get; set; }
         public bool IsMainProductInGroup { get; set; }
         public string Style { get; set; }
-        
+
+        public bool isDuplicatedName { get; set; }
+
+        public bool isDiscontinued { get; set; }
         
     }
 }

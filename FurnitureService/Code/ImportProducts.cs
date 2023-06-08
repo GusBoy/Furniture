@@ -2596,6 +2596,7 @@ namespace FurnitureService
 
                 //var productListAPI = await api.GetProductsAll(1, 1);
                 var productListAPI = await api.GetProductsAll();
+                
                 var changedProducts = await api.GetProductChanges();
                 foreach (var productAPI in productListAPI)
                 {
@@ -2624,9 +2625,10 @@ namespace FurnitureService
                     string groupNumber = productAPI.GroupNumber;
                     double weight = productAPI.BoxWeight;
                     string dimensions = "";
-                    if (productAPI.BoxSize != null)
+                    var boxSize = CoasterProductAPIUtils.GetBoxSizeForProduct(productAPI);
+                    if (boxSize != null)
                     {
-                        dimensions = productAPI.BoxSize.Length + "W x " + productAPI.BoxSize.Length + "D x " + productAPI.BoxSize.Height + "H " + productAPI.BoxWeight + " lbs";
+                        dimensions = boxSize.Length + "W x " + boxSize.Length + "D x " + boxSize.Height + "H " + productAPI.BoxWeight + " lbs";
                     }
 
                     var categoryAPI = categoryListAPI.FirstOrDefault(x => x.CategoryCode == productAPI.CategoryCode);                    
@@ -2662,6 +2664,10 @@ namespace FurnitureService
                         {
                             collectionName = collectionAPI.CollectionName;
                         }
+                        else
+                        {
+                            var s = "test";
+                        }
                     }
                     if (stylesListAPI.Length > 0)
                     {
@@ -2682,9 +2688,8 @@ namespace FurnitureService
                         await db.CoasterProductInsert(sku, productAPI.Name, api.Serialize(productAPI), subBrand, categoryFullName, collectionName, dimensions, price, inventoryCount, SSettings.AshleyCustomer, groupNumber, isMainProduct, styleName);
                     }                    
                 }
-
-
             }
+            db.CoasterMarkDuplicatedNames();
 
             Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", "apiByPage");
         }

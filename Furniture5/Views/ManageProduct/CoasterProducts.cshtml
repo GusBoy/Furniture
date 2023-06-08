@@ -9,11 +9,13 @@
 
 @if (Model.Products.Count > 0)
 {
+<h4>Coaster API products </h4>
 <p>
     <b>Total:</b> <a href="@Url.Action("CoasterProducts", "ManageProduct")">@Model.CountOfAllProducts</a>,
     <b>Without images:</b> <a href="@Url.Action("CoasterProducts", "ManageProduct", new { mode = "no_images" })">@Model.CountOfProductsWithoutImage</a>,
-    <b>Out of stock:</b> <a href="@Url.Action("CoasterProducts", "ManageProduct", new { mode = "out_of_stock" })">@Model.CountOfProductsOutOfStock</a>,
-    <b>Without description:</b> <a href="@Url.Action("CoasterProducts", "ManageProduct", new { mode = "no_desc" })">@Model.CountOfProductsWithoutDescription</a>
+    <b>Out of stock:</b> <a href="@Url.Action("CoasterProducts", "ManageProduct", new { mode = "out_of_stock" })">@Model.CountOfProductsOutOfStock</a>
+    <b>No weight:</b> <a href="@Url.Action("CoasterProducts", "ManageProduct", new { mode = "no_weight" })">@Model.CountOfProductsWithoutWeight</a>
+    
 </p>
 <style>
     table td{
@@ -66,12 +68,15 @@
 <td style="background:lightgray;">
     @product.Sku
     <br />
-    <font style="font-size:10px;">Group: @product.Product.GroupNumber</font>
+    <font style="font-size:10px;">Group: @product.Product.GroupNumber</font>    
 </td>
     }
     
 <td>
-    @product.Product.ProductName
+    @product.Product.ProductName  
+    @if (product.Product.isDuplicatedName) { 
+        <b style="color:red;padding-left:25px;">DUPLICATED</b>
+    }
     <br />
     <b>Description:</b>
     @Html.Raw(product.Description)
@@ -81,6 +86,9 @@
     @product.Product.Category
     <br />
     <b>Style: </b> @product.Product.Style
+    <br />
+    <b>Color:</b> @product.ProductFromAPI.MainColor <br />
+    @product.ProductFromAPI.MainFinish
 </td>
     <td>
         @product.Product.Collection
