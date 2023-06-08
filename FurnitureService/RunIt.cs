@@ -96,12 +96,12 @@ namespace FurnitureService
                 return;
             }
 
-            NotifyLog log = new NotifyLog();
+           // NotifyLog log = new NotifyLog();
 
-           var res = new ImportProducts(log).SaveAllCoasterProductsToProductImported(SSettings.AshleyCustomer).Result;
+           //var res = new ImportProducts(log).SaveAllCoasterProductsToProductImported(SSettings.AshleyCustomer).Result;
 
 
-             return;
+           //  return;
 
             //NotifyLog log = new NotifyLog();
             //log.AddNotify("test", "valtest "+DateTime.Now);
