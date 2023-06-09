@@ -95,6 +95,7 @@ namespace FurnitureService
 
                 List<ProductDirect> listSaved = db1.LoadItemsProductDirect();
                 var mapCats = db1.GetListMapCategoryDTO();
+                var mapCatsCoaster = db1.GetListMapCategoryCoasterDTOCustomer(SSettings.AshleyCustomer);
 
                 if (!String.IsNullOrEmpty(filterCategory))
                 {
@@ -111,11 +112,26 @@ namespace FurnitureService
                     {
                         if (!string.IsNullOrEmpty(prod.ProductName))
                         {
+                            MapCategoryDTO mapProdCategories = null;
+                            if (prod.sku.StartsWith("CST-"))
+                            {
+                                mapProdCategories = mapCatsCoaster.FirstOrDefault(c => c.AshleyCategory == prod.defaultNavigableCategory);
+                            }
+                            else
+                            { 
+                               mapProdCategories = mapCats.FirstOrDefault(c => c.AshleyCategory == prod.defaultNavigableCategory);
+                            }
 
-                            var mapProdCategories = mapCats.FirstOrDefault(c => c.AshleyCategory == prod.defaultNavigableCategory);
                             if (mapProdCategories != null)
                             {
-                                db1.ProductMapCategoryToSize(prod, mapCats);
+                                if (prod.sku.StartsWith("CST-"))
+                                {
+                                    db1.ProductMapCategoryToSize(prod, mapCatsCoaster);
+                                }
+                                else
+                                {
+                                    db1.ProductMapCategoryToSize(prod, mapCats);
+                                }
                             }
                             else
                             {

@@ -1498,6 +1498,13 @@ namespace FurnitureDatabase
         {
             return GetListMapCategoryDTOCustomerWithMode(customer, "coaster");
         }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="customer"></param>
+        /// <param name="mode">ashley, coaster</param>
+        /// <returns></returns>
         public List<MapCategoryDTO> GetListMapCategoryDTOCustomerWithMode(string customer, string mode)
         {
             List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
@@ -1519,16 +1526,20 @@ namespace FurnitureDatabase
             }
             return categoryDTOs;
         }
-        public List<MapCategoryDTO> GetListMapCategoryDTO( )
+        public List<MapCategoryDTO> GetListMapCategoryDTO()
         {
             List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
             using (var cn = new SqlConnection(ashleysql))
             {
+                
                 var categories = cn.ExecuteQuery<MapCategoryDTO>("SELECT [MapCategoryId], [AshleyCategory], [GregCategory], SubCategoryRules, CheckForSize FROM [MapCategory] ");
                 categoryDTOs.AddRange(categories);
+               
             }            
             return categoryDTOs;
         }
+
+         
 
           public async Task<int> ProductNameCustomUpdate(string sku, string custName )
           {

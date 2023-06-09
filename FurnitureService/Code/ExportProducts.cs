@@ -1319,7 +1319,7 @@ namespace FurnitureService
                 //|| c.Info.sku == "7500718" || c.Info.sku == "7500818"
                 //);
 
-                //mains = mains.FindAll(cc => cc.Info.SyncError != null);
+               mains = mains.FindAll(cc => cc.Info.sku.StartsWith("CST-"));
 
                 notifyLog.AddNotify(notifyLog.PrepareExportToBigcommerce, mains.Count);
 
