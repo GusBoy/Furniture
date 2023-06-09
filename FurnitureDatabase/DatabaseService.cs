@@ -3860,7 +3860,7 @@ namespace FurnitureDatabase
             productDirect.statusCode = coasterProduct.isDiscontinued ? "D" : "C";
             productDirect.statusDescription = coasterProduct.isDiscontinued ? "Discontinued" : "Current";
 
-            productDirect.alternateDescription3 = productFromAPI.Description; // "short description"
+            productDirect.alternateDescription3 = coasterProduct.ProductName; // "short description"
             productDirect.BrandName = "Coaster";  // coasterProduct.SubBrandName;
             productDirect.defaultNavigableCategory = coasterProduct.Category;
             productDirect.color = productFromAPI.MainColor;
@@ -3883,6 +3883,8 @@ namespace FurnitureDatabase
                new Priceinfo(){ itemPrice = (float)coasterProduct.Price, 
                    itemNumber=coasterProductView.Sku}
             };
+            productDirect.itemComponentQuantities = new Itemcomponentquantity[] { };
+
             productDirect.productAvailabilityInfo = new ProductavailabilityinfoDirect[]
             {
                 new ProductavailabilityinfoDirect(){

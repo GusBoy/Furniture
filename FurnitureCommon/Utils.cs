@@ -473,10 +473,11 @@ namespace FurnitureCommon
             }
             string colorOrStyle = item.color != null ? item.color.Replace("/", " ") : item.style;
 
-            string Description = (item.alternateDescription3 + "")==""?item.friendlyDescription:item.alternateDescription3;
+            string prodName = (item.alternateDescription3 + "")==""?item.friendlyDescription:item.alternateDescription3;
+         
             if( !String.IsNullOrEmpty( item.seriesName ) )
             {
-                Description=Description.Replace(item.seriesName + "", "");
+                prodName=prodName.Replace(item.seriesName + "", "");
             }
 
             string side = "";
@@ -489,8 +490,9 @@ namespace FurnitureCommon
             {
                 side= " Left Arm";
             }
-
-            return (brand + " " + item.seriesName + " "+colorOrStyle+" "+ Description+ " " +perBox+" "+side).Replace("  "," ").Trim();
+            string sresult = (brand + " " + item.seriesName + " "+colorOrStyle+" "+ prodName+ " " +perBox+" "+side).Replace("  "," ").Trim();
+            
+            return sresult;
         }
 
         public static string SubString(string str,string strIn)

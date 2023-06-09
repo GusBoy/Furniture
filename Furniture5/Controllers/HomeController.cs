@@ -707,6 +707,9 @@ namespace Furniture5.Controllers
                 else
                 {
                     mains1 = db.GetProductsDirectDateAvailable( SSettings.IgnoreSKUs,null,SSettings.IgnoreSeriesExport,false);// SSettings.IgnoreCategoriesExport
+                    
+                  
+
                     mains1 = new GroupProducts().FillSingleProduct(mains1, ready4Export: false, SSettings.IgnoreCategories);
                     mains1 = new GroupProducts().GroupByAll2All(mains1);
                 }
@@ -826,6 +829,163 @@ namespace Furniture5.Controllers
              
             return View(model);
         }
+
+         [Authorize]
+        public ActionResult BigCommerceCoasterList(string id = "by3All",string showerrors="0",bool checkDateAvail=false)
+        {
+            ViewData["id"] = id;
+            
+            ViewBag.ShowErrors = (showerrors!="0")?"1":"0";
+
+            List<FurnitureCommon.MainProductDirect> mains1 = null;
+            object omains = MemoryCache.Default.Get("BigCommerceListCoaster" + id);
+
+            if (omains == null)
+            {
+                //mains1 = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, SSettings.IgnoreCategories);
+                //mains1 = new FurnitureCommon.GroupProducts().Convert(mains);
+                
+                    var db = new FurnitureDatabase.FDatabase();
+                if (SSettings.UseNewVersion)
+                {
+                    mains1 = db.GetProductsDirectDateAvailableCustomer(SSettings.Customer, SSettings.IgnoreSKUs, SSettings.IgnoreSeriesExport, checkDateAvail: false);// SSettings.IgnoreCategoriesExport
+                        
+                 
+
+                    mains1 = new GroupProducts().FillSingleProduct(mains1, ready4Export: false, SSettings.IgnoreCategories);
+                    mains1 = new GroupProducts().GroupByAll2All(mains1);
+
+                       mains1 = mains1.FindAll(c => c.Info.sku.StartsWith("CST-"));
+                }
+                else
+                {
+                    mains1 = db.GetProductsDirectDateAvailable( SSettings.IgnoreSKUs,null,SSettings.IgnoreSeriesExport,false);// SSettings.IgnoreCategoriesExport
+                    
+               
+
+                    mains1 = new GroupProducts().FillSingleProduct(mains1, ready4Export: false, SSettings.IgnoreCategories);
+                    mains1 = new GroupProducts().GroupByAll2All(mains1);
+
+                    mains1 = mains1.FindAll(c => c.Info.sku.StartsWith("CST-"));
+                }
+                  
+                   
+
+                
+                MemoryCache.Default.AddOrGetExisting("BigCommerceListCoaster" + id, mains1, DateTime.Now.AddMinutes(60));
+
+
+            }
+            else
+            {
+                mains1 = omains as List<FurnitureCommon.MainProductDirect>;
+            }
+            
+            if (showerrors=="1")
+            {
+                List<FurnitureCommon.MainProductDirect> mainserrors = new List<MainProductDirect>();
+
+                foreach(var m in mains1)
+                {
+                    if(m.Entities.Where(pp=>pp.SyncError!=null).Count()>0)
+                    {
+                        mainserrors.Add(m);
+                    }else
+                    if(m.Info.SyncError!=null)
+                    {
+                        mainserrors.Add(m);
+                    }
+                }
+                mains1 = mainserrors;
+            }
+            if (showerrors == "2")
+            {
+                List<FurnitureCommon.MainProductDirect> mainserrors = new List<MainProductDirect>();
+
+                foreach (var m in mains1)
+                {
+                    if (m.Entities.Where(pp => pp.SyncError != null).Count() > 0)
+                    {
+                        bool willAdd = false;
+                        foreach(var item in m.Entities)
+                        {
+                            if (Utils.CheckExportError(item.SyncError))
+                            {
+                                willAdd = true;
+                                break;
+                            }
+
+                        }
+                        if (willAdd)
+                        {
+                            mainserrors.Add(m);
+                        }
+                    }
+                    else
+                    if (m.Info.SyncError != null)
+                    {
+                        if(  Utils.CheckExportError(m.Info.SyncError)  )
+                        {
+                            mainserrors.Add(m);
+                        }
+                    }
+                }
+
+                mains1 = mainserrors;
+            }
+
+            if(checkDateAvail)
+            {
+                List<FurnitureCommon.MainProductDirect> mainCheckAvailableDate = new List<MainProductDirect>();
+                var timeNow =  DateTime.Now.AddDays(-2);
+                foreach(var m in mains1)
+                {
+                      List<ProductDirect> availableList = new List<ProductDirect>();
+                    ProductavailabilityinfoDirect availInfo = null;
+                      foreach(var item in m.Entities)
+                      {
+                         availInfo = item.productAvailabilityInfo.FirstOrDefault();
+                        if (availInfo.firstDate != null)
+                        {
+                            if (availInfo.firstDate < timeNow)
+                            {
+                                availableList.Add(item);
+                                
+                               
+                            }
+                        }
+                      }
+                      m.Entities = availableList;
+                      if (m.Info.productAvailabilityInfo != null)
+                      {
+                        availInfo = m.Info.productAvailabilityInfo.FirstOrDefault();
+                        if (availInfo != null)
+                        {
+                            if (availInfo.firstDate < timeNow)
+                            {
+                                mainCheckAvailableDate.Add(m);
+                            }
+                        }
+                      }
+
+                      
+                }
+
+                mains1 = mainCheckAvailableDate;
+            }
+
+            var pv = new PageViewModel(mains1.Count, 0, 99999);
+
+            var model = new ProductDirectListViewModel
+            {
+                EntityList = mains1,
+                PageViewModel = pv
+            };
+             
+            return View("~/Views/Home/BigCommerceList.cshtml",model);
+        }
+
+
 
          [Authorize]
         public ActionResult EntityProductDirect(string id)

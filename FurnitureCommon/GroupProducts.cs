@@ -628,13 +628,17 @@ namespace FurnitureCommon
                 }
                 if (p.Info.itemComponentQuantities != null && p.Info.itemComponentQuantities.Length > 0)
                 {
-                     p.Description += "<div class=\"dimbox\" data-sku=\"" + p.Info.ComplexSku + "\"><p>" + p.Info.Dimensions + "</p></div><!--/descbox--></div>";
-              
-
+                    if (!string.IsNullOrEmpty(p.Info.Dimensions))
+                    {
+                        p.Description += "<div class=\"dimbox\" data-sku=\"" + p.Info.ComplexSku + "\"><p>" + p.Info.Dimensions + "</p></div><!--/descbox--></div>";
+                    }
                 }
                 else
                 {
-                     p.Description += "<div class=\"dimbox\" data-sku=\"" + p.Info.ComplexSku + "\"><b>" + fullProdName + "</b><p>" + p.Info.Dimensions + "</p></div><!--/descbox--></div>";
+                    if (!string.IsNullOrEmpty(p.Info.Dimensions))
+                    {
+                        p.Description += "<div class=\"dimbox\" data-sku=\"" + p.Info.ComplexSku + "\"><b>" + fullProdName + "</b><p>" + p.Info.Dimensions + "</p></div><!--/descbox--></div>";
+                    }
                 }
                
 

@@ -61,6 +61,12 @@ namespace FurnitureService
                 int countOfMoved = 0, cnt = 0;
                 foreach (var product in productsList)
                 {
+                   if(String.IsNullOrEmpty(product.Category))
+                    {
+                         Program.LogIt(Program.LogType.Error,"Category not found sku:"+product.Sku, log);
+                        continue;
+                    }
+
 
                     var result = await db.AddCoasterProductToProductDirect(product);
                     cnt++;
