@@ -628,7 +628,7 @@ namespace FurnitureCommon
                     }
                 }
 
-                if (p.Info.productAvailabilityInfo != null)
+                if (p.Info.productAvailabilityInfo != null && !p.Info.ComplexSku.StartsWith("CST-"))
                 {
                     var avail = p.Info.productAvailabilityInfo.FirstOrDefault();
                     if (avail != null && avail.firstDate!=null)
