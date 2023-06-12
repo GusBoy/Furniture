@@ -201,7 +201,7 @@ namespace FurnitureService
   
             // search by list api.
             FSTask taskAllProcess = FSTask.Create(SSettings.AllProcessImportAndExport);
-          
+           
             taskAllProcess.action = new Action(async () =>
             {
                   NotifyLog notifyLog = new NotifyLog();
@@ -221,7 +221,7 @@ namespace FurnitureService
                  await new ExportProducts(notifyLog).ExportToBigCommerceV3();
                
                 await notifyLog.SendLogAsync("FurnitureService.All Process. "+DateTime.Now.ToLongDateString());
-
+              
                 notifyLog.Reset();
 
                 taskAllProcess.StartTimer();

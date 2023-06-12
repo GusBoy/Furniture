@@ -18,6 +18,15 @@ namespace FurnitureService
             this.notifyLog = notifyLog;
         }
          
+        public bool GlobalIgnore(string sku)
+        {
+            if (Regex.Match(sku, @"\d{12}").Success)
+                return true;
+            if (sku.StartsWith("MPP"))
+                return true;
+            
+            return false;
+        }
         public Category GetLeveledName(List<Category> bcats, string leveledName, ref int? parentId)
         {
             var levelArray = leveledName.Split('-');
@@ -1929,7 +1938,7 @@ namespace FurnitureService
                                 try
                                 {
 
-                                    if (Regex.Match(prod.sku, @"\d{12}").Success == true)
+                                    if (GlobalIgnore(prod.sku))
                                     {
                                         Program.LogIt(Program.LogType.Info, prod.sku + " skip " + cat.name, sfx);
                                     }
@@ -2117,7 +2126,7 @@ namespace FurnitureService
                         try
                         {
 
-                            if (Regex.Match(prod.sku, @"\d{12}").Success == true)
+                            if (GlobalIgnore(prod.sku))
                             {
                                 Program.LogIt(Program.LogType.Info, prod.sku + " skip " + cat.name, "DescriptionFix");
                             }
@@ -2205,7 +2214,7 @@ namespace FurnitureService
                         try
                         {
 
-                            if (Regex.Match(prod.sku, @"\d{12}").Success == true)
+                            if (GlobalIgnore(prod.sku))
                             {
                                 Program.LogIt(Program.LogType.Info, prod.sku + " skip " + cat.name, "rename");
                             }
@@ -2322,7 +2331,7 @@ namespace FurnitureService
                                 }
                                 else
                                 {
-                                    if (Regex.Match(prod.sku, @"\d{12}").Success == true)
+                                     if (GlobalIgnore(prod.sku))
                                     {
                                           list4Skip.Add(prod.sku);
                                     }
@@ -2483,7 +2492,7 @@ namespace FurnitureService
                                 }
                                 else
                                 {
-                                    if (Regex.Match(prod.sku, @"\d{12}").Success == true)
+                                    if (GlobalIgnore(prod.sku))
                                     {
                                           list4Skip.Add(prod.sku);
                                     }
@@ -2613,7 +2622,7 @@ namespace FurnitureService
                                 }
                                 else
                                 {
-                                    if (Regex.Match(prod.sku, @"\d{12}").Success == true)
+                                     if (GlobalIgnore(prod.sku))
                                     {
                                         Program.LogIt(Program.LogType.Info, prod.sku + " skip " + cat.custom_url, logFile);
                                     }
@@ -2707,7 +2716,7 @@ namespace FurnitureService
                                 }
                                 else
                                 {
-                                    if (Regex.Match(prod.sku, @"\d{12}").Success == true)
+                                      if (GlobalIgnore(prod.sku))
                                     {
                                         Program.LogIt(Program.LogType.Info, prod.sku + " skip " + cat.name, logFile);
                                     }
@@ -2814,7 +2823,7 @@ namespace FurnitureService
                                 }
                                 else
                                 {
-                                    if (Regex.Match(prod.sku, @"\d{12}").Success == true)
+                                     if (GlobalIgnore(prod.sku))
                                     {
                                         Program.LogIt(Program.LogType.Info, prod.sku + " skip " + cat.name, logFile);
                                     }
