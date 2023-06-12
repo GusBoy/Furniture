@@ -2776,10 +2776,10 @@ namespace FurnitureDatabase
             {
                 prodView.Description += "<br><b>Dimensions:</b> " + prodView.Product.Dimensions;
             }
-            prodView.Description += "<table><tr>";
+            prodView.Description += "<div style='display: flex; flex-flow: row wrap;'>";
             if (prodFromJson.MeasurementList != null && prodFromJson.MeasurementList.Count > 0)
             {
-                prodView.Description += "<td><b>Measurement list:</b> <ul>";
+                prodView.Description += "<div style='padding-left: 10px;'><b>Measurement list:</b> <ul>";
                 foreach (var field in prodFromJson.MeasurementList)
                 {
                     prodView.Description += "<li>" + field.PieceName + ": ";
@@ -2790,27 +2790,26 @@ namespace FurnitureDatabase
                     prodView.Description += field.Height + "H x " + field.Weight + "lbl";
                     prodView.Description += "</li>";
                 }
-                prodView.Description += "</ul></td>";
+                prodView.Description += "</ul></div>";
             }
             if (prodFromJson.AdditionalFieldList != null && prodFromJson.AdditionalFieldList.Count > 0)
             {
-                prodView.Description += "<td><b>Additional fields:</b> <ul>";
+                prodView.Description += "<div style='padding-left: 10px;'><b>Additional fields:</b> <ul>";
                 foreach (var field in prodFromJson.AdditionalFieldList)
                 {
                     prodView.Description += "<li>" + field.Field + ": " + field.Value + "</li>";
                 }
-                prodView.Description += "</ul></td>";
+                prodView.Description += "</ul></div>";
             }
             if (prodFromJson.MaterialList != null && prodFromJson.MaterialList.Count > 0)
             {
-                prodView.Description += "<td><b>Materials:</b> <ul>";
+                prodView.Description += "<div style='padding-left: 10px;'><b>Materials:</b> <ul>";
                 foreach (var material in prodFromJson.MaterialList)
                 {
                     prodView.Description += "<li>" + material.Field + ": " + material.Value + "</li>";
                 }
-                prodView.Description += "</ul></td>";
-            }
-            prodView.Description += "</tr></table>";
+                prodView.Description += "</ul></div>";
+            }            
 
             prodView.Sku = CoasterProductAPIUtils.SkuPrefix + "-" + prodFromJson.ProductNumber;
             if (!string.IsNullOrEmpty(prodFromJson.PictureFullURLs))
