@@ -219,7 +219,7 @@ namespace Furniture5.Controllers
             }
             else
             {
-                productsAllAPI = db.GetCoasterProductAllOrderedByGroupNumber(SSettings.Customer).ToList();
+                productsAllAPI = db.GetCoasterProductAllOrderedBy(SSettings.Customer, "FieldForGrouping").ToList();
             }
             
             viewModel.CountOfAllProducts = productsAllAPI.Count;
@@ -286,7 +286,7 @@ namespace Furniture5.Controllers
                List = new Dictionary<string, string>()
             };
             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-            var productsAllAPI = db.GetCoasterProductAllOrderedByGroupNumber(SSettings.Customer).ToList();
+            var productsAllAPI = db.GetCoasterProductAllOrderedBy(SSettings.Customer, "FieldForGrouping").ToList();
 
             foreach (var prodAPI in productsAllAPI)
             {
