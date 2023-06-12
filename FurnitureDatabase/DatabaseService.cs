@@ -3877,7 +3877,7 @@ namespace FurnitureDatabase
             productDirect.statusCode = coasterProduct.isDiscontinued ? "D" : "C";
             productDirect.statusDescription = coasterProduct.isDiscontinued ? "Discontinued" : "Current";
 
-            productDirect.alternateDescription3 = coasterProduct.ProductName; // "short description"
+            productDirect.alternateDescription3 = coasterProduct.FieldForGrouping; // "short description"
             productDirect.BrandName = "Coaster";  // coasterProduct.SubBrandName;
             productDirect.defaultNavigableCategory = coasterProduct.Category;
             productDirect.color = productFromAPI.MainColor;
@@ -3930,7 +3930,7 @@ namespace FurnitureDatabase
 
             productDirect.qtyPerBox = productFromAPI.PackQty;
             productDirect.seriesName = coasterProduct.Collection;
-            productDirect.seriesID = coasterProduct.GroupNumber;
+            productDirect.seriesID = coasterProduct.FieldForGrouping;
             productDirect.upc = productFromAPI.Upc;
 
             // dir.priceInfo = new [] Priceinfo;
@@ -3948,7 +3948,7 @@ namespace FurnitureDatabase
                 Unavailable = coasterProduct.InventoryCount <= 0,
                 Warehouse = ""
             }, JsonConvert.SerializeObject(productDirect, Formatting.Indented),coasterProduct.Category,
-            productDirect.statusCode,coasterProduct.GroupNumber,productDirect.BrandName,
+            productDirect.statusCode,coasterProduct.FieldForGrouping,productDirect.BrandName,
             productDirect.sku, coasterProductView.Product.ProductName );
  
             return updated;

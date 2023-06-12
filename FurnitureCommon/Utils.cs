@@ -457,42 +457,51 @@ namespace FurnitureCommon
 
          public static string  CreateProductName4ExportDirect(ProductDirect item)
         {
-            var brand =  CleanString(item.BrandName) + "";
-            if (brand.Contains("Ashley"))
+            if (item.ComplexSku.StartsWith("CST-"))
             {
-                brand = "Ashley";
+               var brandCoaster = CleanString(item.BrandName) + "";
+                                
+               return brandCoaster+" "+CleanString( item.friendlyDescription );
             }
-            string perBox = string.Empty;
-            if(item.qtyPerBox>1)
+            else
             {
-                perBox = " (Set of " + item.qtyPerBox + ")";
-                if( (item.alternateDescription3+"").Contains(perBox))
+                var brand = CleanString(item.BrandName) + "";
+                if (brand.Contains("Ashley"))
                 {
-                    perBox = "";
+                    brand = "Ashley";
                 }
-            }
-            string colorOrStyle = item.color != null ? item.color.Replace("/", " ") : item.style;
+                string perBox = string.Empty;
+                if (item.qtyPerBox > 1)
+                {
+                    perBox = " (Set of " + item.qtyPerBox + ")";
+                    if ((item.alternateDescription3 + "").Contains(perBox))
+                    {
+                        perBox = "";
+                    }
+                }
+                string colorOrStyle = item.color != null ? item.color.Replace("/", " ") : item.style;
 
-            string prodName = (item.alternateDescription3 + "")==""?item.friendlyDescription:item.alternateDescription3;
-         
-            if( !String.IsNullOrEmpty( item.seriesName ) )
-            {
-                prodName=prodName.Replace(item.seriesName + "", "");
-            }
+                string prodName = (item.alternateDescription3 + "") == "" ? item.friendlyDescription : item.alternateDescription3;
 
-            string side = "";
-            if(item.Side=="R")
-            {
-                side= " Right Arm";
-            }
+                if (!String.IsNullOrEmpty(item.seriesName))
+                {
+                    prodName = prodName.Replace(item.seriesName + "", "");
+                }
 
-            if(item.Side=="L")
-            {
-                side= " Left Arm";
+                string side = "";
+                if (item.Side == "R")
+                {
+                    side = " Right Arm";
+                }
+
+                if (item.Side == "L")
+                {
+                    side = " Left Arm";
+                }
+                string sresult = (brand + " " + item.seriesName + " " + colorOrStyle + " " + prodName + " " + perBox + " " + side).Replace("  ", " ").Trim();
+
+                return sresult;
             }
-            string sresult = (brand + " " + item.seriesName + " "+colorOrStyle+" "+ prodName+ " " +perBox+" "+side).Replace("  "," ").Trim();
-            
-            return sresult;
         }
 
         public static string SubString(string str,string strIn)

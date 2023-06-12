@@ -255,7 +255,15 @@ namespace FurnitureCommon
         private bool? ConditionCheck( FurnitureCommon.ProductDirect ent, FurnitureCommon.ProductDirect prev)
         {
             bool conditionCheck = false;
-          
+
+            //if (ent.ComplexSku.StartsWith("CST-") && ent.ComplexSku.StartsWith("CST-"))
+            //{
+            //     conditionCheck = shortPrevSeriaId == shorSeriaId && ent.alternateDescription3==prev.alternateDescription3; //&& prev.itemClass == ent.itemClass;
+
+            //}
+            //else
+            //{
+
                 if (ent.statusCode != "C" && ent.statusCode != "N")
                 {
                     return null;
@@ -263,11 +271,13 @@ namespace FurnitureCommon
 
                 if (prev == null) return true;
 
-            var shortPrevSeriaId = prev.seriesID.ToLower().Substring(0, 3);
-            var shorSeriaId = ent.seriesID.ToLower().Substring(0, 3);
+                var shortPrevSeriaId = prev.seriesID.ToLower().Substring(0, 3);
+                var shorSeriaId = ent.seriesID.ToLower().Substring(0, 3);
 
-            //  conditionCheck = shortPrevSeriaId == shorSeriaId && ent.alternateDescription3==prev.alternateDescription3; //&& prev.itemClass == ent.itemClass;
-            conditionCheck = ent.alternateDescription3==prev.alternateDescription3 && shortPrevSeriaId == shorSeriaId; //&& prev.itemClass == ent.itemClass;
+                //  conditionCheck = shortPrevSeriaId == shorSeriaId && ent.alternateDescription3==prev.alternateDescription3; //&& prev.itemClass == ent.itemClass;
+                conditionCheck = ent.alternateDescription3 == prev.alternateDescription3 && shortPrevSeriaId == shorSeriaId; //&& prev.itemClass == ent.itemClass;
+            //}
+
 
             return conditionCheck;
         }

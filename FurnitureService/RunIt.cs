@@ -133,6 +133,20 @@ namespace FurnitureService
 
             //new ImportProducts(new NotifyLog()).CoasterAPIProductsFillToDatabase().Wait();
             //return;
+            #region Coaster
+            FSTask taskSaveAllCoasterProducts = FSTask.Create(TimeSpan.MaxValue);
+
+            taskSaveAllCoasterProducts.action = new Action(async () =>
+            {
+                NotifyLog notifyLog = new NotifyLog();
+                
+                await new ImportProducts(notifyLog).SaveAllCoasterProductsToProductImported(SSettings.AshleyCustomer);
+                
+                notifyLog.Reset();
+            });
+            #endregion
+
+
 
             #region FillByDirect
             FSTask taskAllProcessDirect = FSTask.Create(SSettings.AllProcessDirectImportAndExport);
@@ -334,6 +348,10 @@ namespace FurnitureService
                     {  
                         case "DirectByCustomer":
                             taskAshleyDirect.Execute(null, null);
+                            break;
+
+                        case "SaveAllCoasterProducts":
+                            taskSaveAllCoasterProducts.Execute(null, null);
                             break;
 
                         case "AllProcess":
