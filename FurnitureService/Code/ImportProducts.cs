@@ -56,17 +56,11 @@ namespace FurnitureService
             Program.LogIt(Program.LogType.Info, "Begin SaveAllCoasterProductsToProductImported", log);
             try
             {
-                var productsList = db.GetCoasterProductAllOrderedByGroupNumber(customer).ToList();
+                var productsList = db.GetCoasterProductAllOrderedBy(customer, "FieldForGrouping").ToList();
 
                 int countOfMoved = 0, cnt = 0;
                 foreach (var product in productsList)
                 {
-                   if(String.IsNullOrEmpty(product.Category))
-                    {
-                         Program.LogIt(Program.LogType.Error,"Category not found sku:"+product.Sku, log);
-                        continue;
-                    }
-
 
                     var result = await db.AddCoasterProductToProductDirect(product);
                     cnt++;
@@ -101,7 +95,6 @@ namespace FurnitureService
 
                 List<ProductDirect> listSaved = db1.LoadItemsProductDirect();
                 var mapCats = db1.GetListMapCategoryDTO();
-                var mapCatsCoaster = db1.GetListMapCategoryCoasterDTOCustomer(SSettings.AshleyCustomer);
 
                 if (!String.IsNullOrEmpty(filterCategory))
                 {
@@ -118,26 +111,11 @@ namespace FurnitureService
                     {
                         if (!string.IsNullOrEmpty(prod.ProductName))
                         {
-                            MapCategoryDTO mapProdCategories = null;
-                            if (prod.sku.StartsWith("CST-"))
-                            {
-                                mapProdCategories = mapCatsCoaster.FirstOrDefault(c => c.AshleyCategory == prod.defaultNavigableCategory);
-                            }
-                            else
-                            { 
-                               mapProdCategories = mapCats.FirstOrDefault(c => c.AshleyCategory == prod.defaultNavigableCategory);
-                            }
 
+                            var mapProdCategories = mapCats.FirstOrDefault(c => c.AshleyCategory == prod.defaultNavigableCategory);
                             if (mapProdCategories != null)
                             {
-                                if (prod.sku.StartsWith("CST-"))
-                                {
-                                    db1.ProductMapCategoryToSize(prod, mapCatsCoaster);
-                                }
-                                else
-                                {
-                                    db1.ProductMapCategoryToSize(prod, mapCats);
-                                }
+                                db1.ProductMapCategoryToSize(prod, mapCats);
                             }
                             else
                             {
@@ -2744,7 +2722,10 @@ namespace FurnitureService
                     }                    
                 }
             }
-            db.CoasterMarkDuplicatedNames();
+            await db.CoasterMarkDuplicatedNames();
+            await db.SetCoasterProductFieldForGroupingValue();
+
+
 
             Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", "apiByPage");
         }

@@ -196,7 +196,7 @@ namespace Furniture5.Controllers
         }
 
         [Authorize]
-        public ActionResult CoasterProducts(string mode = "")
+        public async Task<ActionResult> CoasterProducts(string mode = "")
         {
             var viewModel = new CoasterProductListViewModel()
             {
@@ -209,7 +209,7 @@ namespace Furniture5.Controllers
 
             if (mode == "duplicated")
             {
-                db.CoasterMarkDuplicatedNames();
+                await db.CoasterMarkDuplicatedNames();
             }
 
             List<CoasterProductImportedDTO> productsAllAPI = null;
@@ -219,7 +219,7 @@ namespace Furniture5.Controllers
             }
             else
             {
-                productsAllAPI = db.GetCoasterProductAllOrderedByGroupNumber(SSettings.Customer).ToList();
+                productsAllAPI = db.GetCoasterProductAllOrderedBy(SSettings.Customer, "fieldForGrouping").ToList();
             }
             
             viewModel.CountOfAllProducts = productsAllAPI.Count;
@@ -286,7 +286,7 @@ namespace Furniture5.Controllers
                List = new Dictionary<string, string>()
             };
             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-            var productsAllAPI = db.GetCoasterProductAllOrderedByGroupNumber(SSettings.Customer).ToList();
+            var productsAllAPI = db.GetCoasterProductAll(SSettings.Customer).ToList();
 
             foreach (var prodAPI in productsAllAPI)
             {

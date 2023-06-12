@@ -2750,14 +2750,14 @@ namespace FurnitureDatabase
             return res;
         }
 
-        public int CoasterMarkDuplicatedNames()
+        public async Task<int> CoasterMarkDuplicatedNames()
         {
             string sql = " UPDATE CoasterProductImported SET isDuplicatedName = 1 " +
                          " WHERE(select count(*) from CoasterProductImported as cp1 where cp1.ProductName = CoasterProductImported.ProductName) > 1 ";
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
-                res = cn.ExecuteNonQuery(sql);
+                res = await cn.ExecuteNonQueryAsync(sql);
             }
 
             return res;
@@ -3770,11 +3770,12 @@ namespace FurnitureDatabase
                 return res;
             }
         }
-        public IEnumerable<CoasterProductImportedDTO> GetCoasterProductAllOrderedByGroupNumber(string customer)
+     
+        public IEnumerable<CoasterProductImportedDTO> GetCoasterProductAllOrderedBy(string customer, string fieldForGrouping)
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-                var res = cn.ExecuteQuery<CoasterProductImportedDTO>("Select * from CoasterProductImported where Customer=@Customer OR 1=1 order by GroupNumber", new { Customer = customer });
+                var res = cn.ExecuteQuery<CoasterProductImportedDTO>("Select * from CoasterProductImported where Customer=@Customer OR 1=1 order by " + fieldForGrouping, new { Customer = customer });
                 return res;
             }
         }
@@ -3801,7 +3802,23 @@ namespace FurnitureDatabase
                 await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET isDiscontinued = @IsDiscontinued where sku=@Sku", new { Sku = sku, IsDiscontinued= isDiscontinued });
             }
         }
-        
+        public async Task SetCoasterProductNameWithNoColor(string sku, string productNameNoColor)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET ProductNameNoColor = @ProductNameNoColor where sku=@Sku", new { Sku = sku, ProductNameNoColor = productNameNoColor });
+            }
+        }
+    
+        public async Task SetCoasterProductFieldForGroupingValue()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET FieldForGrouping = Collection WHERE  Collection <> ''; " +
+                    " UPDATE CoasterProductImported SET FieldForGrouping = GroupNumber WHERE Collection = ''; ", new { });
+            }
+        }
+
         public IEnumerable<ProductImportedDTO> GetProductAllApi(bool includePKG=false)
         {
             string where = "";
