@@ -2774,7 +2774,7 @@ namespace FurnitureDatabase
 
             if (!string.IsNullOrEmpty(prodView.Product.Dimensions))
             {
-                prodView.Description += "<b>Dimensions:</b> " + prodView.Product.Dimensions;
+                prodView.Description += "<br><b>Dimensions:</b> " + prodView.Product.Dimensions;
             }
             prodView.Description += "<table><tr>";
             if (prodFromJson.MeasurementList != null && prodFromJson.MeasurementList.Count > 0)
