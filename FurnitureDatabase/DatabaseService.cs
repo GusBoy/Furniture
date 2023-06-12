@@ -3814,8 +3814,7 @@ namespace FurnitureDatabase
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-                await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET FieldForGrouping = Collection WHERE  Collection <> ''; " +
-                    " UPDATE CoasterProductImported SET FieldForGrouping = GroupNumber WHERE Collection = ''; ", new { });
+                await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET FieldForGrouping = Collection + '' + GroupNumber; ", new { });
             }
         }
 
@@ -3930,7 +3929,7 @@ namespace FurnitureDatabase
 
             productDirect.qtyPerBox = productFromAPI.PackQty;
             productDirect.seriesName = coasterProduct.Collection;
-            productDirect.seriesID = coasterProduct.GroupNumber;
+            productDirect.seriesID = coasterProduct.FieldForGrouping;
             productDirect.upc = productFromAPI.Upc;
 
             // dir.priceInfo = new [] Priceinfo;
@@ -3948,7 +3947,7 @@ namespace FurnitureDatabase
                 Unavailable = coasterProduct.InventoryCount <= 0,
                 Warehouse = ""
             }, JsonConvert.SerializeObject(productDirect, Formatting.Indented),coasterProduct.Category,
-            productDirect.statusCode,coasterProduct.GroupNumber,productDirect.BrandName,
+            productDirect.statusCode,coasterProduct.FieldForGrouping,productDirect.BrandName,
             productDirect.sku, coasterProductView.Product.ProductName );
  
             return updated;
