@@ -196,6 +196,13 @@ namespace Furniture5.Controllers
         }
 
         [Authorize]
+        public async Task<int> UpdateCoasterProductName(string sku, string newName)
+        {
+            var retVal = await (new FurnitureDatabase.FDatabase()).UpdateCoasterProductName(sku, newName);
+            return retVal;
+        }
+
+            [Authorize]
         public async Task<ActionResult> CoasterProducts(string mode = "")
         {
             var viewModel = new CoasterProductListViewModel()

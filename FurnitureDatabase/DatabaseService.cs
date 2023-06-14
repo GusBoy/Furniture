@@ -2752,8 +2752,9 @@ namespace FurnitureDatabase
 
         public async Task<int> CoasterMarkDuplicatedNames()
         {
-            string sql = " UPDATE CoasterProductImported SET isDuplicatedName = 1 " +
-                         " WHERE(select count(*) from CoasterProductImported as cp1 where cp1.ProductName = CoasterProductImported.ProductName) > 1 ";
+            string sql = "UPDATE CoasterProductImported SET isDuplicatedName = 0;"
+                + " UPDATE CoasterProductImported SET isDuplicatedName = 1 " +
+                         " WHERE (select count(*) from CoasterProductImported as cp1 where cp1.ProductName = CoasterProductImported.ProductName) > 1 ";
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
@@ -3837,7 +3838,6 @@ namespace FurnitureDatabase
         }
         public IEnumerable<ProductImportedDTO> GetProductAllApiReal()
         {
-
             using (var cn = new SqlConnection(ashleysql))
             {
 
@@ -3849,7 +3849,21 @@ namespace FurnitureDatabase
 
             }
         }
-
+        public async Task<int> UpdateCoasterProductName(string sku, string newName)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var sqlStr = "Select count(*) from CoasterProductImported where ProductName='" + newName + "' and sku<>'" + sku + "'";
+                var res = await cn.ExecuteScalarAsync<int>(sqlStr, new {ProductName= newName, Sku = sku });
+                if (res == 0)
+                {
+                    await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET ProductName=@ProductName where sku=@Sku", new { Sku = sku, ProductName = newName });
+                    await CoasterMarkDuplicatedNames();
+                    return 1;
+                }
+                return 2;
+            }
+        }
         public async Task<int> AddCoasterProductToProductDirect(CoasterProductImportedDTO coasterProduct)
         {
             if (coasterProduct.isDuplicatedName) return -1;
