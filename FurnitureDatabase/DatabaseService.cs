@@ -1719,7 +1719,7 @@ namespace FurnitureDatabase
         {
             string sql = "SELECT  'No Images' as [Key],COUNT(*) as [Value]  FROM [ProductImported]  where SyncError is not null   and SyncError like 'HttpStatus:400%' ";
             sql += "\r\n union  SELECT 'Duplicate name' as [Key],COUNT(*)  as [Value] FROM [ProductImported]  where SyncError is not null  and SyncError  like 'HttpStatus:409 The product name is a duplicate%' ";
-            sql += "\r\n union  SELECT 'Variant problems' as [Key],COUNT(*) as [Value]  FROM [ProductImported]  where SyncError is not null   and SyncError not like 'HttpStatus:400%'  and SyncError not  like 'HttpStatus:409 The product name is a duplicate%' and SyncError not  like 'HttpStatus:409 Variant%' and  SyncError not  like 'HttpStatus:409 A variant%' ";
+            sql += "\r\n union  SELECT 'Variant problems' as [Key],COUNT(*) as [Value]  FROM [ProductImported]  where SyncError is not null  and SyncError not like 'HttpStatus:400%'  and SyncError not  like 'HttpStatus:409 The product name is a duplicate%' and ( SyncError    like 'HttpStatus:409 A variant%' or  SyncError    like 'HttpStatus:422 An option%' or SyncError like 'HttpStatus:422 The option label%')";
             sql += "\r\n union  SELECT 'Video problems' as [Key],COUNT(*) as [Value]   FROM [ProductImported]   where SyncError is not null   and SyncError not like 'HttpStatus:400%'   and SyncError not  like 'HttpStatus:409 The product name is a duplicate%'  and SyncError not  like 'HttpStatus:409 Variant%' and  SyncError not  like 'HttpStatus:409 A variant%'  and SyncError like 'HttpStatus:409 Video%' ";
             sql += "\r\n union  SELECT 'Sort_order missing field' as [Key],COUNT(*) as [Value]   FROM [ProductImported]   where SyncError is not null   and SyncError not like 'HttpStatus:400%'   and SyncError not  like 'HttpStatus:409 The product name is a duplicate%'  and SyncError not  like 'HttpStatus:409 Variant%' and  SyncError not  like 'HttpStatus:409 A variant%' and SyncError not  like 'HttpStatus:409 Video%'   and SyncError     like '%sort_order, Please provide a sort_order.%' ";
             sql += "\r\n union  SELECT 'Weight missing field'  as [Key],COUNT(*) as [Value]  FROM [ProductImported]  where SyncError is not null  and SyncError not like 'HttpStatus:400%'  and SyncError not  like 'HttpStatus:409 The product name is a duplicate%' and SyncError not  like 'HttpStatus:409 Variant%' and  SyncError not  like 'HttpStatus:409 A variant%' and SyncError not  like 'HttpStatus:409 Video%'  and SyncError  not   like '%sort_order, Please provide a sort_order.%' and SyncError     like '%weight, Please provide%' ";
@@ -2814,13 +2814,19 @@ namespace FurnitureDatabase
             prodView.Sku = CoasterProductAPIUtils.SkuPrefix + "-" + prodFromJson.ProductNumber;
             if (!string.IsNullOrEmpty(prodFromJson.PictureFullURLs))
             {
+                bool firstPicture = true;
                 foreach (var sImage in prodFromJson.PictureFullURLs.Split(','))
                 {
-                    if (string.IsNullOrEmpty(prodView.MainImageURL))
+                    if (string.IsNullOrEmpty(prodView.MainImageURL) && firstPicture)
                     {
                         prodView.MainImageURL = sImage;
+                        firstPicture = false;
                     }
-                    prodView.ImageURLs.Add(sImage);
+
+                    if (sImage.EndsWith(".jpg"))
+                    {
+                        prodView.ImageURLs.Add(sImage);
+                    }
                 }
             }
             return prodView;

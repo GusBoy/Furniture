@@ -1327,10 +1327,9 @@ namespace FurnitureService
                 //|| c.Info.sku == "7500918" || c.Info.sku == "7500218" || c.Info.sku == "7500518"
                 //|| c.Info.sku == "7500718" || c.Info.sku == "7500818"
                 //);
+                //mains = mains.FindAll(cc => cc.Info.sku.StartsWith("CST-603411PP"));
+                 mains = mains.FindAll(cc => cc.Info.sku.StartsWith("CST-"));
 
-               mains = mains.FindAll(cc => cc.Info.sku.StartsWith("CST-"));
-
-                notifyLog.AddNotify(notifyLog.PrepareExportToBigcommerce, mains.Count);
 
                 var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken,SSettings.ExportBigCommercePause,
                       new Action( () =>{
@@ -1645,7 +1644,7 @@ namespace FurnitureService
 
              var stats = await db.GetErrorStatistics();
 
-            notifyLog.AddNotify("-------------------------","----------------------------");
+            notifyLog.AddNotify("-------------------------","--------Database statistics--------");
 
             foreach (var stat in stats)
             {
@@ -2949,7 +2948,7 @@ namespace FurnitureService
 
                 if (OptionsName == "Colors"  )
                 {
-                    if (gVar.itemColorSwatch != null)
+                    if (!String.IsNullOrEmpty( gVar.itemColorSwatch))
                     {
                         if (!gVar.image.Contains("image-not-found.png"))
                         {
@@ -2963,13 +2962,20 @@ namespace FurnitureService
                     else
                     {
                         string color = Utils.HexColor(gVar.color);
+
+                        if (color == "Unknown")
+                        {
+                            Program.LogIt(Program.LogType.Error, "CreateOrUpdateColorOptions:358 " + gVar.color+" sku:"+gVar.ComplexSku, "HexColor");
+                            color = "#ffffff";
+                        }
+
                         if (color != null)
                         {
                             ov.value_data = new { colors = new string[] { color } };
                         }
                         else
                         {
-                            Program.LogIt(Program.LogType.Error, "CreateOrUpdateColorOptions:358 " + gVar.color, "HexColor");
+                            Program.LogIt(Program.LogType.Error, "CreateOrUpdateColorOptions:358 " + gVar.color+" sku:"+gVar.ComplexSku, "HexColor");
                             ov.value_data = new { colors = new string[] { "#ffffff" } };
                         }
                     }
@@ -4392,33 +4398,42 @@ namespace FurnitureService
             }
             else
             {
-                if (ProdExist.images.FirstOrDefault(c => (  c.image_file.Contains("-FPO__") || 
-                c.image_file.Contains("-BACK-") ||
-                c.image_file.Contains("-INFO-SW")) && c.is_thumbnail) != null)
+                if (ProdExist.sku.StartsWith("CST"))
                 {
-                    string imageUrl = string.Empty;
-                    var cropImage = ProdExist.images.FirstOrDefault(i => i.image_file.Contains("CROP"));
-                    if (cropImage != null)
-                    {
-                        cropImage.is_thumbnail = true;
-                        bcapi.ProductImageUpdate(cropImage);
-                    }
-                    else
-                    {
-                        var im = ProdExist.images.FirstOrDefault(c => !imageUrl.Contains("-INFO-SW") && !imageUrl.Contains("-FPO__"));
-                        if (im != null)
-                        {
-                            im.is_thumbnail = true;
-                            bcapi.ProductImageUpdate(im);
-                        }else
-                        {
-                            var imSW = ProdExist.images.OrderByDescending(cc=>cc.image_file.Length).FirstOrDefault();
-                             if(imSW!=null)
-                            {
-                                  im.is_thumbnail = true;
-                                  bcapi.ProductImageUpdate(imSW);
-                            }
 
+                    //nothing to do
+                }
+                else
+                {
+                    if (ProdExist.images.FirstOrDefault(c => (c.image_file.Contains("-FPO__") ||
+                    c.image_file.Contains("-BACK-") ||
+                    c.image_file.Contains("-INFO-SW")) && c.is_thumbnail) != null)
+                    {
+                        string imageUrl = string.Empty;
+                        var cropImage = ProdExist.images.FirstOrDefault(i => i.image_file.Contains("CROP"));
+                        if (cropImage != null)
+                        {
+                            cropImage.is_thumbnail = true;
+                            bcapi.ProductImageUpdate(cropImage);
+                        }
+                        else
+                        {
+                            var im = ProdExist.images.FirstOrDefault(c => !imageUrl.Contains("-INFO-SW") && !imageUrl.Contains("-FPO__"));
+                            if (im != null)
+                            {
+                                im.is_thumbnail = true;
+                                bcapi.ProductImageUpdate(im);
+                            }
+                            else
+                            {
+                                var imSW = ProdExist.images.OrderByDescending(cc => cc.image_file.Length).FirstOrDefault();
+                                if (imSW != null)
+                                {
+                                    im.is_thumbnail = true;
+                                    bcapi.ProductImageUpdate(imSW);
+                                }
+
+                            }
                         }
                     }
                 }
@@ -4429,11 +4444,13 @@ namespace FurnitureService
 
             foreach (var im in pMain.Info.imageSet)
             {
-                
-                  string imurl = Utils.UrlWellFormed(im);
+                if (im.Length < 13) continue; //fixed for https://pict
+                  
+                string imurl = Utils.UrlWellFormed(im);
+
                 if (ProdExist == null)
                 {
-                  
+
                     ProductChanged = true;
                     if (pimages.FirstOrDefault(c => c.image_url == imurl) == null)
                     {
@@ -4457,7 +4474,10 @@ namespace FurnitureService
                             sFileName = sFileName.Substring(0, sFileName.LastIndexOf(item));
                         }
                     }
-                    sFileName += "__";
+                    if (!ProdExist.sku.StartsWith("CST"))
+                    {
+                        sFileName += "__";//ashley
+                    }
 
                     if (ProdExist.images.FirstOrDefault(mm => mm.image_file.Contains(sFileName)) != null)
                     {

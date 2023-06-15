@@ -12,7 +12,7 @@ SELECT 'Variant problems',COUNT(*)
   where SyncError is not null
   and SyncError not like 'HttpStatus:400%'
   and SyncError not  like 'HttpStatus:409 The product name is a duplicate%'
- and SyncError not  like 'HttpStatus:409 Variant%' and  SyncError not  like 'HttpStatus:409 A variant%'
+ and SyncError not  like 'HttpStatus:409 Variant%' and  SyncError    like 'HttpStatus:409 A variant%'
   
 
    

@@ -131,6 +131,7 @@ namespace FurnitureCommon
                 libColors.Add("darkgray", "#a9a9a9");
                 libColors.Add("glaucous", "#6082b6");
                 libColors.Add("gray", "#808080");
+                libColors.Add("grey", "#808080");
                 libColors.Add("gunmetalgray", "#818589");
                 libColors.Add("lightgray", "#d3d3d3");
                 libColors.Add("pewter", "#899499");

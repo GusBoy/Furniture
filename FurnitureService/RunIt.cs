@@ -234,7 +234,7 @@ namespace FurnitureService
 
                  await new ExportProducts(notifyLog).ExportToBigCommerceV3();
                
-                await notifyLog.SendLogAsync("FurnitureService.All Process. "+DateTime.Now.ToLongDateString());
+                 notifyLog.SendLog("FurnitureService.All Process. "+DateTime.Now.ToLongDateString());
               
                 notifyLog.Reset();
 

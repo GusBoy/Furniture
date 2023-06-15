@@ -709,6 +709,7 @@ namespace FurnitureCommon
             List<string> imList = new List<string>();
             foreach (var im in prodG.imageSet)
             {
+                if (im.Length < 13) continue; //fixed for https://pict
                 imList.Add(im);
             }
 
@@ -718,6 +719,8 @@ namespace FurnitureCommon
                 {
                     foreach (var im in groupProd.imageSet)
                     {
+                        if (im.Length < 13) continue; //fixed for https://pict
+
                         if (imList.FirstOrDefault(mm => mm == im) == null)
                         {
                             imList.Add(im);

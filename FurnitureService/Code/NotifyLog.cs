@@ -94,7 +94,7 @@ namespace FurnitureService
         {
              var section = SSettings.SmtpSectionMail;
              
-            await Utils.SendEmailAsync(subject, GetText()+"\r\n"+Environment.StackTrace,SSettings.SendEmailNotificationEmails, 
+            await Utils.SendEmailAsync(subject, GetText(),SSettings.SendEmailNotificationEmails, 
                  from:section.From,
                 port:section.Network.Port, 
                 enableSSL:section.Network.EnableSsl,
