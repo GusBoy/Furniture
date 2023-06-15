@@ -3857,7 +3857,7 @@ namespace FurnitureDatabase
                 var res = await cn.ExecuteScalarAsync<int>(sqlStr, new {ProductName= newName, Sku = sku });
                 if (res == 0)
                 {
-                    await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET ProductName=@ProductName where sku=@Sku", new { Sku = sku, ProductName = newName });
+                    await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET ProductName=@ProductName, ProductNameForDuplicate=@ProductName, LastUpdate=GETDATE() where sku=@Sku", new { Sku = sku, ProductName = newName });
                     await CoasterMarkDuplicatedNames();
                     return 1;
                 }

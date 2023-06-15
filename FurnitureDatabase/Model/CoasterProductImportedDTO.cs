@@ -35,6 +35,7 @@ namespace FurnitureDatabase.Model
 
         public bool isDiscontinued { get; set; }
         public string FieldForGrouping { get; set; }
+        public string ProductNameForDuplicate { get; set; }
         
     }
 }
