@@ -1,5 +1,5 @@
 ﻿@model Furniture5.Models.CoasterProductListViewModel
-
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
 @{
     ViewBag.Title = "Coaster Products List";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -24,7 +24,28 @@
     .body-content{
         width: 90% !important;
     }
+    a {
+        cursor:pointer;
+    }
 </style>
+<script type="text/javascript">
+    function editNameForPorduct(sku) {
+
+        var actionUrl = "@Url.Action("UpdateCoasterProductName", "ManageProduct", new {})" + "?sku=" + sku + "&newName=" + encodeURIComponent($("#input" + sku).val());
+        $.ajax(actionUrl )
+            .done(function (data) {
+                if (data == 1) {
+                    //alert("success " + data);
+                    $("#fnt" + sku).text($("#input" + sku).val());
+                    $("#divName" + sku).show();
+                    $("#div" + sku).hide();
+                    $("#duplicate" + sku).hide();
+                } else {
+                    alert("You can not set up name wich already exists!");
+                }
+            });
+    }
+</script>
 <table width="100%">
     <tr>
         <th></th>
@@ -73,14 +94,30 @@
     }
     
 <td>
-    @product.Product.ProductName  
-    @if (product.Product.isDuplicatedName) { 
-        <b style="color:red;padding-left:25px;">DUPLICATED</b>
+    @{ 
+        string fntName = "fnt" + product.Product.Sku;
+        string divName = "divName" + product.Product.Sku;
+        string inputName = "input" + product.Product.Sku;
+        string divEditName = "div" + product.Product.Sku;
+        string duplicateName = "duplicate" + product.Product.Sku;
+    }
+    <span id="@divName">
+        <font id="@fntName">@product.Product.ProductName</font>
+        <a onclick=" $('#@divName').hide();$('#@divEditName').show(); ">edit</a>
+    </span>
+    <span id="@divEditName" style="display:none;">
+        <input id="@inputName" value="@product.Product.ProductName" style="width:300px;" />
+        <a onclick="editNameForPorduct('@product.Product.Sku');">update</a>
+        <a onclick=" $('#@divName').show();$('#@divEditName').hide();">cancel</a>
+    </span>
+    @if (product.Product.isDuplicatedName)
+    {
+        <b id="@duplicateName" style="color:red;padding-left:25px;">DUPLICATED</b>
     }
     <br />
     <b>Description:</b>
     @Html.Raw(product.Description)
-        
+
 </td>
 <td>
     @product.Product.Category

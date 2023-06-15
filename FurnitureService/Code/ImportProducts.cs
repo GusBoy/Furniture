@@ -2634,7 +2634,8 @@ namespace FurnitureService
                 foreach (var productAPI in productListAPI)
                 {
                     var sku = productAPI.ProductNumber;
-                    bool isProductInDB = await db.IsCoasterProductAlreadyInDB(sku);
+                    var productSavedInDatabase = db.GetCoasterProductByNumber(sku);
+                    bool isProductInDB = (productSavedInDatabase!=null);
                     bool isProductInChanged = changedProducts.Items.FirstOrDefault(x => x.ItemNo == sku) != null;
                     if (isProductInDB && !isProductInChanged)
                     {
@@ -2714,7 +2715,15 @@ namespace FurnitureService
 
                     if (isProductInDB)
                     {
-                        await db.CoasterProductUpdate(sku, productAPI.Name, api.Serialize(productAPI), subBrand, categoryFullName, collectionName, dimensions, price, inventoryCount, SSettings.AshleyCustomer, groupNumber, isMainProduct, styleName);
+                        var name2Update = productAPI.Name;
+                        if (productSavedInDatabase != null)
+                        {
+                            if (!string.IsNullOrEmpty(productSavedInDatabase.ProductNameForDuplicate))
+                            {
+                                name2Update = productSavedInDatabase.ProductNameForDuplicate;
+                            }
+                        }
+                        await db.CoasterProductUpdate(sku, name2Update, api.Serialize(productAPI), subBrand, categoryFullName, collectionName, dimensions, price, inventoryCount, SSettings.AshleyCustomer, groupNumber, isMainProduct, styleName);
                     }
                     else
                     {
