@@ -1328,7 +1328,7 @@ namespace FurnitureService
                 //|| c.Info.sku == "7500718" || c.Info.sku == "7500818"
                 //);
                 //mains = mains.FindAll(cc => cc.Info.sku.StartsWith("CST-603411PP"));
-                 mains = mains.FindAll(cc => cc.Info.sku.StartsWith("CST-"));
+                // mains = mains.FindAll(cc => cc.Info.sku.StartsWith("CST-"));
 
 
                 var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken,SSettings.ExportBigCommercePause,
