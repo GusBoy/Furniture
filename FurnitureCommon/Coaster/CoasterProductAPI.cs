@@ -89,6 +89,20 @@ namespace FurnitureCommon
     public class CoasterProductAPIUtils
     {
         public static string SkuPrefix = "CST";
+        public static BoxSize GetSizeForProduct(CoasterProductAPI product)
+        {
+            if (product.MeasurementList != null && product.MeasurementList.Count > 0)
+            {
+                var retVal = new BoxSize();
+                retVal.Length = Math.Round(product.MeasurementList.Max(x => x.Length), 2);
+                retVal.Height = Math.Round(product.MeasurementList.Max(x => x.Height), 2);
+                retVal.Width = Math.Round(product.MeasurementList.Max(x => x.Width), 2);
+                return retVal;
+            }
+
+            return null;
+        }
+
         public static BoxSize GetBoxSizeForProduct(CoasterProductAPI product)
         {            
             if (product.Components != null && product.Components.Count > 0)

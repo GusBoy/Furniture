@@ -62,7 +62,7 @@ namespace FurnitureService
                 foreach (var product in productsList)
                 {
 
-                    var result = await db.AddCoasterProductToProductDirect(product);
+                    var result = await db.AddCoasterProductToProductDirect(product, SSettings.CoasterFreight);
                     cnt++;
                     if (result > 0)
                     {
@@ -2659,7 +2659,7 @@ namespace FurnitureService
                     string groupNumber = productAPI.GroupNumber;
                     double weight = productAPI.BoxWeight;
                     string dimensions = "";
-                    var boxSize = CoasterProductAPIUtils.GetBoxSizeForProduct(productAPI);
+                    var boxSize = CoasterProductAPIUtils.GetSizeForProduct(productAPI);
                     if (boxSize != null)
                     {
                         dimensions = boxSize.Length + "W x " + boxSize.Length + "D x " + boxSize.Height + "H " + productAPI.BoxWeight + " lbs";
@@ -2733,8 +2733,6 @@ namespace FurnitureService
             }
             await db.CoasterMarkDuplicatedNames();
             await db.SetCoasterProductFieldForGroupingValue();
-
-
 
             Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", "apiByPage");
         }
