@@ -3855,7 +3855,7 @@ namespace FurnitureDatabase
 
             }
         }
-        public async Task<int> UpdateCoasterProductName(string sku, string newName)
+        public async Task<int> UpdateCoasterDuplicatedProductName(string sku, string newName)
         {
             using (var cn = new SqlConnection(ashleysql))
             {

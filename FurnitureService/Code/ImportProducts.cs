@@ -2737,6 +2737,112 @@ namespace FurnitureService
             Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", "apiByPage");
         }
 
+        public async Task CoasterAutoProcessDuplicatedNames()
+        {
+            var duplicatedProducts = db.GetCoasterProductDuplicated(SSettings.AshleyCustomer);
+            foreach(var product in duplicatedProducts)
+            {
+                var procProduct = db.GetProcessedCoasterProduct(product);
+                string prodName = procProduct.ProductFromAPI.Name;
+                string collection = procProduct.Product.Collection;
+                string color = procProduct.ProductFromAPI.MainColor;
+                string style = procProduct.Product.Style;
+                string mainMaterial = procProduct.ProductFromAPI.MainMaterial;
 
+                if (!string.IsNullOrEmpty(collection) && !prodName.StartsWith(collection))
+                {
+                    prodName = collection + " " + prodName;
+                    if (await db.UpdateCoasterDuplicatedProductName(product.Sku, prodName) == 1)
+                    {
+                        continue;
+                    }
+                }
+                if (!string.IsNullOrEmpty(color) && !prodName.Contains(color))
+                {
+                    prodName += " " + color;
+                    if(await db.UpdateCoasterDuplicatedProductName(product.Sku, prodName) == 1)
+                    {
+                        continue;
+                    }
+                }
+                if (!string.IsNullOrEmpty(style) && !prodName.Contains(style))
+                {
+                    prodName += " " + style.Replace("/", " and ");
+                    if (await db.UpdateCoasterDuplicatedProductName(product.Sku, prodName) == 1)
+                    {
+                        continue;
+                    }
+                }
+                if (procProduct.ProductFromAPI.AdditionalFieldList != null)
+                {
+                    var shapeField = procProduct.ProductFromAPI.AdditionalFieldList.FirstOrDefault(x => x.Field == "SHAPE");
+                    if (shapeField != null)
+                    {
+                        prodName += " " + shapeField.Value;
+                        if (await db.UpdateCoasterDuplicatedProductName(product.Sku, prodName) == 1)
+                        {
+                            continue;
+                        }
+                    }
+                    var sizeField = procProduct.ProductFromAPI.AdditionalFieldList.FirstOrDefault(x => x.Field == "SIZE");
+                    if (sizeField != null)
+                    {
+                        prodName += " " + sizeField.Value;
+                        if (await db.UpdateCoasterDuplicatedProductName(product.Sku, prodName) == 1)
+                        {
+                            continue;
+                        }
+                    }
+                }
+                if (!string.IsNullOrEmpty(mainMaterial) && !prodName.Contains(mainMaterial))
+                {
+                    prodName += " " + mainMaterial;
+                    if (await db.UpdateCoasterDuplicatedProductName(product.Sku, prodName) == 1)
+                    {
+                        continue;
+                    }
+                }
+                string endWIthS = "";
+                if(product.Sku.Substring(product.Sku.Length - 3).StartsWith("-S"))
+                {
+                    endWIthS = product.Sku.Substring(product.Sku.Length - 3);
+                }
+                if (product.Sku.Substring(product.Sku.Length - 4, 3).StartsWith("-S"))
+                {
+                    endWIthS = product.Sku.Substring(product.Sku.Length - 4, 3);
+                }
+
+                if (!string.IsNullOrEmpty(endWIthS))
+                {
+                    var numberOfSet = endWIthS.Replace("-S", "");
+                    int resultNum;
+                    if (Int32.TryParse(numberOfSet, out resultNum) && !prodName.Contains("(Set of "))
+                    {
+                        prodName += " (Set of " + resultNum + ")";
+                        if (await db.UpdateCoasterDuplicatedProductName(product.Sku, prodName) == 1)
+                        {
+                            continue;
+                        }
+                    }
+                }
+                
+                if (endWIthS.StartsWith("-S"))
+                {
+                    var numberOfSet = endWIthS.Replace("-S", "");
+                    int resultNum;
+                    if (Int32.TryParse(numberOfSet, out resultNum) && !prodName.Contains("(Set of "))
+                    {
+                        prodName += " (Set of " + resultNum + ")";
+                        if (await db.UpdateCoasterDuplicatedProductName(product.Sku, prodName) == 1)
+                        {
+                            continue;
+                        }
+                    }
+                }
+
+            }
+
+            await db.CoasterMarkDuplicatedNames();
+        }
     }
 }
