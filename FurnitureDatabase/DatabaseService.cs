@@ -3877,7 +3877,7 @@ namespace FurnitureDatabase
                 return 2;
             }
         }
-        public async Task<int> AddCoasterProductToProductDirect(CoasterProductImportedDTO coasterProduct, float freight = 0, StringBuilder sbLogg)
+        public async Task<int> AddCoasterProductToProductDirect(CoasterProductImportedDTO coasterProduct, float freight , StringBuilder sbLogg)
         {
             if (coasterProduct.isDuplicatedName) return -1;
             
