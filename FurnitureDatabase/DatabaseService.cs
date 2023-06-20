@@ -2764,8 +2764,9 @@ namespace FurnitureDatabase
             return res;
         }
 
-        public CoasterProductProcessed GetProcessedCoasterProduct(CoasterProductImportedDTO productDTO)
+        public CoasterProductProcessed GetProcessedCoasterProduct(CoasterProductImportedDTO productDTO,StringBuilder sblog)
         {
+            
             var prodView = new CoasterProductProcessed() { Product = productDTO, ImageURLs = new List<string>() };
             
             var prodFromJson = JsonConvert.DeserializeObject<CoasterProductAPI>(productDTO.FullData);
@@ -2827,9 +2828,15 @@ namespace FurnitureDatabase
                     if (sImage.EndsWith(".jpg"))
                     {
                         prodView.ImageURLs.Add(sImage);
+                    }else
+                    {
+                        sblog.AppendLine(prodView.Sku + " " + sImage);
                     }
                 }
             }
+
+            
+
             return prodView;
         }
 
@@ -3870,12 +3877,12 @@ namespace FurnitureDatabase
                 return 2;
             }
         }
-        public async Task<int> AddCoasterProductToProductDirect(CoasterProductImportedDTO coasterProduct)
+        public async Task<int> AddCoasterProductToProductDirect(CoasterProductImportedDTO coasterProduct, StringBuilder sbLogg)
         {
             if (coasterProduct.isDuplicatedName) return -1;
-
+            
             ProductDirect productDirect = new ProductDirect();
-            var coasterProductView = GetProcessedCoasterProduct(coasterProduct);
+            var coasterProductView = GetProcessedCoasterProduct(coasterProduct,sbLogg);
             var productFromAPI = coasterProductView.ProductFromAPI;
 
             if (string.IsNullOrEmpty(coasterProductView.MainImageURL))

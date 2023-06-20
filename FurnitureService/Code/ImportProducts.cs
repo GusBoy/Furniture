@@ -57,12 +57,14 @@ namespace FurnitureService
             try
             {
                 var productsList = db.GetCoasterProductAllOrderedBy(customer, "FieldForGrouping").ToList();
-
+                StringBuilder logdb =  new StringBuilder();
                 int countOfMoved = 0, cnt = 0;
+     
                 foreach (var product in productsList)
                 {
 
-                    var result = await db.AddCoasterProductToProductDirect(product);
+                    var result = await db.AddCoasterProductToProductDirect(product,  logdb);
+                
                     cnt++;
                     if (result > 0)
                     {
@@ -73,6 +75,8 @@ namespace FurnitureService
                         Program.LogIt(Program.LogType.Info, cnt + " of " + productsList.Count + "IGNORE sku:"+product.Sku, log);
                     }
                 }
+                
+                Program.LogIt(Program.LogType.Error, "Image problems:"+logdb.ToString(), log+"-Image");
 
                 Program.LogIt(Program.LogType.Info, "Imported Coaster Products:"+countOfMoved, log);
                 return countOfMoved;

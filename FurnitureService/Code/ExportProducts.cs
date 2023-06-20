@@ -1935,8 +1935,8 @@ namespace FurnitureService
                             sinfo += cat.custom_url==null?"no custom url":cat.custom_url.url;
                             if(cat.custom_url==null) sinfo += "  " + cat.name;
                             Program.LogIt(Program.LogType.Info, "p:" + page + sinfo ,  sfx);
-
-                            Parallel.ForEach(products, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, async prod =>
+                            int threadsCnt = SSettings.ExportBigCommerceThreadCount;
+                            Parallel.ForEach(products, new ParallelOptions() { MaxDegreeOfParallelism = threadsCnt }, async prod =>
                             {
                                 try
                                 {
@@ -1991,7 +1991,7 @@ namespace FurnitureService
                                             {
                                                     string sinfo1 = "Ignore " +dbProduct?.Sku;
                                                 sinfo1 += " csku:" + prod.sku + "  ";
-                                               sinfo1 += " of " + bigCategories.Count + " ";
+                                               sinfo1 +=catsAmount+ " of " + bigCategories.Count + " ";
                                               sinfo1 += cat.custom_url==null?"no custom url":cat.custom_url.url;
                                              if(cat.custom_url==null) sinfo1 += "  " + cat.name;
                                                 Program.LogIt(Program.LogType.Info, sinfo1 , sfx);

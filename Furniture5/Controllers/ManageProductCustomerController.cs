@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.Caching;
+using System.Text;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
@@ -223,11 +224,11 @@ namespace Furniture5.Controllers
             }
             
             viewModel.CountOfAllProducts = productsAllAPI.Count;
- 
+            StringBuilder log = new StringBuilder();
             // check description and price and 
             foreach (var prodAPI in productsAllAPI)
             {
-                var prodView = db.GetProcessedCoasterProduct(prodAPI);
+                var prodView = db.GetProcessedCoasterProduct(prodAPI,  log);
 
                 if (string.IsNullOrEmpty(prodView.MainImageURL))
                 {
@@ -287,10 +288,10 @@ namespace Furniture5.Controllers
             };
             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
             var productsAllAPI = db.GetCoasterProductAllOrderedBy(SSettings.Customer, "FieldForGrouping").ToList();
-
+            StringBuilder log = new StringBuilder();
             foreach (var prodAPI in productsAllAPI)
             {
-                var prodView = db.GetProcessedCoasterProduct(prodAPI);
+                var prodView = db.GetProcessedCoasterProduct(prodAPI,  log);
                 if(prodView.AdditionalFieldList!=null && prodView.AdditionalFieldList.Count > 0)
                 {
                     viewModel.CountOfProductsWith++;
