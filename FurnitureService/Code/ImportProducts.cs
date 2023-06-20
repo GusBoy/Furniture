@@ -2734,6 +2734,8 @@ namespace FurnitureService
             await db.CoasterMarkDuplicatedNames();
             await db.SetCoasterProductFieldForGroupingValue();
 
+            await CoasterAutoProcessDuplicatedNames();
+
             Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", "apiByPage");
         }
 
@@ -2778,7 +2780,7 @@ namespace FurnitureService
                     var shapeField = procProduct.ProductFromAPI.AdditionalFieldList.FirstOrDefault(x => x.Field == "SHAPE");
                     if (shapeField != null)
                     {
-                        prodName += " " + shapeField.Value;
+                        prodName += " " + FurnitureService.Code.Utils.FirstCharToUpper(shapeField.Value);
                         if (await db.UpdateCoasterDuplicatedProductName(product.Sku, prodName) == 1)
                         {
                             continue;
@@ -2787,7 +2789,7 @@ namespace FurnitureService
                     var sizeField = procProduct.ProductFromAPI.AdditionalFieldList.FirstOrDefault(x => x.Field == "SIZE");
                     if (sizeField != null)
                     {
-                        prodName += " " + sizeField.Value;
+                        prodName += " " + FurnitureService.Code.Utils.FirstCharToUpper(sizeField.Value);
                         if (await db.UpdateCoasterDuplicatedProductName(product.Sku, prodName) == 1)
                         {
                             continue;
