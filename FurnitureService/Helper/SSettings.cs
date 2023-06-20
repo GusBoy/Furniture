@@ -8,7 +8,20 @@ using System.Web;
 namespace FurnitureService
 {
     public static class SSettings
-    {  
+    {
+        private static float? coasterFreight;
+        public static float CoasterFreight
+        {
+            get
+            {
+                if (coasterFreight == null)
+                {
+                    coasterFreight = float.Parse(ConfigurationManager.AppSettings["CoasterFreight"] + "");
+                }
+
+                return coasterFreight.Value;
+            }
+        }
         private static int? exportBigCommerceThreadCount;
         public static int ExportBigCommerceThreadCount
         {
