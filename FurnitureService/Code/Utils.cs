@@ -136,6 +136,12 @@ namespace FurnitureService.Code
                 return false;
             }
         }
+        public static string FirstCharToUpper(string input)
+        {
+            if (String.IsNullOrEmpty(input))
+                return "";
+            return input[0].ToString().ToUpper() + input.Substring(1).ToLower();
+        }
     }
 }
 
