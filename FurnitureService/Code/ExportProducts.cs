@@ -1640,7 +1640,7 @@ namespace FurnitureService
 
             });//foreach 
 
-            notifyLog.AddNotify(notifyLog.VariantProductRealUpdated, variantProductRealUpdated+" time:"+(DateTime.Now-Start).TotalMinutes+" minutes" );
+            notifyLog.AddNotify(notifyLog.VariantProductRealUpdated, variantProductRealUpdated+" time:"+Math.Round((DateTime.Now-Start).TotalMinutes,2)+" minutes" );
 
 
             await db.StateLastBigCommerceUploadUpdate2NULL(SSettings.AshleyCustomer);
@@ -2400,7 +2400,7 @@ namespace FurnitureService
 
                 }
 
-                   Program.LogIt(Program.LogType.Info, "Finished Changed Options."+(DateTime.Now-start).Minutes+" minutes" , log);
+                   Program.LogIt(Program.LogType.Info, "Finished Changed Options."+Math.Round((DateTime.Now-start).TotalMinutes,2)+" minutes" , log);
             }
             catch(Exception ex)
             { 
