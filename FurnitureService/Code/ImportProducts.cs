@@ -2639,10 +2639,11 @@ namespace FurnitureService
                     Program.LogIt(Program.LogType.Info, "Changed products count=" + changedProducts.Items.Count, logName);
                     foreach (var productAPI in productListAPI)
                     {
-                        var sku = productAPI.ProductNumber;
+                        var sku = productAPI.ProductNumber;                        
                         var productSavedInDatabase = db.GetCoasterProductByNumber(sku);
                         bool isProductInDB = (productSavedInDatabase != null);
                         bool isProductInChanged = changedProducts.Items.FirstOrDefault(x => x.ItemNo == sku) != null;
+                        Program.LogIt(Program.LogType.Info, "in process sku=" + sku + " isInDatabase=" + isProductInDB + "  isProductInChanged=" + isProductInChanged, logName);
                         if (isProductInDB && !isProductInChanged)
                         {
                             continue;
@@ -2652,6 +2653,7 @@ namespace FurnitureService
                             if (isProductInDB)
                             {
                                 await db.SetCoasterProductDiscontinued(sku, true);
+                                Program.LogIt(Program.LogType.Info, "sku=" + sku + " was set discontinued ", logName);
                             }
                             continue;
                         }
@@ -2703,11 +2705,7 @@ namespace FurnitureService
                             if (collectionAPI != null)
                             {
                                 collectionName = collectionAPI.CollectionName;
-                            }
-                            else
-                            {
-                                var s = "test";
-                            }
+                            }                            
                         }
                         if (stylesListAPI.Length > 0)
                         {
@@ -2742,7 +2740,7 @@ namespace FurnitureService
 
                 await CoasterAutoProcessDuplicatedNames();
 
-                Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", "apiByPage");
+                Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", logName);
             }catch(Exception exception)
             {
                 Program.LogIt(Program.LogType.Error, exception.ToString(), logName);
