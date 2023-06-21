@@ -2745,9 +2745,10 @@ namespace FurnitureService
         public async Task CoasterAutoProcessDuplicatedNames()
         {
             var duplicatedProducts = db.GetCoasterProductDuplicated(SSettings.AshleyCustomer);
+            StringBuilder sBlog = new StringBuilder();
             foreach(var product in duplicatedProducts)
             {
-                var procProduct = db.GetProcessedCoasterProduct(product);
+                var procProduct = db.GetProcessedCoasterProduct(product, sBlog);
                 string prodName = procProduct.ProductFromAPI.Name;
                 string collection = procProduct.Product.Collection;
                 string color = procProduct.ProductFromAPI.MainColor;
