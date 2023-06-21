@@ -3859,7 +3859,7 @@ namespace FurnitureDatabase
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-                var sqlStr = "Select count(*) from CoasterProductImported where ProductName='" + newName + "' and sku<>'" + sku + "'";
+                var sqlStr = "Select count(*) from CoasterProductImported where ProductName=@ProductName and sku<>@Sku ";
                 var res = await cn.ExecuteScalarAsync<int>(sqlStr, new {ProductName= newName, Sku = sku });
                 if (res == 0)
                 {
