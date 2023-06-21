@@ -199,7 +199,7 @@ namespace Furniture5.Controllers
         [Authorize]
         public async Task<int> UpdateCoasterProductName(string sku, string newName)
         {
-            var retVal = await (new FurnitureDatabase.FDatabase()).UpdateCoasterProductName(sku, newName);
+            var retVal = await (new FurnitureDatabase.FDatabase()).UpdateCoasterDuplicatedProductName(sku, newName);
             return retVal;
         }
 

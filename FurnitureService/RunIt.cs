@@ -96,9 +96,13 @@ namespace FurnitureService
                 return;
             }
 
-            //NotifyLog log = new NotifyLog();
 
+            //new ImportProducts(new NotifyLog()).CoasterAPIProductsFillToDatabase().Wait();
+            //new ImportProducts(new NotifyLog()).CoasterAutoProcessDuplicatedNames().Wait();
+
+            //NotifyLog log = new NotifyLog();
             //var res = new ImportProducts(log).SaveAllCoasterProductsToProductImported(SSettings.AshleyCustomer).Result;
+
 
 
             //return;
