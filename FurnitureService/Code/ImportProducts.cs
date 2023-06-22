@@ -25,6 +25,7 @@ namespace FurnitureService
 
         private FurnitureDatabase.FDatabase db = null;
         private ObjectsComparer.Comparer<ProductAPI> comparerProductAPI = null;
+        private ObjectsComparer.Comparer<CoasterProductAPI> comparerCoasterProductAPI = null;
         public static ObjectsComparer.Comparer<ExtPriceProductAPI> comparerExtPriceProductAPI = new ObjectsComparer.Comparer<ExtPriceProductAPI>();
         private ObjectsComparer.Comparer<PackageApiPaged> comparerPackageApiPaged = null;
         private ObjectsComparer.Comparer<FurnitureCommon.Productdetail> comparerProductDirectDetail = null;
@@ -41,6 +42,8 @@ namespace FurnitureService
            
             comparerProductAPI = new ObjectsComparer.Comparer<ProductAPI>();
             comparerPackageApiPaged = new ObjectsComparer.Comparer<PackageApiPaged>();
+
+            comparerCoasterProductAPI = new ObjectsComparer.Comparer<CoasterProductAPI>();
 
             comparerProductAPI.AddComparerOverride<ExtPriceProductAPI>(new ExtPriceProductAPIValueComparer());
             comparerPackageApiPaged.AddComparerOverride<ExtPriceProductAPI>(new ExtPriceProductAPIValueComparer());
@@ -62,16 +65,22 @@ namespace FurnitureService
      
                 foreach (var product in productsList)
                 {
+                    var prodAPICoaster = db.GetProcessedCoasterProduct(product, logdb);
+                    var prodAPIDirect = JsonConvert.DeserializeObject<CoasterProductAPI>(db.GetProductBySkuDirect(prodAPICoaster.Sku).FullData);
 
-                    var result = await db.AddCoasterProductToProductDirect(product,SSettings.CoasterFreight,logdb);
-                    cnt++;
-                    if (result > 0)
+                    if (!CompareCoasterProductAPI(prodAPICoaster.ProductFromAPI, prodAPIDirect))
                     {
-                        countOfMoved++;
-                        Program.LogIt(Program.LogType.Info, cnt + " of " + productsList.Count + " sku:"+product.Sku, log);
-                    }else
-                    {
-                        Program.LogIt(Program.LogType.Info, cnt + " of " + productsList.Count + "IGNORE sku:"+product.Sku, log);
+                        var result = await db.AddCoasterProductToProductDirect(product, SSettings.CoasterFreight, logdb);
+                        cnt++;
+                        if (result > 0)
+                        {
+                            countOfMoved++;
+                            Program.LogIt(Program.LogType.Info, cnt + " of " + productsList.Count + " sku:" + product.Sku, log);
+                        }
+                        else
+                        {
+                            Program.LogIt(Program.LogType.Info, cnt + " of " + productsList.Count + "IGNORE sku:" + product.Sku, log);
+                        }
                     }
                 }
                 
@@ -1424,6 +1433,30 @@ namespace FurnitureService
 
             }
 
+            return isEqual;
+        }
+
+        public bool CompareCoasterProductAPI(CoasterProductAPI prod, CoasterProductAPI prodDB)
+        {
+            IEnumerable<ObjectsComparer.Difference> differences;
+            bool isEqual = false;
+
+            isEqual = comparerCoasterProductAPI.Compare(prod, prodDB, out differences);
+
+            if (differences.Count() > 0)
+            {
+                string result = "";
+                foreach (var d in differences)
+                {
+                    if (SSettings.CoasterIgnoreChangedFields.FirstOrDefault(w => w == d.MemberPath) != null)
+                    {
+                        continue;
+                    }
+
+                    result = "\"" + d.MemberPath + "\",\"" + d.Value1 + "\",\"" + d.Value2 + "\"\r\n";
+                    Program.LogItRaw(Program.LogType.Info, "\"" + prod.ProductNumber + "\"," + result, "CompareCoasterProductAPI.csv");
+                }
+            }
             return isEqual;
         }
 
