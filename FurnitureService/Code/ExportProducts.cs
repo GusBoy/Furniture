@@ -1328,7 +1328,7 @@ namespace FurnitureService
                 //|| c.Info.sku == "7500718" || c.Info.sku == "7500818"
                 //);
                 //mains = mains.FindAll(cc => cc.Info.sku.StartsWith("CST-603411PP"));
-                //mains = mains.FindAll(cc => cc.Info.sku.StartsWith("CST-"));
+                mains = mains.FindAll(cc => cc.Info.sku.StartsWith("CST-"));
 
                // string[] checkIt = new string[] {"CST-224031Q", "CST-802439", "CST-224451Q-S5", "CST-650354-S2", "CST-224401KW-S5", "CST-609540LRP", "CST-500500", "CST-301301", "CST-600002", "CST-602304P", "CST-509731-S2", "CST-509881-S3", "CST-800901-S3", "CST-609542", "CST-609543", "CST-609543P", "CST-602562P", "CST-350132F", "CST-224463", "CST-224405", "CST-224451Q", "CST-224401KE-S5", "CST-224401KW-S4", "CST-130006", "CST-215961Q", "CST-215961Q-S4", "CST-215961Q-S5", "CST-215964", "CST-223391KE", "CST-223391KE-S5", "CST-223391KW", "CST-223391KW-S4", "CST-223391KW-S5", "CST-223392", "CST-223394"," CST-224031KE-S4"," CST-222721KE-S4"," CST-603394P-S2"};
 
@@ -2813,7 +2813,7 @@ namespace FurnitureService
                         page++;
                         var products = prodResult.data;
 
-                        Program.LogIt(Program.LogType.Info,"p:"+ page + " of " +  prodResult.meta.pagination.total_pages+" cat:"+catsAmount+" of "+bigCategories.Count,logFile);
+                        Program.LogIt(Program.LogType.Info,"p:"+ page + " of " +  prodResult.meta.pagination.total_pages+" cat:"+catsAmount+" of "+bigCategories.Count+" "+cat.custom_url.url,logFile);
 
                         Parallel.ForEach(products, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, prod =>
                         {

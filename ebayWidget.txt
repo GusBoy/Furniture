@@ -1,0 +1,1 @@
+<script type="text/javascript" src="https://api2.auctionwidgets.com/ebay-listing-grid/js/bandbgreenhills/deepskyblue/en-US/us"></script>

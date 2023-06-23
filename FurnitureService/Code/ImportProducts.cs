@@ -98,6 +98,7 @@ namespace FurnitureService
 
                 List<ProductDirect> listSaved = db1.LoadItemsProductDirect();
                 var mapCats = db1.GetListMapCategoryDTO();
+                var mapCatsCoaster = db1.GetListMapCategoryCoasterDTOCustomer(SSettings.AshleyCustomer);
 
                 if (!String.IsNullOrEmpty(filterCategory))
                 {
@@ -115,10 +116,24 @@ namespace FurnitureService
                         if (!string.IsNullOrEmpty(prod.ProductName))
                         {
 
-                            var mapProdCategories = mapCats.FirstOrDefault(c => c.AshleyCategory == prod.defaultNavigableCategory);
+                            MapCategoryDTO mapProdCategories = null;
+                            if (prod.ComplexSku.StartsWith("CST"))
+                            {
+                               mapProdCategories= mapCatsCoaster.FirstOrDefault(c => c.AshleyCategory == prod.defaultNavigableCategory);
+                            }else
+                            {
+                               mapProdCategories= mapCats.FirstOrDefault(c => c.AshleyCategory == prod.defaultNavigableCategory);
+                            }
+
                             if (mapProdCategories != null)
                             {
-                                db1.ProductMapCategoryToSize(prod, mapCats);
+                                if (prod.ComplexSku.StartsWith("CST"))
+                                {
+                                    db1.ProductMapCategoryToSize(prod, mapCatsCoaster);
+                                }else
+                                {
+                                    db1.ProductMapCategoryToSize(prod, mapCats);
+                                }
                             }
                             else
                             {
@@ -405,7 +420,7 @@ namespace FurnitureService
 
                     _ = db.StateLastApiImportSkuUpdate(null,SSettings.AshleyCustomer).Result;
 
-                    Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", "apiByItem2Direct");
+                    Program.LogIt(Program.LogType.Info, "Finished: " +Math.Round((DateTime.Now - start).TotalMinutes,2) + " minutes", "apiByItem2Direct");
 
                 }
 
@@ -845,7 +860,7 @@ namespace FurnitureService
 
 
 
-                    Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", "AuditDBviaAPI");
+                    Program.LogIt(Program.LogType.Info, "Finished: " + Math.Round((DateTime.Now - start).TotalMinutes,2) + " minutes", "AuditDBviaAPI");
 
 
                 }
@@ -1009,7 +1024,7 @@ namespace FurnitureService
 
 
 
-        //            Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", "apiPackByPage");
+        //            Program.LogIt(Program.LogType.Info, "Finished: " + Math.Round((DateTime.Now - start).TotalMinutes,2) + " minutes", "apiPackByPage");
 
 
         //        }
@@ -1222,7 +1237,7 @@ namespace FurnitureService
 
                     notifyLog.AddNotify(notifyLog.TotalPKGApiRealByPage, cntTotalPKGApiRealByPage+" time:"+(DateTime.Now - start).TotalMinutes);
 
-                    Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", "apiPackByPage");
+                    Program.LogIt(Program.LogType.Info, "Finished: " + Math.Round((DateTime.Now - start).TotalMinutes,2) + " minutes", "apiPackByPage");
 
                 }
             }
@@ -1356,7 +1371,7 @@ namespace FurnitureService
 
                 _ = await db.StateLoadPageAPIUpdate(1, SSettings.AshleyCustomer);
 
-                Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", "apiByPage");
+                Program.LogIt(Program.LogType.Info, "Finished: " + Math.Round((DateTime.Now - start).TotalMinutes,2) + " minutes", "apiByPage");
             }
 
         }
@@ -1621,11 +1636,11 @@ namespace FurnitureService
                     _ = await db.StateLoadPageAPIUpdate(1,SSettings.AshleyCustomer);
                         
                     
-                     notifyLog.AddNotify(notifyLog.TotalProductsApiRealByPage, cntProducts+" Finished:" + (DateTime.Now - start).TotalMinutes + " minutes");
+                     notifyLog.AddNotify(notifyLog.TotalProductsApiRealByPage, cntProducts+" Finished:" + Math.Round((DateTime.Now - start).TotalMinutes,2) + " minutes");
                         
                     
 
-                    Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes","apiByPage");
+                    Program.LogIt(Program.LogType.Info, "Finished: " + Math.Round((DateTime.Now - start).TotalMinutes,2) + " minutes","apiByPage");
                 }
 
 
@@ -1698,7 +1713,7 @@ namespace FurnitureService
 
 
 
-                Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", log);
+                Program.LogIt(Program.LogType.Info, "Finished: " + Math.Round((DateTime.Now - start).TotalMinutes,2) + " minutes", log);
             }
         }
 
@@ -1800,7 +1815,7 @@ namespace FurnitureService
 
                 _ = db.StateLastApiImportSkuUpdate(null, SSettings.AshleyCustomer).Result;
 
-                Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", "apiByItem");
+                Program.LogIt(Program.LogType.Info, "Finished: " + Math.Round((DateTime.Now - start).TotalMinutes,2) + " minutes", "apiByItem");
 
             }
 
@@ -2092,7 +2107,7 @@ namespace FurnitureService
                 _ = db.StateLastDirectImportSkuUpdate(null, SSettings.AshleyCustomer);
 
 
-                Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", "DirByItem");
+                Program.LogIt(Program.LogType.Info, "Finished: " + Math.Round((DateTime.Now - start).TotalMinutes,2) + " minutes", "DirByItem");
 
             }
 
@@ -2127,6 +2142,8 @@ namespace FurnitureService
             }
 
         }
+
+
         #region ByCustomer
         public async Task FillAshleyDirectUpdateProductsByPageAndCustomer(bool isPkg = false)
         {
@@ -2304,7 +2321,7 @@ namespace FurnitureService
 
                 _ = await db.StateLoadPageDirectUpdate(1, SSettings.AshleyCustomer);
 
-                Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", log);
+                Program.LogIt(Program.LogType.Info, "Finished: " + Math.Round((DateTime.Now - start).TotalMinutes,2) + " minutes", log);
                 //new FurnitureDatabase.FDatabase().UpdateBrandNamesForProductsImported();
             }
 
@@ -2454,7 +2471,7 @@ namespace FurnitureService
 
                 _ = db.StateLastDirectImportSkuUpdate(null, SSettings.AshleyCustomer);
 
-                Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", log);
+                Program.LogIt(Program.LogType.Info, "Finished: " + Math.Round((DateTime.Now - start).TotalMinutes,2) + " minutes", log);
             }
 
         }
@@ -2739,7 +2756,7 @@ namespace FurnitureService
 
             await CoasterAutoProcessDuplicatedNames();
 
-            Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", "apiByPage");
+            Program.LogIt(Program.LogType.Info, "Finished: " + Math.Round((DateTime.Now - start).TotalMinutes,2) + " minutes", "apiByPage");
         }
 
         public async Task CoasterAutoProcessDuplicatedNames()
