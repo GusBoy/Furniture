@@ -2633,130 +2633,135 @@ namespace FurnitureService
 
         public async Task CoasterAPIProductsFillToDatabase()
         {
-            DateTime? lastImported = null;
-            var start = DateTime.Now;
-            using (CoasterAPI.CoasterApiClient api = new CoasterAPI.CoasterApiClient(SSettings.CoasterBaseUrl, SSettings.CoasterKeyCode))
+            var logName = "CoasterAPI";
+            try
             {
-                Program.LogIt(Program.LogType.Info, "CoasterAPI products loading start", "apiByPage");
-
-                var categoryListAPI = await api.GetCategoriesAll();
-                var priceListAPI = await api.GetPrices();
-                var inventoryListAPI = await api.GetInventoryList();
-                var collectionListAPI = await api.GetCollections();
-                var mainInGroupListAPI = (await api.GetGroups()).Select(x => x.MainProductNumber).Distinct().ToList();
-                
-                var stylesListAPI = await api.GetStyles();
-
-                //var productListAPI = await api.GetProductsAll(1, 1);
-                var productListAPI = await api.GetProductsAll();
-                
-                var changedProducts = await api.GetProductChanges();
-                foreach (var productAPI in productListAPI)
+                var start = DateTime.Now;
+                using (CoasterAPI.CoasterApiClient api = new CoasterAPI.CoasterApiClient(SSettings.CoasterBaseUrl, SSettings.CoasterKeyCode))
                 {
-                    var sku = productAPI.ProductNumber;
-                    var productSavedInDatabase = db.GetCoasterProductByNumber(sku);
-                    bool isProductInDB = (productSavedInDatabase!=null);
-                    bool isProductInChanged = changedProducts.Items.FirstOrDefault(x => x.ItemNo == sku) != null;
-                    if (isProductInDB && !isProductInChanged)
+                    Program.LogIt(Program.LogType.Info, "CoasterAPI products loading start", logName);
+
+                    var categoryListAPI = await api.GetCategoriesAll();
+                    var priceListAPI = await api.GetPrices();
+                    var inventoryListAPI = await api.GetInventoryList();
+                    var collectionListAPI = await api.GetCollections();
+                    var mainInGroupListAPI = (await api.GetGroups()).Select(x => x.MainProductNumber).Distinct().ToList();
+
+                    var stylesListAPI = await api.GetStyles();
+
+                    //var productListAPI = await api.GetProductsAll(1, 1);
+                    var productListAPI = await api.GetProductsAll();
+                    Program.LogIt(Program.LogType.Info, "products from API count=" + productListAPI.Count(), logName);
+                    var changedProducts = await api.GetProductChanges();
+                    Program.LogIt(Program.LogType.Info, "Changed products count=" + changedProducts.Items.Count, logName);
+                    foreach (var productAPI in productListAPI)
                     {
-                        continue;
-                    }
-                    if (productAPI.IsDiscontinued)
-                    {
+                        var sku = productAPI.ProductNumber;                        
+                        var productSavedInDatabase = db.GetCoasterProductByNumber(sku);
+                        bool isProductInDB = (productSavedInDatabase != null);
+                        bool isProductInChanged = changedProducts.Items.FirstOrDefault(x => x.ItemNo == sku) != null;
+                        Program.LogIt(Program.LogType.Info, "in process sku=" + sku + " isInDatabase=" + isProductInDB + "  isProductInChanged=" + isProductInChanged, logName);
+                        if (isProductInDB && !isProductInChanged)
+                        {
+                            continue;
+                        }
+                        if (productAPI.IsDiscontinued)
+                        {
+                            if (isProductInDB)
+                            {
+                                await db.SetCoasterProductDiscontinued(sku, true);
+                                Program.LogIt(Program.LogType.Info, "sku=" + sku + " was set discontinued ", logName);
+                            }
+                            continue;
+                        }
+
+                        double price = -1;
+                        string categoryFullName = "";
+                        int inventoryCount = 0;
+                        string collectionName = "";
+                        string styleName = "";
+                        string subBrand = productAPI.SubBrand;
+                        string groupNumber = productAPI.GroupNumber;
+                        double weight = productAPI.BoxWeight;
+                        string dimensions = "";
+                        var boxSize = CoasterProductAPIUtils.GetSizeForProduct(productAPI);
+                        if (boxSize != null)
+                        {
+                            dimensions = boxSize.Length + "W x " + boxSize.Length + "D x " + boxSize.Height + "H " + productAPI.BoxWeight + " lbs";
+                        }
+
+                        var categoryAPI = categoryListAPI.FirstOrDefault(x => x.CategoryCode == productAPI.CategoryCode);
+                        if (categoryAPI != null)
+                        {
+                            categoryFullName = categoryAPI.CategoryName;
+                            var subCategoryAPI = categoryAPI.SubCategoryList.FirstOrDefault(x => x.SubCategoryCode == productAPI.SubCategoryCode);
+                            if (subCategoryAPI != null)
+                            {
+                                categoryFullName += " - " + subCategoryAPI.SubCategoryName;
+                            }
+                        }
+                        if (priceListAPI.Length > 0 && priceListAPI[0].PriceList != null)
+                        {
+                            var priceAPI = priceListAPI[0].PriceList.FirstOrDefault(x => x.ProductNumber == productAPI.ProductNumber);
+                            if (priceAPI != null)
+                            {
+                                price = priceAPI.Price;
+                            }
+                        }
+                        if (inventoryListAPI.Length > 0 && inventoryListAPI[0].InventoryList != null)
+                        {
+                            var inventoryAPI = inventoryListAPI[0].InventoryList.FirstOrDefault(x => x.ProductNumber == productAPI.ProductNumber);
+                            if (inventoryAPI != null)
+                            {
+                                inventoryCount = inventoryAPI.QtyAvail;
+                            }
+                        }
+                        if (collectionListAPI.Length > 0)
+                        {
+                            var collectionAPI = collectionListAPI.FirstOrDefault(x => x.CollectionCode == productAPI.CollectionCode);
+                            if (collectionAPI != null)
+                            {
+                                collectionName = collectionAPI.CollectionName;
+                            }                            
+                        }
+                        if (stylesListAPI.Length > 0)
+                        {
+                            var styleAPI = stylesListAPI.FirstOrDefault(x => x.StyleCode == productAPI.StyleCode);
+                            if (styleAPI != null)
+                            {
+                                styleName = styleAPI.StyleName;
+                            }
+                        }
+                        bool isMainProduct = mainInGroupListAPI.Contains(sku);
+
                         if (isProductInDB)
                         {
-                            await db.SetCoasterProductDiscontinued(sku, true);
-                        }
-                        continue;
-                    }
-                    
-                    double price = -1;
-                    string categoryFullName = "";
-                    int inventoryCount = 0;
-                    string collectionName = "";
-                    string styleName = "";
-                    string subBrand = productAPI.SubBrand;
-                    string groupNumber = productAPI.GroupNumber;
-                    double weight = productAPI.BoxWeight;
-                    string dimensions = "";
-                    var boxSize = CoasterProductAPIUtils.GetSizeForProduct(productAPI);
-                    if (boxSize != null)
-                    {
-                        dimensions = boxSize.Length + "W x " + boxSize.Length + "D x " + boxSize.Height + "H " + productAPI.BoxWeight + " lbs";
-                    }
-
-                    var categoryAPI = categoryListAPI.FirstOrDefault(x => x.CategoryCode == productAPI.CategoryCode);                    
-                    if (categoryAPI != null)
-                    {
-                        categoryFullName = categoryAPI.CategoryName;
-                        var subCategoryAPI = categoryAPI.SubCategoryList.FirstOrDefault(x => x.SubCategoryCode == productAPI.SubCategoryCode);
-                        if (subCategoryAPI != null)
-                        {
-                            categoryFullName += " - " + subCategoryAPI.SubCategoryName;
-                        }
-                    }                    
-                    if (priceListAPI.Length > 0 && priceListAPI[0].PriceList != null)
-                    {
-                        var priceAPI = priceListAPI[0].PriceList.FirstOrDefault(x => x.ProductNumber == productAPI.ProductNumber);
-                        if (priceAPI != null)
-                        {
-                            price = priceAPI.Price;
-                        }
-                    }                    
-                    if (inventoryListAPI.Length > 0 && inventoryListAPI[0].InventoryList != null)
-                    {
-                        var inventoryAPI = inventoryListAPI[0].InventoryList.FirstOrDefault(x => x.ProductNumber == productAPI.ProductNumber);
-                        if (inventoryAPI != null)
-                        {
-                            inventoryCount = inventoryAPI.QtyAvail;
-                        }
-                    }
-                    if (collectionListAPI.Length > 0)
-                    {
-                        var collectionAPI = collectionListAPI.FirstOrDefault(x => x.CollectionCode == productAPI.CollectionCode);
-                        if (collectionAPI != null)
-                        {
-                            collectionName = collectionAPI.CollectionName;
+                            var name2Update = productAPI.Name;
+                            if (productSavedInDatabase != null)
+                            {
+                                if (!string.IsNullOrEmpty(productSavedInDatabase.ProductNameForDuplicate))
+                                {
+                                    name2Update = productSavedInDatabase.ProductNameForDuplicate;
+                                }
+                            }
+                            await db.CoasterProductUpdate(sku, name2Update, api.Serialize(productAPI), subBrand, categoryFullName, collectionName, dimensions, price, inventoryCount, SSettings.AshleyCustomer, groupNumber, isMainProduct, styleName);
                         }
                         else
                         {
-                            var s = "test";
+                            await db.CoasterProductInsert(sku, productAPI.Name, api.Serialize(productAPI), subBrand, categoryFullName, collectionName, dimensions, price, inventoryCount, SSettings.AshleyCustomer, groupNumber, isMainProduct, styleName);
                         }
                     }
-                    if (stylesListAPI.Length > 0)
-                    {
-                        var styleAPI = stylesListAPI.FirstOrDefault(x => x.StyleCode  == productAPI.StyleCode);
-                        if (styleAPI != null)
-                        {
-                            styleName = styleAPI.StyleName;
-                        }
-                    }
-                    bool isMainProduct = mainInGroupListAPI.Contains(sku);
-
-                    if (isProductInDB)
-                    {
-                        var name2Update = productAPI.Name;
-                        if (productSavedInDatabase != null)
-                        {
-                            if (!string.IsNullOrEmpty(productSavedInDatabase.ProductNameForDuplicate))
-                            {
-                                name2Update = productSavedInDatabase.ProductNameForDuplicate;
-                            }
-                        }
-                        await db.CoasterProductUpdate(sku, name2Update, api.Serialize(productAPI), subBrand, categoryFullName, collectionName, dimensions, price, inventoryCount, SSettings.AshleyCustomer, groupNumber, isMainProduct, styleName);
-                    }
-                    else
-                    {
-                        await db.CoasterProductInsert(sku, productAPI.Name, api.Serialize(productAPI), subBrand, categoryFullName, collectionName, dimensions, price, inventoryCount, SSettings.AshleyCustomer, groupNumber, isMainProduct, styleName);
-                    }                    
                 }
+                await db.CoasterMarkDuplicatedNames();
+                await db.SetCoasterProductFieldForGroupingValue();
+
+                await CoasterAutoProcessDuplicatedNames();
+
+                Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", logName);
+            }catch(Exception exception)
+            {
+                Program.LogIt(Program.LogType.Error, exception.ToString(), logName);
             }
-            await db.CoasterMarkDuplicatedNames();
-            await db.SetCoasterProductFieldForGroupingValue();
-
-            await CoasterAutoProcessDuplicatedNames();
-
-            Program.LogIt(Program.LogType.Info, "Finished: " + Math.Round((DateTime.Now - start).TotalMinutes,2) + " minutes", "apiByPage");
         }
 
         public async Task CoasterAutoProcessDuplicatedNames()
