@@ -102,8 +102,30 @@ namespace FurnitureService
                 return ashleyIgnoreChangedFields;
             }
         }
+        private static List<string> coasterIgnoreChangedFields;
+        public static List<string> CoasterIgnoreChangedFields
+        {
+            get
+            {
+                if (coasterIgnoreChangedFields == null)
+                {
+                    var sData = ConfigurationManager.AppSettings["CoasterIgnoreChangedFields"] + "";
 
-       
+                    if (String.IsNullOrEmpty(sData))
+                    {
+                        coasterIgnoreChangedFields = new List<string>();
+                    }
+                    else
+                    {
+                        coasterIgnoreChangedFields = new List<string>(sData.Split(','));
+                    }
+                }
+
+                return coasterIgnoreChangedFields;
+            }
+        }
+
+
         private static string runActionOnStart;
         public static string RunActionOnStart
         {
