@@ -137,20 +137,21 @@ namespace FurnitureService
 
             //new ImportProducts(new NotifyLog()).CoasterAPIProductsFillToDatabase().Wait();
             //return;
-            #region Coaster
-            FSTask taskSaveAllCoasterProducts = FSTask.Create(TimeSpan.MaxValue);
+            #region Coaster                      
 
-            taskSaveAllCoasterProducts.action = new Action(async () =>
+            FSTask taskFillFromAPIAndSaveAllCoasterProducts = FSTask.Create(SSettings.CoasterLoadFromAPI);
+
+            taskFillFromAPIAndSaveAllCoasterProducts.action = new Action(async () =>
             {
                 NotifyLog notifyLog = new NotifyLog();
-                
-                await new ImportProducts(notifyLog).SaveAllCoasterProductsToProductImported(SSettings.AshleyCustomer);
+                var importService = new ImportProducts(notifyLog);
+
+                await importService.CoasterAPIProductsFillToDatabase();
+                await importService.SaveAllCoasterProductsToProductImported(SSettings.AshleyCustomer);
                 
                 notifyLog.Reset();
             });
             #endregion
-
-
 
             #region FillByDirect
             FSTask taskAllProcessDirect = FSTask.Create(SSettings.AllProcessDirectImportAndExport);
@@ -213,7 +214,6 @@ namespace FurnitureService
                 notifyLog.Reset();
             });
             #endregion
-
 
             #region FillByApi
   
@@ -354,8 +354,8 @@ namespace FurnitureService
                             taskAshleyDirect.Execute(null, null);
                             break;
 
-                        case "SaveAllCoasterProducts":
-                            taskSaveAllCoasterProducts.Execute(null, null);
+                        case "FillFromAPIAndSaveAllCoasterProducts":
+                            taskFillFromAPIAndSaveAllCoasterProducts.Execute(null, null);
                             break;
 
                         case "AllProcess":

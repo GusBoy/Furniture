@@ -280,6 +280,25 @@ namespace FurnitureService
             }
         }
 
+        private static TimeSpan? coasterLoadFromAPI;
+        public static TimeSpan CoasterLoadFromAPI
+        {
+            get
+            {
+                if (coasterLoadFromAPI == null)
+                {
+                    string s = ConfigurationManager.AppSettings["CoasterLoadFromAPI"] + "";
+                    if (string.IsNullOrEmpty(s))
+                    {
+                        return TimeSpan.MaxValue;
+                    }
+
+                    coasterLoadFromAPI = TimeSpan.Parse(s);
+                }
+                return coasterLoadFromAPI.Value;
+            }
+        }
+
         private static TimeSpan? ashleyNewProductToday;
         public static TimeSpan AshleyNewProductToday
         {
