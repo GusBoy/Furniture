@@ -416,7 +416,7 @@ namespace FurnitureService
                         }
                     });//Parallel
 
-                    notifyLog.AddNotify(notifyLog.FillDirectItemFullDataByApisSku, cntFillDirectItemFullDataByApisSku+ " time:"+(DateTime.Now - start).TotalMinutes + " minutes");
+                    notifyLog.AddNotify(notifyLog.FillDirectItemFullDataByApisSku, cntFillDirectItemFullDataByApisSku+ " time:"+Math.Round((DateTime.Now - start).TotalMinutes,2) + " minutes");
 
                     _ = db.StateLastApiImportSkuUpdate(null,SSettings.AshleyCustomer).Result;
 
@@ -1235,7 +1235,7 @@ namespace FurnitureService
 
                     } while (result.entities.Count() <= SSettings.AshleyGetItems);
 
-                    notifyLog.AddNotify(notifyLog.TotalPKGApiRealByPage, cntTotalPKGApiRealByPage+" time:"+(DateTime.Now - start).TotalMinutes);
+                    notifyLog.AddNotify(notifyLog.TotalPKGApiRealByPage, cntTotalPKGApiRealByPage+" time:"+Math.Round((DateTime.Now - start).TotalMinutes,2));
 
                     Program.LogIt(Program.LogType.Info, "Finished: " + Math.Round((DateTime.Now - start).TotalMinutes,2) + " minutes", "apiPackByPage");
 
@@ -1545,7 +1545,7 @@ namespace FurnitureService
 
                             if (notifyLog.IfNotExist(notifyLog.TotalProductsApiByPage))
                             {
-                                notifyLog.AddNotify(notifyLog.TotalProductsApiByPage, result.metadata.totalRecords+" first page time:"+((DateTime.Now - startUrl).TotalSeconds)+" sec");
+                                notifyLog.AddNotify(notifyLog.TotalProductsApiByPage, result.metadata.totalRecords+" first page time:"+Math.Round((DateTime.Now - startUrl).TotalSeconds,2)+" sec");
                             }
                             
                         
