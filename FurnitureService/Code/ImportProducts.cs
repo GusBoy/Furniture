@@ -1455,7 +1455,7 @@ namespace FurnitureService
         {
             IEnumerable<ObjectsComparer.Difference> differences;
             bool isEqual = false;
-
+             
             isEqual = comparerCoasterProductAPI.Compare(prod, prodDB, out differences);
 
             if (differences.Count() > 0)
@@ -2669,6 +2669,7 @@ namespace FurnitureService
             var logName = "CoasterAPI";
             try
             {
+                int updatedCount = 0, insertedCount = 0, disontinuedCount = 0;
                 var start = DateTime.Now;
                 using (CoasterAPI.CoasterApiClient api = new CoasterAPI.CoasterApiClient(SSettings.CoasterBaseUrl, SSettings.CoasterKeyCode))
                 {
@@ -2685,14 +2686,20 @@ namespace FurnitureService
                     //var productListAPI = await api.GetProductsAll(1, 1);
                     var productListAPI = await api.GetProductsAll();
                     Program.LogIt(Program.LogType.Info, "products from API count=" + productListAPI.Count(), logName);
-                    var changedProducts = await api.GetProductChanges();
-                    Program.LogIt(Program.LogType.Info, "Changed products count=" + changedProducts.Items.Count, logName);
+                    //var changedProducts = await api.GetProductChanges();  - does not return actual data
+                    //Program.LogIt(Program.LogType.Info, "Changed products count=" + changedProducts.Items.Count, logName);
                     foreach (var productAPI in productListAPI)
                     {
                         var sku = productAPI.ProductNumber;                        
-                        var productSavedInDatabase = db.GetCoasterProductByNumber(sku);
+                        var productSavedInDatabase = db.GetCoasterProductByNumber(sku);                        
                         bool isProductInDB = (productSavedInDatabase != null);
-                        bool isProductInChanged = changedProducts.Items.FirstOrDefault(x => x.ItemNo == sku) != null;
+                        //bool isProductInChanged = changedProducts.Items.FirstOrDefault(x => x.ItemNo == sku) != null;
+                        bool isProductInChanged = false;
+                        if (isProductInDB)
+                        {
+                            var productSavedInDatabaseAPI = JsonConvert.DeserializeObject<CoasterProductAPI>(productSavedInDatabase.FullData);
+                            isProductInChanged = !comparerCoasterProductAPI.Compare(productAPI, productSavedInDatabaseAPI);
+                        }
                         Program.LogIt(Program.LogType.Info, "in process sku=" + sku + " isInDatabase=" + isProductInDB + "  isProductInChanged=" + isProductInChanged, logName);
                         if (isProductInDB && !isProductInChanged)
                         {
@@ -2703,6 +2710,7 @@ namespace FurnitureService
                             if (isProductInDB)
                             {
                                 await db.SetCoasterProductDiscontinued(sku, true);
+                                disontinuedCount++;
                                 Program.LogIt(Program.LogType.Info, "sku=" + sku + " was set discontinued ", logName);
                             }
                             continue;
@@ -2778,10 +2786,12 @@ namespace FurnitureService
                                 }
                             }
                             await db.CoasterProductUpdate(sku, name2Update, api.Serialize(productAPI), subBrand, categoryFullName, collectionName, dimensions, price, inventoryCount, SSettings.AshleyCustomer, groupNumber, isMainProduct, styleName);
+                            updatedCount++;
                         }
                         else
                         {
                             await db.CoasterProductInsert(sku, productAPI.Name, api.Serialize(productAPI), subBrand, categoryFullName, collectionName, dimensions, price, inventoryCount, SSettings.AshleyCustomer, groupNumber, isMainProduct, styleName);
+                            insertedCount++;
                         }
                     }
                 }
@@ -2791,7 +2801,9 @@ namespace FurnitureService
                 await CoasterAutoProcessDuplicatedNames();
 
                 Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", logName);
-            }catch(Exception exception)
+                Program.LogIt(Program.LogType.Info, "Discontinued: " + disontinuedCount + " Inserted: " + insertedCount + "Updated: " + updatedCount, logName);
+            }
+            catch(Exception exception)
             {
                 Program.LogIt(Program.LogType.Error, exception.ToString(), logName);
             }
