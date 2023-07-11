@@ -2802,6 +2802,9 @@ namespace FurnitureService
 
                 Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", logName);
                 Program.LogIt(Program.LogType.Info, "Discontinued: " + disontinuedCount + " Inserted: " + insertedCount + "Updated: " + updatedCount, logName);
+                notifyLog.AddNotify(notifyLog.CoasterAPIProductsDiscontinued, disontinuedCount);
+                notifyLog.AddNotify(notifyLog.CoasterAPIProductsInserted, insertedCount);
+                notifyLog.AddNotify(notifyLog.CoasterAPIProductsUpdated, updatedCount);
             }
             catch(Exception exception)
             {

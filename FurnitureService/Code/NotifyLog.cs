@@ -39,6 +39,9 @@ namespace FurnitureService
         public string VariantProductRealUpdated = "The Product Variants real updated on Bigcommerce";
 
         public string VariantProductRealUpdated1 = "The Product Variants real updated on Bigcommerce";
+        public string CoasterAPIProductsUpdated = "Coaster API updated products";
+        public string CoasterAPIProductsInserted = "Coaster API inserted products";
+        public string CoasterAPIProductsDiscontinued = "Coaster API inserted products";
 
         private Dictionary<string, string> notifies = null;
 

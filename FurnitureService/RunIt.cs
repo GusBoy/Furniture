@@ -148,7 +148,8 @@ namespace FurnitureService
 
                 await importService.CoasterAPIProductsFillToDatabase();
                 await importService.SaveAllCoasterProductsToProductImported(SSettings.AshleyCustomer);
-                
+
+                await notifyLog.SendLogAsync("CoasterAPI Import Report " + DateTime.Now);
                 notifyLog.Reset();
             });
             #endregion
