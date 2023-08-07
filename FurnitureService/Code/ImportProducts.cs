@@ -2678,7 +2678,7 @@ namespace FurnitureService
             var logName = "CoasterAPI";
             try
             {
-                int updatedCount = 0, insertedCount = 0, disontinuedCount = 0;
+                int updatedCount = 0, insertedCount = 0, disontinuedCount = 0, disontinuedANdNotInDBCount = 0;
                 var start = DateTime.Now;
                 using (CoasterAPI.CoasterApiClient api = new CoasterAPI.CoasterApiClient(SSettings.CoasterBaseUrl, SSettings.CoasterKeyCode))
                 {
@@ -2722,6 +2722,7 @@ namespace FurnitureService
                                 disontinuedCount++;
                                 Program.LogIt(Program.LogType.Info, "sku=" + sku + " was set discontinued ", logName);
                             }
+                            disontinuedANdNotInDBCount++;
                             continue;
                         }
 
@@ -2810,7 +2811,10 @@ namespace FurnitureService
                 await CoasterAutoProcessDuplicatedNames();
 
                 Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", logName);
-                Program.LogIt(Program.LogType.Info, "Discontinued: " + disontinuedCount + " Inserted: " + insertedCount + "Updated: " + updatedCount, logName);
+                Program.LogIt(Program.LogType.Info, "Discontinued: " + disontinuedCount + "(+not in DB:"+ disontinuedANdNotInDBCount + ") Inserted: " + insertedCount + "Updated: " + updatedCount, logName);
+                notifyLog.AddNotify(notifyLog.CoasterAPIProductsDiscontinued, disontinuedCount);
+                notifyLog.AddNotify(notifyLog.CoasterAPIProductsInserted, insertedCount);
+                notifyLog.AddNotify(notifyLog.CoasterAPIProductsUpdated, updatedCount);
             }
             catch(Exception exception)
             {
