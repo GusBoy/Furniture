@@ -30,9 +30,9 @@ namespace FurnitureService
             }
         }
 
-        private FSTask()
+        public FSTask(TimeSpan everyTime)
         {
-
+            EveryTime = everyTime;
 
         }
 
@@ -49,6 +49,7 @@ namespace FurnitureService
 
         public void Execute(object source, ElapsedEventArgs e)
         {
+            StopTimer();
             action.Invoke();
         }
             
@@ -84,17 +85,18 @@ namespace FurnitureService
             {
                 timer?.Stop();
                 timer.Elapsed -= new ElapsedEventHandler(Execute);
+                timer = null;
             }
         }
 
-        public static FSTask Create(TimeSpan everyTime)
-        {
-            FSTask task = new FSTask();
-            task.EveryTime = everyTime;
+        //public static FSTask Create(TimeSpan everyTime)
+        //{
+        //    FSTask task = new FSTask();
+        //    task.EveryTime = everyTime;
 
            
-            return task;
-        }
+        //    return task;
+        //}
 
      
 

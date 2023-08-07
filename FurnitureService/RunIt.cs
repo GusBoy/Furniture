@@ -139,23 +139,29 @@ namespace FurnitureService
             //return;
             #region Coaster                      
 
-            FSTask taskFillFromAPIAndSaveAllCoasterProducts = FSTask.Create(SSettings.CoasterLoadFromAPI);
+            FSTask taskFillFromAPIAndSaveAllCoasterProducts = new FSTask(SSettings.CoasterLoadFromAPI);
 
             taskFillFromAPIAndSaveAllCoasterProducts.action = new Action(async () =>
             {
                 NotifyLog notifyLog = new NotifyLog();
                 var importService = new ImportProducts(notifyLog);
 
-                await importService.CoasterAPIProductsFillToDatabase();
-                await importService.SaveAllCoasterProductsToProductImported(SSettings.AshleyCustomer);
+                await new ImportProducts(notifyLog).CoasterAPIProductsFillToDatabase();
+               
+                Program.LogIt(Program.LogType.Info, "CoasterAPIProductsFillToDatabase end work", "Coaster");
 
-                await notifyLog.SendLogAsync("CoasterAPI Import Report " + DateTime.Now);
+                await new ImportProducts(notifyLog).SaveAllCoasterProductsToProductImported(SSettings.AshleyCustomer);
+
+
+                await notifyLog.SendLogAsync("CoasterAPI Import Report " + DateTime.Now.ToLongDateString());
                 notifyLog.Reset();
+
+                taskFillFromAPIAndSaveAllCoasterProducts.StartTimer();
             });
             #endregion
 
             #region FillByDirect
-            FSTask taskAllProcessDirect = FSTask.Create(SSettings.AllProcessDirectImportAndExport);
+            FSTask taskAllProcessDirect = new FSTask(SSettings.AllProcessDirectImportAndExport);
           
             taskAllProcessDirect.action = new Action(async () =>
             {
@@ -185,7 +191,7 @@ namespace FurnitureService
 
 
             // Ashley Direct Search
-             FSTask taskAshleyDirect = FSTask.Create(SSettings.AshleyDirectUpdateByPageTime);
+             FSTask taskAshleyDirect = new FSTask(SSettings.AshleyDirectUpdateByPageTime);
             taskAshleyDirect.action = new Action(async () =>
             {
                  NotifyLog notifyLog = new NotifyLog();
@@ -203,7 +209,7 @@ namespace FurnitureService
             });
 
             //Fill products by Direct.
-            FSTask taskAshleyFillProductDirect = FSTask.Create(SSettings.AshleyDirectUpdateByItemTime);
+            FSTask taskAshleyFillProductDirect = new FSTask(SSettings.AshleyDirectUpdateByItemTime);
             taskAshleyFillProductDirect.action = new Action(async () =>
             {
                 NotifyLog notifyLog = new NotifyLog();
@@ -219,7 +225,7 @@ namespace FurnitureService
             #region FillByApi
   
             // search by list api.
-            FSTask taskAllProcess = FSTask.Create(SSettings.AllProcessImportAndExport);
+            FSTask taskAllProcess = new FSTask(SSettings.AllProcessImportAndExport);
            
             taskAllProcess.action = new Action(async () =>
             {
@@ -248,7 +254,7 @@ namespace FurnitureService
 
 
             // search by list api.
-            FSTask taskAshleyApi = FSTask.Create(SSettings.AshleyUpdateByPageTime);
+            FSTask taskAshleyApi = new FSTask(SSettings.AshleyUpdateByPageTime);
             taskAshleyApi.action =
             taskAshleyApi.action = new Action(async () =>
             {
@@ -263,7 +269,7 @@ namespace FurnitureService
             });
 
             //Fill search by API.
-            FSTask taskAshleyApiFillProducts = FSTask.Create(SSettings.AshleyUpdateByItemTime);
+            FSTask taskAshleyApiFillProducts = new FSTask(SSettings.AshleyUpdateByItemTime);
             taskAshleyApiFillProducts.action = new Action(async () =>
             {
                   NotifyLog notifyLog = new NotifyLog();
@@ -280,7 +286,7 @@ namespace FurnitureService
             #endregion
 
             // search by list api.
-            FSTask taskDirectDetailsByApi = FSTask.Create(SSettings.AshleyUpdateByPageTime);
+            FSTask taskDirectDetailsByApi = new FSTask(SSettings.AshleyUpdateByPageTime);
 
             taskDirectDetailsByApi.action = new Action(async () =>
             {
@@ -296,7 +302,7 @@ namespace FurnitureService
             });
 
             // ashley New Product
-            FSTask taskAshleyNewProductToday = FSTask.Create(SSettings.AshleyNewProductToday);
+            FSTask taskAshleyNewProductToday = new FSTask(SSettings.AshleyNewProductToday);
 
             taskAshleyNewProductToday.action = new Action(() =>
             {
@@ -307,7 +313,7 @@ namespace FurnitureService
 
             #region ExportBigCommerce
 
-            FSTask taskExportBigCommerce = FSTask.Create(SSettings.ExportBigCommerceTime);
+            FSTask taskExportBigCommerce = new FSTask(SSettings.ExportBigCommerceTime);
             taskExportBigCommerce.action = new Action(async () =>
             {
                  NotifyLog notifyLog = new NotifyLog();
@@ -321,7 +327,7 @@ namespace FurnitureService
                 taskExportBigCommerce.StartTimer();
             });
 
-            FSTask taskExportRemap = FSTask.Create(SSettings.ExportBigCommerceTime);
+            FSTask taskExportRemap = new FSTask(SSettings.ExportBigCommerceTime);
             taskExportRemap.action = new Action(async () =>
             {
                   NotifyLog notifyLog = new NotifyLog();
@@ -622,6 +628,8 @@ namespace FurnitureService
                 taskAshleyFillProductDirect.StartTimer();
 
                 taskExportBigCommerce.StartTimer();
+
+                taskFillFromAPIAndSaveAllCoasterProducts.StartTimer();
             }
 
 
