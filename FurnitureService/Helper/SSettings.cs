@@ -194,7 +194,22 @@ namespace FurnitureService
 
                 return exportBigCommerceTime.Value;
             }
+        }  
+        
+        private static double? exportCoasterPriceMultiplier;
+        public static double ExportCoasterPriceMultiplier
+        {
+            get
+            {
+                if (exportCoasterPriceMultiplier == null)
+                {
+                    exportCoasterPriceMultiplier = Convert.ToDouble(ConfigurationManager.AppSettings["ExportCoasterPriceMultiplier"] +"");
+                }
+
+                return exportCoasterPriceMultiplier.Value;
+            }
         }
+
          private static double? exportPriceMultiplier;
         public static double ExportPriceMultiplier
         {

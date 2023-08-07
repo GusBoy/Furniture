@@ -17,7 +17,18 @@ namespace FurnitureService
         {
             this.notifyLog = notifyLog;
         }
-         
+        
+        private double GetPriceMultiplier(string sku)
+        {
+            if (sku.StartsWith("CST-"))
+            {
+                return SSettings.ExportCoasterPriceMultiplier;
+            }
+
+            return SSettings.ExportPriceMultiplier;
+        }
+
+
         public bool GlobalIgnore(string sku)
         {
             if (Regex.Match(sku, @"\d{12}").Success)
@@ -3154,7 +3165,7 @@ namespace FurnitureService
                         }
                     }
 
-                    v.price = RoundDownToNintyNine((pri.itemPrice * SSettings.ExportPriceMultiplier+freightPrice ) );
+                    v.price = RoundDownToNintyNine((pri.itemPrice * GetPriceMultiplier(gVar.sku)+freightPrice ) );
                 }
                 NewVariants.Add(v); 
             }
@@ -3463,7 +3474,7 @@ namespace FurnitureService
                 {
                     double priceFreight = 0;
                     if (pMain.Info.AllPrice != null) priceFreight = pMain.Info.AllPrice.freight.Value;
-                    string sPrice = "" + RoundDownToNintyNine(pri.itemPrice * SSettings.ExportPriceMultiplier+priceFreight);
+                    string sPrice = "" + RoundDownToNintyNine(pri.itemPrice * GetPriceMultiplier(pMain.Info.sku) +priceFreight);
                     if (prod.price != sPrice)
                     {
                         changedProduct.Add("price "+prod.price+"="+sPrice);
@@ -3541,7 +3552,7 @@ namespace FurnitureService
                                 double priceFreight = 0;
                                 if (pMain.Info.AllPrice != null) priceFreight = pMain.Info.AllPrice.freight.Value;
 
-                                double newprice = RoundDownToNintyNine(pri.itemPrice * SSettings.ExportPriceMultiplier + priceFreight);
+                                double newprice = RoundDownToNintyNine(pri.itemPrice * GetPriceMultiplier(pMain.Info.sku) + priceFreight);
                                 if (v.price != newprice)
                                 {
                                     changedProduct.Add("changedVariantPrice " + v.price + "=" + newprice);
@@ -3970,7 +3981,7 @@ namespace FurnitureService
                     }
                 }
 
-              string price =""+ RoundDownToNintyNine(pri.itemPrice * SSettings.ExportPriceMultiplier+freightPrice);
+              string price =""+ RoundDownToNintyNine(pri.itemPrice * GetPriceMultiplier(pMain.Info.sku)+freightPrice);
                
               if(prod.price != price)
               {
@@ -4517,7 +4528,7 @@ namespace FurnitureService
                     }
                 }
 
-              string price =""+ RoundDownToNintyNine(pri.itemPrice*SSettings.ExportPriceMultiplier+freightValue);
+              string price =""+ RoundDownToNintyNine(pri.itemPrice*GetPriceMultiplier(prod.sku)+freightValue);
                
               if(prod.price != price)
               {
