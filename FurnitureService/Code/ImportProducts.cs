@@ -66,7 +66,16 @@ namespace FurnitureService
                 foreach (var product in productsList)
                 {
                     var prodAPICoaster = db.GetProcessedCoasterProduct(product, logdb);
-                    var prodAPIDirect = JsonConvert.DeserializeObject<CoasterProductAPI>(db.GetProductBySkuDirect(prodAPICoaster.Sku).FullData);
+                    var prodDirect = db.GetProductBySkuDirect(prodAPICoaster.Sku);
+                    CoasterProductAPI prodAPIDirect = null;
+                    if (prodDirect != null)
+                    {
+                        prodAPIDirect = JsonConvert.DeserializeObject<CoasterProductAPI>(prodDirect.FullData);
+                    }
+                    else
+                    {
+                          Program.LogIt(Program.LogType.Info, prodAPICoaster.Sku + " new product", log);
+                    }
 
                     if (!CompareCoasterProductAPI(prodAPICoaster.ProductFromAPI, prodAPIDirect))
                     {

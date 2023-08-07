@@ -3329,7 +3329,7 @@ namespace FurnitureDatabase
             using (var cn = new SqlConnection(ashleysql))
             {
                 
-               var res = cn.ExecuteQuery<ProductImportedDTO>("Select top 1 sku,[Data],[LastUpdate],FullData],[LastUpdateFull],[SeriesId],Dimensions,ProductNameCustom from ProductImported where sku=@Sku", new { Sku=sku });
+               var res = cn.ExecuteQuery<ProductImportedDTO>("Select top 1 sku,[Data],[LastUpdate],[FullData],[LastUpdateFull],[SeriesId],Dimensions,ProductNameCustom from ProductImported where sku=@Sku", new { Sku=sku });
                 if(res!=null)
                 {
                     product = res.FirstOrDefault();
