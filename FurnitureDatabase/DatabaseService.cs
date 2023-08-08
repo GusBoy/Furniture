@@ -1585,7 +1585,7 @@ namespace FurnitureDatabase
             {
                 await cn.ExecuteNonQueryAsync("UPDATE CoasterMapCategory SET GregCategory=@GregCategory, SubCategoryRules=@SubCategoryRules, CheckForSize=@CheckForSize WHERE MapCategoryId=@Id and Customer=@Customer; ", new { GregCategory = gregCategory, Id = id, SubCategoryRules = rules, CheckForSize = CheckForSize, Customer = customer });
 
-                return await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET LastUpdateFull=GetDATE() where Category = (Select top 1 AshleyCategory from MapCategoryCustomer WHERE MapCategoryId=@Id and Customer=@Customer) ", new { Id = id, Customer = customer });
+               return await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET LastUpdate=GetDATE() where Category = (Select top 1 AshleyCategory from CoasterMapCategory WHERE MapCategoryId=@Id) ", new { Id = id });
             }
 
         }
@@ -1623,6 +1623,17 @@ namespace FurnitureDatabase
             using (var cn = new SqlConnection(ashleysql))
             {
               result = cn.ExecuteScalar<decimal?>("INSERT MapCategory(AshleyCategory,GregCategory,SubCategoryRules) values(@AshleyCategory,@Category, @SubCategoryRules);select @@IDENTITY;", new {  Category = newCategory,AshleyCategory=ashleyCategory, SubCategoryRules=rules });
+            }
+
+            return result==null?0:Convert.ToInt32(result.Value);
+        }
+          public int MapCoasterCategoryInsertCustomer(string ashleyCategory,string newCategory, string rules,string customer)
+        {
+            List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
+            decimal? result = 0;            
+            using (var cn = new SqlConnection(ashleysql))
+            {
+              result = cn.ExecuteScalar<decimal?>("INSERT CoasterMapCategory(AshleyCategory,GregCategory,SubCategoryRules,Customer) values(@AshleyCategory,@Category, @SubCategoryRules,@Customer);select @@IDENTITY;", new {  Category = newCategory,AshleyCategory=ashleyCategory, SubCategoryRules=rules,Customer=customer });
             }
 
             return result==null?0:Convert.ToInt32(result.Value);

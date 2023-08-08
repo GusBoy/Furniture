@@ -157,9 +157,19 @@ namespace FurnitureService
                             {
                                 string catNew = prod.defaultNavigableCategory.Replace(" - ", "-");
                                 Program.LogIt(Program.LogType.Error, "Not found category " + prod.defaultNavigableCategory, "automapNew");
-                                _ = db1.MapCategoryInsert(prod.defaultNavigableCategory, catNew, "");
-                                mapCats.Add(new MapCategoryDTO() { AshleyCategory = prod.defaultNavigableCategory, GregCategory = catNew });
 
+                                if (prod.ComplexSku.StartsWith("CST"))
+                                {
+                                    _ = db1.MapCoasterCategoryInsertCustomer(prod.defaultNavigableCategory, catNew, "",SSettings.AshleyCustomer);
+                                    
+                                    notifyLog.AddNotify(notifyLog.CoasterAPIAddedNewCategory, catNew);
+                                }
+                                else
+                                {
+                                    _ = db1.MapCategoryInsert(prod.defaultNavigableCategory, catNew, "");
+                                     notifyLog.AddNotify(notifyLog.AshleyAPIAddedNewCategory, catNew);
+                                }
+                                mapCats.Add(new MapCategoryDTO() { AshleyCategory = prod.defaultNavigableCategory, GregCategory = catNew });
                             }
                         }
 

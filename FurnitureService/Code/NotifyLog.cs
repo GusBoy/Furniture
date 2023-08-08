@@ -35,13 +35,14 @@ namespace FurnitureService
         public string SkippedExportToBigcommerce = "Skipped products export to Bigcommerce";
 
         public string ProductsRealUpdated = "The Products real updated on Bigcommerce";
-       
+        public string AshleyAPIAddedNewCategory = "Ashley API Added new Category";
         public string VariantProductRealUpdated = "The Product Variants real updated on Bigcommerce";
 
         public string VariantProductRealUpdated1 = "The Product Variants real updated on Bigcommerce";
         public string CoasterAPIProductsUpdated = "Coaster API updated products";
         public string CoasterAPIProductsInserted = "Coaster API inserted products";
         public string CoasterAPIProductsDiscontinued = "Coaster API inserted products";
+        public string CoasterAPIAddedNewCategory = "Coaster API Added new Category";
 
         private Dictionary<string, string> notifies = null;
 
