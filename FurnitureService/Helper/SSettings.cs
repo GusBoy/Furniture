@@ -624,6 +624,7 @@ namespace FurnitureService
                 return ashleyWarehouse;
             }
         }
+
         private static string baseUrl;
         public static string AshleyBaseUrl
         {
@@ -635,6 +636,34 @@ namespace FurnitureService
                 }
 
                 return baseUrl;
+            }
+        }
+        
+        private static string bigcommerceSettiing;
+        public static string BigcommerceSettiing
+        {
+            get
+            {
+                if (bigcommerceSettiing == null)
+                {
+                    bigcommerceSettiing = ConfigurationManager.AppSettings["BigcommerceSettiing"] + "";
+                }
+
+                return bigcommerceSettiing;
+            }
+        }
+
+        private static string bigcommerceProductJsonPath;
+        public static string BigcommerceProductJsonPath
+        {
+            get
+            {
+                if (bigcommerceProductJsonPath == null)
+                {
+                    bigcommerceProductJsonPath = ConfigurationManager.AppSettings["BigcommerceProductJsonPath"] + "";
+                }
+
+                return bigcommerceProductJsonPath;
             }
         }
 

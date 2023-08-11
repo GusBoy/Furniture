@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<ArrayOfBigcommerceSettiing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+ <BigcommerceSettiing>
+    <Name>Hilton Furniture and Mattress</Name >
+    <Domain>hiltonfurnitureandmattress</Domain>
+    <ClientId>4arkr3rjjg1yez3ow139ojbx0pyqsb4</ClientId>
+    <StoreId>a4t1eyps9l</StoreId>
+    <AccessToken>ps48sywote3xqnanpwci0v8pv7z7p2p</AccessToken >
+    <WebDavUser>usicov@gmail.com</WebDavUser>
+    <WebDavToken>ca567ea75076b80a441b53504ec9aceb04772f70</WebDavToken>
+	<WebDavPath>https://hiltonfurnitureandmattress.com/dav</WebDavPath>
+  </BigcommerceSettiing>
+</ArrayOfBigcommerceSettiing>

@@ -87,6 +87,8 @@ namespace BigCommerceAPI.Data
         public Option[] options { get; set; }
 
         public CustomField [] custom_fields { get; set; }
+        public string catName { get; set; }
+        public string catNameUrl { get; set; }
     }
      
     public class Option_Values

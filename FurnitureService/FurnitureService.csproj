@@ -224,6 +224,7 @@
     <Compile Include="Code\Stock.cs" />
     <Compile Include="Code\Utils.cs" />
     <Compile Include="Controllers\PrintController.cs" />
+    <Compile Include="Filter\FilterBuilder.cs" />
     <Compile Include="Helper\Extensions.cs" />
     <Compile Include="Helper\SSettings.cs" />
     <Compile Include="Program.cs" />
@@ -287,6 +288,16 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="BigcommerceSettiing\BigcommerceSettiing.xml" />
+    <Content Include="BigcommerceSettiing\BigcommerceSettiingBcirents.xml" />
+    <Content Include="BigcommerceSettiing\BigcommerceSettiingBrakenridgefurnitureco.xml" />
+    <Content Include="BigcommerceSettiing\BigcommerceSettiingCompletesuitefurniture.xml" />
+    <Content Include="BigcommerceSettiing\BigcommerceSettiingDiscounthomefurnituremn.xml" />
+    <Content Include="BigcommerceSettiing\BigcommerceSettiingFurnitureexpresshawaii.xml" />
+    <Content Include="BigcommerceSettiing\BigcommerceSettiingHiltonfurnitureandmattress.xml" />
+    <Content Include="BigcommerceSettiing\BigcommerceSettiingJakesfurnishings.xml" />
+    <Content Include="BigcommerceSettiing\BigcommerceSettiingJaxcofurniture.xml" />
+    <Content Include="BigcommerceSettiing\BigcommerceSettiingStarfinefurniture.xml" />
     <Content Include="Stock\EmailTemplate\beefree\allTodayTemplates.html" />
     <Content Include="Stock\EmailTemplate\beefree\beefree.html" />
     <Content Include="Stock\EmailTemplate\beefree\images\1.gif" />
@@ -337,6 +348,10 @@
     <ProjectReference Include="..\FurnitureDatabase\FurnitureDatabase.csproj">
       <Project>{cbbe16b8-f10a-43e0-bd4a-dc082aa2ca03}</Project>
       <Name>FurnitureDatabase</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\FurnitureFilter\FurnitureFilter.csproj">
+      <Project>{9a6a52f5-7601-41df-b7d9-1cecbe9f5a9c}</Project>
+      <Name>FurnitureFilter</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

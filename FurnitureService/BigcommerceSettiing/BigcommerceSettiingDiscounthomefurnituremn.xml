@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<ArrayOfBigcommerceSettiing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<BigcommerceSettiing>
+    <Name>Discount Home Furniture</Name>
+    <Domain>discounthomefurnituremn</Domain>
+    <ClientId>p8u2c13fe9j4fnp6l6f431wi1r3tzvs</ClientId>
+    <StoreId>9s96q01x2x</StoreId>
+    <AccessToken>6uy9up3yefs4osx5cu214m867edkgrq</AccessToken>
+    <WebDavUser>usicov@gmail.com</WebDavUser>
+    <WebDavToken>d688522790596065b72643a8f43c322a4adc76bf</WebDavToken>
+	<WebDavPath>https://discounthomefurnituremn.com/dav</WebDavPath>
+  </BigcommerceSettiing> 
+</ArrayOfBigcommerceSettiing>
