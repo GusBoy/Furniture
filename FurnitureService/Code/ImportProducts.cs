@@ -88,7 +88,7 @@ namespace FurnitureService
                     }
                     else
                     {
-                            Program.LogIt(Program.LogType.Info, cnt + " of " + productsList.Count + "IGNORE sku:" + product.Sku, log);
+                            Program.LogIt(Program.LogType.Info, cnt + " of " + productsList.Count + " IGNORE sku:" + product.Sku, log);
                     }
                 }
               
