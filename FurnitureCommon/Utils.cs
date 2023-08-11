@@ -471,7 +471,7 @@ namespace FurnitureCommon
 
          public static string  CreateProductName4ExportDirect(ProductDirect item)
         {
-            if (item.ComplexSku.StartsWith("CST-"))
+            if (item.sku.StartsWith("CST-"))
             {
                var brandCoaster = CleanString(item.BrandName) + "";
                                 

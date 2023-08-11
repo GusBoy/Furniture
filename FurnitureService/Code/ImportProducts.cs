@@ -29,6 +29,7 @@ namespace FurnitureService
         public static ObjectsComparer.Comparer<ExtPriceProductAPI> comparerExtPriceProductAPI = new ObjectsComparer.Comparer<ExtPriceProductAPI>();
         private ObjectsComparer.Comparer<PackageApiPaged> comparerPackageApiPaged = null;
         private ObjectsComparer.Comparer<FurnitureCommon.Productdetail> comparerProductDirectDetail = null;
+        private ObjectsComparer.Comparer<FurnitureCommon.ProductDirect> comparerProductDirect = null;
 
         private NotifyLog notifyLog = null;
 
@@ -50,7 +51,7 @@ namespace FurnitureService
 
 
             comparerProductDirectDetail = new ObjectsComparer.Comparer<FurnitureCommon.Productdetail>();
-
+            comparerProductDirect = new ObjectsComparer.Comparer<FurnitureCommon.ProductDirect>();
 
         }
         public async Task<int> SaveAllCoasterProductsToProductImported(string customer)
@@ -59,6 +60,7 @@ namespace FurnitureService
             Program.LogIt(Program.LogType.Info, "Begin SaveAllCoasterProductsToProductImported", log);
             try
             {
+                var productDtoList = db.GetProductFullDataAllDirect();
                 var productsList = db.GetCoasterProductAllOrderedBy(customer, "FieldForGrouping").ToList();
                 StringBuilder logdb =  new StringBuilder();
                 int countOfMoved = 0, cnt = 0;
@@ -77,21 +79,19 @@ namespace FurnitureService
                           Program.LogIt(Program.LogType.Info, prodAPICoaster.Sku + " new product", log);
                     }
 
-                    if (!CompareCoasterProductAPI(prodAPICoaster.ProductFromAPI, prodAPIDirect))
+                    var result = await AddCoasterProductToProductDirect(product, SSettings.CoasterFreight, productDtoList, logdb);
+                    cnt++;
+                    if (result > 0)
                     {
-                        var result = await db.AddCoasterProductToProductDirect(product, SSettings.CoasterFreight, logdb);
-                        cnt++;
-                        if (result > 0)
-                        {
                             countOfMoved++;
                             Program.LogIt(Program.LogType.Info, cnt + " of " + productsList.Count + " sku:" + product.Sku, log);
-                        }
-                        else
-                        {
+                    }
+                    else
+                    {
                             Program.LogIt(Program.LogType.Info, cnt + " of " + productsList.Count + "IGNORE sku:" + product.Sku, log);
-                        }
                     }
                 }
+              
                 
                 Program.LogIt(Program.LogType.Error, "Image problems:"+logdb.ToString(), log+"-Image");
 
@@ -106,7 +106,119 @@ namespace FurnitureService
             return -1;
         }
 
+         public async Task<int> AddCoasterProductToProductDirect(CoasterProductImportedDTO coasterProduct, float freight ,IEnumerable<ProductImportedDTO> productDtoList,StringBuilder sbLogg)
+        {
+           
+            if (coasterProduct.isDuplicatedName) return -1;
+            
+            ProductDirect productDirect = new ProductDirect();
+            var coasterProductView = db.GetProcessedCoasterProduct(coasterProduct,sbLogg);
+            var productFromAPI = coasterProductView.ProductFromAPI;
+            string productName = (string.IsNullOrEmpty(coasterProduct.ProductNameForDuplicate)) ? coasterProduct.ProductName : coasterProduct.ProductNameForDuplicate;
 
+            if (string.IsNullOrEmpty(coasterProductView.MainImageURL))
+            {
+                coasterProductView.MainImageURL = "http://furniture.orange5.com/Images/image-coming-soon.jpg";
+            }
+
+            productDirect.AllPrice = new ExtPriceProductAPI();
+            productDirect.AllPrice.basePrice = (float)coasterProduct.Price;
+            productDirect.AllPrice.sku = coasterProductView.Sku;
+            productDirect.AllPrice.netPriceBeforeFreight = 0;
+            productDirect.AllPrice.freight = freight;//using
+            productDirect.AllPrice.expressFreight = 0;//using
+
+
+            productDirect.itemStatusChangedDate = coasterProduct.LastUpdate.Value;
+            productDirect.statusCode = coasterProduct.isDiscontinued ? "D" : "C";
+            productDirect.statusDescription = coasterProduct.isDiscontinued ? "Discontinued" : "Current";
+
+            productDirect.alternateDescription3 = coasterProduct.FieldForGrouping; // "short description"
+            productDirect.BrandName = "Coaster";  // coasterProduct.SubBrandName;
+            productDirect.defaultNavigableCategory = coasterProduct.Category;
+            productDirect.color = productFromAPI.MainColor;
+            productDirect.colorSet = new string[] { };
+            productDirect.sku = coasterProductView.Sku;
+            productDirect.ComplexSku = coasterProductView.Sku;
+            productDirect.customStyle = coasterProduct.Style;
+            productDirect.style = coasterProduct.Style;
+            productDirect.Dimensions = coasterProduct.Dimensions;
+            productDirect.standardShippingWeight = (float) productFromAPI.BoxWeight;
+            productDirect.friendlyDescription = productName;
+            productDirect.image = coasterProductView.MainImageURL;
+            productDirect.imageSet = coasterProductView.ImageURLs.ToArray();
+            productDirect.itemColorSwatch = "";// url to picture of texture.
+            productDirect.isCommodity = true;
+            productDirect.unitOfMeasure = "EA";
+            productDirect.metricCubes = (float)productFromAPI.Cubes;
+            productDirect.priceInfo = new Priceinfo[]
+            {
+               new Priceinfo(){ itemPrice = (float)coasterProduct.Price, 
+                   itemNumber=coasterProductView.Sku}
+            };
+            productDirect.itemComponentQuantities = new Itemcomponentquantity[] { };
+
+            productDirect.productAvailabilityInfo = new ProductavailabilityinfoDirect[]
+            {
+                new ProductavailabilityinfoDirect(){
+                firstDate = coasterProduct.LastUpdate.Value,
+                firstDateQty = coasterProduct.InventoryCount,
+                itemNumber = coasterProduct.Sku
+            }
+            };
+
+            var productSize = CoasterProductAPIUtils.GetSizeForProduct(productFromAPI);
+            if (productSize != null)
+            {
+                productDirect.standardDepth = (float)productSize.Length;//need size
+                productDirect.standardHeight = (float)productSize.Height;//need size
+                productDirect.standardWidth = (float)productSize.Width;//need size
+            }
+            var boxSize = CoasterProductAPIUtils.GetBoxSizeForProduct(productFromAPI);
+            if (boxSize != null)
+            {
+                productDirect.standardCartonDepth = (float)boxSize.Length;//need size
+                productDirect.standardCartonHeight = (float)boxSize.Height;//need size
+                productDirect.standardCartonWidth = (float)boxSize.Width;//need size
+            }
+
+            productDirect.itemDescription = coasterProductView.Description; //long description;
+            productDirect.productDetails = null;
+
+            productDirect.qtyPerBox = productFromAPI.PackQty;
+            productDirect.seriesName = coasterProduct.Collection;
+            productDirect.seriesID = coasterProduct.FieldForGrouping;
+            productDirect.upc = productFromAPI.Upc;
+
+            
+            int updated = 0;
+            var originalProductDto = productDtoList.FirstOrDefault(c => c.Sku == productDirect.sku);
+            ProductDirect originaProductDirect = null;
+            if (originalProductDto != null)
+            {
+               originaProductDirect=AshleyApi.AshleyApiClient.Deserialize<ProductDirect>(originalProductDto.FullData);
+            }
+            //productDirect.ComplexSku = "";
+            //originaProductDirect.ComplexSku = "";
+            if (!CompareProductDirect(productDirect, originaProductDirect,new List<string>() { "Dimensions","ComplexSku","BrandName","CustomBCUrl","productAvailabilityInfo[0].firstDate.Value" }))
+            {
+                updated = await db.ProductUpdateOrInsertDirectFull(new ProductAvailableDTO()
+                {
+                    Sku = productDirect.sku,
+                    IsOutOfStock = coasterProduct.InventoryCount <= 0,
+                    Quantity = coasterProduct.InventoryCount,
+                    Price = (float)coasterProduct.Price,
+                    Unavailable = coasterProduct.InventoryCount <= 0,
+                    Warehouse = ""
+                }, JsonConvert.SerializeObject(productDirect, Formatting.Indented), coasterProduct.Category,
+                     productDirect.statusCode, coasterProduct.FieldForGrouping, productDirect.BrandName,
+                     productDirect.sku, productName);
+            }
+
+            return updated;
+
+        }
+       
         public void AutoMapCustomCategory(string filterCategory = null, string filterSku = null)
         {
             try
@@ -1421,6 +1533,7 @@ namespace FurnitureService
 
             if (differences.Count() > 0)
             {
+                 isEqual = true;
                 string result = "";
                 foreach (var d in differences)
                 {
@@ -1430,7 +1543,7 @@ namespace FurnitureService
                     }
 
                     if (d.MemberPath == "lastModifiedDateTime" || d.MemberPath.StartsWith("lastModifiedFields")) continue;
-
+                     isEqual = false;
                     result = "\"" + d.MemberPath + "\",\"" + d.Value1 + "\",\"" + d.Value2 + "\"\r\n";
                     Program.LogItRaw(Program.LogType.Info, "\"" + prod.sku + "\"," + result, "CompareProductAPI.csv");
                 }
@@ -1440,7 +1553,43 @@ namespace FurnitureService
 
             return isEqual;
         }
+        public bool CompareProductDirect(FurnitureCommon.ProductDirect prod, FurnitureCommon.ProductDirect prodDB,List<string> ignoreChangedFields=null)
+        {
+            IEnumerable<ObjectsComparer.Difference> differences;
+            bool isEqual = false;
 
+            isEqual = comparerProductDirect.Compare(prod, prodDB, out differences);
+
+            if (differences.Count() > 0)
+            {
+                isEqual = true;
+                string result = "";
+                foreach (var d in differences)
+                {
+                    if (SSettings.AshleyIgnoreChangedFields.FirstOrDefault(w => w == d.MemberPath) != null)
+                    {
+                        continue;
+                    }
+                    if(ignoreChangedFields!=null)
+                    {
+                        if(ignoreChangedFields.FirstOrDefault(w => w == d.MemberPath) != null)
+                        {
+                           continue;
+                        }
+                    }
+                    if (d.MemberPath == "lastModifiedDateTime" || d.MemberPath.StartsWith("lastModifiedFields")) continue;
+
+                    isEqual = false;
+
+                    result = "\"" + d.MemberPath + "\",\"" + d.Value1 + "\",\"" + d.Value2 + "\"\r\n";
+                    Program.LogItRaw(Program.LogType.Info, "\"" + prod.sku + "\"," + result, "CompareProductDirectOnCoasterSaving.csv");
+                }
+
+
+            }
+
+            return isEqual;
+        }
         public bool CompareProductdetail(FurnitureCommon.Productdetail prod, FurnitureCommon.Productdetail prodDB)
         {
             IEnumerable<ObjectsComparer.Difference> differences;
@@ -1450,6 +1599,7 @@ namespace FurnitureService
 
             if (differences.Count() > 0)
             {
+                 isEqual = true;
                 string result = "";
                 foreach (var d in differences)
                 {
@@ -1459,7 +1609,8 @@ namespace FurnitureService
                     }
 
                     if (d.MemberPath == "lastModifiedDateTime" || d.MemberPath.StartsWith("lastModifiedFields")) continue;
-
+                   
+                    isEqual = false;
                     result = "\"" + d.MemberPath + "\",\"" + d.Value1 + "\",\"" + d.Value2 + "\"\r\n";
                     Program.LogItRaw(Program.LogType.Info, "\"" + prod.sku + "\"," + result, "CompareProductAPI.csv");
                 }
@@ -1479,6 +1630,7 @@ namespace FurnitureService
 
             if (differences.Count() > 0)
             {
+                  isEqual = true;
                 string result = "";
                 foreach (var d in differences)
                 {
@@ -1487,6 +1639,7 @@ namespace FurnitureService
                         continue;
                     }
 
+                 isEqual = false;
                     result = "\"" + d.MemberPath + "\",\"" + d.Value1 + "\",\"" + d.Value2 + "\"\r\n";
                     Program.LogItRaw(Program.LogType.Info, "\"" + prod.ProductNumber + "\"," + result, "CompareCoasterProductAPI.csv");
                 }
@@ -1503,6 +1656,7 @@ namespace FurnitureService
 
             if (differences.Count() > 0)
             {
+                  isEqual = true;
                 string result = "";
                 foreach (var d in differences)
                 {
@@ -1512,7 +1666,7 @@ namespace FurnitureService
                     }
 
                     if (d.MemberPath == "lastModifiedDateTime" || d.MemberPath.StartsWith("lastModifiedFields")) continue;
-
+                    isEqual = false;
                     result = "\"" + d.MemberPath + "\",\"" + d.Value1 + "\",\"" + d.Value2 + "\"\r\n";
                     Program.LogItRaw(Program.LogType.Info, "\"" + prod.id + "\"," + result, "ComparePackageApiPaged.csv");
                 }
@@ -2718,6 +2872,10 @@ namespace FurnitureService
                         {
                             var productSavedInDatabaseAPI = JsonConvert.DeserializeObject<CoasterProductAPI>(productSavedInDatabase.FullData);
                             isProductInChanged = !comparerCoasterProductAPI.Compare(productAPI, productSavedInDatabaseAPI);
+                        }
+                        else
+                        {
+                            ;
                         }
                         Program.LogIt(Program.LogType.Info, "in process sku=" + sku + " isInDatabase=" + isProductInDB + "  isProductInChanged=" + isProductInChanged, logName);
                         if (isProductInDB && !isProductInChanged)

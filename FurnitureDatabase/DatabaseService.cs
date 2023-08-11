@@ -3888,6 +3888,14 @@ namespace FurnitureDatabase
                 return 2;
             }
         }
+
+        /// <summary>
+        /// deprecated
+        /// </summary>
+        /// <param name="coasterProduct"></param>
+        /// <param name="freight"></param>
+        /// <param name="sbLogg"></param>
+        /// <returns></returns>
         public async Task<int> AddCoasterProductToProductDirect(CoasterProductImportedDTO coasterProduct, float freight , StringBuilder sbLogg)
         {
             if (coasterProduct.isDuplicatedName) return -1;
@@ -3993,7 +4001,8 @@ namespace FurnitureDatabase
 
         }
        
-
+         
+       
 
         public IEnumerable<ProductImportedDTO> GetPackageAllApi(string statusin="")
         {
