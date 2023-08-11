@@ -78,15 +78,15 @@ namespace FurnitureFilter
             try
             {
                 string pathFile = path + "\\produtsWithCategories.json";
-                
-            //  var products = GetAllProductWithCategoriesFromBitcomerceApi(bigcommerceSettiing);
 
-            /*    JsonSerializerSettings settings = new JsonSerializerSettings();
-                settings.NullValueHandling = NullValueHandling.Ignore;*/
-            //    var json = JsonConvert.SerializeObject(products);               
+                var products = GetAllProductWithCategoriesFromBitcomerceApi(bigcommerceSettiing);
 
-            //   File.WriteAllText(pathFile, json);
-        
+                /*    JsonSerializerSettings settings = new JsonSerializerSettings();
+                    settings.NullValueHandling = NullValueHandling.Ignore;*/
+                var json = JsonConvert.SerializeObject(products);
+
+                File.WriteAllText(pathFile, json);
+
                 var categoryWithProductAndCustomFields = new List<CategoryWithProductAndCustomFields>();
 
                 using (StreamReader r = new StreamReader(pathFile))
