@@ -79,13 +79,13 @@ namespace FurnitureFilter
             {
                 string pathFile = path + "\\produtsWithCategories.json";
                 
-              var products = GetAllProductWithCategoriesFromBitcomerceApi(bigcommerceSettiing);
+            //  var products = GetAllProductWithCategoriesFromBitcomerceApi(bigcommerceSettiing);
 
             /*    JsonSerializerSettings settings = new JsonSerializerSettings();
                 settings.NullValueHandling = NullValueHandling.Ignore;*/
-                var json = JsonConvert.SerializeObject(products);               
+            //    var json = JsonConvert.SerializeObject(products);               
 
-               File.WriteAllText(pathFile, json);
+            //   File.WriteAllText(pathFile, json);
         
                 var categoryWithProductAndCustomFields = new List<CategoryWithProductAndCustomFields>();
 
@@ -545,7 +545,8 @@ namespace FurnitureFilter
                     Sku = product.sku,
                     MaxPriceStr = null,
                     MinPriceStr = null,
-                    IsFeatured = product.is_featured
+                    IsFeatured = product.is_featured,
+                    SortOrder = product.sort_order
                 };
 
 

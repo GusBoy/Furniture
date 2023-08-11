@@ -39,7 +39,7 @@ namespace FurnitureFilter
         public int Inventory_warning_level { get; set; }
         public string Inventory_tracking { get; set; }
         public bool IsFeatured { get; set; }
-
+        public int SortOrder { get; set; }
 
         public List<CustomField> CustomField { get; set; } = new List<CustomField>();
     }
