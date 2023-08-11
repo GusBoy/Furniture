@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<ArrayOfBigcommerceSettiing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+	<BigcommerceSettiing>
+		<Name>JaxCo</Name>
+		<Domain>jaxcofurniture</Domain>
+		<ClientId>fxqqpnyw8jysww1o56vpzukm4w345pa</ClientId >
+		<StoreId>xxipb35mkl</StoreId>
+		<AccessToken>ed2pr1ld9vwg63ta2e1hi7zpgmf64jq</AccessToken>
+		<WebDavUser>usicov@gmail.com</WebDavUser>
+		<WebDavToken>ffd263d7d5ef39eac37b4b7268c8604ac45c19f2</WebDavToken>
+		<WebDavPath>https://jaxcofurniture.com/dav</WebDavPath>
+	</BigcommerceSettiing>
+</ArrayOfBigcommerceSettiing>

@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<ArrayOfBigcommerceSettiing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<BigcommerceSettiing>
+    <Name>Jake's Furnishings</Name>
+    <Domain>jakesfurnishings</Domain>
+    <ClientId>i27ok92l0nbmoofjzosxzp1l7urcppp</ClientId>
+    <StoreId>988vtujb4c</StoreId>
+    <AccessToken>eu4t9di8loj23pmse7wg3i10rr778e9</AccessToken>
+    <WebDavUser>usicov@gmail.com</WebDavUser>
+    <WebDavToken>92f692c94f6890b5529f35e7f775f6cacef61149</WebDavToken>
+	<WebDavPath>https://jakesfurnishings.com/dav</WebDavPath>
+  </BigcommerceSettiing>
+</ArrayOfBigcommerceSettiing>

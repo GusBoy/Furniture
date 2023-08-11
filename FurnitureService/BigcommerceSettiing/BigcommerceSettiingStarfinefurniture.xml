@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<ArrayOfBigcommerceSettiing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+   <BigcommerceSettiing>
+    <Name>Starfine Furniture</Name>
+    <Domain>starfinefurniture</Domain>
+    <ClientId>p0fg270bgi0ywid3amn2p4azys764jd</ClientId>
+    <StoreId>1zzv86tfg1</StoreId>
+    <AccessToken>nolnq0rnkdomwsyjfeocdgdtl46jgie</AccessToken>
+    <WebDavUser>usicov@gmail.com</WebDavUser>
+    <WebDavToken>ae9a5da8193783e6eab2347688b0e162b2b6f163</WebDavToken>
+	<WebDavPath>https://starfinefurniture.com/dav</WebDavPath>
+  </BigcommerceSettiing>  
+</ArrayOfBigcommerceSettiing>

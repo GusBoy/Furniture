@@ -314,6 +314,25 @@ namespace FurnitureService
             }
         }
 
+        private static TimeSpan? orange5FilterAPI;
+        public static TimeSpan Orange5FilterAPI
+        {
+            get
+            {
+                if (orange5FilterAPI == null)
+                {
+                    string s = ConfigurationManager.AppSettings["Orange5FilterAPI"] + "";
+                    if (string.IsNullOrEmpty(s))
+                    {
+                        return TimeSpan.MaxValue;
+                    }
+
+                    orange5FilterAPI = TimeSpan.Parse(s);
+                }
+                return orange5FilterAPI.Value;
+            }
+        }
+
         private static TimeSpan? ashleyNewProductToday;
         public static TimeSpan AshleyNewProductToday
         {
@@ -624,6 +643,7 @@ namespace FurnitureService
                 return ashleyWarehouse;
             }
         }
+
         private static string baseUrl;
         public static string AshleyBaseUrl
         {
@@ -635,6 +655,34 @@ namespace FurnitureService
                 }
 
                 return baseUrl;
+            }
+        }
+        
+        private static string bigcommerceSettiing;
+        public static string BigcommerceSettiing
+        {
+            get
+            {
+                if (bigcommerceSettiing == null)
+                {
+                    bigcommerceSettiing = ConfigurationManager.AppSettings["BigcommerceSettiing"] + "";
+                }
+
+                return bigcommerceSettiing;
+            }
+        }
+
+        private static string bigcommerceProductJsonPath;
+        public static string BigcommerceProductJsonPath
+        {
+            get
+            {
+                if (bigcommerceProductJsonPath == null)
+                {
+                    bigcommerceProductJsonPath = ConfigurationManager.AppSettings["BigcommerceProductJsonPath"] + "";
+                }
+
+                return bigcommerceProductJsonPath;
             }
         }
 

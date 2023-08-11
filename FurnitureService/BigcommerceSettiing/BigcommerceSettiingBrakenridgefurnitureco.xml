@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<ArrayOfBigcommerceSettiing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <BigcommerceSettiing>
+    <Name>Brakenridge Furniture Company</Name>
+    <Domain>brakenridgefurnitureco</Domain>
+    <ClientId>jwx1mtrjnoq6vl7cbns94g0afm8aane</ClientId>
+    <StoreId>ulecrvdz85</StoreId>
+    <AccessToken>5ggazy1mthcposojuqvj3a8n7es1mdk</AccessToken>
+    <WebDavUser>usicov@gmail.com</WebDavUser>
+    <WebDavToken>07820bfc379d023997eb517af1568fb8f0315358</WebDavToken>
+	<WebDavPath>https://brakenridgefurnitureco.com/dav</WebDavPath>
+  </BigcommerceSettiing>
+</ArrayOfBigcommerceSettiing>

@@ -1,4 +1,5 @@
 ﻿using Furniture5.Stock;
+using FurnitureFilter;
 using System;
 using System.ComponentModel;
 using System.Linq;
@@ -87,7 +88,7 @@ namespace FurnitureService
 
             Program.LogIt(Program.LogType.Info, "Server started.");
 
-            var db = new FurnitureDatabase.FDatabase();
+           /* var db = new FurnitureDatabase.FDatabase();
 
             string dberror = new FurnitureDatabase.FDatabase().ConnectionCheckDatabase();
             if (dberror != string.Empty)
@@ -95,7 +96,7 @@ namespace FurnitureService
                 Program.LogIt(logtype: Program.LogType.Error, dberror);
                 return;
             }
-
+           */
 
             //new ImportProducts(new NotifyLog()).CoasterAPIProductsFillToDatabase().Wait();
             //new ImportProducts(new NotifyLog()).CoasterAutoProcessDuplicatedNames().Wait();
@@ -311,6 +312,14 @@ namespace FurnitureService
             });
 
 
+            FSTask bigComerceFiltres = new FSTask(SSettings.Orange5FilterAPI);
+
+            bigComerceFiltres.action = new Action(() =>
+            {
+                new FilterBuilder().Start();
+                bigComerceFiltres.StartTimer();
+            });
+
             #region ExportBigCommerce
 
             FSTask taskExportBigCommerce = new FSTask(SSettings.ExportBigCommerceTime);
@@ -388,8 +397,12 @@ namespace FurnitureService
                         case "ExportBigCommerce":
                             taskExportBigCommerce.Execute(null, null);
                             break;
-                         
-                       case "FillComplexSku":
+
+                        case "StartFilter":
+                            bigComerceFiltres.Execute(null, null);
+                            break;
+
+                        case "FillComplexSku":
                             Program.LogIt(Program.LogType.Info, "Try FillComplexSku");
                           //  (new ImportProducts()).FillComplexSkuAPIProducts();
 
@@ -630,6 +643,7 @@ namespace FurnitureService
                 taskExportBigCommerce.StartTimer();
 
                 taskFillFromAPIAndSaveAllCoasterProducts.StartTimer();
+                bigComerceFiltres.StartTimer();
             }
 
 

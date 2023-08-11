@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<ArrayOfBigcommerceSettiing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<BigcommerceSettiing>
+    <Name>BCI Rents</Name>
+    <Domain>bcirents</Domain>
+    <ClientId>jwx1mtrjnoq6vl7cbns94g0afm8aane</ClientId>
+    <StoreId>938gzgkyw4</StoreId>
+    <AccessToken>blm4ri71626r1lx2caynkorzg5jyqnh</AccessToken>
+    <WebDavUser>usicov@gmail.com</WebDavUser>
+    <WebDavToken>d3bfe4cee6617fd86a966d753724cffaa137a0b7</WebDavToken>
+	<WebDavPath>https://bcirents.com/dav</WebDavPath>
+  </BigcommerceSettiing>
+</ArrayOfBigcommerceSettiing>

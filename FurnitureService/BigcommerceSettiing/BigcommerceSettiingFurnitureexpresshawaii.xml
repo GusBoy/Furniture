@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<ArrayOfBigcommerceSettiing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<BigcommerceSettiing>
+    <Name>Furniture Express Hawaii</Name>
+    <Domain>furnitureexpresshawaii</Domain>
+    <ClientId>zriuyrgdr0id55mt39c8by1v658ip5</ClientId>
+    <StoreId>lgywm3ayo5</StoreId>
+    <AccessToken>lxihb9e6u1tupvoguegr0tt35pe3jga</AccessToken>
+    <WebDavUser>usicov@gmail.com</WebDavUser>
+    <WebDavToken>5d42d33431095a5759ed57f26e1cc357437070cd</WebDavToken>
+	<WebDavPath>https://furnitureexpresshawaii.com/dav</WebDavPath>
+  </BigcommerceSettiing>
+</ArrayOfBigcommerceSettiing>
