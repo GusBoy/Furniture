@@ -311,7 +311,7 @@ namespace FurnitureService
                 taskAshleyNewProductToday.StartTimer();
             });
 
-            FSTask bigComerceFiltres = new FSTask(SSettings.AshleyNewProductToday);
+            FSTask bigComerceFiltres = new FSTask(SSettings.Orange5FilterAPI);
 
             bigComerceFiltres.action = new Action(() =>
             {
@@ -642,6 +642,7 @@ namespace FurnitureService
                 taskExportBigCommerce.StartTimer();
 
                 taskFillFromAPIAndSaveAllCoasterProducts.StartTimer();
+                bigComerceFiltres.StartTimer();
             }
 
 

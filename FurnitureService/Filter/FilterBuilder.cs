@@ -35,7 +35,7 @@ namespace FurnitureFilter
 
             var bigcommerceSettiings = new List<BigcommerceSettiing>();
 
-            var path = SSettings.BigcommerceSettiing + "BigcommerceSettiing.xml";
+            var path = SSettings.BigcommerceSettiing;
             var glogalPath = SSettings.BigcommerceProductJsonPath;
 
             using (Stream reader = new FileStream(path, FileMode.Open))
@@ -95,7 +95,11 @@ namespace FurnitureFilter
                   bigcommerceSettiing.ClientId,
                   bigcommerceSettiing.StoreId,
                   bigcommerceSettiing.AccessToken,
-                  SSettings.ExportBigCommercePause);
+                  SSettings.ExportBigCommercePause,
+                   new Action(() => {
+                       Program.LogIt(Program.LogType.Info, "Pause Req:" + SSettings.ExportBigCommercePause + " Threads:" + SSettings.ExportBigCommerceThreadCount, bigcommerceSettiing.Name);
+                   }));
+
 
                 var bigBrands = bcapi.BrandGetAll().data.ToList();
 
@@ -306,7 +310,10 @@ namespace FurnitureFilter
            bigcommerceSettiing.ClientId,
            bigcommerceSettiing.StoreId,
            bigcommerceSettiing.AccessToken,
-           SSettings.ExportBigCommercePause);
+           SSettings.ExportBigCommercePause,
+                   new Action(() => {
+                       Program.LogIt(Program.LogType.Info, "Pause Req:" + SSettings.ExportBigCommercePause + " Threads:" + SSettings.ExportBigCommerceThreadCount, bigcommerceSettiing.Name);
+                   })); ;
 
             var bigCategories = bcapi.CategoryGetAll().data.Where(b => b.is_visible).ToList();
 
@@ -397,7 +404,10 @@ namespace FurnitureFilter
                 SSettings.BigCommmerceClientId,
                 SSettings.BigCommmerceStoreId,
                 SSettings.BigCommmerceAccessToken,
-                SSettings.ExportBigCommercePause);
+                SSettings.ExportBigCommercePause,
+                   new Action(() => {
+                       Program.LogIt(Program.LogType.Info, "Pause Req:" + SSettings.ExportBigCommercePause + " Threads:" + SSettings.ExportBigCommerceThreadCount, "GetAllProductsFromBitcomerceApi");
+                   }));
 
             var bigCategories = bcapi.CategoryGetAll().data.ToList();
 
@@ -913,7 +923,10 @@ namespace FurnitureFilter
                   SSettings.BigCommmerceClientId,
                   SSettings.BigCommmerceStoreId,
                   SSettings.BigCommmerceAccessToken,
-                  SSettings.ExportBigCommercePause);
+                  SSettings.ExportBigCommercePause,
+                   new Action(() => {
+                       Program.LogIt(Program.LogType.Info, "Pause Req:" + SSettings.ExportBigCommercePause + " Threads:" + SSettings.ExportBigCommerceThreadCount, bigcommerceSettiing.Name);
+                   }));
 
 
                 var bigBrands = bcapi.BrandGetAll().data.ToList();

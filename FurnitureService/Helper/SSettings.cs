@@ -314,6 +314,25 @@ namespace FurnitureService
             }
         }
 
+        private static TimeSpan? orange5FilterAPI;
+        public static TimeSpan Orange5FilterAPI
+        {
+            get
+            {
+                if (orange5FilterAPI == null)
+                {
+                    string s = ConfigurationManager.AppSettings["Orange5FilterAPI"] + "";
+                    if (string.IsNullOrEmpty(s))
+                    {
+                        return TimeSpan.MaxValue;
+                    }
+
+                    orange5FilterAPI = TimeSpan.Parse(s);
+                }
+                return orange5FilterAPI.Value;
+            }
+        }
+
         private static TimeSpan? ashleyNewProductToday;
         public static TimeSpan AshleyNewProductToday
         {
