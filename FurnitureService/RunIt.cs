@@ -88,7 +88,7 @@ namespace FurnitureService
 
             Program.LogIt(Program.LogType.Info, "Server started.");
 
-           /* var db = new FurnitureDatabase.FDatabase();
+            var db = new FurnitureDatabase.FDatabase();
 
             string dberror = new FurnitureDatabase.FDatabase().ConnectionCheckDatabase();
             if (dberror != string.Empty)
@@ -96,7 +96,7 @@ namespace FurnitureService
                 Program.LogIt(logtype: Program.LogType.Error, dberror);
                 return;
             }
-           */
+            
 
             //new ImportProducts(new NotifyLog()).CoasterAPIProductsFillToDatabase().Wait();
             //new ImportProducts(new NotifyLog()).CoasterAutoProcessDuplicatedNames().Wait();
