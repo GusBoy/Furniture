@@ -3819,11 +3819,11 @@ namespace FurnitureDatabase
                 return res.First()>0;
             }
         }
-        public async Task SetCoasterProductDiscontinued(string sku, bool isDiscontinued)
+        public async Task SetCoasterProductDiscontinued(string sku, bool isDiscontinued, string fullData)
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-                await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET isDiscontinued = @IsDiscontinued where sku=@Sku", new { Sku = sku, IsDiscontinued= isDiscontinued });
+                await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET isDiscontinued = @IsDiscontinued, FullData=@FullData where sku=@Sku", new { Sku = sku, IsDiscontinued= isDiscontinued, FullData = fullData });
             }
         }
         public async Task SetCoasterProductNameWithNoColor(string sku, string productNameNoColor)

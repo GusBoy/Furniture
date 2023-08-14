@@ -2891,7 +2891,7 @@ namespace FurnitureService
                         {
                             if (isProductInDB)
                             {
-                                await db.SetCoasterProductDiscontinued(sku, true);
+                                await db.SetCoasterProductDiscontinued(sku, true, api.Serialize(productAPI));
                                 disontinuedCount++;
                                 Program.LogIt(Program.LogType.Info, "sku=" + sku + " was set discontinued ", logName);
                             }
