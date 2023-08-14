@@ -268,26 +268,31 @@ namespace FurnitureService
                             else
                             {
                                 string catNew = prod.defaultNavigableCategory.Replace(" - ", "-");
-                                Program.LogIt(Program.LogType.Error, "Not found category " + prod.defaultNavigableCategory, "automapNew");
+                                Program.LogIt(Program.LogType.Error,prod.sku+ " Not found category " + catNew, "automapNew");
+                                notifyLog.AddNotify(notifyLog.NotFoundCategory,prod.sku+":\""+ catNew+"\"");
 
-                                if (prod.ComplexSku.StartsWith("CST"))
+                                if (!(String.IsNullOrEmpty(catNew) || String.IsNullOrWhiteSpace(catNew)))
                                 {
-                                    _ = db1.MapCoasterCategoryInsertCustomer(prod.defaultNavigableCategory, catNew, "",SSettings.AshleyCustomer);
-                                    
-                                    notifyLog.AddNotify(notifyLog.CoasterAPIAddedNewCategory, catNew);
+                                    if (prod.ComplexSku.StartsWith("CST"))
+                                    {
+                                        _ = db1.MapCoasterCategoryInsertCustomer(prod.defaultNavigableCategory, catNew, "", SSettings.AshleyCustomer);
+
+                                        notifyLog.AddNotify(notifyLog.CoasterAPIAddedNewCategory, catNew);
+                                    }
+                                    else
+                                    {
+                                        _ = db1.MapCategoryInsert(prod.defaultNavigableCategory, catNew, "");
+                                        notifyLog.AddNotify(notifyLog.AshleyAPIAddedNewCategory, catNew);
+                                    }
+                                    mapCats.Add(new MapCategoryDTO() { AshleyCategory = prod.defaultNavigableCategory, GregCategory = catNew });
                                 }
-                                else
-                                {
-                                    _ = db1.MapCategoryInsert(prod.defaultNavigableCategory, catNew, "");
-                                     notifyLog.AddNotify(notifyLog.AshleyAPIAddedNewCategory, catNew);
-                                }
-                                mapCats.Add(new MapCategoryDTO() { AshleyCategory = prod.defaultNavigableCategory, GregCategory = catNew });
                             }
                         }
 
                         if (string.IsNullOrEmpty(prod.CategoryWondersign))
                         {
-                            Program.LogIt(Program.LogType.Info, prod.sku + " not found category", "automap");
+                            Program.LogIt(Program.LogType.Error, prod.sku + " not found category", "automap");
+                             notifyLog.AddNotify(notifyLog.NotFoundCategory,prod.sku+":\""+"\"");
                         }
                         else
                         {

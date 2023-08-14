@@ -43,6 +43,7 @@ namespace FurnitureService
         public string CoasterAPIProductsInserted = "Coaster API inserted products";
         public string CoasterAPIProductsDiscontinued = "Coaster API discontinued products";
         public string CoasterAPIAddedNewCategory = "Coaster API Added new Category";
+        public string NotFoundCategory = "Not found category";
 
         private Dictionary<string, string> notifies = null;
 
