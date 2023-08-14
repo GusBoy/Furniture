@@ -58,5 +58,13 @@
   <ItemGroup>
     <None Include="packages.config" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="Scripts\1_3\filterOrangeApp1_3.js" />
+    <Content Include="Scripts\1_3\sites.txt" />
+    <Content Include="Scripts\4_5\filterOrangeApp4_5.js" />
+    <Content Include="Scripts\4_5\sites.txt" />
+    <Content Include="Scripts\6_10\filterOrengeAppCat6_10.js" />
+    <Content Include="Scripts\6_10\sites.txt" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
