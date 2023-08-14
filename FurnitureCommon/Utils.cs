@@ -383,6 +383,17 @@ namespace FurnitureCommon
                 libColors.Add("fossil", "#bbb3ae"); 
                 libColors.Add("caramel", "#85461e");
                 libColors.Add("dune", "#d5c0a1");
+                libColors.Add("cocoa", "#875F42");
+                libColors.Add("sapphire", "#2138AB");   
+                libColors.Add("ocean", "#017B92"); 
+                libColors.Add("gravel", "#4A444B");  
+                libColors.Add("ash", "#C6C3B5"); 
+                libColors.Add("sandstone", "#796D62");
+                libColors.Add("anchor", "#a39e98");
+                libColors.Add("tumbleweed", "#dea681");
+                libColors.Add("oak", "#c6a27e");
+               
+                libColors.Add("steel", "#71797e");
 
             }
 
