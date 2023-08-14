@@ -35,46 +35,55 @@ namespace FurnitureFilter
     {
         public void Start()
         {
-            var serializer = new XmlSerializer(typeof(List<BigcommerceSettiing>));
+            string log = "filter";
 
-            var bigcommerceSettiings = new List<BigcommerceSettiing>();
-
-            var path = SSettings.BigcommerceSettiing;
-            var glogalPath = SSettings.BigcommerceProductJsonPath;
-
-            using (Stream reader = new FileStream(path, FileMode.Open))
+            try
             {
-                // Call the Deserialize method to restore the object's state.
-                bigcommerceSettiings = (List<BigcommerceSettiing>)serializer.Deserialize(reader);
-            }
+                var serializer = new XmlSerializer(typeof(List<BigcommerceSettiing>));
 
-            foreach (var bigcommerceSettiing in bigcommerceSettiings)
-            {            
-                try
+                var bigcommerceSettiings = new List<BigcommerceSettiing>();
+
+                var path = SSettings.BigcommerceSettiing;
+                var glogalPath = SSettings.BigcommerceProductJsonPath;
+
+                using (Stream reader = new FileStream(path, FileMode.Open))
                 {
-                    Program.LogIt(Program.LogType.Info, "Start Site:" + bigcommerceSettiing.Domain);
-
-                    var sitePath = glogalPath + bigcommerceSettiing.Domain;
-                    Directory.CreateDirectory(sitePath);
-
-                    //   var webDavPathCat = webDavPath + bigcommerceSettiing.Domain;
-
-                    var webDavPathCat = bigcommerceSettiing.WebDavPath + "/content/Filter";
-                    GenerateJsonFromBitcomerceApi(bigcommerceSettiing.Domain, sitePath, webDavPathCat + "/Category", bigcommerceSettiing);
-
-                    getAllProducts(sitePath, webDavPathCat + "/AllProducts/", bigcommerceSettiing);
-                    Program.LogIt(Program.LogType.Info, "Uploaded All products:" + bigcommerceSettiing.Domain);
-                    Program.LogIt(Program.LogType.Info, "End Site:" + bigcommerceSettiing.Domain);
+                    // Call the Deserialize method to restore the object's state.
+                    bigcommerceSettiings = (List<BigcommerceSettiing>)serializer.Deserialize(reader);
                 }
-                catch (Exception ex)
+
+                foreach (var bigcommerceSettiing in bigcommerceSettiings)
                 {
-                    Program.LogIt(Program.LogType.Error, "func Start " + ex.ToString(), bigcommerceSettiing.Name);
+                    try
+                    {
+                        Program.LogIt(Program.LogType.Info, "Start Site:" + bigcommerceSettiing.Domain, log + "_" + bigcommerceSettiing.Name);
+
+                        var sitePath = glogalPath + bigcommerceSettiing.Domain;
+                        Directory.CreateDirectory(sitePath);
+
+                        //   var webDavPathCat = webDavPath + bigcommerceSettiing.Domain;
+
+                        var webDavPathCat = bigcommerceSettiing.WebDavPath + "/content/Filter";
+                        GenerateJsonFromBitcomerceApi(bigcommerceSettiing.Domain, sitePath, webDavPathCat + "/Category", bigcommerceSettiing);
+
+                        getAllProducts(sitePath, webDavPathCat + "/AllProducts/", bigcommerceSettiing);
+                        Program.LogIt(Program.LogType.Info, "Uploaded All products:" + bigcommerceSettiing.Domain, log + "_" + bigcommerceSettiing.Name);
+                        Program.LogIt(Program.LogType.Info, "End Site:" + bigcommerceSettiing.Domain, log + "_" + bigcommerceSettiing.Name);
+                    }
+                    catch (Exception ex)
+                    {
+                        Program.LogIt(Program.LogType.Error, "func Start " + ex.ToString(), log + "_" + bigcommerceSettiing.Name);
+                    }
                 }
+            }catch(Exception exx)
+            {
+                  Program.LogIt(Program.LogType.Error, "func Start " + exx.ToString(), log );
             }
         }
 
         public void GenerateJsonFromBitcomerceApi(string siteName, string path, string webDavPath, BigcommerceSettiing bigcommerceSettiing)
         {
+            string log = "filter";
             try
             {
                 string pathFile = path + "\\produtsWithCategories.json";
@@ -101,7 +110,7 @@ namespace FurnitureFilter
                   bigcommerceSettiing.AccessToken,
                   SSettings.ExportBigCommercePause,
                    new Action(() => {
-                       Program.LogIt(Program.LogType.Info, "Pause Req:" + SSettings.ExportBigCommercePause + " Threads:" + SSettings.ExportBigCommerceThreadCount, bigcommerceSettiing.Name);
+                       Program.LogIt(Program.LogType.Info, "Pause Req:" + SSettings.ExportBigCommercePause + " Threads:" + SSettings.ExportBigCommerceThreadCount,log+"_"+bigcommerceSettiing.Name);
                    }));
 
 
@@ -143,7 +152,7 @@ namespace FurnitureFilter
                     }
                     catch (Exception ex)
                     {
-                        Program.LogIt(Program.LogType.Error, "func GenerateJsonFromBitcomerceApi " + ex.ToString(), bigcommerceSettiing.Name);
+                        Program.LogIt(Program.LogType.Error, "func GenerateJsonFromBitcomerceApi " + ex.ToString(),log+"_"+bigcommerceSettiing.Name);
                     }
                 }
 
@@ -243,7 +252,7 @@ namespace FurnitureFilter
                     }
                     catch (Exception ex)
                     {
-                        Program.LogIt(Program.LogType.Error, "func GenerateJsonFromBitcomerceApi " + ex.ToString(), bigcommerceSettiing.Name);
+                        Program.LogIt(Program.LogType.Error, "func GenerateJsonFromBitcomerceApi " + ex.ToString(),log+"_"+bigcommerceSettiing.Name);
                     }
                 }
 
@@ -284,7 +293,7 @@ namespace FurnitureFilter
                     }
                     catch (Exception ex)
                     {
-                        Program.LogIt(Program.LogType.Error, "func GenerateJsonFromBitcomerceApi " + ex.ToString(), bigcommerceSettiing.Name);
+                        Program.LogIt(Program.LogType.Error, "func GenerateJsonFromBitcomerceApi " + ex.ToString(),log+"_"+bigcommerceSettiing.Name);
                     }
 
                 }
@@ -309,14 +318,14 @@ namespace FurnitureFilter
         public List<CategoryWithProductAndCustomFields> GetAllProductWithCategoriesFromBitcomerceApi(BigcommerceSettiing bigcommerceSettiing)
         {
             var categoryWithProductAndCustomFields = new List<CategoryWithProductAndCustomFields>();
-
+            string log = "filter";
             var bcapi = new BcApi(
            bigcommerceSettiing.ClientId,
            bigcommerceSettiing.StoreId,
            bigcommerceSettiing.AccessToken,
            SSettings.ExportBigCommercePause,
                    new Action(() => {
-                       Program.LogIt(Program.LogType.Info, "Pause Req:" + SSettings.ExportBigCommercePause + " Threads:" + SSettings.ExportBigCommerceThreadCount, bigcommerceSettiing.Name);
+                       Program.LogIt(Program.LogType.Info, "Pause Req:" + SSettings.ExportBigCommercePause + " Threads:" + SSettings.ExportBigCommerceThreadCount,log+"_"+ bigcommerceSettiing.Name);
                    })); ;
 
             var bigCategories = bcapi.CategoryGetAll().data.Where(b => b.is_visible).ToList();
@@ -371,7 +380,7 @@ namespace FurnitureFilter
                         {
 
                             errorCount++;
-                            Program.LogIt(Program.LogType.Error, "func GetAllProductWithCategoriesFromBitcomerceApi " + ex.ToString(), bigcommerceSettiing.Name);
+                            Program.LogIt(Program.LogType.Error, "func GetAllProductWithCategoriesFromBitcomerceApi " + ex.ToString(),log+"_"+ bigcommerceSettiing.Name);
                             if (errorCount < 3)
                             {
                                 //  goto link1;
@@ -386,16 +395,16 @@ namespace FurnitureFilter
 
                     categoryWithProductAndCustomFields.Add(categoryWithProductAndCustomField);
 
-                    Program.LogIt(Program.LogType.Info, "Got Category :" + categoryWithProductAndCustomField.CategoryUrl + ", Product count  - " + categoryWithProductAndCustomField.Products.Count);
+                    Program.LogIt(Program.LogType.Info, "Got Category :" + categoryWithProductAndCustomField.CategoryUrl + ", Product count  - " + categoryWithProductAndCustomField.Products.Count,log+"_"+ bigcommerceSettiing.Name);
 
                 }
                 catch (Exception ex)
                 {
-                    Program.LogIt(Program.LogType.Error, "func GetAllProductWithCategoriesFromBitcomerceApi category - " + cat.name + ex.ToString(), bigcommerceSettiing.Name);
+                    Program.LogIt(Program.LogType.Error, "func GetAllProductWithCategoriesFromBitcomerceApi category - " + cat.name + ex.ToString(),log+"_"+ bigcommerceSettiing.Name);
                 }
             }
 
-            Program.LogIt(Program.LogType.Info, "Site " + bigcommerceSettiing.Name + ", CategoryCount: " + categoryWithProductAndCustomFields.Count);
+            Program.LogIt(Program.LogType.Info, "Site " + bigcommerceSettiing.Name + ", CategoryCount: " + categoryWithProductAndCustomFields.Count,log+"_"+ bigcommerceSettiing.Name);
 
             return categoryWithProductAndCustomFields;
         }
@@ -796,6 +805,7 @@ namespace FurnitureFilter
 
         private static async Task UploadFileToWebDavAsync2(string path, string sourceFilePath, string login, string password)
         {
+            string log = "filterUpload";
             try
             {
                 var webClient = new WebClient();
@@ -803,11 +813,11 @@ namespace FurnitureFilter
                 webClient.UploadFile(path, "PUT", sourceFilePath);
                 webClient.Dispose();
 
-                Program.LogIt(Program.LogType.Info, "Uploaded -  " + path);
+                Program.LogIt(Program.LogType.Info, "Uploaded -  " + path,log);
             }
             catch (Exception ex)
             {
-                Program.LogIt(Program.LogType.Error, "func UploadFileToWebDavAsyn " + ex.ToString(), sourceFilePath);
+                Program.LogIt(Program.LogType.Error, "func UploadFileToWebDavAsyn " +sourceFilePath+"\r\n"+ ex.ToString(),log );
             }
         }
 
@@ -921,7 +931,7 @@ namespace FurnitureFilter
         public List<ViewProduct> getAllProducts(string globalPath, string webdavPuth, BigcommerceSettiing bigcommerceSettiing)
         {
             var products = new List<ViewProduct>();
-
+            string log = "filter";
             try
             {
                 var bcapi = new BcApi(
@@ -930,7 +940,7 @@ namespace FurnitureFilter
                   SSettings.BigCommmerceAccessToken,
                   SSettings.ExportBigCommercePause,
                    new Action(() => {
-                       Program.LogIt(Program.LogType.Info, "Pause Req:" + SSettings.ExportBigCommercePause + " Threads:" + SSettings.ExportBigCommerceThreadCount, bigcommerceSettiing.Name);
+                       Program.LogIt(Program.LogType.Info, "Pause Req:" + SSettings.ExportBigCommercePause + " Threads:" + SSettings.ExportBigCommerceThreadCount,log+"_"+ bigcommerceSettiing.Name);
                    }));
 
 
@@ -959,7 +969,7 @@ namespace FurnitureFilter
                         }
                         else
                         {
-                            var f = 0;
+                           // var f = 0;
                         }
                     }
                 }
@@ -1009,7 +1019,7 @@ namespace FurnitureFilter
             }
             catch (Exception ex)
             {
-                Program.LogIt(Program.LogType.Error, "func getAllProducts " + ex.ToString(), webdavPuth);
+                Program.LogIt(Program.LogType.Error, "func getAllProducts "+webdavPuth+"\r\n"+ ex.ToString(),log+"_"+ bigcommerceSettiing.Name );
             }
 
             return products;
