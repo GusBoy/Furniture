@@ -2604,15 +2604,15 @@ function getProductHtmlElemrnt(product) {
 	
 	
 	 var isInstockStr = ""; 
+    if (product.CustomField != undefined) {
+        product.CustomField.forEach(function (field) {
+            if (field.Name == "Stock" && field.Value == "In Stock") {
+                isInstockStr = "</br > <span id=\"stockBadge\" style=\"background-color:red; color:white; padding:2px;\">In Stock</span>";
+            }
+        });
+    }
 
-    product.CustomField.forEach(function (field) {
-        if (field.Name == "Stock" && field.Value == "In Stock") {
-            isInstockStr = "</br > <span id=\"stockBadge\" style=\"background-color:red; color:white; padding:2px;\">In Stock</span>";
-        }
-    });  
-	
-
-	var salePrice = product.SalePrice;
+	var salePrice =""+product.SalePrice;
 	
 	if(product.SalePriceStr != undefined && salePrice == 0)
 	{

@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<ArrayOfBigcommerceSettiing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <BigcommerceSettiing>
+    <Name>Orange5</Name>
+    <Domain>orange5</Domain>
+    <ClientId>s1ajbv68r7jtm2sm8q2xg1ql18fg1je</ClientId>
+    <StoreId>v6qnks6i43</StoreId>
+    <AccessToken>1l70so0x5nanebdmdj2grt2yhdt21o</AccessToken>
+    <WebDavUser>s.roscovan@gmail.com</WebDavUser>
+    <WebDavToken>6fd4f8394e1515b4c0109c9ec65228a9c069749b</WebDavToken>
+	<WebDavPath>https://orange5.mybigcommerce.com/dav</WebDavPath>
+	 <DontLoadProductsFromSubCats>True</DontLoadProductsFromSubCats>
+	<DontAddCatsToFilter>True</DontAddCatsToFilter> 
+  </BigcommerceSettiing>
+</ArrayOfBigcommerceSettiing>

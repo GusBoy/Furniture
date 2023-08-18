@@ -288,6 +288,7 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="BigcommerceSettiing\BigcommerceSettiingOrange.xml" />
     <Content Include="BigcommerceSettiing\BigcommerceSettiing.xml" />
     <Content Include="BigcommerceSettiing\BigcommerceSettiingBcirents.xml" />
     <Content Include="BigcommerceSettiing\BigcommerceSettiingBrakenridgefurnitureco.xml" />

@@ -29,10 +29,13 @@ namespace FurnitureFilter
         public string WebDavUser;
         public string WebDavToken;
         public string WebDavPath;
+        public string DontLoadProductsFromSubCats;
+        public string DontAddCatsToFilter;
     }
 
     public class FilterBuilder
     {
+        private object lockAddList = new object();
         public void Start()
         {
             string log = "filter";
@@ -64,7 +67,7 @@ namespace FurnitureFilter
                         //   var webDavPathCat = webDavPath + bigcommerceSettiing.Domain;
 
                         var webDavPathCat = bigcommerceSettiing.WebDavPath + "/content/Filter";
-                        GenerateJsonFromBitcomerceApi(bigcommerceSettiing.Domain, sitePath, webDavPathCat + "/Category", bigcommerceSettiing);
+                         GenerateJsonFromBitcomerceApi(bigcommerceSettiing.Domain, sitePath, webDavPathCat + "/Category", bigcommerceSettiing);
 
                         getAllProducts(sitePath, webDavPathCat + "/AllProducts/", bigcommerceSettiing);
                         Program.LogIt(Program.LogType.Info, "Uploaded All products:" + bigcommerceSettiing.Domain, log + "_" + bigcommerceSettiing.Name);
@@ -136,14 +139,17 @@ namespace FurnitureFilter
 
                             if (categoriesChield.CategoryUrl != null && categoriesChield.CategoryUrl.IndexOf(categoriesParent.CategoryUrl.Replace("-2", "").Replace("2", "")) >= 0)
                             {
-                                foreach (var product in categoriesChield.Products)
+                                if (bigcommerceSettiing.DontLoadProductsFromSubCats != "True")
                                 {
-                                    var productPatent = categoriesParent.Products.FirstOrDefault(p => p.id == product.id);
-                                    if (productPatent == null)
+                                    foreach (var product in categoriesChield.Products)
                                     {
-                                        product.catNameUrl = categoriesParent.CategoryUrl;
-                                        product.catName = categoriesChield.CategoryName;
-                                        categoriesParent.Products.Add(product);
+                                        var productPatent = categoriesParent.Products.FirstOrDefault(p => p.id == product.id);
+                                        if (productPatent == null)
+                                        {
+                                            product.catNameUrl = categoriesParent.CategoryUrl;
+                                            product.catName = categoriesChield.CategoryName;
+                                            categoriesParent.Products.Add(product);
+                                        }
                                     }
                                 }
                             }
@@ -152,110 +158,111 @@ namespace FurnitureFilter
                     }
                     catch (Exception ex)
                     {
-                        Program.LogIt(Program.LogType.Error, "func GenerateJsonFromBitcomerceApi " + ex.ToString(),log+"_"+bigcommerceSettiing.Name);
-                    }
-                }
-
-                foreach (var categoryWithProductAndCustomField in categoryWithProductAndCustomFields)
-                {
-
-                    if (categoryWithProductAndCustomField.CategoryUrl == "/furniture" && siteName == "furnitureexpresshawaii") continue;
-                    if (categoryWithProductAndCustomField.CategoryUrl == "/home-office/desk-chairs/")
-                    {
-
+                        Program.LogIt(Program.LogType.Error, "func GenerateJsonFromBitcomerceApi " + ex.ToString(), log + "_" + bigcommerceSettiing.Name);
                     }
 
 
-                    try
+                    foreach (var categoryWithProductAndCustomField in categoryWithProductAndCustomFields)
                     {
-                        categoryWithProductAndCustomField.CustomFilds.Insert(0, new ListCastomFildsBigComerceApi
+
+                        if (categoryWithProductAndCustomField.CategoryUrl == "/furniture" && siteName == "furnitureexpresshawaii") continue;
+                        if (categoryWithProductAndCustomField.CategoryUrl == "/home-office/desk-chairs/")
                         {
-                            CustomFieldName = "Category"
-                        });
 
-                        categoryWithProductAndCustomField.CustomFilds.Insert(1, new ListCastomFildsBigComerceApi
-                        {
-                            CustomFieldName = "Brand"
-                        });
-
-
-                        if (categoryWithProductAndCustomField.Products != null)
-                        {
-                            for (int i = 0; i < categoryWithProductAndCustomField.Products.Count; i++)
-                            {
-
-                                var product = categoryWithProductAndCustomField.Products[i];
-
-                                if (product.id == 13095)
-                                {
-
-                                }
-
-                                if (product.images.Length == 0) continue;
-                                var viewProduct = fillProduct(product, bigBrands, categoryWithProductAndCustomField.CategoryName);
-
-                                if (viewProduct.Name == null)
-                                {
-                                    continue;
-                                }
-
-                                foreach (var customFild in viewProduct.CustomField)
-                                {
-                                    var fild = categoryWithProductAndCustomField.CustomFilds.FirstOrDefault(c => c.CustomFieldName == customFild.Name);
-
-                                    if (fild != null)
-                                    {
-                                        var filter = fild.CastomFields.FirstOrDefault(c => c.Name == customFild.Value);
-
-                                        if (filter == null)
-                                        {
-                                          /*  if(customFild.Value.ToLower() == "true")
-                                            {
-                                                customFild.Value = "Product";
-                                            }*/
-
-
-                                            var castomFildBigComerceApi = new CastomFildBigComerceApi()
-                                            {
-                                                Name = customFild.Value
-
-                                            };
-
-                                            castomFildBigComerceApi.ProductIds.Add(i);
-
-                                            fild.CastomFields.Add(castomFildBigComerceApi);
-                                        }
-                                        else if (!filter.ProductIds.Contains(i))
-                                        {
-                                            filter.ProductIds.Add(i);
-                                            //filter.ProductInventoryListAll.Add(viewProduct);
-                                        }
-                                    }
-
-
-                                }
-
-                                viewProduct.CategoryUrl = categoryWithProductAndCustomField.CategoryUrl;
-                                categoryWithProductAndCustomField.ProductsView.Add(viewProduct);
-                            }
-                            categoryWithProductAndCustomField.Products.Clear();
-
-                            foreach (var customFild in categoryWithProductAndCustomField.CustomFilds)
-                            {
-                                customFild.CastomFields =
-                                    (from num in customFild.CastomFields
-                                     orderby num.Name ascending
-                                     select num).ToList();
-                            }
                         }
 
-                    }
-                    catch (Exception ex)
-                    {
-                        Program.LogIt(Program.LogType.Error, "func GenerateJsonFromBitcomerceApi " + ex.ToString(),log+"_"+bigcommerceSettiing.Name);
+
+                        try
+                        {
+                            categoryWithProductAndCustomField.CustomFilds.Insert(0, new ListCastomFildsBigComerceApi
+                            {
+                                CustomFieldName = "Category"
+                            });
+
+                            categoryWithProductAndCustomField.CustomFilds.Insert(1, new ListCastomFildsBigComerceApi
+                            {
+                                CustomFieldName = "Brand"
+                            });
+
+
+                            if (categoryWithProductAndCustomField.Products != null)
+                            {
+                                for (int i = 0; i < categoryWithProductAndCustomField.Products.Count; i++)
+                                {
+
+                                    var product = categoryWithProductAndCustomField.Products[i];
+
+                                    if (product.id == 13095)
+                                    {
+
+                                    }
+
+                                    if (product.images.Length == 0) continue;
+                                    var viewProduct = fillProduct(product, bigBrands, categoryWithProductAndCustomField.CategoryName,bigcommerceSettiing);
+
+                                    if (viewProduct.Name == null)
+                                    {
+                                        continue;
+                                    }
+
+                                    foreach (var customFild in viewProduct.CustomField)
+                                    {
+                                        var fild = categoryWithProductAndCustomField.CustomFilds.FirstOrDefault(c => c.CustomFieldName == customFild.Name);
+
+                                        if (fild != null)
+                                        {
+                                            var filter = fild.CastomFields.FirstOrDefault(c => c.Name == customFild.Value);
+
+                                            if (filter == null)
+                                            {
+                                                /*  if(customFild.Value.ToLower() == "true")
+                                                  {
+                                                      customFild.Value = "Product";
+                                                  }*/
+
+
+                                                var castomFildBigComerceApi = new CastomFildBigComerceApi()
+                                                {
+                                                    Name = customFild.Value
+
+                                                };
+
+                                                castomFildBigComerceApi.ProductIds.Add(i);
+
+                                                fild.CastomFields.Add(castomFildBigComerceApi);
+                                            }
+                                            else if (!filter.ProductIds.Contains(i))
+                                            {
+                                                filter.ProductIds.Add(i);
+                                                //filter.ProductInventoryListAll.Add(viewProduct);
+                                            }
+                                        }
+
+
+                                    }
+
+                                    viewProduct.CategoryUrl = categoryWithProductAndCustomField.CategoryUrl;
+                                    categoryWithProductAndCustomField.ProductsView.Add(viewProduct);
+                                }
+                                categoryWithProductAndCustomField.Products.Clear();
+
+                                foreach (var customFild in categoryWithProductAndCustomField.CustomFilds)
+                                {
+                                    customFild.CastomFields =
+                                        (from num in customFild.CastomFields
+                                         orderby num.Name ascending
+                                         select num).ToList();
+                                }
+                            }
+
+                        }
+                        catch (Exception ex)
+                        {
+                            Program.LogIt(Program.LogType.Error, "func GenerateJsonFromBitcomerceApi " + ex.ToString(), log + "_" + bigcommerceSettiing.Name);
+                        }
                     }
                 }
-
+                int cntCat = 1;
                 foreach (var categoryWithProductAndCustom in categoryWithProductAndCustomFields)
                 {
                     try
@@ -289,7 +296,8 @@ namespace FurnitureFilter
                         _ = UploadFileToWebDavAsync2(webDavPath + "/" + categoryWithProductAndCustom.CategoryUrl.Replace("/", "_").ToLower() + ".json/",
                             sourceFilePath,
                             bigcommerceSettiing.WebDavUser,
-                            bigcommerceSettiing.WebDavToken);
+                            bigcommerceSettiing.WebDavToken,cntCat,categoryWithProductAndCustomFields.Count);
+                        cntCat++;
                     }
                     catch (Exception ex)
                     {
@@ -329,14 +337,17 @@ namespace FurnitureFilter
                    })); ;
 
             var bigCategories = bcapi.CategoryGetAll().data.Where(b => b.is_visible).ToList();
-
-            foreach (var cat in bigCategories)
+            int cntCategories = 0;
+           // foreach (var cat in bigCategories)
+             Parallel.ForEach(bigCategories, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, cat =>
             {
                 try
                 {
                     var categoryWithProductAndCustomField = new CategoryWithProductAndCustomFields();
                     categoryWithProductAndCustomField.CategoryName = cat.name;
-                    categoryWithProductAndCustomField.CategoryUrl = cat.custom_url.url.Replace("-2", "").Replace("-1", "");
+                    //categoryWithProductAndCustomField.CategoryUrl = cat.custom_url.url.Replace("-2", "").Replace("-1", "");
+                    
+                    categoryWithProductAndCustomField.CategoryUrl = cat.custom_url.url.Replace("-2", "").Replace("-1", "").ToLower();
 
                     var products = new List<ProductReturnByCategory>();
 
@@ -380,7 +391,7 @@ namespace FurnitureFilter
                         {
 
                             errorCount++;
-                            Program.LogIt(Program.LogType.Error, "func GetAllProductWithCategoriesFromBitcomerceApi " + ex.ToString(),log+"_"+ bigcommerceSettiing.Name);
+                            Program.LogIt(Program.LogType.Error, "func GetAllProductWithCategoriesFromBitcomerceApi " + ex.ToString(), log + "_" + bigcommerceSettiing.Name);
                             if (errorCount < 3)
                             {
                                 //  goto link1;
@@ -392,17 +403,21 @@ namespace FurnitureFilter
                     } while (prodResult.meta.pagination.current_page != prodResult.meta.pagination.total_pages);
 
                     categoryWithProductAndCustomField.Products = products.Where(b => b.is_visible).ToList();
+                  
+                    lock (this.lockAddList)
+                    {
+                        categoryWithProductAndCustomFields.Add(categoryWithProductAndCustomField);
+                    }
 
-                    categoryWithProductAndCustomFields.Add(categoryWithProductAndCustomField);
-
-                    Program.LogIt(Program.LogType.Info, "Got Category :" + categoryWithProductAndCustomField.CategoryUrl + ", Product count  - " + categoryWithProductAndCustomField.Products.Count,log+"_"+ bigcommerceSettiing.Name);
+                    cntCategories++;
+                    Program.LogIt(Program.LogType.Info, "Got Category :" + categoryWithProductAndCustomField.CategoryUrl + ", Product count  - " + categoryWithProductAndCustomField.Products.Count+"   "+cntCategories+" of "+bigCategories.Count, log + "_" + bigcommerceSettiing.Name);
 
                 }
                 catch (Exception ex)
                 {
-                    Program.LogIt(Program.LogType.Error, "func GetAllProductWithCategoriesFromBitcomerceApi category - " + cat.name + ex.ToString(),log+"_"+ bigcommerceSettiing.Name);
+                    Program.LogIt(Program.LogType.Error, "func GetAllProductWithCategoriesFromBitcomerceApi category - " + cat.name + ex.ToString(), log + "_" + bigcommerceSettiing.Name);
                 }
-            }
+            } );//foreach
 
             Program.LogIt(Program.LogType.Info, "Site " + bigcommerceSettiing.Name + ", CategoryCount: " + categoryWithProductAndCustomFields.Count,log+"_"+ bigcommerceSettiing.Name);
 
@@ -458,7 +473,7 @@ namespace FurnitureFilter
             return products;
         }
 
-        private ViewProduct fillProduct(ProductReturnByCategory product, List<Brand> bigBrands, string categoryName)
+        private ViewProduct fillProduct(ProductReturnByCategory product, List<Brand> bigBrands, string categoryName,BigcommerceSettiing bigcommerceSettiing)
         {
             try
             {
@@ -500,25 +515,25 @@ namespace FurnitureFilter
                 // if (price == 0) return new ViewProduct();
 
 
-                if (product.name.ToLower() == "FREEPORT CHARCOAL SOFA".ToLower())
-                {
+                //if (product.name.ToLower() == "FREEPORT CHARCOAL SOFA".ToLower())
+                //{
 
-                }
+                //}
                 
-                if (product.reviews_rating_sum > 0 && product.reviews_count > 0)
-                {
+                //if (product.reviews_rating_sum > 0 && product.reviews_count > 0)
+                //{
 
-                }
+                //}
 
-                if (brandName.ToLower() == "Tempur-Pedic".ToLower())
-                {
+                //if (brandName.ToLower() == "Tempur-Pedic".ToLower())
+                //{
 
-                }
+                //}
 
-                if (product.sku == "168 SECTIONAL")
-                {
+                //if (product.sku == "168 SECTIONAL")
+                //{
 
-                }
+                //}
 
 
 
@@ -566,27 +581,29 @@ namespace FurnitureFilter
                 }
 
 
-                if (viewProduct.IsFeatured)
+                //if (viewProduct.IsFeatured)
+                //{
+
+                //}
+
+                //if (viewProduct.Inventory_tracking != "none")
+                //{
+
+                //}
+                //else
+                //{
+
+                //}
+                if (bigcommerceSettiing.DontAddCatsToFilter != "True")
                 {
-
-                }
-
-                if (viewProduct.Inventory_tracking != "none")
-                {
-
-                }
-                else
-                {
-
-                }
-
-                if (!String.IsNullOrEmpty(product.catName))
-                {
-                    viewProduct.CustomField.Add(new CustomField
+                    if (!String.IsNullOrEmpty(product.catName))
                     {
-                        Name = "Category",
-                        Value = product.catName
-                    });
+                        viewProduct.CustomField.Add(new CustomField
+                        {
+                            Name = "Category",
+                            Value = product.catName
+                        });
+                    }
                 }
 
                 if (brandName != "")
@@ -803,7 +820,7 @@ namespace FurnitureFilter
             return viewProduct;
         }
 
-        private static async Task UploadFileToWebDavAsync2(string path, string sourceFilePath, string login, string password)
+        private static async Task UploadFileToWebDavAsync2(string path, string sourceFilePath, string login, string password,int cnt,int all)
         {
             string log = "filterUpload";
             try
@@ -813,7 +830,7 @@ namespace FurnitureFilter
                 webClient.UploadFile(path, "PUT", sourceFilePath);
                 webClient.Dispose();
 
-                Program.LogIt(Program.LogType.Info, "Uploaded -  " + path,log);
+                Program.LogIt(Program.LogType.Info, "Uploaded -  "+cnt+" of "+all+" "+ path,log);
             }
             catch (Exception ex)
             {
@@ -1013,7 +1030,7 @@ namespace FurnitureFilter
                 File.WriteAllText(filePath, jsonProductsAll);
 
                 _ = UploadFileToWebDavAsync2(webdavPuth + "/" + "ProductsViewAll.json",
-                    filePath, bigcommerceSettiing.WebDavUser, bigcommerceSettiing.WebDavToken);
+                    filePath, bigcommerceSettiing.WebDavUser, bigcommerceSettiing.WebDavToken,1,1);
 
 
             }
