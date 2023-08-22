@@ -1234,7 +1234,7 @@ console.log(base_url);
 			}*/
                 $(".productGrid").empty();
                 $(".productGrid").append(itemsList);
-
+                 
             },
             error: function (e) {
 				
@@ -2699,7 +2699,6 @@ function getProductHtmlElemrnt(product) {
 	htmlProduct = htmlProduct.replaceAll('{monthlyprice}', product.MonthlyPrice);
 	htmlProduct = htmlProduct.replaceAll('{retailprice}', product.RetailPriceStr);
 	htmlProduct = htmlProduct.replaceAll('{saleprice}',salePrice);
-	htmlProduct = htmlProduct.replaceAll('{{baseurl}}', base_url);
 	htmlProduct = htmlProduct.replaceAll('{{baseurl}}', base_url);
 	htmlProduct = htmlProduct.replaceAll('{{category}}', brand);
 	htmlProduct = htmlProduct.replaceAll('{isInstockStr}', isInstockStr);

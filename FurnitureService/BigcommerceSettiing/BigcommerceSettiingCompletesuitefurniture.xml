@@ -9,7 +9,7 @@
     <WebDavUser>usicov@gmail.com</WebDavUser>
     <WebDavToken>a2d649917cfb87c1557d6c5752532f3429ab404b</WebDavToken>
 	<WebDavPath>https://completesuitefurniture.com/dav</WebDavPath>
-	  <DontLoadProductsFromSubCats>True</DontLoadProductsFromSubCats>
-	  <DontAddCatsToFilter>True</DontAddCatsToFilter>
+	 <DontLoadProductsFromSubCats>True</DontLoadProductsFromSubCats>
+	  <!--<DontAddCatsToFilter>True</DontAddCatsToFilter>--> 
   </BigcommerceSettiing>
 </ArrayOfBigcommerceSettiing>

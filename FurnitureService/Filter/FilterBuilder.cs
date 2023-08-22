@@ -35,6 +35,7 @@ namespace FurnitureFilter
 
     public class FilterBuilder
     {
+        private bool dontUploadToWebDav = false;
         private object lockAddList = new object();
         public void Start()
         {
@@ -137,7 +138,8 @@ namespace FurnitureFilter
                                 }
                             }
 
-                            if (categoriesChield.CategoryUrl != null && categoriesChield.CategoryUrl.IndexOf(categoriesParent.CategoryUrl.Replace("-2", "").Replace("2", "")) >= 0)
+                            // if (categoriesChield.CategoryUrl != null && categoriesChield.CategoryUrl.IndexOf(categoriesParent.CategoryUrl.Replace("-2", "").Replace("2", "")) >= 0)
+                            if (categoriesChield.CategoryUrl != null && categoriesChield.CategoryUrl.StartsWith(categoriesParent.CategoryUrl.Replace("-2", "").Replace("2", "")) == true)
                             {
                                 if (bigcommerceSettiing.DontLoadProductsFromSubCats != "True")
                                 {
@@ -155,14 +157,17 @@ namespace FurnitureFilter
                             }
                         }
 
+                        Program.LogIt(Program.LogType.Info, "Cat Parent:" + categoriesParent.CategoryUrl + " Prods cnt:" + categoriesParent.Products.Count, log + "_" + bigcommerceSettiing.Name);
+
+
                     }
                     catch (Exception ex)
                     {
                         Program.LogIt(Program.LogType.Error, "func GenerateJsonFromBitcomerceApi " + ex.ToString(), log + "_" + bigcommerceSettiing.Name);
                     }
+                }
 
-
-                    foreach (var categoryWithProductAndCustomField in categoryWithProductAndCustomFields)
+                foreach (var categoryWithProductAndCustomField in categoryWithProductAndCustomFields)
                     {
 
                         if (categoryWithProductAndCustomField.CategoryUrl == "/furniture" && siteName == "furnitureexpresshawaii") continue;
@@ -261,12 +266,19 @@ namespace FurnitureFilter
                             Program.LogIt(Program.LogType.Error, "func GenerateJsonFromBitcomerceApi " + ex.ToString(), log + "_" + bigcommerceSettiing.Name);
                         }
                     }
-                }
+              
                 int cntCat = 1;
+
                 foreach (var categoryWithProductAndCustom in categoryWithProductAndCustomFields)
                 {
                     try
                     {
+                        //if(categoryWithProductAndCustom.ProductsView==null || categoryWithProductAndCustom.ProductsView.Count ==0)
+                        //{
+                        //      Program.LogIt(Program.LogType.Info, "No products category:\""+categoryWithProductAndCustom.CategoryName+ "\" url:"+categoryWithProductAndCustom.CategoryUrl, log + "_" + bigcommerceSettiing.Name);
+                        //    continue;  
+                        //}
+
                         var customFilds = new List<ListCastomFildsBigComerceApi>();
 
                         foreach (var customFild in categoryWithProductAndCustom.CustomFilds)
@@ -293,10 +305,14 @@ namespace FurnitureFilter
                         var sourceFilePath = categoryPuth + categoryWithProductAndCustom.CategoryUrl.Replace("/", "_") + ".json";
                         File.WriteAllText(sourceFilePath, jsonCategory);
 
-                        _ = UploadFileToWebDavAsync2(webDavPath + "/" + categoryWithProductAndCustom.CategoryUrl.Replace("/", "_").ToLower() + ".json/",
+
+                         UploadFileToWebDavAsync2(webDavPath + "/" + categoryWithProductAndCustom.CategoryUrl.Replace("/", "_").ToLower() + ".json/",
                             sourceFilePath,
                             bigcommerceSettiing.WebDavUser,
-                            bigcommerceSettiing.WebDavToken,cntCat,categoryWithProductAndCustomFields.Count);
+                            bigcommerceSettiing.WebDavToken, cntCat, categoryWithProductAndCustomFields.Count);
+                      //  Program.LogIt(Program.LogType.Error, "Upload disabled ", log + "_" + bigcommerceSettiing.Name);
+
+
                         cntCat++;
                     }
                     catch (Exception ex)
@@ -338,8 +354,12 @@ namespace FurnitureFilter
 
             var bigCategories = bcapi.CategoryGetAll().data.Where(b => b.is_visible).ToList();
             int cntCategories = 0;
-           // foreach (var cat in bigCategories)
-             Parallel.ForEach(bigCategories, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, cat =>
+
+            bigCategories = bigCategories.OrderBy(cc => cc.custom_url.url).ToList();
+           // bigCategories = bigCategories.FindAll(cc => cc.custom_url.url.StartsWith("/bedroom")).ToList();
+             foreach (var cat in bigCategories)
+            // int threadsCount = SSettings.ExportBigCommerceThreadCount;
+            //Parallel.ForEach(bigCategories, new ParallelOptions() { MaxDegreeOfParallelism = threadsCount }, cat =>
             {
                 try
                 {
@@ -367,6 +387,10 @@ namespace FurnitureFilter
 
                             foreach (var item in productsByPageing)
                             {
+                                if(item.is_visible==false)
+                                {
+                                    continue;
+                                }
                                 item.catName = cat.name;
                                 item.catNameUrl = cat.custom_url.url;
                                 products.Add(item);
@@ -417,7 +441,7 @@ namespace FurnitureFilter
                 {
                     Program.LogIt(Program.LogType.Error, "func GetAllProductWithCategoriesFromBitcomerceApi category - " + cat.name + ex.ToString(), log + "_" + bigcommerceSettiing.Name);
                 }
-            } );//foreach
+            } //  );//foreach
 
             Program.LogIt(Program.LogType.Info, "Site " + bigcommerceSettiing.Name + ", CategoryCount: " + categoryWithProductAndCustomFields.Count,log+"_"+ bigcommerceSettiing.Name);
 
@@ -820,9 +844,16 @@ namespace FurnitureFilter
             return viewProduct;
         }
 
-        private static async Task UploadFileToWebDavAsync2(string path, string sourceFilePath, string login, string password,int cnt,int all)
+        private  void UploadFileToWebDavAsync2(string path, string sourceFilePath, string login, string password,int cnt,int all)
         {
             string log = "filterUpload";
+
+            if(dontUploadToWebDav)
+            {
+                 Program.LogIt(Program.LogType.Info, "FAKE upload " +sourceFilePath,log );
+                return ;
+            }
+
             try
             {
                 var webClient = new WebClient();
@@ -1029,7 +1060,7 @@ namespace FurnitureFilter
 
                 File.WriteAllText(filePath, jsonProductsAll);
 
-                _ = UploadFileToWebDavAsync2(webdavPuth + "/" + "ProductsViewAll.json",
+                  UploadFileToWebDavAsync2(webdavPuth + "/" + "ProductsViewAll.json",
                     filePath, bigcommerceSettiing.WebDavUser, bigcommerceSettiing.WebDavToken,1,1);
 
 

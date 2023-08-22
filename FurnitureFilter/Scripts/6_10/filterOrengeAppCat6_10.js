@@ -1237,7 +1237,8 @@ console.log(base_url);
 			}*/
                 $(".productGrid").empty();
                 $(".productGrid").append(itemsList);				
-			
+
+                addPriceInformationsOrange();
 
             },
             error: function (e) {
@@ -1940,7 +1941,7 @@ function OpenModal(filterTypeId) {
 }
 
 function addFilterList(isFirst) {   
-
+   
 if(CurrentFilters.length == 0) return;
     $("#filterDiv").empty();
 
@@ -1954,13 +1955,13 @@ if(CurrentFilters.length == 0) return;
             customFildCAtegoty = CurrentFilters[k];
         }
     }
-
-	
-
+    var location = window.location.href.slice(0, -1);
     CurrentFilters = CurrentFilters.filter(person => person.CustomFieldName != 'Category');
+    if (location.indexOf('completesuitefurniture.com/search.php') != -1) {
+        CurrentFilters.unshift(customFildCAtegoty);
+    }
 
-    CurrentFilters.unshift(customFildCAtegoty);
-  
+    
    
 
     for (let t = 0; t < CurrentFilters.length; t++) {
@@ -1999,15 +2000,15 @@ if(CurrentFilters.length == 0) return;
 		}
         tmpHTML += "</div>";
        
-        if (k > 0) {
-            $("#filterDiv").append("<div id='filterApp" + customFild.CustomFieldName + "' class=\"filterApp\"><h1><label>" + customFild.CustomFieldName + "</label></h1>" + tmpHTML);
-        }
-       
+            if (k > 0) {
+                $("#filterDiv").append("<div id='filterApp" + customFild.CustomFieldName + "' class=\"filterApp\"><h1><label>" + customFild.CustomFieldName + "</label></h1>" + tmpHTML);
+            }
 
-        if (k + 1 > ItemsViewDefaultCount) {
-            $("#filterDiv").append("<div class='showMoreDiv'><button type=\"button\" data-id='" + t + "'  onclick=\"OpenModal('" + t + "')\">Show More</button></div>");
-        }
-		
+
+            if (k + 1 > ItemsViewDefaultCount) {
+                $("#filterDiv").append("<div class='showMoreDiv'><button type=\"button\" data-id='" + t + "'  onclick=\"OpenModal('" + t + "')\">Show More</button></div>");
+            }
+        
     }
 }
 
@@ -2786,7 +2787,6 @@ function getProductHtmlElemrnt(product) {
 	htmlProduct = htmlProduct.replaceAll('{monthlyprice}', product.MonthlyPrice);
 	htmlProduct = htmlProduct.replaceAll('{retailprice}', product.RetailPriceStr);
 	htmlProduct = htmlProduct.replaceAll('{saleprice}',salePrice);
-	htmlProduct = htmlProduct.replaceAll('{{baseurl}}', base_url);
 	htmlProduct = htmlProduct.replaceAll('{{baseurl}}', base_url);
 	htmlProduct = htmlProduct.replaceAll('{{category}}', brand);
 	htmlProduct = htmlProduct.replaceAll('{isInstockStr}', isInstockStr);

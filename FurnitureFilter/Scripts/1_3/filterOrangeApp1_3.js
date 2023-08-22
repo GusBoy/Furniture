@@ -2645,7 +2645,6 @@ function getProductHtmlElemrnt(product) {
 	htmlProduct = htmlProduct.replaceAll('{retailprice}', product.RetailPriceStr);
 	htmlProduct = htmlProduct.replaceAll('{saleprice}',salePrice);
 	htmlProduct = htmlProduct.replaceAll('{{baseurl}}', base_url);
-	htmlProduct = htmlProduct.replaceAll('{{baseurl}}', base_url);
 	htmlProduct = htmlProduct.replaceAll('{{category}}', product.BrandName);
 	htmlProduct = htmlProduct.replaceAll('{isInstockStr}', isInstockStr);
 	
