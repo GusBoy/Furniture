@@ -3794,7 +3794,15 @@ namespace FurnitureDatabase
                 return res;
             }
         }
-     
+
+        public async Task<IEnumerable<CoasterProductImportedDTO>> GetCoasterProductNotDiscontinued(string customer)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                return await cn.ExecuteQueryAsync<CoasterProductImportedDTO>("Select * from CoasterProductImported where isnull(isdiscontinued, 0)=0 AND (Customer=@Customer OR 1=1) ", new { Customer = customer });
+            }
+        }
+
         public IEnumerable<CoasterProductImportedDTO> GetCoasterProductAllOrderedBy(string customer, string fieldForGrouping)
         {
             using (var cn = new SqlConnection(ashleysql))

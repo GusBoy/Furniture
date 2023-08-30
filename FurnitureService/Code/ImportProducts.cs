@@ -2868,8 +2868,8 @@ namespace FurnitureService
                     //Program.LogIt(Program.LogType.Info, "Changed products count=" + changedProducts.Items.Count, logName);
                     foreach (var productAPI in productListAPI)
                     {
-                        var sku = productAPI.ProductNumber;                        
-                        var productSavedInDatabase = db.GetCoasterProductByNumber(sku);                        
+                        var sku = productAPI.ProductNumber;
+                        var productSavedInDatabase = db.GetCoasterProductByNumber(sku);
                         bool isProductInDB = (productSavedInDatabase != null);
                         //bool isProductInChanged = changedProducts.Items.FirstOrDefault(x => x.ItemNo == sku) != null;
                         bool isProductInChanged = false;
@@ -2946,7 +2946,7 @@ namespace FurnitureService
                             if (collectionAPI != null)
                             {
                                 collectionName = collectionAPI.CollectionName;
-                            }                            
+                            }
                         }
                         if (stylesListAPI.Length > 0)
                         {
@@ -2977,19 +2977,34 @@ namespace FurnitureService
                             insertedCount++;
                         }
                     }
+
+
+                    // processing of products from DB which do not exist in API
+                    var productsFromDB = await db.GetCoasterProductNotDiscontinued(SSettings.AshleyCustomer);
+                    foreach (var productDB in productsFromDB)
+                    {
+                        if (productListAPI.FirstOrDefault(x => x.ProductNumber == productDB.Sku) == null)   //need to mark discontinued
+                        {
+                            Program.LogIt(Program.LogType.Info, productDB.Sku, logName + "_DiscontinuedNotExistedInAPI");
+
+                            await db.SetCoasterProductDiscontinued(productDB.Sku, true, productDB.FullData);
+                            disontinuedCount++;
+                        }
+                    }
                 }
+
                 await db.CoasterMarkDuplicatedNames();
                 await db.SetCoasterProductFieldForGroupingValue();
 
                 await CoasterAutoProcessDuplicatedNames();
 
                 Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", logName);
-                Program.LogIt(Program.LogType.Info, "Discontinued: " + disontinuedCount + "(+not in DB:"+ disontinuedANdNotInDBCount + ") Inserted: " + insertedCount + "Updated: " + updatedCount, logName);
+                Program.LogIt(Program.LogType.Info, "Discontinued: " + disontinuedCount + "(+not in DB:" + disontinuedANdNotInDBCount + ") Inserted: " + insertedCount + "Updated: " + updatedCount, logName);
                 notifyLog.AddNotify(notifyLog.CoasterAPIProductsDiscontinued, disontinuedCount);
                 notifyLog.AddNotify(notifyLog.CoasterAPIProductsInserted, insertedCount);
                 notifyLog.AddNotify(notifyLog.CoasterAPIProductsUpdated, updatedCount);
             }
-            catch(Exception exception)
+            catch (Exception exception)
             {
                 Program.LogIt(Program.LogType.Error, exception.ToString(), logName);
             }
