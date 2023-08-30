@@ -1905,7 +1905,7 @@ namespace FurnitureService
                        SSettings.AshleyClientId, SSettings.AshleyUserPassword,
                      SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, 
                      SSettings.AshleyShipToAddress, SSettings.AshleyWarehouse);
-         
+                CoasterAPI.CoasterApiClient apiCost = new CoasterAPI.CoasterApiClient(SSettings.CoasterBaseUrl, SSettings.CoasterKeyCode);
 
             //    var result = api.GetProductBySkuApi("30501S7").Result;
             //    var res = api.GetProductDetailsDirectWithJson("30501S7");
@@ -1928,6 +1928,18 @@ namespace FurnitureService
 
                 var dbproducts=locDb.GetProductDataAllDirect();
 
+              // dbproducts = dbproducts.Where(p => p.Sku.StartsWith("CST-508857")).ToList();
+              // bigCategories = bigCategories.FindAll(cc => cc.custom_url.url.Contains("/LivingRoom/Sectionals")).ToList();
+               
+                var coasterList = await apiCost.GetProductsAll();
+                foreach(var pc in coasterList)
+                {
+                    Program.LogItRaw(Program.LogType.Info, "\"CST-" + pc.ProductNumber + "\",\"" + pc.IsDiscontinued+"\"\r\n", "LoadedCoasterAudit.csv");
+                }
+
+
+
+
                 foreach (var cat in bigCategories)
                 {
                     catsAmount++;
@@ -1938,7 +1950,13 @@ namespace FurnitureService
                         try
                         {
                             prodResult = bcapi.ProductGetAllByCategory(page, BcApi.LimitCategoryProduct, cat.id);
+                            
+                          //  prodResult.data = prodResult.data.ToList().FindAll(pp => pp.sku.Contains("CST-")).ToArray();
+
                             page++;
+
+                           // if (prodResult.data.Length == 0) continue;
+
                             var products = prodResult.data;
                             string sinfo = " of " + prodResult.meta.pagination.total_pages;
                             sinfo += " cat:" + catsAmount;
@@ -1967,24 +1985,54 @@ namespace FurnitureService
 
                                         if (dbProduct == null)
                                         {
-                                            if (!justReport) bcapi.ProductDelete(prod.id + "");
-                                            Program.LogIt(Program.LogType.Info, prod.sku + " Not found Delete in " + cat.custom_url.url, sfx);
+                                            if (!justReport)
+                                            {
+                                                bcapi.ProductDelete(prod.id + "");
+                                                Program.LogIt(Program.LogType.Info, prod.sku + " Not found Delete in " + cat.custom_url.url, sfx);
+                                            }else
+                                            Program.LogIt(Program.LogType.Info, prod.sku + " Not found FakeDelete in " + cat.custom_url.url, sfx);
 
                                         }
                                         else if (dbProduct.Status != "C" && dbProduct.Status != "N")
                                         {
-                                            if (!justReport) bcapi.ProductDelete(prod.id + "");
-                                            Program.LogIt(Program.LogType.Info,dbProduct.Sku+" csku:"+prod.sku + " Delete in BC:" + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
+                                            if (!justReport)
+                                            {
+                                                bcapi.ProductDelete(prod.id + "");
+                                                Program.LogIt(Program.LogType.Info,dbProduct.Sku+" csku:"+prod.sku + " Delete in BC:" + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
+                                            }else
+                                            Program.LogIt(Program.LogType.Info,dbProduct.Sku+" csku:"+prod.sku + " FakeDelete in BC:" + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
                                         }
                                         else
                                         {
                                             ProductDirectWithJson prodrequest = null;
                                             try
                                             {
-                                                prodrequest = api.GetProductDetailsDirectWithJson(dbProduct.Sku);
-                                            }catch
+                                                if (dbProduct.Sku.StartsWith("CST-"))
+                                                {
+                                                    string skucst = dbProduct.Sku.Substring(4);
+                                                    //Program.LogIt(Program.LogType.Info, "CoasterAPI products loading start", logName);
+                                                    var cProd = coasterList.FirstOrDefault(cp=>cp.ProductNumber==skucst);
+                                                    prodrequest = new ProductDirectWithJson();
+                                                    if(cProd!=null)
+                                                    {
+                                                        prodrequest.Product = new ProductDirect();
+                                                        prodrequest.Product.statusCode=cProd.IsDiscontinued?"D":"C";
+                                                        prodrequest.Product.sku = "CST-" + cProd.ProductNumber;
+                                                    }else
+                                                    {
+                                                      //  if (prodrequest.Product == null)
+                                                    }
+                                                    
+                                                }else
+                                                {
+                                                    prodrequest = api.GetProductDetailsDirectWithJson(dbProduct.Sku);
+
+                                                }
+
+                                            }catch(Exception exx)
                                             {
-                                                prodrequest = new ProductDirectWithJson();
+                                               Program.LogIt(Program.LogType.Error,dbProduct.Sku,"Prod-"+ sfx);
+                                                return;
                                             }
 
                                             if (prodrequest.Product == null)
@@ -1995,8 +2043,9 @@ namespace FurnitureService
 
                                                     await db1.ProductDeleteFullDirectAndApi(dbProduct.Sku);
                                                     bcapi.ProductDelete(prod.id + "");
-                                                }
-                                                 Program.LogIt(Program.LogType.Info, dbProduct?.Sku+" csku:"+prod.sku + " ashleynotfound Delete in " + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
+                                                    Program.LogIt(Program.LogType.Info, dbProduct?.Sku+" csku:"+prod.sku + " ashleynotfound1 Delete in " + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
+                                                }else
+                                                 Program.LogIt(Program.LogType.Info, dbProduct?.Sku+" csku:"+prod.sku + " ashleynotfound1 fakeDelete in " + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
                                             }
                                             else
                                             {
@@ -2031,8 +2080,9 @@ namespace FurnitureService
                                                     if (!justReport)
                                                     {
                                                         bcapi.VariantsDelete(variant);
-                                                    }
-                                                    Program.LogIt(Program.LogType.Info, variant.sku + " VariantNotFoundInDB Delete in " + cat.custom_url.url, sfx);
+                                                        Program.LogIt(Program.LogType.Info, variant.sku + " VariantNotFoundInDB Delete in " + cat.custom_url.url, sfx);
+                                                    }else
+                                                    Program.LogIt(Program.LogType.Info, variant.sku + " VariantNotFoundInDB FakeDelete in " + cat.custom_url.url, sfx);
 
                                                 }
                                                 else if (dbProduct.Status != "C" && dbProduct.Status != "N")
@@ -2040,8 +2090,9 @@ namespace FurnitureService
                                                     if (!justReport)
                                                     {
                                                         bcapi.VariantsDelete(variant);
-                                                    }
-                                                    Program.LogIt(Program.LogType.Info, variant.sku + " Variant Delete in " + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
+                                                          Program.LogIt(Program.LogType.Info, variant.sku + " Variant Delete in " + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
+                                                    }else
+                                                    Program.LogIt(Program.LogType.Info, variant.sku + " Variant FakeDelete in " + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
                                                 }
                                                 else
                                                 {
@@ -2049,7 +2100,27 @@ namespace FurnitureService
                                                     ProductDirectWithJson prodrequest = null;
                                                     try
                                                     {
-                                                        prodrequest = api.GetProductDetailsDirectWithJson(dbProduct.Sku);
+
+                                                        if (dbProduct.Sku.StartsWith("CST-"))
+                                                        {
+                                                            string skucst = dbProduct.Sku.Substring(4);
+                                                            //Program.LogIt(Program.LogType.Info, "CoasterAPI products loading start", logName);
+                                                            var cProd = coasterList.FirstOrDefault(cp => cp.ProductNumber ==  skucst);
+                                                            prodrequest = new ProductDirectWithJson();
+                                                            if (cProd != null)
+                                                            {
+                                                                prodrequest.Product = new ProductDirect();
+                                                                prodrequest.Product.statusCode = cProd.IsDiscontinued?"D":"C";
+                                                            }
+                                                            else
+                                                            {
+                                                                //  if (prodrequest.Product == null)
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            prodrequest = api.GetProductDetailsDirectWithJson(dbProduct.Sku);
+                                                        }
                                                     }
                                                     catch
                                                     {
@@ -2061,8 +2132,9 @@ namespace FurnitureService
                                                         if (!justReport)
                                                         {
                                                             bcapi.VariantsDelete(variant);
-                                                        }
-                                                        Program.LogIt(Program.LogType.Info, "Variant "+dbProduct?.Sku + " csku:" + prod.sku + " ashleynotfound Delete in " + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
+                                                              Program.LogIt(Program.LogType.Info, "Variant "+dbProduct?.Sku + " csku:" + prod.sku + " ashleynotfound2 Delete in " + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
+                                                        }else
+                                                        Program.LogIt(Program.LogType.Info, "Variant "+dbProduct?.Sku + " csku:" + prod.sku + " ashleynotfound2 FakeDelete in " + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
                                                     }
                                                     else
                                                     {
