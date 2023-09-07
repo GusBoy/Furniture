@@ -15,6 +15,7 @@ namespace FurnitureFilter
 
     public class CategoryWithProductAndCustomFields
     {
+        public string Updated { get; set; }
         public string CategoryName { get; set; }
         public string CategoryUrl { get; set; }
         public List<ListCastomFildsBigComerceApi> CustomFilds { get; set; } = new List<ListCastomFildsBigComerceApi>();

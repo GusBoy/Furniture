@@ -30,17 +30,23 @@ namespace FurnitureService
          
         public static void Start()
         {
-            // RunIt runit = new RunIt();
-            var config = new HttpSelfHostConfiguration("http://localhost:8090");
+            try
+            {
+                // RunIt runit = new RunIt();
+                var config = new HttpSelfHostConfiguration("http://localhost:8090");
 
-            config.Routes.MapHttpRoute(
-                        name: "ControllersApi",
-                        routeTemplate: "api/{controller}/{action}/{id}",
-                        defaults: new { barcodes = RouteParameter.Optional }
-            );
+                config.Routes.MapHttpRoute(
+                            name: "ControllersApi",
+                            routeTemplate: "api/{controller}/{action}/{id}",
+                            defaults: new { barcodes = RouteParameter.Optional }
+                );
 
-            hostServer = new HttpSelfHostServer(config);
-            hostServer.OpenAsync().Wait();
+                hostServer = new HttpSelfHostServer(config);
+                hostServer.OpenAsync().Wait();
+            }catch(Exception exx)
+            {
+                Program.LogIt(Program.LogType.Error, exx.ToString(), "HttpSelfHostConfiguration");
+            }
 
             //  string sku = "PKG010381";//A8010364 PKG014544
             //Console.WriteLine("Wait a key "+sku);

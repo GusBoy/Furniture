@@ -286,18 +286,20 @@ namespace FurnitureFilter
                             categoryWithProductAndCustom.CustomFilds.Add(customFild);
                         }
 
-                     
-                     /*   var jsonConvert = JsonConvert.SerializeObject(products, settings);
 
-                        var jsonCategory = jsonConvert.Serialize(categoryWithProductAndCustom);*/
+                        /*   var jsonConvert = JsonConvert.SerializeObject(products, settings);
+
+                           var jsonCategory = jsonConvert.Serialize(categoryWithProductAndCustom);*/
+                        
+                        categoryWithProductAndCustom.Updated = DateTime.Now.ToString();
 
                         var jsonCategory = JsonConvert.SerializeObject(categoryWithProductAndCustom/*, settings*/);
                         var categoryPuth = path + "\\Categories\\";
 
-
+                        
                         Directory.CreateDirectory(categoryPuth);
                         var sourceFilePath = categoryPuth + categoryWithProductAndCustom.CategoryUrl.Replace("/", "_") + ".json";
-                        File.WriteAllText(sourceFilePath, "/* "+DateTime.Now.ToString()+" */"+jsonCategory);
+                        File.WriteAllText(sourceFilePath, jsonCategory);
 
 
                          UploadFileToWebDavAsync2(webDavPath + "/" + categoryWithProductAndCustom.CategoryUrl.Replace("/", "_").ToLower() + ".json/",
@@ -1052,7 +1054,7 @@ namespace FurnitureFilter
                 var jsonProductsAll = System.Text.Json.JsonSerializer.Serialize(products);
                 var filePath = globalPath + "\\ProductsViewAll.json";
 
-                File.WriteAllText(filePath,"/* "+DateTime.Now.ToString()+" */"+jsonProductsAll);
+                File.WriteAllText(filePath,jsonProductsAll);
 
                   UploadFileToWebDavAsync2(webdavPuth + "/" + "ProductsViewAll.json",
                     filePath, bigcommerceSettiing.WebDavUser, bigcommerceSettiing.WebDavToken,1,1);
