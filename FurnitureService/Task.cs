@@ -16,7 +16,7 @@ namespace FurnitureService
         /// </summary>
         private TimeSpan mEveryTime;
         private System.Timers.Timer timer;
-        
+        private DateTime busySince = DateTime.MinValue;
          
         public TimeSpan EveryTime
         {
@@ -47,13 +47,34 @@ namespace FurnitureService
           System.Threading.Thread.Sleep(1000 * seconds);
         }
 
+        public DateTime BusySince
+        {
+            get
+            {
+                return busySince ;
+            }
+        }
         public void Execute(object source, ElapsedEventArgs e)
         {
             StopTimer();
+             busySince = DateTime.UtcNow;
             action.Invoke();
+            busySince = DateTime.MinValue;
+        }
+
+        public void ExecuteBegin(object source, ElapsedEventArgs e)
+        {  
+           busySince = DateTime.UtcNow;
+            StopTimer();
+            action.BeginInvoke(new AsyncCallback(CallBackBegin), e);
         }
             
-
+        // This method will be called at the end of the asynchronous call.
+        void CallBackBegin(IAsyncResult Result)
+        {
+           busySince = DateTime.MinValue;
+           StartTimer();
+        }
         public void StartTimer()
         {
             if (EveryTime != TimeSpan.MaxValue)

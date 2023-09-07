@@ -1,9 +1,12 @@
-﻿using System;
+﻿using FurnitureFilter;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.IO;
 using System.Linq;
 using System.Net.Configuration;
 using System.Web;
+using System.Xml.Serialization;
 
 namespace FurnitureService
 {
@@ -657,18 +660,38 @@ namespace FurnitureService
                 return baseUrl;
             }
         }
-        
-        private static string bigcommerceSettiing;
-        public static string BigcommerceSettiing
+
+        public static List<BigcommerceSetting> BigcommerceSettings
         {
             get
             {
-                if (bigcommerceSettiing == null)
+                 var serializer = new XmlSerializer(typeof(List<BigcommerceSetting>));
+
+                var bigcommerceSettings = new List<BigcommerceSetting>();
+
+                var path = SSettings.BigcommerceXmlSettingsPath;
+                
+
+                using (Stream reader = new FileStream(path, FileMode.Open))
                 {
-                    bigcommerceSettiing = ConfigurationManager.AppSettings["BigcommerceSettiing"] + "";
+                    // Call the Deserialize method to restore the object's state.
+                    bigcommerceSettings = (List<BigcommerceSetting>)serializer.Deserialize(reader);
+                }
+                return bigcommerceSettings;
+            }
+        }
+        
+        private static string bigcommerceXmlSettingsPath;
+        public static string BigcommerceXmlSettingsPath
+        {
+            get
+            {
+                if (bigcommerceXmlSettingsPath == null)
+                {
+                    bigcommerceXmlSettingsPath = ConfigurationManager.AppSettings["BigcommerceXmlSettingsPath"] + "";
                 }
 
-                return bigcommerceSettiing;
+                return bigcommerceXmlSettingsPath;
             }
         }
 

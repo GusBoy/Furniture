@@ -3739,7 +3739,7 @@ namespace FurnitureService
                 prod.brand_id = ProdExist.brand_id;
                 prod.meta_keywords = ProdExist.meta_keywords;
                 prod.sort_order = ProdExist.sort_order;
-                
+                 prod.is_visible = ProdExist.is_visible;
                 prod.meta_description =  ProdExist.name + sMetaDescr;
                 string stitle = ProdName+pageTitle;
                 if(stitle.Length>200)
@@ -4274,7 +4274,7 @@ namespace FurnitureService
                 prod.brand_id = ProdExist.brand_id;
                 prod.meta_keywords = ProdExist.meta_keywords;
                 prod.sort_order = ProdExist.sort_order;
-                
+                prod.is_visible = ProdExist.is_visible;
                 prod.meta_description =  ProdExist.name + sMetaDescr;
                 string stitle = ProdName+pageTitle;
                 if(stitle.Length>200)

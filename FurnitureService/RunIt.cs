@@ -3,12 +3,18 @@ using FurnitureFilter;
 using System;
 using System.ComponentModel;
 using System.Linq;
+using System.Web.Http;
 using System.Web.Http.SelfHost;
 
 namespace FurnitureService
 {
     public partial class RunIt : Component
     {
+        private static HttpSelfHostServer hostServer = null;
+      
+
+    
+
         public RunIt()
         {
             InitializeComponent();
@@ -21,25 +27,20 @@ namespace FurnitureService
             InitializeComponent();
         }
  
-
-        private static HttpSelfHostServer hostServer = null;
-
-
-       
-
+         
         public static void Start()
         {
             // RunIt runit = new RunIt();
-            //var config = new HttpSelfHostConfiguration("http://localhost:8090");
+            var config = new HttpSelfHostConfiguration("http://localhost:8090");
 
-            //config.Routes.MapHttpRoute(
-            //            name: "ControllersApi",
-            //            routeTemplate: "api/{controller}/{action}/{barcodes}",
-            //            defaults: new { barcodes = RouteParameter.Optional }
-            //);
+            config.Routes.MapHttpRoute(
+                        name: "ControllersApi",
+                        routeTemplate: "api/{controller}/{action}/{id}",
+                        defaults: new { barcodes = RouteParameter.Optional }
+            );
 
-            //hostServer = new HttpSelfHostServer(config);
-            //hostServer.OpenAsync().Wait();
+            hostServer = new HttpSelfHostServer(config);
+            hostServer.OpenAsync().Wait();
 
             //  string sku = "PKG010381";//A8010364 PKG014544
             //Console.WriteLine("Wait a key "+sku);
@@ -312,12 +313,13 @@ namespace FurnitureService
             });
 
 
-            FSTask bigComerceFiltres = new FSTask(SSettings.Orange5FilterAPI);
+           FSTask taskBigCommerceFilters = new FSTask(SSettings.Orange5FilterAPI);
 
-            bigComerceFiltres.action = new Action(() =>
+            taskBigCommerceFilters.action = new Action(() =>
             {
                 new FilterBuilder().Start();
-                bigComerceFiltres.StartTimer();
+
+                taskBigCommerceFilters.StartTimer();
             });
 
             #region ExportBigCommerce
@@ -399,7 +401,7 @@ namespace FurnitureService
                             break;
 
                         case "StartFilter":
-                            bigComerceFiltres.Execute(null, null);
+                            taskBigCommerceFilters.Execute(null, null);
                             break;
 
                         case "FillComplexSku":
@@ -643,7 +645,7 @@ namespace FurnitureService
                 taskExportBigCommerce.StartTimer();
 
                 taskFillFromAPIAndSaveAllCoasterProducts.StartTimer();
-                bigComerceFiltres.StartTimer();
+                taskBigCommerceFilters.StartTimer();
             }
 
 

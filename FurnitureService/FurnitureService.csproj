@@ -223,7 +223,7 @@
     <Compile Include="Code\NotifyLog.cs" />
     <Compile Include="Code\Stock.cs" />
     <Compile Include="Code\Utils.cs" />
-    <Compile Include="Controllers\PrintController.cs" />
+    <Compile Include="Controllers\WorkController.cs" />
     <Compile Include="Filter\FilterBuilder.cs" />
     <Compile Include="Helper\Extensions.cs" />
     <Compile Include="Helper\SSettings.cs" />

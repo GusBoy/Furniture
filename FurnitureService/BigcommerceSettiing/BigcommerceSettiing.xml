@@ -1,6 +1,18 @@
 <?xml version="1.0"?>
-<ArrayOfBigcommerceSettiing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-  <BigcommerceSettiing>
+<ArrayOfBigcommerceSetting xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+   <BigcommerceSetting>
+    <Name>Orange5</Name>
+    <Domain>orange5</Domain>
+    <ClientId>s1ajbv68r7jtm2sm8q2xg1ql18fg1je</ClientId>
+    <StoreId>v6qnks6i43</StoreId>
+    <AccessToken>1l70so0x5nanebdmdj2grt2yhdt21o</AccessToken>
+    <WebDavUser>s.roscovan@gmail.com</WebDavUser>
+    <WebDavToken>6fd4f8394e1515b4c0109c9ec65228a9c069749b</WebDavToken>
+	<WebDavPath>https://orange5.mybigcommerce.com/dav</WebDavPath>
+	 <DontLoadProductsFromSubCats>True</DontLoadProductsFromSubCats>
+	<DontAddCatsToFilter>True</DontAddCatsToFilter> 
+  </BigcommerceSetting>
+	<BigcommerceSetting>
     <Name>Brakenridge Furniture Company</Name>
     <Domain>brakenridgefurnitureco</Domain>
     <ClientId>jwx1mtrjnoq6vl7cbns94g0afm8aane</ClientId>
@@ -9,8 +21,8 @@
     <WebDavUser>usicov@gmail.com</WebDavUser>
     <WebDavToken>07820bfc379d023997eb517af1568fb8f0315358</WebDavToken>
 	<WebDavPath>https://brakenridgefurnitureco.com/dav</WebDavPath>
-  </BigcommerceSettiing>
-  <BigcommerceSettiing>
+  </BigcommerceSetting>
+  <BigcommerceSetting>
     <Name>BCI Rents</Name>
     <Domain>bcirents</Domain>
     <ClientId>jwx1mtrjnoq6vl7cbns94g0afm8aane</ClientId>
@@ -19,8 +31,8 @@
     <WebDavUser>usicov@gmail.com</WebDavUser>
     <WebDavToken>d3bfe4cee6617fd86a966d753724cffaa137a0b7</WebDavToken>
 	<WebDavPath>https://bcirents.com/dav</WebDavPath>
-  </BigcommerceSettiing>
-  <BigcommerceSettiing>
+  </BigcommerceSetting>
+  <BigcommerceSetting>
     <Name>Discount Home Furniture</Name>
     <Domain>discounthomefurnituremn</Domain>
     <ClientId>p8u2c13fe9j4fnp6l6f431wi1r3tzvs</ClientId>
@@ -29,8 +41,8 @@
     <WebDavUser>usicov@gmail.com</WebDavUser>
     <WebDavToken>d688522790596065b72643a8f43c322a4adc76bf</WebDavToken>
 	<WebDavPath>https://discounthomefurnituremn.com/dav</WebDavPath>
-  </BigcommerceSettiing>
-  <BigcommerceSettiing>
+  </BigcommerceSetting>
+  <BigcommerceSetting>
     <Name>Furniture Express Hawaii</Name>
     <Domain>furnitureexpresshawaii</Domain>
     <ClientId>zriuyrgdr0id55mt39c8by1v658ip5</ClientId>
@@ -39,8 +51,8 @@
     <WebDavUser>usicov@gmail.com</WebDavUser>
     <WebDavToken>5d42d33431095a5759ed57f26e1cc357437070cd</WebDavToken>
 	<WebDavPath>https://furnitureexpresshawaii.com/dav</WebDavPath>
-  </BigcommerceSettiing>
-  <BigcommerceSettiing>
+  </BigcommerceSetting>
+  <BigcommerceSetting>
     <Name>Hilton Furniture and Mattress</Name >
     <Domain>hiltonfurnitureandmattress</Domain>
     <ClientId>4arkr3rjjg1yez3ow139ojbx0pyqsb4</ClientId>
@@ -49,8 +61,8 @@
     <WebDavUser>usicov@gmail.com</WebDavUser>
     <WebDavToken>ca567ea75076b80a441b53504ec9aceb04772f70</WebDavToken>
 	<WebDavPath>https://hiltonfurnitureandmattress.com/dav</WebDavPath>
-  </BigcommerceSettiing>
-  <BigcommerceSettiing>
+  </BigcommerceSetting>
+  <BigcommerceSetting>
     <Name>Jake's Furnishings</Name>
     <Domain>jakesfurnishings</Domain>
     <ClientId>i27ok92l0nbmoofjzosxzp1l7urcppp</ClientId>
@@ -59,8 +71,8 @@
     <WebDavUser>usicov@gmail.com</WebDavUser>
     <WebDavToken>92f692c94f6890b5529f35e7f775f6cacef61149</WebDavToken>
 	<WebDavPath>https://jakesfurnishings.com/dav</WebDavPath>
-  </BigcommerceSettiing>
-  <BigcommerceSettiing>
+  </BigcommerceSetting>
+  <BigcommerceSetting>
    <Name>JaxCo</Name>
     <Domain>jaxcofurniture</Domain>
     <ClientId>fxqqpnyw8jysww1o56vpzukm4w345pa</ClientId >
@@ -69,8 +81,8 @@
     <WebDavUser>usicov@gmail.com</WebDavUser>
     <WebDavToken>ffd263d7d5ef39eac37b4b7268c8604ac45c19f2</WebDavToken>
 	<WebDavPath>https://jaxcofurniture.com/dav</WebDavPath>
-  </BigcommerceSettiing> 
-  <BigcommerceSettiing>
+  </BigcommerceSetting> 
+  <BigcommerceSetting>
     <Name>Starfine Furniture</Name>
     <Domain>starfinefurniture</Domain>
     <ClientId>p0fg270bgi0ywid3amn2p4azys764jd</ClientId>
@@ -79,8 +91,8 @@
     <WebDavUser>usicov@gmail.com</WebDavUser>
     <WebDavToken>ae9a5da8193783e6eab2347688b0e162b2b6f163</WebDavToken>
 	<WebDavPath>https://starfinefurniture.com/dav</WebDavPath>
-  </BigcommerceSettiing>  
-  <BigcommerceSettiing>
+  </BigcommerceSetting>  
+  <BigcommerceSetting>
     <Name>NashCo</Name>
     <Domain>nashcofurniture</Domain>
     <ClientId>8gy96567xexkjsj5h8i5ikbl3iavl0i</ClientId>
@@ -89,8 +101,8 @@
     <WebDavUser>usicov@gmail.com</WebDavUser>
     <WebDavToken>56c49e3f3cae42785f26035596b9e181bf6964cb</WebDavToken>
 	<WebDavPath>https://nashcofurniture.com/dav</WebDavPath>
-  </BigcommerceSettiing> 
-  <BigcommerceSettiing>
+  </BigcommerceSetting> 
+  <BigcommerceSetting>
     <Name>Complete Suite</Name>
     <Domain>completesuitefurniture</Domain>
     <ClientId>1l658wf9274bwhy0m6lqk4rkldp2sq9</ClientId>
@@ -101,5 +113,5 @@
 	<WebDavPath>https://completesuitefurniture.com/dav</WebDavPath>
 	<DontLoadProductsFromSubCats>True</DontLoadProductsFromSubCats>
 	<DontAddCatsToFilter>True</DontAddCatsToFilter>
-  </BigcommerceSettiing>
-</ArrayOfBigcommerceSettiing>
+  </BigcommerceSetting>
+</ArrayOfBigcommerceSetting>
