@@ -590,7 +590,8 @@ namespace FurnitureFilter
                     MaxPriceStr = null,
                     MinPriceStr = null,
                     IsFeatured = product.is_featured,
-                    SortOrder = product.sort_order
+                    SortOrder = product.sort_order,
+                    TotalSold = product.total_sold
                 };
 
 
