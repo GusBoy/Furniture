@@ -239,7 +239,8 @@ function onLoadFunctions() {
               else
               {
               		return;
-              }
+    }
+
 
     addSotring();
 
@@ -1048,20 +1049,20 @@ function addSideBarQuery() {
     var location = window.location.href.slice(0, -1);
   //  if (location.indexOf("search_query") > 0) {
 		
-   var parentDiv = document.createElement("aside");
+ /* var parentDiv = document.createElement("aside");
     parentDiv.className = "page-sidebar";
-    parentDiv.id = "faceted-search-container";
+    parentDiv.id = "faceted-search-container";*/
 	
 	var childrenId = 2;
 	
-	if($(".container")[2].children.length == 2)
+	/*if($(".container")[2].children.length == 2)
 	{
 		childrenId = 1;
 	}
 	else if($(".container")[2].children.length == 1)
 	{
 		childrenId = 0;
-	}
+	}*/
 
    // $(".container")[2].children[3].insertBefore(parentDiv, $(".container")[2].children[3].firstChild)
 	
