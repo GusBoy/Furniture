@@ -242,7 +242,7 @@ function onLoadFunctions() {
     }
 
 
-    addSotring();
+    addSorting();
 
     $(".page-sidebar").append("<div style=\"height:20px;\"><div id='clearDiv'></br><a style=\"color: #6293d6; font-size:20px; \" onclick=\" LoadStart()\" name=\"\">Clear</a></div></div>");
     $(".page-sidebar").append("<div id='filterDiv'></div>");
@@ -265,7 +265,7 @@ function onLoadFunctions() {
 if(typeof pageSidebar == "undefined")
 		{
 			addSideBarQuery();
-			addSotring();
+			addSorting();
 			$(".page-sidebar").append("<div style=\"height:20px;\"><div id='clearDiv'></br><a style=\"color: #6293d6; font-size:20px; \" onclick=\" LoadStart()\" name=\"\">Clear</a></div></div>");
   
 			$(".page-sidebar").append("<div></br></div>");
@@ -1025,8 +1025,9 @@ function EpmtySidebarBlock()
 	}
 }
 
-function addSotring() {
+function addSorting() {
 
+    SortingList.push(new SortingItem("bestselling", "Best Selling"));
 	SortingList.push(new SortingItem("featured", "Featured Items"));
     SortingList.push(new SortingItem("alphaasc", "A to Z"));
     SortingList.push(new SortingItem("alphadesc", "Z to A"));
@@ -1035,6 +1036,7 @@ function addSotring() {
 
     $(".page-sidebar").append(
         $('<select name="sort1" id="sort1" role="listbox" onchange=\'sortChange(this) \'  />')
+            .append("<option value='bestselling'>Best Selling</option>")
 		    .append("<option value='featured'>Featured Items</option>")
             .append("<option value='alphaasc'>A to Z</option>")
             .append("<option value='alphadesc'>Z to A</option>")
@@ -1226,7 +1228,7 @@ console.log(base_url);
                 searchSrt = depattament;
                
                 addFilterList(true);
-				sortFunc("featured");
+                sortFunc("bestselling");
                 let listPaging = GetProductByPage(1, productsListAll);
 
                 itemsList = "";
@@ -1411,7 +1413,7 @@ console.log(base_url);
                 StartFill();
 
                 addFilterList(true);
-				sortFunc("featured");
+                sortFunc("bestselling");
 
                 let listPaging = GetProductByPage(1, GetProducts2());
 
@@ -2510,8 +2512,11 @@ function sortFunc(sortStr) {
    var products = GetProducts2(); 
   
 
-   var itemsList = "";
-    if (sortStr == "featured") {
+    var itemsList = "";
+    if (sortStr == "bestselling") {
+        products.sort((a, b) => a.TotalSold > b.TotalSold ? 1 : -1);
+    }
+    else if (sortStr == "featured") {
         products.sort((a, b) => a.SortOrder > b.SortOrder ? 1 : -1);
     }
     else if (sortStr == "alphaasc") {
@@ -2618,8 +2623,8 @@ function LoadDataFromParemetrsToCheckboxes() {
 	}
 	else
 	{	
-        curentSorting = "featured";
-		sortChange("featured");
+        curentSorting = "bestselling";
+        sortChange("bestselling");
 	}  
 	
     check(pageIndex);
