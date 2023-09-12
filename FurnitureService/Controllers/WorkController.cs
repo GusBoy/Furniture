@@ -10,6 +10,7 @@ using System.Drawing.Printing;
 using System.Net;
 using FurnitureService;
 using FurnitureFilter;
+using FurnitureCommon;
 
 namespace FurnitureService.Controllers
 {
@@ -53,7 +54,7 @@ namespace FurnitureService.Controllers
             string log = "WorkController";
             try
             {
-                Program.LogIt(Program.LogType.Info, "WorkController.Run "+id,log );
+                Program.LogIt(Program.LogType.Info, "WorkController.RunFilter "+id,log );
 
                 if (fstasks.ContainsKey(id))
                 {
@@ -83,18 +84,66 @@ namespace FurnitureService.Controllers
             }
 
          }
+        [HttpGet] //http://localhost:8090/api/Work/StatusFilter/orange5
+        public HttpResponseMessage StatusFilter(string id)
+        {
+            string log = "WorkController";
+            try
+            {
+                Program.LogIt(Program.LogType.Info, "WorkController.StatusFilter "+id,log );
 
+                if (fstasks.ContainsKey(id))
+                {
+                    if (fstasks[id].BusySince!=DateTime.MinValue)
+                    {
+                        return Request.CreateResponse(HttpStatusCode.OK,"Running since "+fstasks[id].BusySince, Configuration.Formatters.JsonFormatter);
+                    }
+                    else
+                    {
+                        return Request.CreateResponse(HttpStatusCode.OK,"Not running", Configuration.Formatters.JsonFormatter);
+                    }
+                    
+                     
+                }
+            
+                return Request.CreateResponse(HttpStatusCode.OK,"Can not find domain", Configuration.Formatters.JsonFormatter);
+     
+
+                 
+            }catch(Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, "WorkController.StatusFilter: "+id+"\r\n"+ex.ToString(),log );
+
+                return Request.CreateResponse(HttpStatusCode.OK, ex.Message, Configuration.Formatters.JsonFormatter);
+            }
+
+         }
         [HttpGet]
         public HttpResponseMessage GetDomains()
         {
+              string log = "WorkController";
             try
             {
-                 
-            return Request.CreateResponse(HttpStatusCode.OK, "GetDomains", Configuration.Formatters.JsonFormatter);
+                List<DomainsInfo> domains = new List<DomainsInfo>();
+                 foreach(var d in SSettings.BigcommerceSettings)
+                {
+                    if (d.Domain == "orange5") continue;
+                    domains.Add(new DomainsInfo()
+                    {
+                        Name = d.Name,
+                        Domain = d.Domain,
+                        DontAddCatsToFilter = d.DontAddCatsToFilter,
+                        DontLoadProductsFromSubCats = d.DontLoadProductsFromSubCats
+                    });
+                }
+               
+                Program.LogIt(Program.LogType.Info, "WorkController.GetDomains",log );
+
+                return Request.CreateResponse(HttpStatusCode.OK,domains, Configuration.Formatters.JsonFormatter);
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex.ToString());
+                   Program.LogIt(Program.LogType.Error, "WorkController.GetDomains "+ex.ToString() ,log );
             }
 
             return Request.CreateResponse(HttpStatusCode.OK, "Can't find GetDomains", Configuration.Formatters.JsonFormatter);

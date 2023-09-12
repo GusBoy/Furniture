@@ -54,6 +54,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DomainsInfo.cs" />
+    <Compile Include="Stats.cs" />
     <Compile Include="CategoryDirect.cs" />
     <Compile Include="Coaster\CoasterCategoryAPI.cs" />
     <Compile Include="Coaster\CoasterCollectionAPI.cs" />

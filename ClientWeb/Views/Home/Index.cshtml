@@ -1,0 +1,25 @@
+﻿@model List<FurnitureCommon.DomainsInfo>
+@using System.Web.Mvc;
+@{
+  //  ViewBag.Title = "Home Page";
+}
+
+<div class="jumbotron">
+
+    <h3>Domains</h3>
+
+
+    <p>
+        @foreach (var item in Model)
+        {
+        <div class="row">
+            <a href="/ManageProduct/CoasterProducts" class="btn btn-primary btn-lg">@item.Name</a>
+        </div>
+        } 
+
+    </p>
+</div>
+
+<div class="row">
+
+</div>

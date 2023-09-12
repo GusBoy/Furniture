@@ -32,17 +32,26 @@ namespace FurnitureService
         {
             try
             {
-                // RunIt runit = new RunIt();
-                var config = new HttpSelfHostConfiguration("http://localhost:8090");
+                if (!String.IsNullOrEmpty(SSettings.ServiceApiUrl))
+                {
+                    // RunIt runit = new RunIt();
+                    var config = new HttpSelfHostConfiguration(SSettings.ServiceApiUrl);
 
-                config.Routes.MapHttpRoute(
-                            name: "ControllersApi",
-                            routeTemplate: "api/{controller}/{action}/{id}",
-                            defaults: new { barcodes = RouteParameter.Optional }
-                );
+                    config.Routes.MapHttpRoute(
+                                name: "ControllersApi",
+                                routeTemplate: "api/{controller}/{action}/{id}",
+                                defaults: new { id = RouteParameter.Optional }
+                    );
 
-                hostServer = new HttpSelfHostServer(config);
-                hostServer.OpenAsync().Wait();
+                    hostServer = new HttpSelfHostServer(config);
+                    hostServer.OpenAsync().Wait();
+                     Program.LogIt(Program.LogType.Info,"ServiceApiUrl started "+SSettings.ServiceApiUrl+" ", "HttpSelfHostConfiguration");
+                }
+                else
+                {
+                      Program.LogIt(Program.LogType.Error,"ServiceApiUrl is empty", "HttpSelfHostConfiguration");
+                }
+
             }catch(Exception exx)
             {
                 Program.LogIt(Program.LogType.Error, exx.ToString(), "HttpSelfHostConfiguration");

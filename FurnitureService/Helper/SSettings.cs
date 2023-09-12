@@ -632,7 +632,15 @@ namespace FurnitureService
                 return bigCommmerceClientId;
             }
         }
-        
+       
+        public static string ServiceApiUrl
+        {
+            get
+            {
+                return ConfigurationManager.AppSettings["ServiceApiUrl"] + "";
+            }
+        }
+
         private static string ashleyWarehouse;
         public static string AshleyWarehouse
         {

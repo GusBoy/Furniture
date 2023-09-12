@@ -1059,7 +1059,14 @@ namespace FurnitureFilter
 
                   UploadFileToWebDavAsync2(webdavPuth + "/" + "ProductsViewAll.json",
                     filePath, bigcommerceSettiing.WebDavUser, bigcommerceSettiing.WebDavToken,1,1);
-
+              
+                 filePath = globalPath + "\\stats.json";
+                
+                File.WriteAllText(filePath,System.Text.Json.JsonSerializer.Serialize(new FurnitureCommon.Stats() { Updated=DateTime.Now}));
+                
+                UploadFileToWebDavAsync2(webdavPuth + "/" + "stats.json",
+                    filePath, bigcommerceSettiing.WebDavUser, bigcommerceSettiing.WebDavToken,1,1);
+              
 
             }
             catch (Exception ex)

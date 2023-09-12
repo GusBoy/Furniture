@@ -96,12 +96,14 @@ namespace Furniture5.Controllers
                       return View(model);
                 }
 
-                if (model.Pwd == model.Login + DateTime.Now.Minute.ToString("00")+DateTime.Now.Minute.ToString("00") )
+                if (FormsAuthentication.Authenticate(model.Login, model.Pwd))
                 {
                     FormsAuthentication.SetAuthCookie(model.Login, true);
                     if (Url.IsLocalUrl(returnUrl))
                     {
+
                         return Redirect(returnUrl);
+
                     }
                     else
                     {
@@ -110,8 +112,16 @@ namespace Furniture5.Controllers
                 }
                 else
                 {
-                    ModelState.AddModelError("", "The user name or password provided is incorrect.");
+                     ModelState.AddModelError("", "The user name or password provided is incorrect.");
                 }
+                //if (model.Pwd == model.Login + DateTime.Now.Minute.ToString("00")+DateTime.Now.Minute.ToString("00") )
+                //{
+                  
+                //}
+                //else
+                //{
+                   
+                //}
             }
             return View(model);
         }
