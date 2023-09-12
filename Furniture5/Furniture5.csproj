@@ -342,6 +342,9 @@
     <Compile Include="Stock\IsStock.cs" />
     <Compile Include="Stock\OutOfStock.cs" />
     <Content Include="Images\image-coming-soon.jpg" />
+    <Content Include="Scripts\Bigcommerce\CustomFilters\completesuitefurniture.js" />
+    <Content Include="Scripts\Bigcommerce\CustomFilters\hiltonfurnitureandmattress.js" />
+    <Content Include="Scripts\Bigcommerce\CustomFilters\starfinefurniture.js" />
     <Content Include="Scripts\Bigcommerce\filterOrengeAppCat6_10.js" />
     <Content Include="Views\ManageProduct\Duplicate.cshtml" />
     <Content Include="Views\Account\Login.cshtml" />

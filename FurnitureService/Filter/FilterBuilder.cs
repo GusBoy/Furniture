@@ -363,7 +363,7 @@ namespace FurnitureFilter
                     categoryWithProductAndCustomField.CategoryName = cat.name;
                     //categoryWithProductAndCustomField.CategoryUrl = cat.custom_url.url.Replace("-2", "").Replace("-1", "");
                     
-                    categoryWithProductAndCustomField.CategoryUrl = cat.custom_url.url.Replace("-2", "").Replace("-1", "").ToLower();
+                    categoryWithProductAndCustomField.CategoryUrl = cat.custom_url.url.ToLower();
 
                     var products = new List<ProductReturnByCategory>();
 
