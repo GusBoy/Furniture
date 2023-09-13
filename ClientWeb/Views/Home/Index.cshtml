@@ -8,16 +8,29 @@
 
     <h3>Domains</h3>
 
+    <h4 class="danger">@ViewBag.Message</h4>
 
     <p>
         @foreach (var item in Model)
         {
         <div class="row">
-            <a href="/ManageProduct/CoasterProducts" class="btn btn-primary btn-lg">@item.Name</a>
-        </div>
-        } 
+            <div class="col-md-3">
+                @item.Name
+            </div>
+            <div class="col-md-2">
+                <a href="/Home/Start/@item.Domain" class="btn btn-primary btn-lg">Start</a>
+            </div>
+            <div class="col-md-3">
+                @item.Status
+            </div>
+            <div class="col-md-2">
+                @item.LastUpdated
+            </div>
 
-    </p>
+        </div><br />
+        }
+
+</p>
 </div>
 
 <div class="row">

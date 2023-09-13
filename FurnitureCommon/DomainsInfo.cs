@@ -9,10 +9,12 @@ namespace FurnitureCommon
      
    public class DomainsInfo
     {
-        public string Name;
-        public string Domain;
-        public string DontLoadProductsFromSubCats;
-        public string DontAddCatsToFilter;
+        public string Name { get; set; }
+        public string Domain{ get; set; }
+        public string DontLoadProductsFromSubCats{ get; set; }
+        public string DontAddCatsToFilter{ get; set; }
+        public string Status{ get; set; }
+        public string LastUpdated{ get; set; }
     }
 
 

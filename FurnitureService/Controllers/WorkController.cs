@@ -102,24 +102,53 @@ namespace FurnitureService.Controllers
                     {
                         return Request.CreateResponse(HttpStatusCode.OK,"Not running", Configuration.Formatters.JsonFormatter);
                     }
-                    
-                     
                 }
-            
                 return Request.CreateResponse(HttpStatusCode.OK,"Can not find domain", Configuration.Formatters.JsonFormatter);
-     
-
-                 
             }catch(Exception ex)
             {
                 Program.LogIt(Program.LogType.Error, "WorkController.StatusFilter: "+id+"\r\n"+ex.ToString(),log );
-
                 return Request.CreateResponse(HttpStatusCode.OK, ex.Message, Configuration.Formatters.JsonFormatter);
             }
-
          }
+
+         [HttpGet] //http://localhost:8090/api/Work/StatusFilter/orange5
+        public HttpResponseMessage StatusFilter()
+        {
+            string log = "WorkController";
+            try
+            {
+                Program.LogIt(Program.LogType.Info, "WorkController.StatusFilter ",log );
+                List<DomainsInfo> domains = new List<DomainsInfo>();
+
+                foreach (var dom in SSettings.BigcommerceSettings)
+                {
+                    if (fstasks.ContainsKey(dom.Domain))
+                    {
+                        DomainsInfo newdom = new DomainsInfo();
+                        newdom.Domain = dom.Domain;
+                        newdom.Name = dom.Name;
+                        if(fstasks[dom.Domain].BusySince != DateTime.MinValue)
+                        {
+                            newdom.Status = "Running since " + fstasks[dom.Domain].BusySince.ToString();                          
+                        }else
+                        {
+                            newdom.Status = "Not running";
+                        }
+                        newdom.LastUpdated = "---";
+                        domains.Add(newdom);
+                    }
+
+                } 
+                return Request.CreateResponse(HttpStatusCode.OK,domains, Configuration.Formatters.JsonFormatter);
+            }catch(Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, "WorkController.StatusFilter: "+"\r\n"+ex.ToString(),log );
+                return Request.CreateResponse(HttpStatusCode.OK, ex.Message, Configuration.Formatters.JsonFormatter);
+            }
+         }
+
         [HttpGet]
-        public HttpResponseMessage GetDomains()
+        public HttpResponseMessage GetFilterDomains()
         {
               string log = "WorkController";
             try
@@ -127,7 +156,7 @@ namespace FurnitureService.Controllers
                 List<DomainsInfo> domains = new List<DomainsInfo>();
                  foreach(var d in SSettings.BigcommerceSettings)
                 {
-                    if (d.Domain == "orange5") continue;
+                
                     domains.Add(new DomainsInfo()
                     {
                         Name = d.Name,
