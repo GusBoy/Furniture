@@ -28,6 +28,23 @@ namespace ClientWeb.Controllers
                 Orange5ServiceAPI api = new Orange5ServiceAPI();
                  domains = await api.GetStatusFilter();
 
+                foreach(var d in domains)
+                {
+                    try
+                    {
+                        DateTime? updated = (await api.GetUrlStats(d.WebDavPath)).Updated;
+                        if (updated != null)
+                        {
+                            d.LastUpdated =  updated.Value.ToString("MM/dd/yyyy hh:mm tt");
+                        }
+                    }catch(Exception exx)
+                    {
+                          Utils.AddLog("Index",exx.ToString(), NLog.LogLevel.Error);
+                        d.LastUpdated = "Can't get stats";
+                    }
+                    
+                }
+
 
                 return View(domains);
             }catch(Exception ex)

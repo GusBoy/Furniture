@@ -127,6 +127,7 @@ namespace FurnitureService.Controllers
                         DomainsInfo newdom = new DomainsInfo();
                         newdom.Domain = dom.Domain;
                         newdom.Name = dom.Name;
+                        newdom.WebDavPath = dom.WebDavPath;
                         if(fstasks[dom.Domain].BusySince != DateTime.MinValue)
                         {
                             newdom.Status = "Running since " + fstasks[dom.Domain].BusySince.ToString();                          
@@ -161,6 +162,7 @@ namespace FurnitureService.Controllers
                     {
                         Name = d.Name,
                         Domain = d.Domain,
+                        WebDavPath = d.WebDavPath,
                         DontAddCatsToFilter = d.DontAddCatsToFilter,
                         DontLoadProductsFromSubCats = d.DontLoadProductsFromSubCats
                     });

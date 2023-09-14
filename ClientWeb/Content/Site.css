@@ -98,3 +98,7 @@ table.intdetail td:nth-of-type(1) {
     white-space: -o-pre-wrap!important; /* Opera 7 */
     
 }
+
+.navbar-brand > img {
+    display: inline!important;
+}

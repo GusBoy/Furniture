@@ -9,7 +9,7 @@ namespace FurnitureCommon
      
     public class Stats
     {
-        public DateTime Updated { get; set; }
+        public DateTime? Updated { get; set; }
     }
 
 }

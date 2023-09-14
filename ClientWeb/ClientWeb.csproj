@@ -325,6 +325,7 @@
     </Compile>
     <Compile Include="Startup.cs" />
     <Content Include="Images\image-coming-soon.jpg" />
+    <Content Include="Images\orange5.png" />
     <Content Include="Views\Account\Login.cshtml" />
     <Content Include="Views\Account\Register.cshtml" />
   </ItemGroup>
