@@ -31,6 +31,22 @@ namespace FurnitureFilter
         public string WebDavPath;
         public string DontLoadProductsFromSubCats;
         public string DontAddCatsToFilter;
+        public string Logins;
+
+        [XmlIgnore]
+        private string [] _logins;
+        public bool ContainsLogin(string login)
+        {
+            if(_logins==null)
+            {
+                _logins = Logins.Split(',');
+            }
+            if (_logins != null)
+            {
+                return _logins.Contains(login);
+            }
+            return false;
+        }
     }
 
     public class FilterBuilder

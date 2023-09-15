@@ -19,6 +19,32 @@ namespace FurnitureService.Controllers
     {
         private static Dictionary<string, FSTask> fstasks = new Dictionary<string, FSTask>();
 
+        private string GetLogin()
+        {
+            var headers = Request.Headers;
+                string login = "";
+                if (headers.Contains("Client_Id"))
+                {
+                    login = headers.GetValues("Client_Id").First();
+                }
+            return login;
+        }
+
+        private bool HasAccess(string domain)
+        {
+             var login = GetLogin();
+
+                bool access = false;
+                foreach(var d in SSettings.BigcommerceSettings)
+                {
+                    if(d.ContainsLogin(login) && domain ==d.Domain)
+                    {
+                        access = true;break;
+                    }
+                }
+            return access;
+        }
+
         public WorkController()
         {
             string log = "WorkController";
@@ -55,6 +81,13 @@ namespace FurnitureService.Controllers
             try
             {
                 Program.LogIt(Program.LogType.Info, "WorkController.RunFilter "+id,log );
+               
+                if( HasAccess(id)== false)
+                {
+                    Program.LogIt(Program.LogType.Error, "WorkController.RunFilter "+id +" access denied.",log );
+                    return Request.CreateResponse(HttpStatusCode.OK,"Access denied for this domain", Configuration.Formatters.JsonFormatter);
+                }
+
 
                 if (fstasks.ContainsKey(id))
                 {
@@ -90,7 +123,15 @@ namespace FurnitureService.Controllers
             string log = "WorkController";
             try
             {
+                
+
                 Program.LogIt(Program.LogType.Info, "WorkController.StatusFilter "+id,log );
+                if(HasAccess(id)== false)
+                {
+                    Program.LogIt(Program.LogType.Error, "WorkController.StatusFilter "+id +" access denied.",log );
+                    return Request.CreateResponse(HttpStatusCode.OK,"Access denied for this domain", Configuration.Formatters.JsonFormatter);
+                }
+
 
                 if (fstasks.ContainsKey(id))
                 {
@@ -117,12 +158,14 @@ namespace FurnitureService.Controllers
             string log = "WorkController";
             try
             {
+                var login = GetLogin();
+
                 Program.LogIt(Program.LogType.Info, "WorkController.StatusFilter ",log );
                 List<DomainsInfo> domains = new List<DomainsInfo>();
 
                 foreach (var dom in SSettings.BigcommerceSettings)
                 {
-                    if (fstasks.ContainsKey(dom.Domain))
+                    if (fstasks.ContainsKey(dom.Domain) && dom.ContainsLogin(login) )
                     {
                         DomainsInfo newdom = new DomainsInfo();
                         newdom.Domain = dom.Domain;
@@ -154,18 +197,22 @@ namespace FurnitureService.Controllers
               string log = "WorkController";
             try
             {
+                  var login = GetLogin();
+
                 List<DomainsInfo> domains = new List<DomainsInfo>();
                  foreach(var d in SSettings.BigcommerceSettings)
                 {
-                
-                    domains.Add(new DomainsInfo()
+                    if (d.ContainsLogin(login))
                     {
-                        Name = d.Name,
-                        Domain = d.Domain,
-                        WebDavPath = d.WebDavPath,
-                        DontAddCatsToFilter = d.DontAddCatsToFilter,
-                        DontLoadProductsFromSubCats = d.DontLoadProductsFromSubCats
-                    });
+                        domains.Add(new DomainsInfo()
+                        {
+                            Name = d.Name,
+                            Domain = d.Domain,
+                            WebDavPath = d.WebDavPath,
+                            DontAddCatsToFilter = d.DontAddCatsToFilter,
+                            DontLoadProductsFromSubCats = d.DontLoadProductsFromSubCats
+                        });
+                    }
                 }
                
                 Program.LogIt(Program.LogType.Info, "WorkController.GetDomains",log );

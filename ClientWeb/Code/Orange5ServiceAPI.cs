@@ -48,7 +48,7 @@ namespace ClientWeb.Code
             }
         }
 
-        public async Task<List<DomainsInfo>> GetStatusFilter()
+        public async Task<List<DomainsInfo>> GetStatusFilter(string login)
         {
              using (var client = new HttpClient())
             {
@@ -57,7 +57,7 @@ namespace ClientWeb.Code
                 try
                 {
                 //client.DefaultRequestHeaders.Add("Authorization", "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword)));
-                //client.DefaultRequestHeaders.Add("Client_Id", ClientId);
+                client.DefaultRequestHeaders.Add("Client_Id", login);
                 //client.DefaultRequestHeaders.Add("Accept-Language", "en");
                 //client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
                 
@@ -77,7 +77,7 @@ namespace ClientWeb.Code
             }
         }
 
-         public async Task<string> RunFilter(string domain)
+         public async Task<string> RunFilter(string domain,string login)
         {
             string responseText = "";
              using (var client = new HttpClient())
@@ -87,7 +87,7 @@ namespace ClientWeb.Code
                 try
                 {
                 //client.DefaultRequestHeaders.Add("Authorization", "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword)));
-                //client.DefaultRequestHeaders.Add("Client_Id", ClientId);
+                  client.DefaultRequestHeaders.Add("Client_Id", login);
                 //client.DefaultRequestHeaders.Add("Accept-Language", "en");
                 //client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
                  
@@ -107,7 +107,7 @@ namespace ClientWeb.Code
             }
         }
 
-        public async Task<List<DomainsInfo>> GetDomains()
+        public async Task<List<DomainsInfo>> GetDomains(string login)
         {
              using (var client = new HttpClient())
             {
@@ -116,7 +116,7 @@ namespace ClientWeb.Code
                 try
                 {
                 //client.DefaultRequestHeaders.Add("Authorization", "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword)));
-                //client.DefaultRequestHeaders.Add("Client_Id", ClientId);
+              client.DefaultRequestHeaders.Add("Client_Id", login);
                 //client.DefaultRequestHeaders.Add("Accept-Language", "en");
                 //client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
                 

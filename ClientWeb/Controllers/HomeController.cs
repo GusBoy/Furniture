@@ -26,7 +26,7 @@ namespace ClientWeb.Controllers
             {
                
                 Orange5ServiceAPI api = new Orange5ServiceAPI();
-                 domains = await api.GetStatusFilter();
+                 domains = await api.GetStatusFilter(this.User.Identity.Name);
 
                 foreach(var d in domains)
                 {
@@ -68,7 +68,7 @@ namespace ClientWeb.Controllers
             try
             {
                 Orange5ServiceAPI api = new Orange5ServiceAPI();
-                string result = await api.RunFilter(id);
+                string result = await api.RunFilter(id,User.Identity.Name);
             }catch(Exception ex)
             {
                 Utils.AddLog("Start","id:"+id+" "+ ex.ToString(), NLog.LogLevel.Error);
