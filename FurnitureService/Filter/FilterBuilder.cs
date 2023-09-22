@@ -32,6 +32,7 @@ namespace FurnitureFilter
         public string DontLoadProductsFromSubCats;
         public string DontAddCatsToFilter;
         public string Logins;
+        public string FilterList;
 
         [XmlIgnore]
         private string [] _logins;
@@ -78,9 +79,10 @@ namespace FurnitureFilter
                          
 
                         var webDavPathCat = bigcommerceSetting.WebDavPath + "/content/Filter";
-                         GenerateJsonFromBitcomerceApi(bigcommerceSetting.Domain, sitePath, webDavPathCat + "/Category", bigcommerceSetting);
 
-                        getAllProducts(sitePath, webDavPathCat + "/AllProducts/", bigcommerceSetting);
+                        var filterList = GetFilterList(bigcommerceSetting.FilterList);
+                        GenerateJsonFromBitcomerceApi(bigcommerceSetting.Domain, sitePath, webDavPathCat + "/Category", bigcommerceSetting, filterList);
+                        getAllProducts(sitePath, webDavPathCat + "/AllProducts/", bigcommerceSetting, filterList);
                         Program.LogIt(Program.LogType.Info, "Uploaded All products:" + bigcommerceSetting.Domain, log + "_" + bigcommerceSetting.Name);
                         Program.LogIt(Program.LogType.Info, "End Site:" + bigcommerceSetting.Domain, log + "_" + bigcommerceSetting.Name);
                     }
@@ -95,7 +97,22 @@ namespace FurnitureFilter
             }
         }
 
-        public void GenerateJsonFromBitcomerceApi(string siteName, string path, string webDavPath, BigcommerceSetting bigcommerceSettiing)
+
+        public List<string> GetFilterList(string filterListString)
+        {         
+            if(filterListString == null) return new List<string>();
+
+            var filterArrayList = filterListString.Split(';');
+
+            if(filterArrayList.Length != 0)
+            {
+                return new List<string>(filterArrayList);
+            }
+
+            return new List<string>();
+        }
+
+        public void GenerateJsonFromBitcomerceApi(string siteName, string path, string webDavPath, BigcommerceSetting bigcommerceSettiing, List<string> filterList)
         {
             string log = "filter";
             try
@@ -106,9 +123,9 @@ namespace FurnitureFilter
 
                 /*    JsonSerializerSettings settings = new JsonSerializerSettings();
                     settings.NullValueHandling = NullValueHandling.Ignore;*/
-                var json = JsonConvert.SerializeObject(products);
+               var json = JsonConvert.SerializeObject(products);
 
-                File.WriteAllText(pathFile, json);
+               File.WriteAllText(pathFile, json);
 
                 var categoryWithProductAndCustomFields = new List<CategoryWithProductAndCustomFields>();
 
@@ -213,7 +230,7 @@ namespace FurnitureFilter
                                     }
 
                                     if (product.images.Length == 0) continue;
-                                    var viewProduct = fillProduct(product, bigBrands, categoryWithProductAndCustomField.CategoryName,bigcommerceSettiing);
+                                    var viewProduct = fillProduct(product, bigBrands, categoryWithProductAndCustomField.CategoryName, bigcommerceSettiing, filterList);
 
                                     if (viewProduct.Name == null)
                                     {
@@ -509,7 +526,7 @@ namespace FurnitureFilter
             return products;
         }
 
-        private ViewProduct fillProduct(ProductReturnByCategory product, List<Brand> bigBrands, string categoryName,BigcommerceSetting bigcommerceSettiing)
+        private ViewProduct fillProduct(ProductReturnByCategory product, List<Brand> bigBrands, string categoryName,BigcommerceSetting bigcommerceSettiing, List<string> filterList)
         {
             try
             {
@@ -656,6 +673,17 @@ namespace FurnitureFilter
 
                 foreach (var customFild in product.custom_fields)
                 {
+
+                    if( filterList.Count > 0)
+                    {
+                        var filer = filterList.FirstOrDefault(f => f == customFild.name);
+
+                        if (filer == null)
+                        {
+                            continue;
+                        }
+                    }
+
                     if (customFild.name.ToLower() == "style")
                     {
                         viewProduct.CustomField.Add(new CustomField
@@ -989,7 +1017,7 @@ namespace FurnitureFilter
             return bigcommerceSettiings;
         }
 
-        public List<ViewProduct> getAllProducts(string globalPath, string webdavPuth, BigcommerceSetting bigcommerceSettiing)
+        public List<ViewProduct> getAllProducts(string globalPath, string webdavPuth, BigcommerceSetting bigcommerceSettiing, List<string> filterList)
         {
             var products = new List<ViewProduct>();
             string log = "filter";
@@ -1008,15 +1036,12 @@ namespace FurnitureFilter
                 var bigBrands = bcapi.BrandGetAll().data.ToList();
                 var bigCategories = bcapi.CategoryGetAll().data.Where(b => b.is_visible).ToList();
 
-
                 var categoriesWithProductAndCustomFields = new List<CategoryWithProductAndCustomFields>();
                 using (StreamReader r = new StreamReader(globalPath + "\\produtsApiAll.json"))
                 {
                     string json4 = r.ReadToEnd();
                     categoriesWithProductAndCustomFields = JsonConvert.DeserializeObject<List<CategoryWithProductAndCustomFields>>(json4);
                 }
-
-
 
                 foreach (var categoryWithProductAndCustomFields in categoriesWithProductAndCustomFields)
                 {
@@ -1081,8 +1106,7 @@ namespace FurnitureFilter
                 File.WriteAllText(filePath,System.Text.Json.JsonSerializer.Serialize(new FurnitureCommon.Stats() { Updated=DateTime.Now}));
                 
                 UploadFileToWebDavAsync2(webdavPuth + "/" + "stats.json",
-                    filePath, bigcommerceSettiing.WebDavUser, bigcommerceSettiing.WebDavToken,1,1);
-              
+                    filePath, bigcommerceSettiing.WebDavUser, bigcommerceSettiing.WebDavToken,1,1);              
 
             }
             catch (Exception ex)

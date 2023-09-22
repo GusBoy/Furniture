@@ -1,5 +1,16 @@
 <?xml version="1.0"?>
 <ArrayOfBigcommerceSetting xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+	<BigcommerceSetting>
+		<Name>Brakenridge Furniture Company</Name>
+		<Domain>brakenridgefurnitureco</Domain>
+		<ClientId>jwx1mtrjnoq6vl7cbns94g0afm8aane</ClientId>
+		<StoreId>ulecrvdz85</StoreId>
+		<AccessToken>5ggazy1mthcposojuqvj3a8n7es1mdk</AccessToken>
+		<WebDavUser>usicov@gmail.com</WebDavUser>
+		<WebDavToken>07820bfc379d023997eb517af1568fb8f0315358</WebDavToken>
+		<WebDavPath>https://brakenridgefurnitureco.com/dav</WebDavPath>
+		<Logins>bm</Logins>
+	</BigcommerceSetting>
    <BigcommerceSetting>
     <Name>Orange5</Name>
     <Domain>orange5</Domain>
@@ -9,20 +20,8 @@
     <WebDavUser>s.roscovan@gmail.com</WebDavUser>
     <WebDavToken>6fd4f8394e1515b4c0109c9ec65228a9c069749b</WebDavToken>
 	<WebDavPath>https://orange5.mybigcommerce.com/dav</WebDavPath>
-	 <DontLoadProductsFromSubCats>True</DontLoadProductsFromSubCats>
-	<DontAddCatsToFilter>True</DontAddCatsToFilter>
+	<FilterList>Material;Color;Style;Type;Item Weight;Other;Brand;Category;</FilterList>
 	<Logins>orange5</Logins>
-  </BigcommerceSetting>
-	<BigcommerceSetting>
-    <Name>Brakenridge Furniture Company</Name>
-    <Domain>brakenridgefurnitureco</Domain>
-    <ClientId>jwx1mtrjnoq6vl7cbns94g0afm8aane</ClientId>
-    <StoreId>ulecrvdz85</StoreId>
-    <AccessToken>5ggazy1mthcposojuqvj3a8n7es1mdk</AccessToken>
-    <WebDavUser>usicov@gmail.com</WebDavUser>
-    <WebDavToken>07820bfc379d023997eb517af1568fb8f0315358</WebDavToken>
-	<WebDavPath>https://brakenridgefurnitureco.com/dav</WebDavPath>
-	<Logins>bm</Logins>
   </BigcommerceSetting>
   <BigcommerceSetting>
     <Name>BCI Rents</Name>

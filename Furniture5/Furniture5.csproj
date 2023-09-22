@@ -345,7 +345,7 @@
     <Content Include="Scripts\Bigcommerce\CustomFilters\completesuitefurniture.js" />
     <Content Include="Scripts\Bigcommerce\CustomFilters\hiltonfurnitureandmattress.js" />
     <Content Include="Scripts\Bigcommerce\CustomFilters\starfinefurniture.js" />
-    <Content Include="Scripts\Bigcommerce\filterOrengeAppCat6_10.js" />
+    <Content Include="Scripts\Bigcommerce\filterOrangeAppCat6_10.js" />
     <Content Include="Views\ManageProduct\Duplicate.cshtml" />
     <Content Include="Views\Account\Login.cshtml" />
     <Content Include="Views\ManageProduct\DifferentProducts.cshtml" />
@@ -658,7 +658,7 @@
           <AutoAssignPort>True</AutoAssignPort>
           <DevelopmentServerPort>65158</DevelopmentServerPort>
           <DevelopmentServerVPath>/</DevelopmentServerVPath>
-          <IISUrl>http://localhost:65158/</IISUrl>
+          <IISUrl>http://localhost:65159/</IISUrl>
           <NTLMAuthentication>False</NTLMAuthentication>
           <UseCustomServer>False</UseCustomServer>
           <CustomServerUrl>
