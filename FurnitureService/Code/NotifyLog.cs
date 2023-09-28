@@ -10,7 +10,7 @@ namespace FurnitureService
    public  class NotifyLog
     {
         
-
+        public  string UnauthorizedAshleyApi = "Unauthorized Ashley Api";
         public  string AllAPIDBProducts= "API Products in the db";
         public  string AllDBProducts= "Products in the db";
         public  string LastImportedDate= "Last Imported Date";

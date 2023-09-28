@@ -247,8 +247,11 @@ namespace FurnitureService
             taskAllProcess.action = new Action(async () =>
             {
                   NotifyLog notifyLog = new NotifyLog();
+                try
+                {
+                    await new ImportProducts(notifyLog).FillAshleyProductsByPage();
 
-                await new ImportProducts(notifyLog).FillAshleyProductsByPage();
+              
                  
                 await new ImportProducts(notifyLog).FillAshleyPackageApiByPage(saveonlypageinfo: true);
 
@@ -257,6 +260,11 @@ namespace FurnitureService
                  //(new ImportProducts(notifyLog)).FillComplexSkuAPIPackageProducts();
 
                 new ImportProducts(notifyLog).FillDirectItemFullDataByApisSku();
+
+                }catch(UnException)
+                {
+                      notifyLog.AddNotify(notifyLog.UnauthorizedAshleyApi, "Attention Unauthorized Error");
+                }
 
                  (new ImportProducts(notifyLog)).FillComplexSku();
 
@@ -276,8 +284,13 @@ namespace FurnitureService
             taskAshleyApi.action = new Action(async () =>
             {
                   NotifyLog notifyLog = new NotifyLog();
-
-              await new ImportProducts(notifyLog).FillAshleyProductsByPage();
+                try
+                {
+                    await new ImportProducts(notifyLog).FillAshleyProductsByPage();
+                }catch(UnException)
+                {
+                    notifyLog.AddNotify(notifyLog.UnauthorizedAshleyApi, "Auth error");
+                }
                  await notifyLog.SendLogAsync("Search by list api. "+DateTime.Now);
 
                 notifyLog.Reset();

@@ -1726,8 +1726,10 @@ namespace FurnitureService
                 }
 
                 lastImported = db.GetLastProductImportedDesc();
-                
-                     notifyLog.AddNotify(notifyLog.LastImportedDate, lastImported.ToString());
+
+                if (lastImported == DateTime.MinValue) lastImported = DateTime.Now.AddYears(-3);
+
+                notifyLog.AddNotify(notifyLog.LastImportedDate, lastImported.ToString());
 
                 string lastResultJson = "";
 
@@ -1741,6 +1743,10 @@ namespace FurnitureService
 
 
                         lastResultJson = await api.GetProductAllApiJson(i, SSettings.AshleyGetItems, lastImported);
+                        if(lastResultJson=="Unauthorized")
+                        {
+                            throw new UnException("Unauthorized");
+                        }
                         result = JsonConvert.DeserializeObject<EntityList>(lastResultJson);
 
 
@@ -1823,6 +1829,10 @@ namespace FurnitureService
                         if (result.entities.Count() == 0) break;
 
                         i++;
+                    }
+                    catch(UnException exx)
+                    {
+                        throw exx;
                     }
                     catch (Exception ex)
                     {

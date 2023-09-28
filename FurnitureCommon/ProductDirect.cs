@@ -139,6 +139,12 @@ namespace FurnitureCommon
     public class ProductDirect
     {
         [JsonIgnore]
+        public Dictionary<string,string[]> ImageByComplexSku { get; set; }
+
+        [JsonIgnore]
+        public bool IsDuplicatedName { get; set; }
+
+        [JsonIgnore]
         public string CustomBCUrl { 
             get
             {

@@ -704,19 +704,25 @@ namespace FurnitureCommon
               
             }
         }
-        private void FillProductWithPictures(List<ProductDirect> groupWithEqualName, ProductDirect prodG)
+        public void FillProductWithPictures(List<ProductDirect> groupWithEqualName, ProductDirect prodG)
         {
             List<string> imList = new List<string>();
-            foreach (var im in prodG.imageSet)
-            {
-                if (im.Length < 13) continue; //fixed for https://pict
-                imList.Add(im);
-            }
-
+            //foreach (var im in prodG.imageSet)
+            //{
+            //    if (im.Length < 13) continue; //fixed for https://pict
+            //    imList.Add(im);
+            //}
+             prodG.ImageByComplexSku = new Dictionary<string, string[]>();
             foreach (var groupProd in groupWithEqualName)
             {
                 if (groupProd.imageSet != null && groupProd.imageSet.Count() > 0)
                 {
+                   
+                    if (!prodG.ImageByComplexSku.ContainsKey(groupProd.ComplexSku))
+                    {
+                        prodG.ImageByComplexSku.Add(groupProd.ComplexSku, groupProd.imageSet);
+                    }
+
                     foreach (var im in groupProd.imageSet)
                     {
                         if (im.Length < 13) continue; //fixed for https://pict
@@ -726,6 +732,8 @@ namespace FurnitureCommon
                             imList.Add(im);
                         }
                     }
+
+                   
                 }
             }
 

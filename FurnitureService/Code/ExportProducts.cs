@@ -542,10 +542,191 @@ namespace FurnitureService
             }
         }
 
-        #region V2
+        public void DeleteDiscontinuedProductsV3(List<MainProductDirect> groupedMainProducts)
+        {
+            string log = "Discontinued";
+            
+           
+            try
+            {
+              
+                Program.LogIt(Program.LogType.Info, "DeleteDiscontinuedProducts Start", log);
+
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+                List<FurnitureDatabase.Model.SkuCategoryBrand> mains =  db.GetDiscontinuedProductSkuAll();
+
+                var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken,SSettings.ExportBigCommercePause
+                    ,  new Action( () =>{
+                        Program.LogIt(Program.LogType.Info, "Pause Req:" + SSettings.ExportBigCommercePause + " Threads:" + SSettings.ExportBigCommerceThreadCount, log);
+                     })
+                    );
+
+                var mainsApi = db.GetDiscontinuedProductSkuAPIAll();
+
+                foreach(var m in mainsApi)
+                {
+                    var found = mains.FirstOrDefault(c => c.Sku == m.Sku);
+                    if(found ==null)
+                    {
+                        mains.Add(m);
+                    }
+                }
+                int realDeletedDisconProd = 0;
+                int realDeletedDisconProdVariant = 0;
+                object locker = new object();
+                Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism = SSettings.ExportBigCommerceThreadCount }, mainSku =>
+                {
+                       TooManyRequests:
+                       try
+                        {
+
+                        var prodDiscontinued = bcapi.ProductGetSku(mainSku.ComplexSku);
+                        if (prodDiscontinued != null && prodDiscontinued.variants!=null)
+                        {
+                            List<string> skusProdPaired = new List<string>();
+
+                            foreach (var vars in prodDiscontinued.variants)
+                            {
+                                if (prodDiscontinued.sku != vars.sku)
+                                {
+                                    skusProdPaired.Add(vars.sku.Replace("[" + prodDiscontinued.id, ""));
+                                }
+                            } 
+
+                            foreach(var skuP in skusProdPaired)
+                            {
+                                var prodWithVariant =  bcapi.ProductGetSku(skuP);
+                                if (prodWithVariant!=null && prodWithVariant.variants != null)
+                                {
+                                    foreach (var v in prodWithVariant.variants)
+                                    {
+                                        if (v.sku == prodDiscontinued.sku + "[" + prodWithVariant.id)
+                                        {
+                                           foreach(var op in v.option_values)
+                                           {
+                                                try
+                                                {
+                                                    bcapi.OptionValuesDeleteProduct(prodWithVariant.id, op.option_id, op.id);
+                                                    
+
+                                                    Program.LogIt(Program.LogType.Info, "delete opvalueid=" + op.id, log);
+                                                }catch(Exception exx1)
+                                                {
+                                                     Program.LogIt(Program.LogType.Error, "delete opvalueid=" + op.id+" "+exx1, log);
+                                                }
+                                           }
+                                            try
+                                            {
+                                                bcapi.VariantsDelete(v);
+                                                lock (locker)
+                                                {
+                                                    realDeletedDisconProdVariant++;
+                                                }
+
+                                                Program.LogIt(Program.LogType.Info, "delete variant=" + v.sku, log);
+                                            }catch(Exception exx2)
+                                            {
+                                                Program.LogIt(Program.LogType.Error, "delete variant=" + v.sku+" "+exx2, log);
+                                            }
+                                        }
+                                    }
+
+                                    var prod4delImages = groupedMainProducts.FirstOrDefault(pp => pp.Info.ComplexSku == prodDiscontinued.sku);
+                                    if (prod4delImages!= null && prod4delImages.Info.ImageByComplexSku.ContainsKey(prodDiscontinued.sku))
+                                    {
+                                        var images4del = prod4delImages.Info.ImageByComplexSku[prodDiscontinued.sku];
+                                        for (int i = 0; i < images4del.Length; i++)
+                                        {
+                                            var im = images4del[i];
+                                            images4del[i] = im.Substring(im.LastIndexOf('/'));
+                                        }
+
+                                        foreach (var im in prodWithVariant.images)
+                                        {
+                                            foreach (var im4 in images4del)
+                                            {
+                                                if (im.image_file.Contains(im4))
+                                                {
+                                                    bcapi.ProductImageDelete(im);
+                                                }
+                                            }
+                                        }
+                                    }else
+                                    {
+                                        if (prod4delImages != null)
+                                        {
+                                            Program.LogIt(Program.LogType.Error, "Doesn't exist in Main ComplexSku=" + prod4delImages.Info.ComplexSku + " prodDiscontinued.sku = " + prodDiscontinued.sku, log);
+                                        }
+                                        else
+                                        {
+                                            Program.LogIt(Program.LogType.Error, "Doesn't exist prodDiscontinued.sku = " + prodDiscontinued.sku, log);
+                                        }
+                                    }
+
+
+
+                                }
+                            }
+                            try
+                            {
+                                bcapi.ProductDelete("" + prodDiscontinued.id);
+
+                                lock(locker)
+                                {
+                                    realDeletedDisconProd++;
+                                }
+
+                                Program.LogIt(Program.LogType.Info, "delete discontinued product =" + prodDiscontinued.sku, log);
+
+                            }catch(Exception exx3)
+                            {
+                                 Program.LogIt(Program.LogType.Error, "delete discontinued product =" + prodDiscontinued.sku+" "+exx3, log);
+                            }
+                            
+                        }
+
+                        _=db.ProductDeleteFullDirectAndApi(mainSku.Sku);
+                        
+                        notifyLog.AddNotify(notifyLog.DiscontinuedProducts, mainSku.ComplexSku);
+
+                         Program.LogIt(Program.LogType.Info, "delete db discontinued product ="+mainSku.Sku+" "+mainSku.ComplexSku, log);
+                         
+                        }
+                    catch (Exception ex)
+                    {
+
+                        Program.LogIt(Program.LogType.Error, "DeleteDiscontinuedProducts s:" + mainSku.Sku + " " + mainSku.ComplexSku + "\r\n" + ex.ToString());
+
+                        if (ex.ToString().Contains("Too Many Requests."))
+                        {
+                            Program.LogIt(Program.LogType.Info, "pause=" + SSettings.ExportBigCommercePause / 1000 + " sec", log);
+                            System.Threading.Thread.Sleep(SSettings.ExportBigCommercePause);
+                            goto TooManyRequests;
+                        }
+                    }
+
+                });
+
+               notifyLog.AddNotify(notifyLog.DiscontinuedProductsCount, realDeletedDisconProd+" variants:"+realDeletedDisconProdVariant );
+
+                Program.LogIt(Program.LogType.Info, "DeleteDiscontinuedProducts Finished", log);
+            }
+            catch (Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, "DeleteDiscontinuedProducts " + ex.ToString(), log);
+                    
+                   
+            }
+          
+        }
+
+
+        #region V2 
+       
         public void DeleteDiscontinuedProducts()
         {
             string log = "Discontinued";
+            
               TooManyRequests:
             try
             {
@@ -1287,29 +1468,30 @@ namespace FurnitureService
 
         }
 
+        
 
         public async Task ExportToBigCommerceV3()
           {
             DateTime Start = DateTime.Now;
-
+               var FirstLevel = true;//true 
              string log = "BigCom";
             try
             {
                  Program.LogIt(Program.LogType.Info, "ExportToBigCommerceV3 Start", log);
-                new ImportProducts(notifyLog).AutoMapCustomCategory();
-
-                DeleteDiscontinuedProducts();
-
-                SyncBrandsBigCommerce();
-
-                var bigCats = SyncCategoryBigCommerce();
-                 
-                if (bigCats == null)
+                if (FirstLevel)
                 {
-                    Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Can't find categories", log);
-                    return;
+                    new ImportProducts(notifyLog).AutoMapCustomCategory();
+
+                    SyncBrandsBigCommerce();
+
+                    var bigCats = SyncCategoryBigCommerce();
+
+                    if (bigCats == null)
+                    {
+                        Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Can't find categories", log);
+                        return;
+                    }
                 }
-                 
 
                 var db = new FurnitureDatabase.FDatabase();
                 Program.LogIt(Program.LogType.Info, "Start GetProductsDirectDateAvailable", log);
@@ -1328,13 +1510,36 @@ namespace FurnitureService
 
                 Program.LogIt(Program.LogType.Info, "Start GroupByAll2All", log);
                 mains = new GroupProducts().GroupByAll2All(mains);
-
                 Program.LogIt(Program.LogType.Info, "End GroupByAll2All", log);
-                //  mains = mains.FindAll(c => c.Info.ComplexSku == "39122/17/34/55/77" );
-                //mains = mains.FindAll(c => c.Info.ComplexSku == "70200/17/66" || c.Info.ComplexSku == "70200/16/67" );
 
-                //mains = mains.FindAll(c => c.Info.sku == "A3000045" || c.Info.sku == "A3000144" || c.Info.sku == "A3000145" || c.Info.sku == "A3000146");
-                //mains = mains.FindAll(c => c.Info.sku == "7500118" || c.Info.sku == "7500418"
+                 Program.LogIt(Program.LogType.Info, "Begin compare prods name", log);
+                Dictionary<string, int> dicProdNames = new Dictionary<string, int>(); 
+                for(int i=0;i<mains.Count;i++)
+                {
+                    string prodName= String.IsNullOrEmpty( mains[i].Info.ProductNameCustom)?Utils.CreateProductName4Export( mains[i]): mains[i].Info.ProductNameCustom;
+                    
+                    if( dicProdNames.ContainsKey( prodName ))
+                    {
+                        prodName += (" "+mains[i].Info.ComplexSku);
+                        mains[i].Info.IsDuplicatedName = true;
+                        Program.LogIt(Program.LogType.Info, "Duplicated name:"+prodName, log);
+
+                    }else
+                    {
+                        dicProdNames.Add(prodName, i);
+                    }
+
+                    mains[i].Info.ProductName = prodName;
+                }
+                Program.LogIt(Program.LogType.Info, "End compare prods name", log);
+
+                 
+                 // mains = mains.FindAll(c => c.Entities.Count>0);
+                //mains = mains.FindAll(c => c.Info.ComplexSku == "70200/17/66" || c.Info.ComplexSku == "70200/16/67" );
+              
+                 mains = mains.Where(p => p.Info.ComplexSku.StartsWith("10006/16/46/65/08")).ToList();
+               //bigCategories = bigCategories.FindAll(cc => cc.custom_url.url.Contains("LivingRoom/Sectionals/Stationary")).ToList();
+               
                 //|| c.Info.sku == "7500918" || c.Info.sku == "7500218" || c.Info.sku == "7500518"
                 //|| c.Info.sku == "7500718" || c.Info.sku == "7500818"
                 //);
@@ -1344,6 +1549,8 @@ namespace FurnitureService
                // string[] checkIt = new string[] {"CST-224031Q", "CST-802439", "CST-224451Q-S5", "CST-650354-S2", "CST-224401KW-S5", "CST-609540LRP", "CST-500500", "CST-301301", "CST-600002", "CST-602304P", "CST-509731-S2", "CST-509881-S3", "CST-800901-S3", "CST-609542", "CST-609543", "CST-609543P", "CST-602562P", "CST-350132F", "CST-224463", "CST-224405", "CST-224451Q", "CST-224401KE-S5", "CST-224401KW-S4", "CST-130006", "CST-215961Q", "CST-215961Q-S4", "CST-215961Q-S5", "CST-215964", "CST-223391KE", "CST-223391KE-S5", "CST-223391KW", "CST-223391KW-S4", "CST-223391KW-S5", "CST-223392", "CST-223394"," CST-224031KE-S4"," CST-222721KE-S4"," CST-603394P-S2"};
 
                // mains = mains.FindAll(cc =>checkIt.Contains(cc.Info.sku));
+
+                DeleteDiscontinuedProductsV3(mains);
 
 
                 var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken,SSettings.ExportBigCommercePause,
@@ -1431,7 +1638,7 @@ namespace FurnitureService
 
                 notifyLog.AddNotify(notifyLog.SkippedExportToBigcommerce, cnt);
                 int productsRealUpdated = 0;
-                var FirstLevel = true;
+           
                  int cntThreads = SSettings.ExportBigCommerceThreadCount;
                 int newAddedProducts = 0;
                     object locker = new object();
@@ -1460,6 +1667,12 @@ namespace FurnitureService
                              Program.LogIt(Program.LogType.Info, "Try Save " + main.Info.sku, log);
 
                              var ProductReturn1 = AddProductOrUpdateV3(bcapi, bigCategories, main, bigBrands,ChannelId);
+
+                             if(main.Info.IsDuplicatedName)
+                             {
+                                  db.StateLastBigCommerceUploadUpdateError(main.Info.sku, "HttpStatus:409 The product name is a duplicate.Service.").Wait();
+                             }
+
                              lock (locker)
                              {
                                  productsRealUpdated++;
@@ -1928,8 +2141,8 @@ namespace FurnitureService
 
                 var dbproducts=locDb.GetProductDataAllDirect();
 
-              // dbproducts = dbproducts.Where(p => p.Sku.StartsWith("CST-508857")).ToList();
-              // bigCategories = bigCategories.FindAll(cc => cc.custom_url.url.Contains("/LivingRoom/Sectionals")).ToList();
+               // dbproducts = dbproducts.Where(p => p.Sku.StartsWith("10006/16/46/65/08")).ToList();
+               //bigCategories = bigCategories.FindAll(cc => cc.custom_url.url.Contains("LivingRoom/Sectionals/Stationary")).ToList();
                
                 var coasterList = await apiCost.GetProductsAll();
                 foreach(var pc in coasterList)
@@ -1938,12 +2151,14 @@ namespace FurnitureService
                 }
 
 
+               // bigCategories = bigCategories.FindAll(cc => cc.custom_url.url == "/living-room/sectionals/stationary/");
 
+                int PageN = 0;
 
                 foreach (var cat in bigCategories)
                 {
                     catsAmount++;
-                    int page = 0;
+                    int page = PageN;
                     ProductReturnByCategoryResponse prodResult = null;
                     do
                     {
@@ -2035,7 +2250,7 @@ namespace FurnitureService
                                                 return;
                                             }
 
-                                            if (prodrequest.Product == null)
+                                            if (prodrequest.Product == null || prodrequest.Product.statusCode=="D" )
                                             {
                                                 if (!justReport)
                                                 {
@@ -2144,6 +2359,8 @@ namespace FurnitureService
 
                                             }
                                         }
+
+
 
                                     }
                                 }
@@ -2586,7 +2803,7 @@ namespace FurnitureService
                                     {
                                         list4Delete.Add("" + prod.id);
                                         list4DeleteSkus.Add(prod.sku);
-                                        Program.LogIt(Program.LogType.Info, prod.sku + " deleted in " + cat.custom_url, "deleted");
+                                        Program.LogIt(Program.LogType.Info, prod.sku + " deleted in " + cat.custom_url.url, "deleted");
                                     }
                                 }
                         }//);
@@ -2596,11 +2813,11 @@ namespace FurnitureService
                             if (!string.IsNullOrEmpty(deleteIds))
                             {
                                 bcapi.ProductDelete(deleteIds);
-                                Program.LogIt(Program.LogType.Info,String.Join(",",list4DeleteSkus) + " deleted in " + cat.custom_url, "deleted");
+                                Program.LogIt(Program.LogType.Info,String.Join(",",list4DeleteSkus) + " deleted in " + cat.custom_url.url, "deleted");
                             }
 
                           
-                            Program.LogIt(Program.LogType.Info, String.Join(",", list4Skip) + " skip in " + cat.custom_url, "deleted");
+                            Program.LogIt(Program.LogType.Info, String.Join(",", list4Skip) + " skip in " + cat.custom_url.url, "deleted");
                         
                         
                         
@@ -4212,8 +4429,8 @@ namespace FurnitureService
             string pageTitle = SSettings.PageTitle;
             string sDescBottom = SSettings.BottomDescription;
             List<string> listKeywords = SSettings.MetaKeywords;
-            
-            string ProdName =String.IsNullOrEmpty(pMain.Info.ProductNameCustom)?Utils.CreateProductName4Export(pMain):pMain.Info.ProductNameCustom;
+
+            string ProdName = pMain.Info.ProductName;// String.IsNullOrEmpty(pMain.Info.ProductNameCustom)?Utils.CreateProductName4Export(pMain):pMain.Info.ProductNameCustom;
             
             listKeywords.InsertRange(0,ProdName.Split(new char[] { ',', ' ' },StringSplitOptions.RemoveEmptyEntries) );
 
@@ -4529,6 +4746,15 @@ namespace FurnitureService
 
             }
 
+            HashSet<ProductImageFile> images4remove = new HashSet<ProductImageFile>();
+            if(ProdExist != null)
+            {
+                foreach (var pim in ProdExist.images)
+                {
+                    images4remove.Add(pim);
+                }
+            }
+
             foreach (var im in pMain.Info.imageSet)
             {
                 if (im.Length < 13) continue; //fixed for https://pict
@@ -4559,6 +4785,7 @@ namespace FurnitureService
                         if (sFileName.EndsWith(item))
                         {
                             sFileName = sFileName.Substring(0, sFileName.LastIndexOf(item));
+                            break;
                         }
                     }
                     if (!ProdExist.sku.StartsWith("CST"))
@@ -4566,8 +4793,10 @@ namespace FurnitureService
                         sFileName += "__";//ashley
                     }
 
-                    if (ProdExist.images.FirstOrDefault(mm => mm.image_file.Contains(sFileName)) != null)
+                    var pim = ProdExist.images.FirstOrDefault(mm => mm.image_file.Contains(sFileName));
+                    if ( pim != null)
                     {
+                        images4remove.Remove(pim);
                         continue;
                     }
                     else
@@ -4582,6 +4811,19 @@ namespace FurnitureService
                     }
                 }
             }
+
+            foreach(var im in images4remove)
+            {
+                try
+                {
+                    bcapi.ProductImageDelete(im);
+                    Program.LogIt(Program.LogType.Info,prod.sku+" image="+im.image_file,"ImageDelete");
+                }catch(Exception exx)
+                {
+                    Program.LogIt(Program.LogType.Error,prod.sku+" image="+im.image_file+"\r\n"+exx.ToString(),"ImageDelete");
+                }
+            }
+
 
             prod.images = pimages.ToArray();
             if(pimages.Count>0)
