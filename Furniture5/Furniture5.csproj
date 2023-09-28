@@ -345,7 +345,7 @@
     <Content Include="Scripts\Bigcommerce\CustomFilters\completesuitefurniture.js" />
     <Content Include="Scripts\Bigcommerce\CustomFilters\hiltonfurnitureandmattress.js" />
     <Content Include="Scripts\Bigcommerce\CustomFilters\starfinefurniture.js" />
-    <Content Include="Scripts\Bigcommerce\filterOrengeAppCat6_10.js" />
+    <Content Include="Scripts\Bigcommerce\filterOrangeAppCat6_10.js" />
     <Content Include="Views\ManageProduct\Duplicate.cshtml" />
     <Content Include="Views\Account\Login.cshtml" />
     <Content Include="Views\ManageProduct\DifferentProducts.cshtml" />
