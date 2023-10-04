@@ -284,7 +284,24 @@ namespace BigCommerceAPI
 
             return prod?.data;
         }
+         public bool ProductImageDelete(Image imfile)
+        {
+          
+            string jsonData = Serialize(imfile);
 
+            ResultJson data = GetRequest("v3/catalog/products/" + imfile.product_id + "/images/" + imfile.id, jsonData, "DELETE");
+            if (data.Status == HttpStatusCode.NoContent)
+            {
+                return true;
+
+            }
+            else
+            {
+                ExceptionThrow(data);
+            }
+            return false;
+
+        }
         public bool ProductImageDelete(ProductImageFile imfile)
         {
           

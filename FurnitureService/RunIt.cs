@@ -616,7 +616,28 @@ namespace FurnitureService
                             }
 
                             break; 
-
+                            case "ExportAuditImages":
+                            try
+                            {
+                                _ = new ExportProducts(notifyLogAll).ExportAuditImages(true);
+                                notifyLogAll.Reset();
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "ExportAuditImages");
+                            }
+                              break; 
+                             case "ExportAuditImagesDelete":
+                            try
+                            {
+                                _ = new ExportProducts(notifyLogAll).ExportAuditImages(false);
+                                notifyLogAll.Reset();
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "ExportAuditImages");
+                            }
+                              break; 
                             case "ExportAuditProducts":
                             try
                             {
