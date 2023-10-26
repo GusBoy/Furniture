@@ -218,6 +218,7 @@
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Code\ConcurrentList.cs" />
     <Compile Include="Code\ExportProducts.cs" />
     <Compile Include="Code\ImportProducts.cs" />
     <Compile Include="Code\NotifyLog.cs" />

@@ -12,12 +12,77 @@ using System.Threading.Tasks;
  
 using RepoDb.Extensions;
 using FurnitureCommon;
+using ClientWeb.Models;
+
 
 namespace ClientWeb.Controllers
 {
     [Authorize]
     public class HomeController : Controller
     {
+        [Authorize]
+        [HttpGet]
+        public ActionResult AshleyLogin()
+        {
+
+            return View(new LoginViewModel());
+        }
+         [Authorize]
+        [HttpGet]
+        public ActionResult AshleyLoginUpdated()
+        {
+
+            return View();
+        }
+        
+        [Authorize]
+        [HttpPost]
+        public ActionResult AshleyLogin([System.Web.Http.FromBody] LoginViewModel model, string returnUrl)
+        {
+            if (ModelState.IsValid)
+            {
+                if( String.IsNullOrEmpty(model.Login))
+                {
+                      ModelState.AddModelError("", "The user name or password provided is incorrect.");
+                      return View(model);
+                }
+
+
+
+
+                return Redirect("AshleyLoginUpdated");
+
+                //if (FormsAuthentication.Authenticate(model.Login, model.Pwd))
+                //{
+                //    FormsAuthentication.SetAuthCookie(model.Login, true);
+                //    if (Url.IsLocalUrl(returnUrl))
+                //    {
+
+                //        return Redirect(returnUrl);
+
+                //    }
+                //    else
+                //    {
+                //        return RedirectToAction("Index", "Home");
+                //    }
+                //}
+                //else
+                //{
+                //     ModelState.AddModelError("", "The user name or password provided is incorrect.");
+                //}
+                //if (model.Pwd == model.Login + DateTime.Now.Minute.ToString("00")+DateTime.Now.Minute.ToString("00") )
+                //{
+                  
+                //}
+                //else
+                //{
+                   
+                //}
+            }
+            return View(model);
+        }
+
+
         [Authorize]
         public async Task<ActionResult> Index()
         {

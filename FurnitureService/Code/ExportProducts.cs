@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -1523,7 +1524,7 @@ namespace FurnitureService
                         prodName += (" "+mains[i].Info.ComplexSku);
                         mains[i].Info.IsDuplicatedName = true;
                         Program.LogIt(Program.LogType.Info, "Duplicated name:"+prodName, log);
-
+                     
                     }else
                     {
                         dicProdNames.Add(prodName, i);
@@ -1586,7 +1587,7 @@ namespace FurnitureService
                     }catch(Exception ex)
                     {
                           notifyLog.AddNotify(notifyLog.ChannelNotFound, SSettings.BigCommmerceChannel);
-                        Program.LogIt(Program.LogType.Error, "Channel "+SSettings.BigCommmerceChannel+" not found", log);
+                        Program.LogIt(Program.LogType.Error, "Channel "+SSettings.BigCommmerceChannel+" not found\r\n"+ex.ToString(), log);
                         return;
                    
                     }
@@ -3497,7 +3498,7 @@ namespace FurnitureService
             {
                 string image_url = Utils.UrlWellFormed(gVar.itemColorSwatch);
 
-                if (image_url!=null && !bcapi.CheckImageRequest(image_url))
+                if (image_url!=null && !  bcapi.CheckImageRequest(image_url))
                 {
                     var db = new FurnitureDatabase.FDatabase();
                   
@@ -4945,7 +4946,7 @@ namespace FurnitureService
                 ProductChanged = true;
             }
 
-            List<ProductImage> pimages = new List<ProductImage>();
+            ConcurrentList<ProductImage> pimages = new ConcurrentList<ProductImage>();
             // int isThumbnail = 0;
             if (ProdExist == null)
             {
@@ -5025,76 +5026,89 @@ namespace FurnitureService
 
             }
 
-            HashSet<ProductImageFile> images4remove = new HashSet<ProductImageFile>();
+            //HashSet<ProductImageFile> images4remove = new HashSet<ProductImageFile>();
+            ConcurrentDictionary<string,ProductImageFile> images4remove = new ConcurrentDictionary<string,ProductImageFile>();
             if(ProdExist != null)
             {
                 foreach (var pim in ProdExist.images)
                 {
-                    images4remove.Add(pim);
+                    images4remove.TryAdd(pim.url_standard,pim);
                 }
             }
 
-            foreach (var im in pMain.Info.imageSet)
-            {
-                if (im.Length < 13) continue; //fixed for https://pict
-                  
+            var cntThreads = SSettings.ExportBigCommerceThreadCount/2;
+            // foreach (var im in pMain.Info.imageSet)
+            Parallel.ForEach(pMain.Info.imageSet, new ParallelOptions() { MaxDegreeOfParallelism = cntThreads  }, im =>
+           {
+               if (im.Length < 13) return;// continue; //fixed for https://pict
+
                 string imurl = Utils.UrlWellFormed(im);
 
-                if (ProdExist == null)
-                {
+               if (ProdExist == null)
+               {
+                   Program.LogIt(Program.LogType.Info, "Try load " + prod.sku + "  url=" + imurl, "ImageRequests");
+                   if (bcapi.CheckImageRequest(imurl))
+                   {
+                       Program.LogIt(Program.LogType.Info, prod.sku + " url=" + imurl + " image found.", "ImageRequests");
+                       ProductChanged = true;
+                       if (pimages.FirstOrDefault(c => c.image_url == imurl) == null)
+                       {
 
-                    ProductChanged = true;
-                    if (pimages.FirstOrDefault(c => c.image_url == imurl) == null)
-                    {
+                           pimages.Add(new ProductImage()
+                           {
+                               is_thumbnail = false,
+                               image_url = imurl
+                           });
 
-                        pimages.Add(new ProductImage()
-                        {
-                            is_thumbnail = false,
-                            image_url = imurl
-                        });
+                       }
+                   }
+                   else
+                   {
+                       Program.LogIt(Program.LogType.Error, prod.sku + " image=" + imurl, "ImageNotFound");
+                   }
+               }
+               else
+               {
+                   string sFileName = im.Substring(im.LastIndexOf('/'));
+                   string[] remove = { ".JPG", ".JPEG", ".jpg", ".jpeg", ".png", ".PNG" };
+                   foreach (string item in remove)
+                   {
+                       if (sFileName.EndsWith(item))
+                       {
+                           sFileName = sFileName.Substring(0, sFileName.LastIndexOf(item));
+                           break;
+                       }
+                   }
+                   if (!ProdExist.sku.StartsWith("CST"))
+                   {
+                       sFileName += "__";//ashley
+                    }
 
+                   var pim = ProdExist.images.FirstOrDefault(mm => mm.image_file.Contains(sFileName));
+                   if (pim != null)
+                   {
+                       images4remove.TryRemove(pim.url_standard, out pim);
+                       return;//continue;
                     }
-                }
-                else
-                {
-                    string sFileName = im.Substring(im.LastIndexOf('/'));
-                    string[] remove = { ".JPG", ".JPEG", ".jpg", ".jpeg", ".png", ".PNG" };
-                    foreach (string item in remove)
-                    {
-                        if (sFileName.EndsWith(item))
-                        {
-                            sFileName = sFileName.Substring(0, sFileName.LastIndexOf(item));
-                            break;
-                        }
-                    }
-                    if (!ProdExist.sku.StartsWith("CST"))
-                    {
-                        sFileName += "__";//ashley
-                    }
-
-                    var pim = ProdExist.images.FirstOrDefault(mm => mm.image_file.Contains(sFileName));
-                    if ( pim != null)
-                    {
-                        images4remove.Remove(pim);
-                        continue;
-                    }
-                    else
-                    {
-                        pimages.Add(new ProductImage()
-                        {
+                   else
+                   {
+                       pimages.Add(new ProductImage()
+                       {
                             //is_thumbnail = isThumbnail == 2 || pMain.Info.imageSet.Length == 1,
-                            is_thumbnail=false,
-                            image_url = imurl
-                        });
-                        
-                    }
-                }
-            }
+                            is_thumbnail = false,
+                           image_url = imurl
+                       });
 
-            foreach(var im in images4remove)
+                   }
+               }
+           });//}
+
+            foreach(var imkey in images4remove.Keys)
             {
+                 var im = images4remove[imkey];
                 try
                 {
+                   
                     bcapi.ProductImageDelete(im);
                     Program.LogIt(Program.LogType.Info,prod.sku+" image="+im.image_file,"ImageDelete");
                 }catch(Exception exx)
@@ -5253,7 +5267,7 @@ namespace FurnitureService
                 try
                 {
                     bcapi.ChannelAssignments(new List<ChannelAssignments>() { new ChannelAssignments() { product_id = productReturn.id, channel_id = ChannelId.Value } });
-
+                      Program.LogIt(Program.LogType.Info,prod.sku+ "  id=" + productReturn.id+" channelid="+ChannelId,"ChannelAssignments");
                 }catch(Exception ex)
                 {
                     Program.LogIt(Program.LogType.Error,prod.sku+ "   " + ex.ToString(),"ChannelAssignments");

@@ -8,6 +8,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Net;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace BigCommerceAPI
 {
@@ -106,7 +107,51 @@ namespace BigCommerceAPI
             this.pauseTime = pauseTime;
             this.pauseMessage = pauseMessage;
         }
-       
+         public async Task<long> GetSizeOfImage(string imageUrl)
+        {
+            if (string.IsNullOrEmpty(imageUrl)) return 0;
+           
+            if (!imageUrl.StartsWith("https:"))
+            {
+                imageUrl = "https:" + imageUrl;
+            }
+
+            System.Net.Http.HttpClient request = new System.Net.Http.HttpClient();
+           
+        try
+        {
+ 
+            var response = await request.GetAsync(imageUrl, System.Net.Http.HttpCompletionOption.ResponseHeadersRead);
+      
+            // Check the response status
+            if (response.StatusCode == HttpStatusCode.OK)
+            {
+                  
+                    // The image exists, you can access the response headers
+                var contentLength = response.Content.Headers.ContentLength;// response.Headers["ContentLength"];
+                //string contentType = response.ContentType;
+
+              
+                    return contentLength.Value / 1024;
+            }
+            else
+            {
+                // The image does not exist or there was an error
+               throw new Exception("Image not found or error occurred. "+imageUrl);
+            }
+
+           // response.Close();
+      
+        }
+        catch (Exception ex)
+        {
+           throw new Exception("Image not found or error occurred."+imageUrl+"\r\n" +ex.ToString());
+  
+        }
+
+            
+        }
+
         private string Serialize(object obj)
         {
             Newtonsoft.Json.JsonSerializer serializer = new JsonSerializer();
@@ -130,25 +175,18 @@ namespace BigCommerceAPI
 
             return json;
         }
-        public bool CheckImageRequest(string url)
+        public  bool CheckImageRequest(string url)
         {
-            return true;
-            //HttpWebRequest request = (HttpWebRequest)HttpWebRequest.Create(url);
-            //request.Method = "HEAD";
-            //request.Timeout = (int)new TimeSpan(0, 0, 40).TotalMilliseconds;
+           // return true;
+            try
+            {
+                return GetSizeOfImage(url).Result != 0;
 
-            //bool exists=false;
-            //try
-            //{
-            //    request.GetResponse();
-            //    exists = true;
-            //}
-            //catch
-            //{
-            //    exists = false;
-            //}
-
-            //return exists;
+            }
+            catch
+            {
+                return false;
+            }
         }
         private ResultJson GetRequest(string url, string jsonData, string method = "GET")
         {

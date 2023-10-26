@@ -58,10 +58,10 @@
       <HintPath>..\packages\CSVLibraryAK.1.1.4\lib\net48\CSVLibraryAK.dll</HintPath>
     </Reference>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
-      <HintPath>..\packages\EntityFramework.6.1.0\lib\net45\EntityFramework.dll</HintPath>
+      <HintPath>..\packages\EntityFramework.6.1.3\lib\net45\EntityFramework.dll</HintPath>
     </Reference>
     <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
-      <HintPath>..\packages\EntityFramework.6.1.0\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+      <HintPath>..\packages\EntityFramework.6.1.3\lib\net45\EntityFramework.SqlServer.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.AspNet.Identity.Core, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.AspNet.Identity.Core.2.2.3\lib\net45\Microsoft.AspNet.Identity.Core.dll</HintPath>
@@ -399,6 +399,8 @@
     <Content Include="Views\Account\VerifyCode.cshtml" />
     <Content Include="Views\Account\_ExternalLoginsListPartial.cshtml" />
     <Content Include="Views\Home\Start.cshtml" />
+    <Content Include="Views\Home\AshleyLogin.cshtml" />
+    <Content Include="Views\Home\AshleyLoginUpdated.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />
@@ -421,6 +423,10 @@
     <ProjectReference Include="..\FurnitureCommon\FurnitureCommon.csproj">
       <Project>{f565ecce-f1b3-4d88-9d76-f02a7c1b8320}</Project>
       <Name>FurnitureCommon</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\FurnitureDatabase\FurnitureDatabase.csproj">
+      <Project>{cbbe16b8-f10a-43e0-bd4a-dc082aa2ca03}</Project>
+      <Name>FurnitureDatabase</Name>
     </ProjectReference>
   </ItemGroup>
   <PropertyGroup>

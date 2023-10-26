@@ -453,7 +453,7 @@ namespace FurnitureCommon
 
                 return "#" + new string(chars);
 
-            }catch(Exception ex)
+            }catch(Exception )
             {
                 return null;
             }

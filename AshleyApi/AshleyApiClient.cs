@@ -695,18 +695,18 @@ namespace AshleyApi
                     //+"&StartUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z" +
                     //"&EndUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z"
                     );
-
+                try
+                {
                   responseText = await request.Content.ReadAsStringAsync();
 
 
                 
-                try
-                {
+               
                     resultList = JsonConvert.DeserializeObject<ExtPriceProductAPI>(responseText);
 
                 }catch(Exception ex)
                 {
-                    throw new Exception(ex.ToString()+"DATA:"+id+"\r\n"+responseText);
+                    throw new Exception(ex.ToString()+"DATA:"+id+"\r\nJsonResponse:"+responseText+"\r\n");
                 }
 
                 return resultList;
@@ -769,8 +769,7 @@ namespace AshleyApi
                 {
                     lastImportMod = "&StartUtcLastModifiedDateTime=" + lastImport.Value.ToString("yyyy-MM-ddTHH:mm:ssZ");
                 }
-
-                var request = await client.GetAsync(BaseUrl + "productinformation/Packages?Customer=" + Customer +"&Warehouse="+Warehouse+
+                string url = BaseUrl + "productinformation/Packages?Customer=" + Customer + "&Warehouse=" + Warehouse +
                     //"SeriesIds=string&Status=string" +
                     //"&Warehouse=string&Environment=string" +
                     //"&Customer=string" +
@@ -778,15 +777,24 @@ namespace AshleyApi
                     "&ShipTo=" + HttpUtility.UrlEncode(ashleyShipToAddress) +
                     "&Page=" + page +
                     "&Limit=" + limit
-                    + lastImportMod  
+                    + lastImportMod;
                     //"&EndUtcLastModifiedDateTime=2019-08-24T14%3A15%3A22Z"
-                    );
 
-                var responseText = await request.Content.ReadAsStringAsync();
+                string responseText = string.Empty;
+                try { 
+                    var request = await client.GetAsync(url);
 
-              var  resultPackageList = JsonConvert.DeserializeObject<PackageList>(responseText);
+                    responseText = await request.Content.ReadAsStringAsync();
+                    var  resultPackageList = JsonConvert.DeserializeObject<PackageList>(responseText);
+                     return resultPackageList;
+                
+                }catch(Exception ex)
+                {
+                    throw new Exception(ex.ToString()+"DATA:"+url+"\r\nJsonResponse:"+responseText+"\r\n");
+                }
 
-                return resultPackageList;
+               //  return new PackageList();
+               
             }
         }
 

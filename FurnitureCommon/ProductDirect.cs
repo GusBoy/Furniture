@@ -138,7 +138,7 @@ namespace FurnitureCommon
 
     public class ProductDirect
     {
-        [JsonIgnore]
+           [JsonIgnore]
         public Dictionary<string,string[]> ImageByComplexSku { get; set; }
 
         [JsonIgnore]
@@ -148,12 +148,23 @@ namespace FurnitureCommon
         public string CustomBCUrl { 
             get
             {
-                if( String.IsNullOrEmpty( ProductNameCustom) )
+
+                if (String.IsNullOrEmpty(ProductNameCustom))
                 {
-                var ProductTitle = Utils.CreateProductName4ExportDirect(this);
-                return  Utils.CustomNameUrlFormed(ProductTitle);
+                    var ProductTitle = Utils.CreateProductName4ExportDirect(this);
+                    if (this.IsDuplicatedName)
+                    {
+                        ProductTitle += " " + this.ComplexSku;
+                    }
+
+                    return Utils.CustomNameUrlFormed(ProductTitle);
                 }
-                
+
+                if (this.IsDuplicatedName)
+                {
+                    return Utils.CustomNameUrlFormed(ProductNameCustom + " " + this.ComplexSku);
+                }
+
                 return Utils.CustomNameUrlFormed(ProductNameCustom);
 
             }
