@@ -1605,6 +1605,36 @@ namespace FurnitureDatabase
 
             
         }
+
+         public int AshleyPwdCustomerUpdate(string ashleyLogin, string ashleyPwd,string customer,string ip)
+        {
+          
+            decimal? result = 0;            
+            using (var cn = new SqlConnection(ashleysql))
+            {
+              result = cn.ExecuteNonQuery("update  AshleyPwdStore SET AshleyLogin=@AshleyLogin,AshleyPwd=@AshleyPwd,Updated=GetDate(),ip=@ip Where LoginUser=@Customer", 
+                  new {  AshleyLogin = ashleyLogin,
+                      AshleyPwd=ashleyPwd,
+                      ip=ip,
+                      Customer=customer });
+            }
+
+            return result==null?0:Convert.ToInt32(result.Value);
+        }
+
+         public int AshleyPwdCustomerGet(string customer)
+        {
+          
+            int? result = 0;            
+            using (var cn = new SqlConnection(ashleysql))
+            {
+              result = cn.ExecuteScalar<int>("SELECT count(*) FROM [AshleyPwdStore]  where LoginUser=@Customer", 
+                  new { Customer=customer });
+            }
+
+            return result==null?0:Convert.ToInt32(result.Value);
+        }
+
          public int MapCategoryInsertCustomer(string ashleyCategory,string newCategory, string rules,string customer)
         {
             List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
@@ -1616,6 +1646,8 @@ namespace FurnitureDatabase
 
             return result==null?0:Convert.ToInt32(result.Value);
         }
+
+
         public int MapCategoryInsert(string ashleyCategory,string newCategory, string rules)
         {
             List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();

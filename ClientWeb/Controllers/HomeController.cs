@@ -20,10 +20,40 @@ namespace ClientWeb.Controllers
     [Authorize]
     public class HomeController : Controller
     {
+        private string GetIp()
+        {
+            string ip = "";
+            try
+            {
+                ip = System.Web.HttpContext.Current.Request.ServerVariables["HTTP_X_FORWARDED_FOR"];
+                if (string.IsNullOrEmpty(ip))
+                {
+                    ip = System.Web.HttpContext.Current.Request.ServerVariables["REMOTE_ADDR"];
+                }
+            }
+            catch
+            {
+
+            }
+
+            return ip;
+        }
+
+        private int HasAshleyPwd()
+        {
+            if (User.Identity.IsAuthenticated)
+            {
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+                return db.AshleyPwdCustomerGet(User.Identity.Name);
+            }
+            return 0;
+        }
+
         [Authorize]
         [HttpGet]
         public ActionResult AshleyLogin()
         {
+            ViewBag.HasAshleyPwd = HasAshleyPwd();
 
             return View(new LoginViewModel());
         }
@@ -31,6 +61,7 @@ namespace ClientWeb.Controllers
         [HttpGet]
         public ActionResult AshleyLoginUpdated()
         {
+            ViewBag.HasAshleyPwd = HasAshleyPwd();
 
             return View();
         }
@@ -39,46 +70,33 @@ namespace ClientWeb.Controllers
         [HttpPost]
         public ActionResult AshleyLogin([System.Web.Http.FromBody] LoginViewModel model, string returnUrl)
         {
+              ViewBag.HasAshleyPwd = HasAshleyPwd();
+
             if (ModelState.IsValid)
             {
                 if( String.IsNullOrEmpty(model.Login))
                 {
                       ModelState.AddModelError("", "The user name or password provided is incorrect.");
-                      return View(model);
+                      
+                        return View(model);
+                }
+
+                  if(  model.Pwd != model.Pwd1)
+                {
+                      ModelState.AddModelError("", "The user password is mismatch");
+                      
+                        return View(model);
                 }
 
 
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
 
-
+                db.AshleyPwdCustomerUpdate(model.Login, model.Pwd, User.Identity.Name, GetIp());
+               
                 return Redirect("AshleyLoginUpdated");
-
-                //if (FormsAuthentication.Authenticate(model.Login, model.Pwd))
-                //{
-                //    FormsAuthentication.SetAuthCookie(model.Login, true);
-                //    if (Url.IsLocalUrl(returnUrl))
-                //    {
-
-                //        return Redirect(returnUrl);
-
-                //    }
-                //    else
-                //    {
-                //        return RedirectToAction("Index", "Home");
-                //    }
-                //}
-                //else
-                //{
-                //     ModelState.AddModelError("", "The user name or password provided is incorrect.");
-                //}
-                //if (model.Pwd == model.Login + DateTime.Now.Minute.ToString("00")+DateTime.Now.Minute.ToString("00") )
-                //{
-                  
-                //}
-                //else
-                //{
-                   
-                //}
+                               
             }
+
             return View(model);
         }
 
@@ -89,6 +107,8 @@ namespace ClientWeb.Controllers
              List<DomainsInfo> domains = new List<DomainsInfo>();
             try
             {
+                ViewBag.HasAshleyPwd = HasAshleyPwd();
+
                
                 Orange5ServiceAPI api = new Orange5ServiceAPI();
                  domains = await api.GetStatusFilter(this.User.Identity.Name);
@@ -120,6 +140,7 @@ namespace ClientWeb.Controllers
                 }else
                 {
                        ViewBag.Message = "There is an error";
+                    ViewBag.ExError = ex.ToString();
                 }
                 Utils.AddLog("Index",ex.ToString(), NLog.LogLevel.Error);
             }
@@ -134,6 +155,7 @@ namespace ClientWeb.Controllers
             {
                 Orange5ServiceAPI api = new Orange5ServiceAPI();
                 string result = await api.RunFilter(id,User.Identity.Name);
+
             }catch(Exception ex)
             {
                 Utils.AddLog("Start","id:"+id+" "+ ex.ToString(), NLog.LogLevel.Error);

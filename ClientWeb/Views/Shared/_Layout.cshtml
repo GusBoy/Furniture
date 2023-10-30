@@ -22,11 +22,19 @@
             </div>
             <div class="navbar-collapse collapse">
                 <ul class="nav navbar-nav navbar-right">
-                    @*<li>@Html.ActionLink("Home", "Index", "Home")</li>
+                 
+                    @if (ViewBag.HasAshleyPwd != 0 && ViewBag.HasAshleyPwd!=null)
+                    {
+                      <text><li>@Html.ActionLink("Ashley Login management", "AshleyLogin", "Home")</li></text>
+                    }
+
+    @*
         <li>@Html.ActionLink("About", "About", "Home")</li>
-        <li>@Html.ActionLink("Contact", "Contact", "Home")</li>*@
-                    @if (User.Identity.IsAuthenticated) { 
-                        <li>@Html.ActionLink(@User.Identity.Name + " - Logout", "Logout", "Account", routeValues: null, htmlAttributes: new { title = "Logout" })</li>
+        <li>@Html.ActionLink("Contact", "Contact", "Home")</li>
+    *@
+    @if (User.Identity.IsAuthenticated)
+    {
+<li>@Html.ActionLink(@User.Identity.Name + " - Logout", "Logout", "Account", routeValues: null, htmlAttributes: new { title = "Logout" })</li>
                     }    
 
                 </ul>

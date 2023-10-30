@@ -9,5 +9,7 @@ namespace ClientWeb.Models
     {
         public string Login { get; set; }
         public string Pwd { get; set; }
+
+         public string Pwd1 { get; set; }
     }
 }
