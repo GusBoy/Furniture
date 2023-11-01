@@ -744,6 +744,11 @@ namespace FurnitureDatabase
                 {
                      m.statusDescription = "Ignore";
                 }
+               
+                if( m.AllPrice.basePrice == 0)
+                {
+                     m.statusDescription = "Ignore";
+                }
             }
             #endregion
 
