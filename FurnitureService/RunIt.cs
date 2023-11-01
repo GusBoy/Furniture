@@ -215,8 +215,11 @@ namespace FurnitureService
 
                 await new ImportProducts(notifyLog).FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: false);
                 await new ImportProducts(notifyLog).FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: true);
+              
                 new ImportProducts(notifyLog).FillAshleyDirectUpdateProductsByCustomer();
+                
                 new ImportProducts(notifyLog).FillComplexSkuProductsCustomer();
+
                 await new ExportProducts(notifyLog).ExportToBigCommerceV3Customer();
 
                 await notifyLog.SendLogAsync("Ashley Direct Search Report "+DateTime.Now);
@@ -224,6 +227,22 @@ namespace FurnitureService
                 notifyLog.Reset();
 
             });
+
+               FSTask taskAshleyDirectCustomer = new FSTask(TimeSpan.MaxValue);
+            taskAshleyDirectCustomer.action = new Action(async () =>
+            {
+                 NotifyLog notifyLog = new NotifyLog();
+
+             
+
+                await new ExportProducts(notifyLog).ExportToBigCommerceV3Customer();
+
+               
+
+                notifyLog.Reset();
+
+            });
+
 
             //Fill products by Direct.
             FSTask taskAshleyFillProductDirect = new FSTask(SSettings.AshleyDirectUpdateByItemTime);
@@ -398,6 +417,9 @@ namespace FurnitureService
                     {  
                         case "DirectByCustomer":
                             taskAshleyDirect.Execute(null, null);
+                            break;
+                              case "ExportBigCommerceCustomer":
+                            taskAshleyDirectCustomer.Execute(null, null);
                             break;
 
                         case "FillFromAPIAndSaveAllCoasterProducts":

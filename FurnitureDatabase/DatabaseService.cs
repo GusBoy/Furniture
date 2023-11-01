@@ -744,6 +744,11 @@ namespace FurnitureDatabase
                 {
                      m.statusDescription = "Ignore";
                 }
+
+                if( m.AllPrice.basePrice == 0)
+                {
+                     m.statusDescription = "Ignore";
+                }
             }
             #endregion
 
@@ -3421,7 +3426,7 @@ namespace FurnitureDatabase
 
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "[Sku],[FullData],[LastUpdateFull], " +
-                    " [SeriesId],[Category],[Status],Dimensions,ProductNameCustom from ProductImported order by SeriesId");
+                    " [SeriesId],[Category],[Status],Dimensions,ProductNameCustom from ProductImported order by SeriesId,Sku");
                 return res;
             }
         } public IEnumerable<ProductImportedDTO> GetProductFullDataAllDirectWithStatusNCCustomer(string customer)
@@ -3432,7 +3437,7 @@ namespace FurnitureDatabase
                     var res = cn.ExecuteQuery<ProductImportedDTO>("Select [Sku],[FullData],[LastUpdateFull], " +
                         " [SeriesId],[Category],[Status],[BrandName],ProductName,[ComplexSku],[Sync2BC],[SyncError]," +
                         "[CategoryWondersign],Sync2BCdate,Dimensions,ProductNameCustom from ProductImportedCustomer " +
-                        "Where Status in ('N','C') and Customer=@Customer order by SeriesId", new { Customer = customer });
+                        "Where Status in ('N','C') and Customer=@Customer order by SeriesId,Sku", new { Customer = customer });
 
                     return res;
             }
