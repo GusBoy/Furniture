@@ -919,6 +919,11 @@ namespace FurnitureDatabase
                     }
                 }
 
+                if( m.AllPrice.basePrice == 0)
+                {
+                     m.statusDescription = "Ignore";
+                }
+
             }
             #endregion
 
