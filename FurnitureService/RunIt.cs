@@ -233,7 +233,7 @@ namespace FurnitureService
             {
                  NotifyLog notifyLog = new NotifyLog();
 
-             
+               new ImportProducts(notifyLog).FillComplexSkuProductsCustomer();
 
                 await new ExportProducts(notifyLog).ExportToBigCommerceV3Customer();
 

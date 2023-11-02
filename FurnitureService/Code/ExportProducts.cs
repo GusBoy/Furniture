@@ -419,7 +419,7 @@ namespace FurnitureService
                            // layout_file = "category_with_facets.html",
                             meta_keywords = new string[] { cat.CategoryName },
                             name = cat.CategoryName,
-                            custom_url = new Custom_Url() { url = "/" + Utils.CleanString(cat.CategoryLeveledName.Replace("-","/")).Replace(" ","-") + "/", is_customized = true }
+                            custom_url = new Custom_Url() { url = "/" + Utils.CleanString(cat.CategoryLeveledName.ToLowerInvariant().Replace("-","/")).Replace(" ","-") + "/", is_customized = true }
                         };
                         
                         catNew.parent_id = ParentId==null?(0):(ParentId);
