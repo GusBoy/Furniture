@@ -745,10 +745,12 @@ namespace FurnitureDatabase
                      m.statusDescription = "Ignore";
                 }
                
-                if( m.AllPrice.basePrice == 0)
+                if( m.AllPrice!=null && m.AllPrice.basePrice == 0)
                 {
                      m.statusDescription = "Ignore";
                 }
+
+
             }
             #endregion
 
@@ -919,7 +921,7 @@ namespace FurnitureDatabase
                     }
                 }
 
-                if( m.AllPrice.basePrice == 0)
+                if( m.AllPrice!=null && m.AllPrice.basePrice == 0)
                 {
                      m.statusDescription = "Ignore";
                 }
