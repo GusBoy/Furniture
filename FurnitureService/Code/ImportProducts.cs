@@ -2992,7 +2992,6 @@ namespace FurnitureService
                         }
                     }
 
-
                     // processing of products from DB which do not exist in API
                     var productsFromDB = await db.GetCoasterProductNotDiscontinued(SSettings.AshleyCustomer);
                     foreach (var productDB in productsFromDB)
