@@ -2886,7 +2886,7 @@ namespace FurnitureService
                         var productSavedInDatabase = db.GetCoasterProductByNumber(sku);
                         bool isProductInDB = (productSavedInDatabase != null);
                         //bool isProductInChanged = changedProducts.Items.FirstOrDefault(x => x.ItemNo == sku) != null;
-                        bool isProductInChanged = false;
+                        /* bool isProductInChanged = false;
                         if (isProductInDB)
                         {
                             var productSavedInDatabaseAPI = JsonConvert.DeserializeObject<CoasterProductAPI>(productSavedInDatabase.FullData);
@@ -2900,7 +2900,7 @@ namespace FurnitureService
                         if (isProductInDB && !isProductInChanged)
                         {
                             continue;
-                        }
+                        } */
                         if (productAPI.IsDiscontinued)
                         {
                             if (isProductInDB)
@@ -3014,9 +3014,9 @@ namespace FurnitureService
 
                 Program.LogIt(Program.LogType.Info, "Finished: " + (DateTime.Now - start).TotalMinutes + " minutes", logName);
                 Program.LogIt(Program.LogType.Info, "Discontinued: " + disontinuedCount + "(+not in DB:" + disontinuedANdNotInDBCount + ") Inserted: " + insertedCount + "Updated: " + updatedCount, logName);
-                notifyLog.AddNotify(notifyLog.CoasterAPIProductsDiscontinued, disontinuedCount);
-                notifyLog.AddNotify(notifyLog.CoasterAPIProductsInserted, insertedCount);
-                notifyLog.AddNotify(notifyLog.CoasterAPIProductsUpdated, updatedCount);
+                //notifyLog.AddNotify(notifyLog.CoasterAPIProductsDiscontinued, disontinuedCount);
+                //notifyLog.AddNotify(notifyLog.CoasterAPIProductsInserted, insertedCount);
+                //notifyLog.AddNotify(notifyLog.CoasterAPIProductsUpdated, updatedCount);
             }
             catch (Exception exception)
             {
