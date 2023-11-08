@@ -250,14 +250,13 @@ namespace FurnitureService
                 try
                 {
                     await new ImportProducts(notifyLog).FillAshleyProductsByPage();
-
-              
+                     
                  
                 await new ImportProducts(notifyLog).FillAshleyPackageApiByPage(saveonlypageinfo: true);
 
                  (new ImportProducts(notifyLog)).FillComplexSkuAPIProducts();
 
-                 //(new ImportProducts(notifyLog)).FillComplexSkuAPIPackageProducts();
+               // (new ImportProducts(notifyLog)).FillComplexSkuAPIPackageProducts();
 
                 new ImportProducts(notifyLog).FillDirectItemFullDataByApisSku();
 

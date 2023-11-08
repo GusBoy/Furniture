@@ -1639,6 +1639,9 @@ namespace FurnitureService
 
                 notifyLog.AddNotify(notifyLog.SkippedExportToBigcommerce, cnt);
                 int productsRealUpdated = 0;
+
+                int productsCoasterUpdated = 0;
+                int productsCoasterInserted = 0;
            
                  int cntThreads = SSettings.ExportBigCommerceThreadCount;
                 int newAddedProducts = 0;
@@ -1668,7 +1671,7 @@ namespace FurnitureService
                              Program.LogIt(Program.LogType.Info, "Try Save " + main.Info.sku, log);
 
                              var ProductReturn1 = AddProductOrUpdateV3(bcapi, bigCategories, main, bigBrands,ChannelId);
-
+                             
                              if(main.Info.IsDuplicatedName)
                              {
                                   db.StateLastBigCommerceUploadUpdateError(main.Info.sku, "HttpStatus:409 The product name is a duplicate.Service.").Wait();
@@ -1676,10 +1679,19 @@ namespace FurnitureService
 
                              lock (locker)
                              {
+                                 if (main.Info.sku.StartsWith("CST-"))
+                                 {
+                                     productsCoasterUpdated++;
+                                 }
+
                                  productsRealUpdated++;
                                  if(ProductReturn1.IsNew)
                                  {
                                      newAddedProducts++;
+                                     if (main.Info.sku.StartsWith("CST-"))
+                                     {
+                                         productsCoasterInserted++;
+                                     }
                                  }
                              }
 
@@ -1719,6 +1731,9 @@ namespace FurnitureService
                      });//foreach 
                 }
 
+                
+                notifyLog.AddNotify(notifyLog.CoasterAPIProductsInserted, productsCoasterInserted);
+                notifyLog.AddNotify(notifyLog.CoasterAPIProductsUpdated, productsCoasterUpdated);
                 notifyLog.AddNotify(notifyLog.ProductsRealUpdated, productsRealUpdated);
                 notifyLog.AddNotify(notifyLog.NewAddedProducts, newAddedProducts);
                 
