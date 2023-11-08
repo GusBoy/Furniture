@@ -666,7 +666,7 @@ namespace FurnitureService
             {
                 Program.LogIt(Program.LogType.Info, "Try rename complex skus and name", log);
 
-                var productsDTOs = db.GetProductAllCustomer(includePKG: true);
+                var productsDTOs = db.GetProductAllCustomer(SSettings.AshleyCustomer,includePKG: true);
 
                 List<ProductDirect> products = new List<ProductDirect>();
                 
@@ -682,6 +682,8 @@ namespace FurnitureService
                         products.Add(prod);
                     }
                 }
+
+                productsDTOs=Enumerable.Empty<ProductImportedDTO>();//clear memory
 
                 var api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
                 SSettings.AshleyClientId, SSettings.AshleyUserPassword,
@@ -742,6 +744,7 @@ namespace FurnitureService
                     }
                 });
 
+                products.Clear();
 
                 Program.LogIt(Program.LogType.Info, "End rename complex skus and name", log);
             }

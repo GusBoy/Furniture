@@ -3796,25 +3796,24 @@ namespace FurnitureDatabase
                     return res;
             }
         }
-
-         public IEnumerable<ProductImportedDTO> GetProductAllCustomer(bool includePKG=false)
+         public IEnumerable<ProductImportedDTO> GetProductAllCustomer(string customer,bool includePKG=false)
         {
             string where = "";
             if(!includePKG)
             {
-                where ="  where sku not like 'PKG%' ";
+                where =" and  sku not like 'PKG%' ";
             }
             using (var cn = new SqlConnection(ashleysql))
             {
-               
                     var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                         "[Sku],[Data],[LastUpdate],[FullData]," +
-                        "[LastUpdateFull],[SeriesId],[Category],[Status],ComplexSku,ProductName,ProductNameCustom from ProductImportedCustomer "+where  );
+                        "[LastUpdateFull],[SeriesId],[Category],[Status],ComplexSku,ProductName,ProductNameCustom from ProductImportedCustomer where Customer=@Customer "+where,new { Customer = customer } );
                 
                 return res;
 
             }
         }
+       
         public CoasterProductImportedDTO GetCoasterProductByNumber(string productNumber)
         {
             using (var cn = new SqlConnection(ashleysql))
