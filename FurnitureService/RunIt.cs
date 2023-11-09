@@ -170,7 +170,7 @@ namespace FurnitureService
                 await new ImportProducts(notifyLog).SaveAllCoasterProductsToProductImported(SSettings.AshleyCustomer);
 
 
-                await notifyLog.SendLogAsync("CoasterAPI Import Report " + DateTime.Now.ToLongDateString());
+                //await notifyLog.SendLogAsync("CoasterAPI Import Report " + DateTime.Now.ToLongDateString());
                 notifyLog.Reset();
 
                 taskFillFromAPIAndSaveAllCoasterProducts.StartTimer();
