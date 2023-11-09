@@ -211,14 +211,32 @@ namespace FurnitureService
              FSTask taskAshleyDirect = new FSTask(SSettings.AshleyDirectUpdateByPageTime);
             taskAshleyDirect.action = new Action(async () =>
             {
-                 NotifyLog notifyLog = new NotifyLog();
+                NotifyLog notifyLog = new NotifyLog();
 
-                await new ImportProducts(notifyLog).FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: false);
-                await new ImportProducts(notifyLog).FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: true);
+                var import =  new ImportProducts(notifyLog);
+
+                await import.FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: false);
+
+                await import.FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: true);
               
-                new ImportProducts(notifyLog).FillAshleyDirectUpdateProductsByCustomer();
+                import.FillAshleyDirectUpdateProductsByCustomer();
                 
-                new ImportProducts(notifyLog).FillComplexSkuProductsCustomer();
+               import.FillComplexSkuProductsCustomer();
+                     
+                import.FillComplexSku();
+
+                try
+                {
+                    Program.LogIt(Program.LogType.Info, "Try automap categories");
+
+                    db.AutomapCategoriesToWondersignCategories();//.Wait();
+                     
+                    Program.LogIt(Program.LogType.Info, "End automap categories");
+                }
+                catch (Exception ex)
+                {
+                    Program.LogIt(Program.LogType.Error, ex, "apiByItem2Direct");
+                } 
 
                 await new ExportProducts(notifyLog).ExportToBigCommerceV3Customer();
 

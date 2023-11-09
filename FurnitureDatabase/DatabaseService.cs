@@ -2287,6 +2287,13 @@ namespace FurnitureDatabase
                     else
                         includes.Add(new Include() { sku = comp.sku, quantity = comp.quantity, type = comp.type });
                 }
+                
+                foreach (var comp in product.itemComponentQuantities.OrderBy(c => c.type))
+                {
+                      
+
+                }
+
 
                 foreach (var component in includes)
                 {
