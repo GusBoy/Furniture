@@ -184,11 +184,11 @@ namespace FurnitureService
             {
                 NotifyLog notifyLog = new NotifyLog();
 
-                await new ImportProducts(notifyLog).FillAshleyProductsByDivisions();
+              await new ImportProducts(notifyLog).FillAshleyProductsByDivisions();
 
-                await new ImportProducts(notifyLog).FillAshleyProductsByPage();
+                 await new ImportProducts(notifyLog).FillAshleyProductsByPage();
 
-                await new ImportProducts(notifyLog).FillAshleyPackageApiByPage(saveonlypageinfo: false);
+               await new ImportProducts(notifyLog).FillAshleyPackageApiByPage(saveonlypageinfo: false);
 
                 (new ImportProducts(notifyLog)).FillComplexSkuProductsCustomer();
 
@@ -217,7 +217,7 @@ namespace FurnitureService
 
                 await import.FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: false);
 
-                await import.FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: true);
+                 await import.FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: true);
               
                 import.FillAshleyDirectUpdateProductsByCustomer();
                 

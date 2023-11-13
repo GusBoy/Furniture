@@ -689,9 +689,9 @@ namespace FurnitureService
                 SSettings.AshleyClientId, SSettings.AshleyUserPassword,
                 SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress, SSettings.AshleyWarehouse);
 
-                var arr = new string[] { "B1050-50", "B1050B24", "B1050B25", "B1050B28", "B1050B29", "B1050B32", "B1050B33", "B200B43", "B200B44" };
-                
-                var productsSelected = products.Where(c => arr.Contains(c.sku)).ToList();
+                //var arr = new string[] { "B1050-50", "B1050B24", "B1050B25", "B1050B28", "B1050B29", "B1050B32", "B1050B33", "B200B43", "B200B44" };
+
+                var productsSelected = products;//.Where(c => arr.Contains(c.sku)).ToList();
 
                 Parallel.ForEach(productsSelected, new ParallelOptions() { MaxDegreeOfParallelism = 1 }, insert =>
                 {
