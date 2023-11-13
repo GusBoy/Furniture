@@ -111,6 +111,8 @@ namespace FurnitureService
            
             if (coasterProduct.isDuplicatedName) return -1;
             
+            
+
             ProductDirect productDirect = new ProductDirect();
             var coasterProductView = db.GetProcessedCoasterProduct(coasterProduct,sbLogg);
             var productFromAPI = coasterProductView.ProductFromAPI;
@@ -118,8 +120,11 @@ namespace FurnitureService
 
             if (string.IsNullOrEmpty(coasterProductView.MainImageURL))
             {
-                coasterProductView.MainImageURL = "http://furniture.orange5.com/Images/image-coming-soon.jpg";
+                coasterProductView.MainImageURL = "https://furniture.orange5.com/Images/image-coming-soon.jpg";
             }
+
+           
+
 
             productDirect.AllPrice = new ExtPriceProductAPI();
             productDirect.AllPrice.basePrice = (float)coasterProduct.Price;
@@ -128,8 +133,30 @@ namespace FurnitureService
             productDirect.AllPrice.freight = freight;//using
             productDirect.AllPrice.expressFreight = 0;//using
 
+              int updated = 0;
+            var originalProductDto = productDtoList.FirstOrDefault(c => c.Sku == coasterProductView.Sku);
+            ProductDirect originaProductDirect = null;
+            if (originalProductDto != null)
+            {
+               originaProductDirect=AshleyApi.AshleyApiClient.Deserialize<ProductDirect>(originalProductDto.FullData);
+            }
 
-            productDirect.itemStatusChangedDate = coasterProduct.LastUpdate.Value;
+
+            if (originaProductDirect == null)
+            {
+                productDirect.itemStatusChangedDate = coasterProduct.LastUpdate.Value;
+            }
+            else
+            {
+                if (productDirect.statusCode != originaProductDirect.statusCode)
+                {
+                    productDirect.itemStatusChangedDate=coasterProduct.LastUpdate.Value;
+                }else
+                {
+                    productDirect.itemStatusChangedDate = originaProductDirect.itemStatusChangedDate;
+                }
+            }
+
             productDirect.statusCode = coasterProduct.isDiscontinued ? "D" : "C";
             productDirect.statusDescription = coasterProduct.isDiscontinued ? "Discontinued" : "Current";
 
@@ -161,7 +188,7 @@ namespace FurnitureService
             productDirect.productAvailabilityInfo = new ProductavailabilityinfoDirect[]
             {
                 new ProductavailabilityinfoDirect(){
-                firstDate = coasterProduct.LastUpdate.Value,
+                firstDate = productDirect.itemStatusChangedDate,//coasterProduct.LastUpdate.Value,
                 firstDateQty = coasterProduct.InventoryCount,
                 itemNumber = coasterProduct.Sku
             }
@@ -191,13 +218,7 @@ namespace FurnitureService
             productDirect.upc = productFromAPI.Upc;
 
             
-            int updated = 0;
-            var originalProductDto = productDtoList.FirstOrDefault(c => c.Sku == productDirect.sku);
-            ProductDirect originaProductDirect = null;
-            if (originalProductDto != null)
-            {
-               originaProductDirect=AshleyApi.AshleyApiClient.Deserialize<ProductDirect>(originalProductDto.FullData);
-            }
+           
             //productDirect.ComplexSku = "";
             //originaProductDirect.ComplexSku = "";
             if (!CompareProductDirect(productDirect, originaProductDirect,new List<string>() { "Dimensions","ComplexSku","BrandName","CustomBCUrl","productAvailabilityInfo[0].firstDate.Value" }))
