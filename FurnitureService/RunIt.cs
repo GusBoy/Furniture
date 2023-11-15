@@ -190,7 +190,7 @@ namespace FurnitureService
 
                await new ImportProducts(notifyLog).FillAshleyPackageApiByPage(saveonlypageinfo: false);
 
-                (new ImportProducts(notifyLog)).FillComplexSkuProductsCustomer();
+                (new ImportProducts(notifyLog)).FillComplexSkuPackageProductsCustomer();
 
                // (new ImportProducts(notifyLog)).FillComplexSkuAPIPackageProducts();
 
@@ -221,9 +221,11 @@ namespace FurnitureService
               
                 import.FillAshleyDirectUpdateProductsByCustomer();
                 
-               import.FillComplexSkuProductsCustomer();
+                import.FillComplexSkuByCustomer();
+
+               import.FillComplexSkuPackageProductsCustomer();
                      
-                import.FillComplexSku();
+               
 
                 try
                 {
@@ -251,7 +253,7 @@ namespace FurnitureService
             {
                  NotifyLog notifyLog = new NotifyLog();
 
-               new ImportProducts(notifyLog).FillComplexSkuProductsCustomer();
+               new ImportProducts(notifyLog).FillComplexSkuPackageProductsCustomer();
 
                 await new ExportProducts(notifyLog).ExportToBigCommerceV3Customer();
 

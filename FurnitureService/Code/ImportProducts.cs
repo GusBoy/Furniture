@@ -659,7 +659,75 @@ namespace FurnitureService
             }
         }
 
-        public void FillComplexSkuProductsCustomer()
+         public void FillComplexSkuByCustomer()
+        {
+            try
+            {
+
+                string log = "FillComplexSkuByCustomer";
+                Program.LogIt(Program.LogType.Info, "Try rename complex skus and name", log);
+
+
+                var products = db.GetProductFullAllCustomer(SSettings.AshleyCustomer);
+                var api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
+                SSettings.AshleyClientId, SSettings.AshleyUserPassword,
+                SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress, SSettings.AshleyWarehouse);
+
+                Parallel.ForEach(products, new ParallelOptions() { MaxDegreeOfParallelism = 1 }, insert =>
+                {
+                    try
+                    {
+
+                        var complex = db.GetComplexSkuAndNameByProductData(products, insert);
+
+
+                        string dimensions = "";
+                        if (complex.Products.Count > 0)
+                        {
+                            if ((insert.standardDepth + insert.standardWidth + insert.standardHeight) != 0.0)
+                            {
+                                dimensions = "<br/><b>" + insert.ProductName + "</b><br/>" + insert.standardWidth + "W x " + insert.standardDepth + "D x " + insert.standardHeight + "H " + insert.standardShippingWeight.ToString("0.0") + " lbs";
+                            }
+                            foreach (var comProd in complex.Products)
+                            {
+                                if ((comProd.standardDepth + comProd.standardWidth + comProd.standardHeight) != 0.0)
+                                {
+                                    dimensions += "<br/><b>" + comProd.ProductName + "</b><br/>";
+                                    dimensions += comProd.standardWidth + "W x " + comProd.standardDepth + "D x " + comProd.standardHeight + "H " + comProd.standardShippingWeight.ToString("0.0") + " lbs";
+                                }
+                            }
+                        }
+                        else
+                        {
+                            if ((insert.standardDepth + insert.standardWidth + insert.standardHeight) != 0.0)
+                            {
+                                dimensions += "<br/><b>" + insert.ProductName + "</b><br/>";
+                                dimensions = insert.standardWidth + "W x " + insert.standardDepth + "D x " + insert.standardHeight + "H " + insert.standardShippingWeight.ToString("0.0") + " lbs";
+                            }
+                        }
+
+
+                        db.ProductDirectUpdateComplexSkuNameCustomer(insert.sku, complex.ComplexSKU, complex.ProductName, dimensions);
+
+                        Program.LogIt(Program.LogType.Info, insert.sku + " to " + complex.ComplexSKU,log);
+                    }
+                    catch (Exception exx)
+                    {
+                        Program.LogIt(Program.LogType.Error, exx.ToString(), "apiByItem2Direct");
+                    }
+                });
+
+
+                Program.LogIt(Program.LogType.Info, "End rename complex skus and name", "apiByItem2Direct");
+            }
+            catch (Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, ex.ToString(), "apiByItem2Direct");
+            }
+        }
+
+
+        public void FillComplexSkuPackageProductsCustomer()
         {
             var log = "FillComplexSkuProductsCustomer";
             try
