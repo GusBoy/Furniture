@@ -3030,9 +3030,7 @@ namespace FurnitureDatabase
 
             return res;
         }
-
-
-        public int ProductDirectUpdateComplexSkuName(string sku, string complexSKU, string productName,string dimensions)
+         public int ProductDirectUpdateComplexSkuName(string sku, string complexSKU, string productName,string dimensions)
         {
             int res = 0;
             try
@@ -3065,6 +3063,44 @@ namespace FurnitureDatabase
             }catch(SqlException ex)
             {
                 throw new Exception($"P:{sku}:{complexSKU}:{productName}:{dimensions}", ex);
+            }
+
+            return res;
+        }
+
+
+        public int ProductDirectUpdateComplexSkuNameCustomer(string sku, string complexSKU, string productName,string dimensions,string customer)
+        {
+            int res = 0;
+            try
+            {
+                using (var cn = new SqlConnection(ashleysql))
+                {
+                    if (dimensions != null)
+                    {
+                        var param = new[]
+                        {
+                            new QueryField("Sku", sku),
+                            new QueryField("ComplexSKU", complexSKU),
+                            new QueryField("ProductName", productName),
+                            new QueryField("Dimensions", dimensions),
+                            new QueryField("Customer", customer)
+                        };
+
+                        res = cn.ExecuteNonQuery("UPDATE ProductImportedCustomer SET  " +
+                         " ComplexSKU=@ComplexSKU,ProductName=@ProductName,Dimensions=@Dimensions where Sku=@Sku and Customer=@Customer;",  
+                          param );
+                    }
+                    else
+                    {
+                        res = cn.ExecuteNonQuery("UPDATE ProductImportedCustomer SET  " +
+                            " ComplexSKU=@ComplexSKU,ProductName=@ProductName  where Sku=@Sku and Customer=@Customer;" +
+                            new { Sku = sku, ComplexSKU = complexSKU, ProductName = productName ,Customer=customer});
+                    }
+                }
+            }catch(SqlException ex)
+            {
+                throw new Exception($"P:{sku}:{complexSKU}:{productName}:{dimensions}:{customer}", ex);
             }
 
             return res;
@@ -3618,7 +3654,7 @@ namespace FurnitureDatabase
                 prodsDTO = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "pd.[Sku],pd.[Data],pd.[LastUpdate],pd.[FullData], pd.[ProductName]," +
                     "pd.[LastUpdateFull],pd.[SeriesId],pd.[Category],pd.[Status], pd.BrandName from ProductImportedCustomer pd " +
-                     " pd   where Customer=@Customer  ",new { Customer=customer});//pd.status in ('C','N','T') ");
+                     "  where Customer=@Customer  ",new { Customer=customer});//pd.status in ('C','N','T') ");
 
             }
             int cnt = 0;

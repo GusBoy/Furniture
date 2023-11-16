@@ -707,7 +707,7 @@ namespace FurnitureService
                         }
 
 
-                        db.ProductDirectUpdateComplexSkuNameCustomer(insert.sku, complex.ComplexSKU, complex.ProductName, dimensions);
+                        db.ProductDirectUpdateComplexSkuNameCustomer(insert.sku, complex.ComplexSKU, complex.ProductName, dimensions,SSettings.AshleyCustomer);
 
                         Program.LogIt(Program.LogType.Info, insert.sku + " to " + complex.ComplexSKU,log);
                     }

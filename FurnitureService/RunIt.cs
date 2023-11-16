@@ -221,9 +221,11 @@ namespace FurnitureService
               
                 import.FillAshleyDirectUpdateProductsByCustomer();
                 
+                import.FillComplexSkuPackageProductsCustomer();
+
                 import.FillComplexSkuByCustomer();
 
-               import.FillComplexSkuPackageProductsCustomer();
+             
                      
                
 
@@ -438,6 +440,7 @@ namespace FurnitureService
                         case "DirectByCustomer":
                             taskAshleyDirect.Execute(null, null);
                             break;
+
                               case "ExportBigCommerceCustomer":
                             taskAshleyDirectCustomer.Execute(null, null);
                             break;
