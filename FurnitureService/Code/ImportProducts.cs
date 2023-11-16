@@ -140,6 +140,9 @@ namespace FurnitureService
             {
                originaProductDirect=AshleyApi.AshleyApiClient.Deserialize<ProductDirect>(originalProductDto.FullData);
             }
+            
+            productDirect.statusCode = coasterProduct.isDiscontinued ? "D" : "C";
+            productDirect.statusDescription = coasterProduct.isDiscontinued ? "Discontinued" : "Current";
 
 
             if (originaProductDirect == null)
@@ -148,6 +151,7 @@ namespace FurnitureService
             }
             else
             {
+               
                 if (productDirect.statusCode != originaProductDirect.statusCode)
                 {
                     productDirect.itemStatusChangedDate=coasterProduct.LastUpdate.Value;
@@ -157,8 +161,8 @@ namespace FurnitureService
                 }
             }
 
-            productDirect.statusCode = coasterProduct.isDiscontinued ? "D" : "C";
-            productDirect.statusDescription = coasterProduct.isDiscontinued ? "Discontinued" : "Current";
+   
+            
 
             productDirect.alternateDescription3 = coasterProduct.FieldForGrouping; // "short description"
             productDirect.BrandName = "Coaster";  // coasterProduct.SubBrandName;
