@@ -349,6 +349,21 @@ namespace FurnitureService
                 taskBigCommerceFilters.StartTimer();
             });
 
+              FSTask taskExportBigCommerceCustomer = new FSTask(TimeSpan.MaxValue);
+            taskExportBigCommerceCustomer.action = new Action(async () =>
+            {
+                 NotifyLog notifyLog = new NotifyLog();
+
+                await new ExportProducts(notifyLog).ExportToBigCommerceV3Customer();
+
+                await notifyLog.SendLogAsync("taskExportBigCommerceCustomer "+DateTime.Now);
+
+                notifyLog.Reset();
+
+               // taskExportBigCommerceCustomer.StartTimer();
+            });
+
+
             #region ExportBigCommerce
 
             FSTask taskExportBigCommerce = new FSTask(SSettings.ExportBigCommerceTime);
@@ -425,6 +440,10 @@ namespace FurnitureService
 
                         case "ExportBigCommerce":
                             taskExportBigCommerce.Execute(null, null);
+                            break;
+
+                        case "ExportBigCommerceCustomer":
+                            taskExportBigCommerceCustomer.Execute(null, null);
                             break;
 
                         case "StartFilter":
