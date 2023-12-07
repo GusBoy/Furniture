@@ -744,6 +744,17 @@ namespace FurnitureDatabase
                 {
                      m.statusDescription = "Ignore";
                 }
+                
+                if(m.AllPrice==null)
+                {
+                    m.AllPrice = new ExtPriceProductAPI();
+                    if(m.priceInfo.Length>0)
+                    {
+                        m.AllPrice.basePrice = m.priceInfo.First().itemPrice;
+                    }
+
+                }
+
 
                 if( m.AllPrice.basePrice == 0)
                 {
@@ -2091,10 +2102,7 @@ namespace FurnitureDatabase
 
         public void AutomapCategoriesToWondersignCategories()
         {
-            
-         
-
-
+            throw new Exception("Not implemented");
             //var sql = @"
             //            UPDATE ProductImported  SET 
             //            CategoryWondersign = '';
@@ -3434,7 +3442,7 @@ namespace FurnitureDatabase
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-                    var res = cn.ExecuteQuery<SkuCategoryBrand>("Select Sku,Category  from [ProductImportedCustomer] "+where+" order by sku desc");
+                    var res = cn.ExecuteQuery<SkuCategoryBrand>("Select Sku,Category,LastUpdateFull  from [ProductImportedCustomer] "+where+" order by sku desc");
                     return res;
             }
         }

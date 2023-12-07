@@ -208,39 +208,25 @@ namespace FurnitureService
 
 
             // Ashley Direct Search
-             FSTask taskAshleyDirect = new FSTask(SSettings.AshleyDirectUpdateByPageTime);
-            taskAshleyDirect.action = new Action(async () =>
+             FSTask taskAshleyDirectByCustomer = new FSTask(SSettings.AshleyDirectUpdateByPageTime);
+            taskAshleyDirectByCustomer.action = new Action(async () =>
             {
                 NotifyLog notifyLog = new NotifyLog();
 
                 var import =  new ImportProducts(notifyLog);
 
-                await import.FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: false);
+               // await import.FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: false);
 
-                 await import.FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: true);
+               //  await import.FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: true);
               
-                import.FillAshleyDirectUpdateProductsByCustomer();
+              //  import.FillAshleyDirectUpdateProductsByCustomer();
                 
-                import.FillComplexSkuPackageProductsCustomer();
+              // import.FillComplexSkuPackageProductsCustomer();
 
-                import.FillComplexSkuByCustomer();
+              //  import.FillComplexSkuByCustomer();
 
-             
-                     
-               
-
-                try
-                {
-                    Program.LogIt(Program.LogType.Info, "Try automap categories");
-
-                    db.AutomapCategoriesToWondersignCategories();//.Wait();
-                     
-                    Program.LogIt(Program.LogType.Info, "End automap categories");
-                }
-                catch (Exception ex)
-                {
-                    Program.LogIt(Program.LogType.Error, ex, "apiByItem2Direct");
-                } 
+              
+              
 
                 await new ExportProducts(notifyLog).ExportToBigCommerceV3Customer();
 
@@ -255,9 +241,9 @@ namespace FurnitureService
             {
                  NotifyLog notifyLog = new NotifyLog();
 
-               new ImportProducts(notifyLog).FillComplexSkuPackageProductsCustomer();
+               //new ImportProducts(notifyLog).FillComplexSkuPackageProductsCustomer();
 
-                await new ExportProducts(notifyLog).ExportToBigCommerceV3Customer();
+               await new ExportProducts(notifyLog).ExportToBigCommerceV3Customer();
 
                
 
@@ -438,10 +424,10 @@ namespace FurnitureService
                     switch (run)
                     {  
                         case "DirectByCustomer":
-                            taskAshleyDirect.Execute(null, null);
+                            taskAshleyDirectByCustomer.Execute(null, null);
                             break;
 
-                              case "ExportBigCommerceCustomer":
+                           case "ExportBigCommerceCustomer":
                             taskAshleyDirectCustomer.Execute(null, null);
                             break;
 
@@ -733,7 +719,7 @@ namespace FurnitureService
                 taskAshleyApi.StartTimer();
                 taskAshleyApiFillProducts.StartTimer();
 
-                taskAshleyDirect.StartTimer();
+                taskAshleyDirectByCustomer.StartTimer();
                 taskAshleyFillProductDirect.StartTimer();
 
                 taskExportBigCommerce.StartTimer();

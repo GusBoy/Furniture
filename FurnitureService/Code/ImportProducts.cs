@@ -320,6 +320,8 @@ namespace FurnitureService
                 List<ProductDirect> listSaved = db1.LoadItemsProductDirectCustomer(SSettings.AshleyCustomer);
                 var mapCats = db1.GetListMapCategoryDTOCustomer(SSettings.AshleyCustomer);
 
+                //listSaved = listSaved.FindAll(c => c.sku == "PKG018853" || c.sku == "PKG018865");
+
                 if (!String.IsNullOrEmpty(filterCategory))
                 {
                     listSaved = listSaved.FindAll(c => c.defaultNavigableCategory == filterCategory);
@@ -757,7 +759,7 @@ namespace FurnitureService
                 SSettings.AshleyClientId, SSettings.AshleyUserPassword,
                 SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress, SSettings.AshleyWarehouse);
 
-                //var arr = new string[] { "B1050-50", "B1050B24", "B1050B25", "B1050B28", "B1050B29", "B1050B32", "B1050B33", "B200B43", "B200B44" };
+                // var arr = new string[] { "PKG018853","PKG016053" };
 
                 var productsSelected = products;//.Where(c => arr.Contains(c.sku)).ToList();
 
@@ -2637,8 +2639,17 @@ namespace FurnitureService
                 var skusCats = new List<SkuCategoryBrand>(db.GetProductAllSkusDirectCustomer($"Where Customer='{SSettings.AshleyCustomer}'  "));//and FullData is null
                 int i = 1, skusLength = skusCats.Count();
                 int threadsCount = SSettings.ExportBigCommerceThreadCount;
+
+                //DateTime dtOld = DateTime.Parse("2023-11-29");
                 Parallel.ForEach(skusCats, new ParallelOptions() { MaxDegreeOfParallelism = threadsCount }, async insert =>
                 {
+
+                    //if (insert.LastUpdateFull > dtOld)
+                    //{
+                    //    Program.LogIt(Program.LogType.Info, "Ignore sku:" + insert.Sku+" due date", log);
+                    //    return;
+                    //}
+
                     string workingSku = "";
                     try
                     {
@@ -2702,6 +2713,8 @@ namespace FurnitureService
                         {
                             var availProd = new FurnitureDatabase.Model.ProductAvailableDTO();
                             availProd.Sku = result.Product.sku;
+                            
+
                             if (result.Product.priceInfo != null)
                             {
                                 availProd.Price = result.Product.priceInfo.FirstOrDefault().itemPrice;
@@ -2737,7 +2750,21 @@ namespace FurnitureService
                                 }
                             }
 
+                           
                             string statusCode = String.IsNullOrEmpty(result.Product.statusCode) ? (result.Product.statusDescription?.Substring(0, 1)) : (result.Product.statusCode);
+
+                            ProductDirect productDirect = AshleyApi.AshleyApiClient.Deserialize<ProductDirect>(result.Json);
+                            
+                            productDirect.AllPrice = new ExtPriceProductAPI() { 
+                                basePrice = availProd.Price,
+                                sku=availProd.Sku,
+                                netPriceBeforeFreight=0,
+                                freight = 0,
+                                expressFreight=0
+                            };
+                            
+                            result.Json = api.Serialize(productDirect);
+
 
                             int res = await new FurnitureDatabase.FDatabase().ProductUpdateFullDirectCustomer(
                                 availProd, result.Json,

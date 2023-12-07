@@ -419,7 +419,7 @@ namespace FurnitureService
                            // layout_file = "category_with_facets.html",
                             meta_keywords = new string[] { cat.CategoryName },
                             name = cat.CategoryName,
-                            custom_url = new Custom_Url() { url = "/" + Utils.CleanString(cat.CategoryLeveledName.ToLowerInvariant().Replace("-","/")).Replace(" ","-") + "/", is_customized = true }
+                            custom_url = new Custom_Url() { url = "/" + Utils.CleanString(cat.CategoryLeveledName.ToLowerInvariant().Replace("-","/")).Replace(" ","-") /*+ "/"*/, is_customized = true }
                         };
                         
                         catNew.parent_id = ParentId==null?(0):(ParentId);
@@ -1157,7 +1157,7 @@ namespace FurnitureService
                  
 
                 var db = new FurnitureDatabase.FDatabase();
-                Program.LogIt(Program.LogType.Info, "Start GetProductsDirectDateAvailable", log);
+                Program.LogIt(Program.LogType.Info, "Start GetProductsDirectDateAvailableCustomer", log);
                 var mains = db.GetProductsDirectDateAvailableCustomer(SSettings.AshleyCustomer,SSettings.IgnoreSkusExport,checkDateAvail:false);// SSettings.IgnoreCategoriesExport
                  
             
@@ -1263,7 +1263,7 @@ namespace FurnitureService
                     mains.RemoveRange(0, cnt);
                 }
 
-                var FirstLevel = true;
+                var FirstLevel = true;// true;
                  int cntThreads = SSettings.ExportBigCommerceThreadCount;
                 if (FirstLevel)
                 {
