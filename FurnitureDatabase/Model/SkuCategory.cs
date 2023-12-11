@@ -13,5 +13,7 @@ namespace FurnitureDatabase.Model
         public string ComplexSku { get; set; }
         public string ProductName { get; set; }
 
+        public DateTime? LastUpdateFull { get; set; }
+
     }
 }

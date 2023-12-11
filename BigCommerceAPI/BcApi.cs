@@ -1212,10 +1212,12 @@ namespace BigCommerceAPI
                      if(returnObj.data!=null)
                   {
                         cats.AddRange(returnObj.data);
+                        if (returnObj.data.Length == 0) break;
                   }
             }
             else
             {
+                 
                 ExceptionThrow(data);
             }
             

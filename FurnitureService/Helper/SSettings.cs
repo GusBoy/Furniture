@@ -198,7 +198,21 @@ namespace FurnitureService
                 return exportBigCommerceTime.Value;
             }
         }  
-        
+
+         private static double? exportSaleCoasterPriceMultiplier;
+        public static double ExportSaleCoasterPriceMultiplier
+        {
+            get
+            {
+                if (exportSaleCoasterPriceMultiplier == null)
+                {
+                    exportSaleCoasterPriceMultiplier = Convert.ToDouble(ConfigurationManager.AppSettings["ExportSaleCoasterPriceMultiplier"] +"");
+                }
+
+                return exportSaleCoasterPriceMultiplier.Value;
+            }
+        }
+
         private static double? exportCoasterPriceMultiplier;
         public static double ExportCoasterPriceMultiplier
         {
@@ -210,6 +224,20 @@ namespace FurnitureService
                 }
 
                 return exportCoasterPriceMultiplier.Value;
+            }
+        }
+        
+        private static double? exportSalePriceMultiplier;
+        public static double ExportSalePriceMultiplier
+        {
+            get
+            {
+                if (exportSalePriceMultiplier == null)
+                {
+                    exportSalePriceMultiplier = Convert.ToDouble(ConfigurationManager.AppSettings["ExportSalePriceMultiplier"] +"");
+                }
+
+                return exportSalePriceMultiplier.Value;
             }
         }
 

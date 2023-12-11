@@ -19,8 +19,18 @@ namespace FurnitureService
             this.notifyLog = notifyLog;
         }
         
-        private double GetPriceMultiplier(string sku)
+        private double GetPriceMultiplier(string sku,bool isSale=false)
         {
+            if (isSale)
+            {
+                if (sku.StartsWith("CST-"))
+                {
+                    return SSettings.ExportSaleCoasterPriceMultiplier;
+                }
+                return SSettings.ExportSalePriceMultiplier;
+
+            }
+
             if (sku.StartsWith("CST-"))
             {
                 return SSettings.ExportCoasterPriceMultiplier;
@@ -409,7 +419,7 @@ namespace FurnitureService
                            // layout_file = "category_with_facets.html",
                             meta_keywords = new string[] { cat.CategoryName },
                             name = cat.CategoryName,
-                            custom_url = new Custom_Url() { url = "/" + Utils.CleanString(cat.CategoryLeveledName.Replace("-","/")).Replace(" ","-") + "/", is_customized = true }
+                            custom_url = new Custom_Url() { url = "/" + Utils.CleanString(cat.CategoryLeveledName.ToLowerInvariant().Replace("-","/")).Replace(" ","-") /*+ "/"*/, is_customized = true }
                         };
                         
                         catNew.parent_id = ParentId==null?(0):(ParentId);
@@ -1135,7 +1145,7 @@ namespace FurnitureService
 
                 DeleteDiscontinuedProductsCustomer();
 
-                SyncBrandsBigCommerce();
+                SyncBrandsBigCommerce(SSettings.AshleyCustomer);
 
                 var bigCats = SyncCategoryBigCommerceCustomer();
 
@@ -1147,7 +1157,7 @@ namespace FurnitureService
                  
 
                 var db = new FurnitureDatabase.FDatabase();
-                Program.LogIt(Program.LogType.Info, "Start GetProductsDirectDateAvailable", log);
+                Program.LogIt(Program.LogType.Info, "Start GetProductsDirectDateAvailableCustomer", log);
                 var mains = db.GetProductsDirectDateAvailableCustomer(SSettings.AshleyCustomer,SSettings.IgnoreSkusExport,checkDateAvail:false);// SSettings.IgnoreCategoriesExport
                  
             
@@ -1253,7 +1263,7 @@ namespace FurnitureService
                     mains.RemoveRange(0, cnt);
                 }
 
-                var FirstLevel = true;
+                var FirstLevel = true;// true;
                  int cntThreads = SSettings.ExportBigCommerceThreadCount;
                 if (FirstLevel)
                 {
@@ -3495,7 +3505,7 @@ namespace FurnitureService
                 first = arrayValue[0];
                 second = arrayValue[1];
             }
-
+             
             //, out VariantArrayResponse variants, out List<ProductVariant> vars
             List<ProductDirect> groupWithEqualName = mainProduct.Entities;
 
@@ -3750,6 +3760,16 @@ namespace FurnitureService
                     }
 
                     v.price = RoundDownToNintyNine((pri.itemPrice * GetPriceMultiplier(gVar.sku)+freightPrice ) );
+                   
+                    if (SSettings.ExportSalePriceMultiplier != 0)
+                    {
+                        v.sale_price = (float)RoundDownToNintyNine((pri.itemPrice * GetPriceMultiplier(gVar.sku, isSale: true) + freightPrice));
+                    }
+
+                    v.cost_price = pri.itemPrice;
+
+
+
                 }
                 NewVariants.Add(v); 
             }
@@ -4572,6 +4592,25 @@ namespace FurnitureService
                 prod.price =""+ price;
                 ProductChanged = true;
               }
+              
+              if (SSettings.ExportSalePriceMultiplier != 0)
+              {
+                    float? priceSale = (float?)RoundDownToNintyNine(pri.itemPrice * GetPriceMultiplier(pMain.Info.sku, isSale: true) + freightPrice);
+
+                    if (prod.sale_price != priceSale)
+                    {
+                        prod.sale_price = priceSale;
+                        ProductChanged = true;
+                    }
+              }
+
+              float? priceCost = pri.itemPrice;
+              if(prod.cost_price != priceCost)
+              {
+                prod.cost_price = priceCost;
+                ProductChanged = true;
+              }
+
             }
              
           
@@ -4658,6 +4697,7 @@ namespace FurnitureService
 
                 }
                
+                
                 listAvailable.Add(new video() { video_id = pMain.Info.itemAssemblyVideoKey1 });
                 listAvailable.Add(new video() { video_id = pMain.Info.itemAssemblyVideoKey2 });
                 listAvailable.Add(new video() { video_id = pMain.Info.itemAssemblyVideoKey3 });
@@ -4669,6 +4709,7 @@ namespace FurnitureService
                         bcapi.VideoCreate(new video() { video_id = v.video_id, product_id = ProdExist.id });
                     }
                 }
+
                 if(productReturn==null)
                 {
                     return ProdExist;

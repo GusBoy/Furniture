@@ -184,13 +184,13 @@ namespace FurnitureService
             {
                 NotifyLog notifyLog = new NotifyLog();
 
-                await new ImportProducts(notifyLog).FillAshleyProductsByDivisions();
+              await new ImportProducts(notifyLog).FillAshleyProductsByDivisions();
 
-                await new ImportProducts(notifyLog).FillAshleyProductsByPage();
+                 await new ImportProducts(notifyLog).FillAshleyProductsByPage();
 
-                await new ImportProducts(notifyLog).FillAshleyPackageApiByPage(saveonlypageinfo: false);
+               await new ImportProducts(notifyLog).FillAshleyPackageApiByPage(saveonlypageinfo: false);
 
-                (new ImportProducts(notifyLog)).FillComplexSkuProductsCustomer();
+                (new ImportProducts(notifyLog)).FillComplexSkuPackageProductsCustomer();
 
                // (new ImportProducts(notifyLog)).FillComplexSkuAPIPackageProducts();
 
@@ -208,15 +208,26 @@ namespace FurnitureService
 
 
             // Ashley Direct Search
-             FSTask taskAshleyDirect = new FSTask(SSettings.AshleyDirectUpdateByPageTime);
-            taskAshleyDirect.action = new Action(async () =>
+             FSTask taskAshleyDirectByCustomer = new FSTask(SSettings.AshleyDirectUpdateByPageTime);
+            taskAshleyDirectByCustomer.action = new Action(async () =>
             {
-                 NotifyLog notifyLog = new NotifyLog();
+                NotifyLog notifyLog = new NotifyLog();
 
-                await new ImportProducts(notifyLog).FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: false);
-                await new ImportProducts(notifyLog).FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: true);
-                new ImportProducts(notifyLog).FillAshleyDirectUpdateProductsByCustomer();
-                new ImportProducts(notifyLog).FillComplexSkuProductsCustomer();
+                var import =  new ImportProducts(notifyLog);
+
+               // await import.FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: false);
+
+               //  await import.FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: true);
+              
+              //  import.FillAshleyDirectUpdateProductsByCustomer();
+                
+              // import.FillComplexSkuPackageProductsCustomer();
+
+              //  import.FillComplexSkuByCustomer();
+
+              
+              
+
                 await new ExportProducts(notifyLog).ExportToBigCommerceV3Customer();
 
                 await notifyLog.SendLogAsync("Ashley Direct Search Report "+DateTime.Now);
@@ -224,6 +235,22 @@ namespace FurnitureService
                 notifyLog.Reset();
 
             });
+
+               FSTask taskAshleyDirectCustomer = new FSTask(TimeSpan.MaxValue);
+            taskAshleyDirectCustomer.action = new Action(async () =>
+            {
+                 NotifyLog notifyLog = new NotifyLog();
+
+               //new ImportProducts(notifyLog).FillComplexSkuPackageProductsCustomer();
+
+               await new ExportProducts(notifyLog).ExportToBigCommerceV3Customer();
+
+               
+
+                notifyLog.Reset();
+
+            });
+
 
             //Fill products by Direct.
             FSTask taskAshleyFillProductDirect = new FSTask(SSettings.AshleyDirectUpdateByItemTime);
@@ -411,7 +438,11 @@ namespace FurnitureService
                     switch (run)
                     {  
                         case "DirectByCustomer":
-                            taskAshleyDirect.Execute(null, null);
+                            taskAshleyDirectByCustomer.Execute(null, null);
+                            break;
+
+                           case "ExportBigCommerceCustomer":
+                            taskAshleyDirectCustomer.Execute(null, null);
                             break;
 
                         case "FillFromAPIAndSaveAllCoasterProducts":
@@ -706,7 +737,7 @@ namespace FurnitureService
                 taskAshleyApi.StartTimer();
                 taskAshleyApiFillProducts.StartTimer();
 
-                taskAshleyDirect.StartTimer();
+                taskAshleyDirectByCustomer.StartTimer();
                 taskAshleyFillProductDirect.StartTimer();
 
                 taskExportBigCommerce.StartTimer();
