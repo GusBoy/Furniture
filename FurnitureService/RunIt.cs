@@ -473,9 +473,7 @@ namespace FurnitureService
                             taskExportBigCommerce.Execute(null, null);
                             break;
 
-                        case "ExportBigCommerceCustomer":
-                            taskExportBigCommerceCustomer.Execute(null, null);
-                            break;
+                      
 
                         case "StartFilter":
                             taskBigCommerceFilters.Execute(null, null);
