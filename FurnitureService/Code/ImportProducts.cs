@@ -294,7 +294,7 @@ namespace FurnitureService
                             {
                                 string catNew = prod.defaultNavigableCategory.Replace(" - ", "-");
                                 Program.LogIt(Program.LogType.Error,prod.sku+ " Not found category " + catNew, "automapNew");
-                                notifyLog.AddNotify(notifyLog.NotFoundCategory,prod.sku+":\""+ catNew+"\"");
+                                notifyLog.AddNotify(notifyLog.NotFoundCategory,prod.sku+":\""+ catNew+"\" name:"+prod.ProductName);
 
                                 if (!(String.IsNullOrEmpty(catNew) || String.IsNullOrWhiteSpace(catNew)))
                                 {
@@ -317,7 +317,8 @@ namespace FurnitureService
                         if (string.IsNullOrEmpty(prod.CategoryWondersign))
                         {
                             Program.LogIt(Program.LogType.Error, prod.sku + " not found category", "automap");
-                             notifyLog.AddNotify(notifyLog.NotFoundCategory,prod.sku+":\""+"\"");
+                              notifyLog.AddNotify(notifyLog.NotFoundCategory,prod.sku+":\" name:"+prod.ProductName);
+
                         }
                         else
                         {
