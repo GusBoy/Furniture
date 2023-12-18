@@ -3094,6 +3094,23 @@ namespace FurnitureService
                         }
                         bool isMainProduct = mainInGroupListAPI.Contains(sku);
 
+                        //generate name
+                        //if( string.IsNullOrEmpty(productAPI.Name))
+                        //{
+                        //    if(productAPI.Components!=null && productAPI.Components.Count()>1)
+                        //    {
+                        //        foreach(var c in productAPI.Components)
+                        //        {
+                        //            productAPI.Name += c.Name + ",";
+                        //        }
+
+                        //        if( !string.IsNullOrEmpty(productAPI.Name) && productAPI.Name.Length>1)
+                        //        {
+                        //            productAPI.Name=productAPI.Name.Remove(productAPI.Name.Length - 1, 1);  
+                        //        }
+                        //    }
+                        //}
+
                         if (isProductInDB)
                         {
                             var name2Update = productAPI.Name;
