@@ -251,6 +251,22 @@ namespace FurnitureService
 
             });
 
+             FSTask taskExportShopifyCustomer = new FSTask(TimeSpan.MaxValue);
+            taskExportShopifyCustomer.action = new Action(async () =>
+            {
+                 NotifyLog notifyLog = new NotifyLog();
+
+     
+
+               await new ExportProducts(notifyLog).ExportShopifyCustomer();
+
+               
+
+                notifyLog.Reset();
+
+            });
+
+
 
             //Fill products by Direct.
             FSTask taskAshleyFillProductDirect = new FSTask(SSettings.AshleyDirectUpdateByItemTime);
@@ -443,6 +459,10 @@ namespace FurnitureService
 
                            case "ExportBigCommerceCustomer":
                             taskAshleyDirectCustomer.Execute(null, null);
+                            break;
+                           
+                        case "ExportShopifyCustomer":
+                            taskExportShopifyCustomer.Execute(null, null);
                             break;
 
                         case "FillFromAPIAndSaveAllCoasterProducts":
