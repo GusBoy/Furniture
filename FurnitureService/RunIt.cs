@@ -251,7 +251,7 @@ namespace FurnitureService
 
             });
 
-             FSTask taskExportShopifyCustomer = new FSTask(TimeSpan.MaxValue);
+             FSTask taskExportShopifyCustomer = new FSTask(SSettings.ExportShopifyTime);
             taskExportShopifyCustomer.action = new Action(async () =>
             {
                  NotifyLog notifyLog = new NotifyLog();
@@ -308,7 +308,17 @@ namespace FurnitureService
                       notifyLog.AddNotify(notifyLog.UnauthorizedAshleyApi, "Attention Unauthorized Error");
                 }
 
+
+             
+
+
                  (new ImportProducts(notifyLog)).FillComplexSku();
+
+
+
+                 await new ExportProducts(notifyLog).ExportShopifyCustomer();
+
+
 
                  await new ExportProducts(notifyLog).ExportToBigCommerceV3();
                

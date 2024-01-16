@@ -51,6 +51,40 @@ namespace FurnitureService
                 return exportBigCommercePause.Value;
             }
         }
+
+        private static string shopifyClientId;
+        /// <summary>
+        /// </summary>
+        public static string ShopifyClientId
+        {
+            get
+            {
+                if (shopifyClientId == null)
+                {
+                    shopifyClientId = (ConfigurationManager.AppSettings["ShopifyClientId"] +"");
+                }
+
+                return shopifyClientId;
+            }
+        }
+
+                private static string shopifyAccessToken;
+        /// <summary>
+        /// </summary>
+        public static string ShopifyAccessToken
+        {
+            get
+            {
+                if (shopifyAccessToken == null)
+                {
+                    shopifyAccessToken = (ConfigurationManager.AppSettings["ShopifyAccessToken"] +"");
+                }
+
+                return shopifyAccessToken;
+            }
+        }
+
+
          private static string service;
         /// <summary>
         /// Direct to your Door
@@ -161,6 +195,27 @@ namespace FurnitureService
                 return allProcessImportAndExport.Value;
             }
         }
+
+         private static TimeSpan? exportShopifyTime;
+        public static TimeSpan ExportShopifyTime
+        {
+            get
+            {
+                if (exportShopifyTime == null)
+                {
+                    string s = ConfigurationManager.AppSettings["ExportShopifyTime"] + "";
+                    if (string.IsNullOrEmpty(s))
+                    {
+                        return TimeSpan.MaxValue;
+                    }
+                    exportShopifyTime = TimeSpan.Parse(s);
+                }
+
+                return exportShopifyTime.Value;
+            }
+        }
+
+
         private static TimeSpan? allProcessDirectImportAndExport;
         public static TimeSpan AllProcessDirectImportAndExport
         {
@@ -238,6 +293,19 @@ namespace FurnitureService
                 }
 
                 return exportSalePriceMultiplier.Value;
+            }
+        }
+          private static double? exportShopifyPriceMultiplier;
+        public static double ExportShopifyPriceMultiplier
+        {
+            get
+            {
+                if (exportShopifyPriceMultiplier == null)
+                {
+                    exportShopifyPriceMultiplier = Convert.ToDouble(ConfigurationManager.AppSettings["ExportShopifyPriceMultiplier"] +"");
+                }
+
+                return exportShopifyPriceMultiplier.Value;
             }
         }
 

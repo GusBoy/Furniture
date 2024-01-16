@@ -1656,6 +1656,74 @@ namespace FurnitureDatabase
             return result==null?0:Convert.ToInt32(result.Value);
         }
 
+        public List<ShopifyExportProdResult> ShopifyGetProductsCustomer(string customer)
+        {
+            List<ShopifyExportProdResult> prods = new List<ShopifyExportProdResult>();
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                
+                var res  = cn.ExecuteQuery<ShopifyExportProdResult>("SELECT Customer, Sku, SyncId, SyncDate, SyncError FROM ShopifyExport WHERE Customer = @Customer", new {Customer=customer });
+                 
+                if(res.Count()>0)
+                {
+                    prods.AddRange(res);
+                }
+
+                
+            }
+
+            return prods;
+        }
+        public int ShopifyDeleteProductCustomer(string customer,string sku)
+        {
+            //[Sku]       ,[SyncId]       ,[SyncDate]       ,[Customer]       ,[SyncError]
+
+         
+           int result = 0;            
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                result = cn.ExecuteNonQuery("Delete ShopifyExport Where [Customer] = @Customer and [Sku] = @Sku;", new {Customer=customer, Sku=sku});
+            }
+
+            return result;
+        }
+        public int ShopifyInsertProductCustomer(string customer,string sku,long? syncId, DateTime? syncDate,string syncError=null)
+        {
+            //[Sku]       ,[SyncId]       ,[SyncDate]       ,[Customer]       ,[SyncError]
+
+          
+           int result = 0;            
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                
+              
+                    result = cn.ExecuteNonQuery("INSERT ShopifyExport(Customer,[Sku],[SyncId],[SyncDate],[SyncError]) " +
+                        "values(@Customer,@Sku, @SyncId,@SyncDate,@SyncError);", new { Customer = customer, Sku = sku, SyncId = syncId, SyncDate = syncDate, SyncError = syncError });
+               
+            }
+
+            return result;
+        }
+        public int ShopifyUpdateOrInsertProductCustomer(string customer,string sku,decimal syncId, DateTime? syncDate,string syncError=null)
+        {
+            //[Sku]       ,[SyncId]       ,[SyncDate]       ,[Customer]       ,[SyncError]
+
+          
+           int result = 0;            
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                
+                result = cn.ExecuteNonQuery("UPDATE ShopifyExport SET [Customer] = @Customer, [SyncId] = @SyncId, [SyncDate] = @SyncDate, [SyncError] = @SyncError " +
+                          "WHERE [Sku] = @Sku;", new {Customer=customer, Sku=sku, SyncId=syncId, SyncDate=syncDate, SyncError=syncError });
+                if (result == 0)
+                {
+                    result = cn.ExecuteNonQuery("INSERT ShopifyExport(Customer,[Sku],[SyncId],[SyncDate],[SyncError]) " +
+                        "values(@Customer,@Sku, @SyncId,@SyncDate,@SyncError);", new { Customer = customer, Sku = sku, SyncId = syncId, SyncDate = syncDate, SyncError = syncError });
+                }
+            }
+
+            return result;
+        }
          public int MapCategoryInsertCustomer(string ashleyCategory,string newCategory, string rules,string customer)
         {
             List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
@@ -3303,6 +3371,18 @@ namespace FurnitureDatabase
 
             return res;
         }
+
+         public async Task<int> ProductDeleteShopify(string sku)
+        {
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = await cn.ExecuteNonQueryAsync("DELETE ShopifyExport where sku=@Sku;", new { Sku = sku});
+            }
+
+            return res;
+        }
+
 
         public async Task<int> ProductUpdateFullDirect(string sku, string dataFulljson)
         {

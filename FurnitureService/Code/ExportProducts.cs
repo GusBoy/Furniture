@@ -1135,354 +1135,328 @@ namespace FurnitureService
 
         }
           
-          public async Task  ExportShopifyCustomer()
+         public void DeleteDiscontinuedShopifyProducts(bool isCustomer=false)
+        {
+            string log = "DiscontinuedShopifyProducts";
+            
+             
+            try
+            {
+              
+                Program.LogIt(Program.LogType.Info, "DeleteDiscontinuedShopify Start", log);
+
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+                List<FurnitureDatabase.Model.SkuCategoryBrand> mains = null;
+                if (isCustomer)
+                {
+                    mains=db.GetDiscontinuedProductSkuAllCustomer(SSettings.AshleyCustomer);
+                }
+                else
+                {
+                    mains = db.GetDiscontinuedProductSkuAll();
+                }
+                 
+                ShopifyApi.ShopifyClient shClient = new ShopifyApi.ShopifyClient(SSettings.ShopifyClientId, SSettings.ShopifyAccessToken,30);
+
+
+                var mainsShopify = db.ShopifyGetProductsCustomer(SSettings.AshleyCustomer);//
+
+                int realDeletedDisconProd = 0;
+              
+                object locker = new object();
+                int threads = SSettings.ExportBigCommerceThreadCount;
+                Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism =  threads}, mainSku =>
+                {
+                    
+
+                        var prodShopDb = mainsShopify.FirstOrDefault(c => c.Sku == mainSku.Sku);
+                        if (prodShopDb != null)
+                        {
+                            TooManyRequests:
+                            try
+                            {
+                                string sResult = shClient.ProductDelete(prodShopDb.SyncId).Result;
+                                Program.LogIt(Program.LogType.Info, "delete discontinued product =" + prodShopDb.Sku + " id=" + prodShopDb.SyncId + " created:" + prodShopDb.SyncDate + " error:" + sResult, log);
+                              
+                                  _ =db.ProductDeleteShopify(mainSku.Sku);
+                                lock (locker)
+                                {
+                                    realDeletedDisconProd++;
+                                }
+                            }
+                            catch (Exception exx3)
+                        {
+                            Program.LogIt(Program.LogType.Error, "delete discontinued product =" + prodShopDb.Sku + " " + exx3, log);
+                            if (exx3.ToString().Contains("Too Many Requests."))
+                            {
+                                Program.LogIt(Program.LogType.Info, "pause=" + SSettings.ExportBigCommercePause / 1000 + " sec", log);
+                                System.Threading.Thread.Sleep(SSettings.ExportBigCommercePause);
+                                goto TooManyRequests;
+                            }
+                        }
+                    }
+                          
+                });
+                    notifyLog.AddNotify(notifyLog.DiscontinuedShopifyProductsCount,realDeletedDisconProd);
+
+             
+                Program.LogIt(Program.LogType.Info, "DeleteDiscontinuedProducts Finished", log);
+            }
+            catch (Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, "DeleteDiscontinuedProducts " + ex.ToString(), log);
+                    
+                   
+            }
+          
+        }
+
+          public async Task  ExportShopifyCustomer(bool isCustomer=false)
           {
              string log = "taskExportShopifyCustomer";
             try
             {
-                //new ImportProducts(notifyLog).AutoMapCustomCategoryCustomer();
+                if (isCustomer)
+                {
+                    new ImportProducts(notifyLog).AutoMapCustomCategoryCustomer();
+                }
+                else
+                {
+                    new ImportProducts(notifyLog).AutoMapCustomCategory();
+                }
 
-                //DeleteDiscontinuedProductsCustomer();
+                DeleteDiscontinuedShopifyProducts(isCustomer);
+                
+                 
+                ShopifyApi.ShopifyClient shClient = new ShopifyApi.ShopifyClient(SSettings.ShopifyClientId, SSettings.ShopifyAccessToken,30);
 
-                //SyncBrandsBigCommerce(SSettings.AshleyCustomer);
 
-                //var bigCats = SyncCategoryBigCommerceCustomer();
+                var db = new FurnitureDatabase.FDatabase();
 
-                //if (bigCats == null)
-                //{
-                //    Program.LogIt(Program.LogType.Error, "ExportToBigCommerce Can't find categories", log);
-                //    return;
-                //}
+                List<MainProductDirect> mains = null;
 
-                string url = "https://eba0fe-3.myshopify.com";
-                string secret = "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";
-
-                ShopifyApi.ShopifyClient c = new ShopifyApi.ShopifyClient(url, secret);
-
-                await c.Run();
+                if(isCustomer)
+                {
+                     mains = db.GetProductsDirectDateAvailableCustomer(SSettings.AshleyCustomer,SSettings.IgnoreSkusExport,checkDateAvail:false);// SSettings.IgnoreCategoriesExport
+                 
+                }else
+                {
+                    mains = db.GetProductsDirectDateAvailable(IgnoreSkus: SSettings.IgnoreSkusExport, 
+                   ignoreCategories:SSettings.IgnoreCategoriesExport,
+                   ignoreSeries:SSettings.IgnoreSeriesExport,
+                   checkDateAvail:false);// SSettings.IgnoreCategoriesExport
+                }
+                 
+                 
+                var mainsShopify = db.ShopifyGetProductsCustomer(SSettings.AshleyCustomer);// SSettings.IgnoreCategoriesExport
+                
+                Program.LogIt(Program.LogType.Info, "End GetProductsDirectDateAvailable", log);
                
+                Program.LogIt(Program.LogType.Info, "Start FillSingleProduct", log);
+                mains = new GroupProducts().FillSingleProduct(mains, ready4Export: false, SSettings.IgnoreCategoriesExport);
+                 Program.LogIt(Program.LogType.Info, "End FillSingleProduct", log);  
+
+                //Program.LogIt(Program.LogType.Info, "Start GroupByAll2All", log);
+               // mains = new GroupProducts().GroupByAll2All(mains);
+
+                //Program.LogIt(Program.LogType.Info, "End GroupByAll2All", log);
+
+                mains = mains.FindAll(cc => cc.Info.isExpressShip == true);
+
+              //  mains = mains.FindAll(cc => cc.Info.sku == "A3000145");
+
+                Program.LogIt(Program.LogType.Info, "IsExpressShip count="+ mains.Count(),log);
+
+               
+                HashSet<string> checkCats = new HashSet<string>();
+
+                foreach(var ucProd in mains)
+                {
+                    var ucsplit = ucProd.Info.CategoryWondersign.Split(';');
+                    foreach (var ucSimple in ucsplit)
+                    {
+                      if (ucSimple.Contains("Direct Express")) continue;
+                      
+                      ucProd.Info.CategoryWondersign = ucSimple;
+                      if(!checkCats.Contains(ucSimple))
+                        {
+                            checkCats.Add(ucSimple);
+                        }
+                    }
+                }
+
+              
+                    var existingColls = await shClient.GetSmartCollections();
+
+                    foreach (var uc in checkCats)
+                    {
+                        if (uc == null) continue;
+                         
+                       
+                        try
+                        {
+
+                            string tag = uc.Replace(" - ", "-").ToLower();
+
+                            if (!existingColls.Exists(cc => cc.Title == uc))
+                            {
+                                 Program.LogIt(Program.LogType.Info, "Try create collection = " + uc, log);
+                               
+                            string sres = await shClient.CreateSmartCollection(uc, tag);
+
+                                if (sres != "")
+                                {
+                                    Program.LogIt(Program.LogType.Error, "Error create collection " + sres, log);
+                                }
+                            }else
+                                 {
+                                 Program.LogIt(Program.LogType.Info, "Ignore create collection " + uc, log);
+                                 }
+
+                    }
+                        catch (Exception ex)
+                        {
+                            Program.LogIt(Program.LogType.Error, "creating collections=" + ex.ToString(), log);
+                            return;
+                        }
+                    }
+
+                
+
+             
+                 int threadsCnt = SSettings.ExportBigCommerceThreadCount;
+                   int cnt = 0, shopUpdated=0, shopCreated=0, shopError=0;
+                Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism = threadsCnt },  prod =>
+                {
+                    // foreach(var prod in mains)
+                    //{
+                    try
+                    {
+                        cnt++;
+                        var existsProd = mainsShopify.FirstOrDefault(c => c.Sku == prod.Info.sku);
+                        if (existsProd != null)
+                        {
+                            if (existsProd.SyncDate > prod.Info.LastUpdateFull)
+                            {
+                                Program.LogIt(Program.LogType.Info, "Ignore update product due updates:" + prod.Info.sku, log);
+                                
+                                return;
+                            }
+                        }
+                         
+                        string ProdName = String.IsNullOrEmpty(prod.Info.ProductNameCustom) ? Utils.CreateProductName4Export(prod) : prod.Info.ProductNameCustom;
+
+                        decimal priceRes = 999999;
+
+                        foreach (var pri in prod.Info.priceInfo)
+                        {
+                            float freightPrice = 0;
+                            if (prod.Info.AllPrice != null)
+                            {
+                                if (prod.Info.AllPrice.freight.HasValue)
+                                {
+                                    freightPrice = prod.Info.AllPrice.freight.Value;
+                                }
+                            }
+                            string price = "" + RoundDownToNintyNine(pri.itemPrice * SSettings.ExportShopifyPriceMultiplier + freightPrice);
+                            priceRes = Convert.ToDecimal(price);
+                        }
+
+                        
+                
+                        if (existsProd == null)
+                        {
+                            Program.LogIt(Program.LogType.Info, "Try create prod:" + prod.Info.ComplexSku + " price:" + priceRes + "   " + cnt + " of " + mains.Count, log);
+
+                            var res = shClient.CreateProduct(
+                            ProdName,
+                            prod.Info.BrandName,
+                            prod.Description,
+                            prod.Info.friendlyDescription,
+                            prod.Info.imageSet,
+                            prod.Info.CategoryWondersign.Replace(" - ", "-").ToLower(),
+                            prod.Info.ComplexSku,
+                            priceRes,
+                            Convert.ToDecimal(prod.Info.standardShippingWeight),
+                            prod.Info.upc
+                            ).Result;
+                            shopUpdated++;
+                            if (res.Result != "")
+                            {
+                                Program.LogIt(Program.LogType.Error, "Error create product:" + res.Result, log);
+                                db.ShopifyInsertProductCustomer(SSettings.AshleyCustomer, prod.Info.sku, null, DateTime.Now,res.Result);
+                            }
+
+                            if (res.Data != null)
+                            {
+                                Program.LogIt(Program.LogType.Error, "Created product id:" +(long) res.Data, log);
+                                lock(log)
+                                {
+                                    db.ShopifyInsertProductCustomer(SSettings.AshleyCustomer, prod.Info.sku, (long)res.Data, DateTime.Now);
+                                }
+                                
+                            }
+
+                        }
+                        else
+                        {
+                            Program.LogIt(Program.LogType.Info, "Try update prod:" + prod.Info.ComplexSku + " price:" + priceRes + "   " + cnt + " of " + mains.Count, log);
+
+                              var prodSh=shClient.GetProduct(existsProd.SyncId).Result;
+
+
+                            if(prodSh.Images?.Count() == prod.Info.imageSet.Count())
+                            {
+                                prod.Info.imageSet = null;
+                            }
+                             
+
+                             var res = shClient.UpdateProduct(existsProd.SyncId,
+                            ProdName,
+                            prod.Info.BrandName,
+                            prod.Description,
+                            prod.Info.friendlyDescription,
+                            prod.Info.imageSet,
+                            prod.Info.CategoryWondersign.Replace(" - ", "-").ToLower(),
+                            prod.Info.ComplexSku,
+                            priceRes,
+                            Convert.ToDecimal(prod.Info.standardShippingWeight),
+                            prod.Info.upc
+                            ).Result;
+
+                            shopCreated++;
+                            
+                            if (res != "")
+                            {
+                                Program.LogIt(Program.LogType.Error, "Error update product:" + res, log);
+                                db.ShopifyUpdateOrInsertProductCustomer(SSettings.AshleyCustomer, prod.Info.sku, existsProd.SyncId, DateTime.Now,res);
+                            }
+
+                          
+                        }
+
+                    }
+                    catch (Exception ex)
+                    {
+                        shopError++;
+                        Program.LogIt(Program.LogType.Error,  prod.Info.sku+ "" + ex.ToString(), log);
+                    }
+                //}foreach
+                });//foreach Parallel
+
+                 notifyLog.AddNotify(notifyLog.ShopifyProductsUpdated,shopUpdated);
+ 
+                 notifyLog.AddNotify(notifyLog.ShopifyProductsCreated,shopCreated);
+  
+                 notifyLog.AddNotify(notifyLog.ShopifyProductsError,shopError);
+
+
+                 Program.LogIt(Program.LogType.Info, "Finished Export to shopify",log);
                   
 
                 return;
 
-              #region Old
-            //    var db = new FurnitureDatabase.FDatabase();
-            //    Program.LogIt(Program.LogType.Info, "Start GetProductsDirectDateAvailableCustomer", log);
-            //    var mains = db.GetProductsDirectDateAvailableCustomer(SSettings.AshleyCustomer,SSettings.IgnoreSkusExport,checkDateAvail:false);// SSettings.IgnoreCategoriesExport
-                 
-            
-            //    Program.LogIt(Program.LogType.Info, "End GetProductsDirectDateAvailable", log);
-               
-            //    Program.LogIt(Program.LogType.Info, "Start FillSingleProduct", log);
-            //    mains = new GroupProducts().FillSingleProduct(mains, ready4Export: false, SSettings.IgnoreCategoriesExport);
-            //     Program.LogIt(Program.LogType.Info, "End FillSingleProduct", log);  
-
-            //    Program.LogIt(Program.LogType.Info, "Start GroupByAll2All", log);
-            //    mains = new GroupProducts().GroupByAll2All(mains);
-
-            //    Program.LogIt(Program.LogType.Info, "End GroupByAll2All", log);
-            //  //   mains = mains.FindAll(c => c.Info.sku == "PKG010765" );
-            //  //  mains = mains.FindAll(c => c.Info.ComplexSku == "70200/17/66" || c.Info.ComplexSku == "70200/16/67" );
- 
-            //    //mains = mains.FindAll(c => c.Info.sku == "A3000045" || c.Info.sku == "A3000144" || c.Info.sku == "A3000145" || c.Info.sku == "A3000146");
-            //    //mains = mains.FindAll(c => c.Info.sku == "7500118" || c.Info.sku == "7500418"
-            //    //|| c.Info.sku == "7500918" || c.Info.sku == "7500218" || c.Info.sku == "7500518"
-            //    //|| c.Info.sku == "7500718" || c.Info.sku == "7500818"
-            //    //);
-
-            //    //mains = mains.FindAll(cc => cc.Info.SyncError != null);
-
-            //    var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken,SSettings.ExportBigCommercePause,
-            //          new Action( () =>{
-            //           Program.LogIt(Program.LogType.Info, "Pause Req:" +SSettings.ExportBigCommercePause+" Threads:"+SSettings.ExportBigCommerceThreadCount, log);
-            //         })
-            //        );
-
-            //    int? ChannelId = null;
-
-            //    //if(!String.IsNullOrEmpty( SSettings.BigCommmerceChannel))
-            //    //{
-            //    //    try
-            //    //    {
-            //    //        ChannelResponse channelResponse = bcapi.ChannelGetAll();
-            //    //        if(channelResponse.data==null)
-            //    //        {
-            //    //              Program.LogIt(Program.LogType.Error, "Channel "+SSettings.BigCommmerceChannel+" not found", log);
-            //    //              return;
-            //    //        }
-
-            //    //        var channel = channelResponse.data.FirstOrDefault(c => c.name == SSettings.BigCommmerceChannel);
-
-            //    //        if(channel==null)
-            //    //        {
-            //    //              Program.LogIt(Program.LogType.Error, "Channel "+SSettings.BigCommmerceChannel+" not found", log);
-            //    //              return;
-            //    //        }
-
-            //    //        ChannelId = channel.id;
-
-            //    //    }catch(Exception ex)
-            //    //    {
-            //    //         Program.LogIt(Program.LogType.Error, "Channel "+SSettings.BigCommmerceChannel+" not found", log);
-            //    //        return;
-                   
-            //    //    }
-
-            //    //}
-
-
-            //    //var bigCategories = bcapi.CategoryGetAll().data.ToList();
-            //    //var bigBrands = bcapi.BrandGetAll().data.ToList();
-
-            //    var state = db.GetState(SSettings.AshleyCustomer);
-
-            //    //var rDetectLeftRight = new Regex("(-(?<side>[LR])\\d-[SI])|(-\\d(?<side>[LR])-[SI])");
-
-            //    //var testing = new[] {  "5900538","EB2120-156","EB2120-157","Q721003K","B446/65/21/26/46/91","T891/2(2)","P802/838/835" };
-
-            //    //List<MainProductDirect> tempMains = new List<MainProductDirect>();
-
-            //    //foreach (var test in testing)
-            //    //{
-            //    //    var obj = mains.FirstOrDefault(t => t.Info.sku == test || t.Entities.Exists(tt => tt.sku == test));
-            //    //    if (obj != null)
-            //    //    {
-            //    //        tempMains.Add(obj);
-            //    //    }
-            //    //}
-            //    //mains = tempMains;
-
-
-            //    int cnt = -1;  
-            //    var mainsCount = mains.Count;
-            //    if (state.LastBigCommerceUploadSku != null)
-            //    {
-            //        foreach (var main in mains)
-            //        {
-            //            cnt++;
-            //            if (main.Info.ComplexSku == state.LastBigCommerceUploadSku)
-            //            {
-            //                state.LastBigCommerceUploadSku = null;
-            //                break;
-            //            }
-            //        }
-            //    }
-
-            //    if (mains.Count > cnt && cnt != -1)
-            //    {
-            //        mains.RemoveRange(0, cnt);
-            //    }
-
-            //    var FirstLevel = true;// true;
-            //     int cntThreads = SSettings.ExportBigCommerceThreadCount;
-            //    if (FirstLevel)
-            //    {
-                   
-            //        Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism = cntThreads }, main =>
-            //         {
-            //             cnt++;
-
-            //         TooManyRequests:
-
-            //             try
-            //             {
-            //                 Program.LogIt(Program.LogType.Info, "\t\t\t\t" + cnt + " of " + mainsCount, log);
-
-            //                 if(main.Info.Sync2BCdate!=null && main.Info.LastUpdateFull<main.Info.Sync2BCdate)
-            //                 {
-            //                     return;
-            //                 }
-
-
-            //                 var locDb = new FurnitureDatabase.FDatabase();
-
-            //                 Product prod = new Product();
-
-            //                 Program.LogIt(Program.LogType.Info, "Try Save " + main.Info.sku, log);
-
-            //                 var ProductReturn1 = AddProductOrUpdateV3Customer(bcapi, bigCategories, main, bigBrands,ChannelId);
-
-            //                 Program.LogIt(Program.LogType.Info, "Saved " + main.Info.sku + " Left:"
-            //                     + bcapi.LastJsonRequest?.xRateLimitRequestsLeft + " Quota:"
-            //                     + bcapi.LastJsonRequest?.xRateLimitRequestsQuota + " TimeResetMs:"
-            //                     + bcapi.LastJsonRequest?.xRateLimitTimeResetMs + " TimeWindowMs:"
-            //                     + bcapi.LastJsonRequest?.xRateLimitTimeWindowMs);
-
-            //                 _ = locDb.StateLastBigCommerceUploadUpdateCustomer(main.Info.ComplexSku, ProductReturn1.id,false,SSettings.AshleyCustomer).Result;
-            //             }
-            //             catch (Exception ex)
-            //             {
-
-            //                 Program.LogIt(Program.LogType.Error, "sku:" + main.Info.sku + "  " + ex.ToString(), log);
-
-            //                 try { 
-            //                 if (ex.Message.Length > 600)
-            //                 {
-            //                     db.StateLastBigCommerceUploadUpdateErrorCustomer(main.Info.sku, ex.Message.Substring(0, 599),SSettings.AshleyCustomer).Wait();
-            //                 }
-            //                 else
-            //                 {
-            //                     db.StateLastBigCommerceUploadUpdateErrorCustomer(main.Info.sku, ex.Message, SSettings.AshleyCustomer).Wait();
-            //                 }
-            //                 }catch(Exception exx)
-            //                 {
-            //                    Program.LogIt(Program.LogType.Error, "Exception with db  pause=" + SSettings.ExportBigCommercePause / 1000 + " sec", log);
-            //                    System.Threading.Thread.Sleep(SSettings.ExportBigCommercePause);
-            //                 }
-
-            //                 if (ex.ToString().Contains("Too Many Requests."))
-            //                 {
-            //                     Program.LogIt(Program.LogType.Info, "pause=" + SSettings.ExportBigCommercePause / 1000 + " sec", log);
-            //                     System.Threading.Thread.Sleep(SSettings.ExportBigCommercePause);
-            //                     goto TooManyRequests;
-            //                 }
-
-            //        //workingSku
-            //    }
-
-            //         });//foreach 
-
-            //    }
-
-              
-            //cnt = 0; 
-            //Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism =cntThreads }, main =>
-            //{  
-            //    cnt++;
-
-            //    TooManyRequests:
-
-            //    try
-            //    { 
-            //        Program.LogIt(Program.LogType.Info, "Update Variants\t\t\t\t" + cnt + " of " + mainsCount,log + "variants");
-
-            //        var locDb = new FurnitureDatabase.FDatabase();
-
-            //        Program.LogIt(Program.LogType.Info, "Saved " + main.Info.sku+" Left:"
-            //            +bcapi.LastJsonRequest?.xRateLimitRequestsLeft+" Quota:"
-            //            +bcapi.LastJsonRequest?.xRateLimitRequestsQuota + " TimeResetMs:" 
-            //            +bcapi.LastJsonRequest?.xRateLimitTimeResetMs + " TimeWindowMs:" 
-            //            +bcapi.LastJsonRequest?.xRateLimitTimeWindowMs );
-
-                  
-            //        if(main.Info.Sync2BC==null)
-            //        {
-            //             Program.LogIt(Program.LogType.Error, "" + main.Info.ComplexSku+" no Sync2BC",log + "variants");
-            //            return;
-            //        }
-
-            //        //if ( main.Info.LastUpdateFull < main.Info.Sync2BCdate)
-            //        //{
-            //        //    return;
-            //        //}
-
-            //        ProductReturn ProductReturn1 = new ProductReturn();
-            //        ProductReturn1.id = main.Info.Sync2BC.Value;
-            //        ProductReturn1.sku = main.Info.ComplexSku;
-                    
-
-
-            //        if (main.Entities != null && main.Entities.Count > 0)
-            //        {
-            //                var ArrayOptionsOriginal = bcapi.OptionsGetByProduct(ProductReturn1.id);
-            //                var OptionOriginal = ArrayOptionsOriginal.data.FirstOrDefault(nn => nn.display_name == "Color" || 
-            //                nn.display_name =="Right/Left" || 
-            //                nn.display_name =="Left/Right" 
-            //                );
-
-            //                if (OptionOriginal != null)
-            //                {
-            //                    bcapi.OptionsDeleteById(ProductReturn1.id, OptionOriginal);
-            //                }
-
-            //            if (main.OptionSelected == "Colors")
-            //            {
-                         
-            //              CreateOrUpdateColorOptionsV3(bcapi, main, ProductReturn1,null);
-            //            }
-            //            else
-            //            if (main.OptionSelected == "Options")
-            //            {
-            //                  CreateOrUpdateColorOptionsV3(bcapi, main, ProductReturn1,null);
-                        
-                          
-            //            }else
-            //            if (main.OptionSelected.Contains("Left/Right"))
-            //            {
-            //                  CreateOrUpdateColorOptionsV3(bcapi, main, ProductReturn1,new string[] { "Left Arm", "Right Arm" });
-                             
-                         
-            //            }else
-            //            if (main.OptionSelected.Contains("Right/Left"))
-            //            {
-            //                  CreateOrUpdateColorOptionsV3(bcapi, main, ProductReturn1,new string[] {  "Right Arm","Left Arm" });
-            //            }
-
-            //            //Left/Right-Colors
-
-            //        }
-            //        else //delete options and variants
-            //        {
-            //            var ArrayOptionsOriginal = bcapi.OptionsGetByProduct(ProductReturn1.id);
-
-            //            if (ArrayOptionsOriginal != null)
-            //            {
-            //                foreach (var opt in ArrayOptionsOriginal.data)
-            //                {
-            //                    bcapi.OptionsDeleteById(ProductReturn1.id, opt);
-            //                }
-            //            }
-
-            //              var variantArrayResponse = bcapi.VariantsGetAll(ProductReturn1.id);
-            //              if(variantArrayResponse!=null)
-            //              {
-            //                foreach (var v in variantArrayResponse.data)
-            //                {
-            //                    if (v.sku != ProductReturn1.sku)
-            //                    {
-            //                        bcapi.VariantsDelete(v);
-            //                    }
-            //                }
-            //            }
-
-
-            //        }
-
-                    
-            //    }
-            //    catch (Exception ex)
-            //    {
-                  
-            //        Program.LogIt(Program.LogType.Error,"sku:"+main.Info.sku+"  " + ex.ToString(), log + "variants");
-
-                   
-            //        if (ex.Message.Length>600)
-            //        {
-            //            db.StateLastBigCommerceUploadUpdateErrorCustomer(main.Info.sku, ex.Message.Substring(0,599),SSettings.AshleyCustomer).Wait();
-            //        }else
-            //        {
-            //            db.StateLastBigCommerceUploadUpdateErrorCustomer(main.Info.sku, ex.Message,SSettings.AshleyCustomer).Wait();
-            //        }
-
-            //        if (ex.ToString().Contains("Too Many Requests."))
-            //        {
-            //            Program.LogIt(Program.LogType.Info, "pause="+ SSettings.ExportBigCommercePause/1000+" sec",log);
-            //            System.Threading.Thread.Sleep(SSettings.ExportBigCommercePause);
-            //            goto TooManyRequests;
-            //        }
-
-            //        //workingSku
-            //    }
-
-            //});//foreach 
-
-
-
-            //await db.StateLastBigCommerceUploadUpdate2NULL(SSettings.AshleyCustomer);
-            //Program.LogIt(Program.LogType.Info, "ExportToBigCommerce Finished.", log);
-
-            
-                #endregion
+       
             }
             catch (Exception ex)
             {
