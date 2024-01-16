@@ -136,10 +136,10 @@ namespace ClientWeb.Controllers
             {
                 if (ex.ToString().Contains("Unable to connect to the remote server"))
                 {
-                    ViewBag.Message = "Unable to connect to the remote server";
+                    ViewBag.MessageException = "Unable to connect to the remote server";
                 }else
                 {
-                       ViewBag.Message = "There is an error";
+                       ViewBag.MessageException = "There is an error";
                     ViewBag.ExError = ex.ToString();
                 }
                 Utils.AddLog("Index",ex.ToString(), NLog.LogLevel.Error);
