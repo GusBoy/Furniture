@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Threading;
 
 namespace ShopifyApi
 {
@@ -24,7 +25,9 @@ namespace ShopifyApi
         private SmartCollectionService smartCollectionService = null;
         private int timePauseSeconds = 0;
         private int attempCount = 3;
-
+        private static object lockObject = new object();
+        private static DateTime lastShopifyRequest = DateTime.Now;
+        
           //catch (ShopifyRateLimitException e)
         public ShopifyClient(string url,string secret,int timePauseSeconds,int attempCount=3)
         {
@@ -39,7 +42,18 @@ namespace ShopifyApi
             shopService = new ShopService(url, secret);
             smartCollectionService = new SmartCollectionService(url, secret);
         }
-
+        public void RequestWait()
+        {
+            lock(lockObject)
+            {
+                double diffMills = (DateTime.Now-lastShopifyRequest).TotalMilliseconds;
+                if(diffMills<1000)
+                {
+                    Thread.Sleep(1100-(int)diffMills); //+100mlseconds
+                }
+                lastShopifyRequest = DateTime.Now;
+            }
+        }
          public async Task<List<SmartCollection>> GetSmartCollections()
         {
             string sResult = "";
@@ -55,6 +69,7 @@ namespace ShopifyApi
                 
                     do
                     {
+                        RequestWait();
                         var collects = await smartCollectionService.ListAsync(nextPageFilter);
                         if (collects != null && collects.Items != null)
                         {
@@ -101,6 +116,7 @@ namespace ShopifyApi
                 attemp++;
                 try
                 {
+                    RequestWait();
                     //var collects = await serviceCollection.CountAsync(0);
                     await smartCollectionService.CreateAsync(new SmartCollection()
                     {
@@ -177,7 +193,7 @@ namespace ShopifyApi
                 {
                   
 
-
+                      RequestWait();
             product = await productService.UpdateAsync(id,product);
 
                      }
@@ -207,7 +223,7 @@ namespace ShopifyApi
                 inventory.Tracked = false;
 
 
-
+                      RequestWait();
             await serviceInventory.UpdateAsync(inventory.Id.Value, inventory);
 
                              }
@@ -241,6 +257,7 @@ namespace ShopifyApi
                 attemp++;
                 try
                 {
+                      RequestWait();
                    var product = await productService.GetAsync(id);
                     return product;
 
@@ -273,6 +290,7 @@ namespace ShopifyApi
                 attemp++;
                 try
                 {
+                      RequestWait();
                    await productService.DeleteAsync(id);
                   
 
@@ -336,6 +354,7 @@ namespace ShopifyApi
                 attemp++;
                 try
                 {
+                      RequestWait();
             product = await productService.CreateAsync(product);
 
                      }
@@ -360,6 +379,7 @@ namespace ShopifyApi
                 attemp++;
                 try
                 {
+                      RequestWait();
             var inventory = await serviceInventory.GetAsync(product.Variants.First().InventoryItemId.Value);
 
                 inventory.Tracked = false;

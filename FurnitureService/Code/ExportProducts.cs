@@ -1380,7 +1380,7 @@ namespace FurnitureService
                             Convert.ToDecimal(prod.Info.standardShippingWeight),
                             prod.Info.upc
                             ).Result;
-                            shopUpdated++;
+                           
                             if (res.Result != "")
                             {
                                 Program.LogIt(Program.LogType.Error, "Error create product:" + res.Result, log);
@@ -1393,6 +1393,7 @@ namespace FurnitureService
                                 lock(log)
                                 {
                                     db.ShopifyInsertProductCustomer(SSettings.AshleyCustomer, prod.Info.sku, (long)res.Data, DateTime.Now);
+                                    shopCreated++;
                                 }
                                 
                             }
@@ -1424,7 +1425,7 @@ namespace FurnitureService
                             prod.Info.upc
                             ).Result;
 
-                            shopCreated++;
+                            shopUpdated++;
                             
                             if (res != "")
                             {
@@ -1439,7 +1440,7 @@ namespace FurnitureService
                     catch (Exception ex)
                     {
                         shopError++;
-                        Program.LogIt(Program.LogType.Error,  prod.Info.sku+ "" + ex.ToString(), log);
+                        Program.LogIt(Program.LogType.Error,  prod.Info.sku+ " " + ex.ToString(), log);
                     }
                 //}foreach
                 });//foreach Parallel
