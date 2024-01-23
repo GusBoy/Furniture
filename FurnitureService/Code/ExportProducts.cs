@@ -1353,9 +1353,9 @@ namespace FurnitureService
                             float freightPrice = 0;
                             if (prod.Info.AllPrice != null)
                             {
-                                if (prod.Info.AllPrice.freight.HasValue)
+                                if (prod.Info.AllPrice.expressFreight.HasValue)
                                 {
-                                    freightPrice = prod.Info.AllPrice.freight.Value;
+                                    freightPrice = prod.Info.AllPrice.expressFreight.Value;
                                 }
                             }
                             string price = "" + RoundDownToNintyNine(pri.itemPrice * SSettings.ExportShopifyPriceMultiplier + freightPrice);
@@ -1430,9 +1430,9 @@ namespace FurnitureService
                             if (res != "")
                             {
                                 Program.LogIt(Program.LogType.Error, "Error update product:" + res, log);
-                                db.ShopifyUpdateOrInsertProductCustomer(SSettings.AshleyCustomer, prod.Info.sku, existsProd.SyncId, DateTime.Now,res);
                             }
 
+                            db.ShopifyUpdateOrInsertProductCustomer(SSettings.AshleyCustomer, prod.Info.sku, existsProd.SyncId, DateTime.Now,res);
                           
                         }
 
@@ -3705,7 +3705,149 @@ namespace FurnitureService
 
         }
 
+        public void DeleteWrongVariants()
+          {
+             string logFile = "DeleteWrongVariants";
+            try
+            {
 
+                string [] exceptSkus = null;
+
+                if (SSettings.ExceptDeleteProductSkusPath != string.Empty)
+                {
+                    Program.LogIt(Program.LogType.Info, "Loaded Except Skus:" + SSettings.ExceptDeleteProductSkusPath,logFile);
+
+                    string skusText = System.IO.File.ReadAllText(SSettings.ExceptDeleteProductSkusPath);
+
+                    exceptSkus = skusText.Split(new string[] { "\r\n" },StringSplitOptions.RemoveEmptyEntries);
+                }
+
+
+                var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId,
+                    SSettings.BigCommmerceAccessToken,
+                    SSettings.ExportBigCommercePause,
+                     new Action( () =>{
+                       Program.LogIt(Program.LogType.Info, "Pause Req:" +SSettings.ExportBigCommercePause+" Threads:"+SSettings.ExportBigCommerceThreadCount, logFile);
+                     })
+                    );
+
+                var bigCategories = bcapi.CategoryGetAll().data.ToList();
+                var bigBrands = bcapi.BrandGetAll().data.ToList();
+                int catsAmount = 0;
+
+                foreach (var cat in bigCategories)
+                {
+                    catsAmount++;
+                    int page = 0;
+                    ProductReturnByCategoryResponse prodResult = null;
+                    do
+                    {
+
+                        prodResult = bcapi.ProductGetAllByCategory(page, BcApi.LimitCategoryProduct, cat.id);
+                        page++;
+                        var products = prodResult.data;
+
+                        Program.LogIt(Program.LogType.Info,"p:"+ page + " of " +  prodResult.meta.pagination.total_pages+" cat:"+catsAmount+" of "+bigCategories.Count+" "+cat.custom_url.url,logFile);
+                        int threadscount = SSettings.ExportBigCommerceThreadCount;
+                        Parallel.ForEach(products, new ParallelOptions() { MaxDegreeOfParallelism = threadscount}, prod =>
+                        {
+                            try
+                            {
+                               
+                                if (exceptSkus != null && Array.IndexOf(exceptSkus, prod.sku) >= 0  )
+                                {
+                                    Program.LogIt(Program.LogType.Info, prod.sku + " skip " + cat.custom_url.url, logFile);
+                                }
+                                else
+                                {
+                                     if (GlobalIgnore(prod.sku))
+                                    {
+                                        Program.LogIt(Program.LogType.Info, prod.sku + " skip " + cat.name, logFile);
+                                    }
+                                    else
+                                    {
+                                       Program.LogIt(Program.LogType.Info,"Check sku=" +prod.sku,logFile);
+                                       // prod.id = 84849;
+                                       var variants = bcapi.VariantsGetAll(prod.id);
+                                       var optionsRes = bcapi.OptionsGetByProduct(prod.id);
+                                        bool deleteAll = false;
+                                       if(variants!=null && optionsRes!=null )
+                                        {
+                                            if(variants.data!=null && optionsRes.data!=null )
+                                            {
+                                                if (variants.data.Length == optionsRes.data.Length)
+                                                {
+                                                    if (variants.data[0].option_values.Length != optionsRes.data[0].option_values.Length)
+                                                    {
+                                                        deleteAll = true;
+                                                    }
+                                                }else
+                                                {
+                                                        deleteAll = true;
+                                                }
+
+                                            }
+                                            else
+                                            {
+                                                deleteAll = true;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            deleteAll = true;
+                                        }
+
+                                        if (deleteAll)
+                                        {
+
+                                            if (optionsRes != null && optionsRes.data != null)
+                                            {
+                                                foreach (var o in optionsRes.data)
+                                                {
+                                                    bcapi.OptionsDeleteById(prod.id, o);
+                                                    Program.LogIt(Program.LogType.Info, "OptionDelete=" + o.name + " sku=" + prod.sku, logFile);
+                                                }
+                                            }
+
+                                            //   var variants = bcapi.VariantsGetAll(prod.id);
+                                            if (variants != null && variants.data != null)
+                                            {
+                                                foreach (var v in variants.data)
+                                                {
+                                                    if (v.sku != prod.sku)
+                                                    {
+                                                        bcapi.VariantsDelete(v);
+                                                        Program.LogIt(Program.LogType.Info, "VariantDelete=" + v.sku + " sku=" + prod.sku, logFile);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                }
+                            }
+                            catch(Exception exx)
+                            {
+                                 Program.LogIt(Program.LogType.Error, prod.sku + "  " +exx.ToString(), logFile);
+                            }
+                            
+
+                        });
+                        
+                        if (prodResult.meta.pagination.total_pages == 0) break;
+
+                    } while (prodResult.meta.pagination.current_page != prodResult.meta.pagination.total_pages);
+
+                }
+
+                   Program.LogIt(Program.LogType.Info, "Finished variants deleting.", logFile);
+            }
+            catch(Exception ex)
+            { 
+                 Program.LogIt(Program.LogType.Error, ex.ToString(), logFile);
+            }
+
+        }
         public void ExportToDeleteVariantsV2()
           {
              string logFile = "VARdelete";

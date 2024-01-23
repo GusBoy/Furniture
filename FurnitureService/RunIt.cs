@@ -600,7 +600,19 @@ namespace FurnitureService
                             {
                                 Program.LogIt(Program.LogType.Error, ex, "DeleteVariants");
                             }
+                            break;
+                            case "DeleteWrongVariants":
+                            try
+                            {
+                                
+                               new ExportProducts(notifyLogAll).DeleteWrongVariants();
+                                notifyLogAll.Reset();
 
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "DeleteWrongVariants");
+                            }
                             break;
                           
                             case "UpdateVariants":
