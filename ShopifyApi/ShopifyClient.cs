@@ -122,7 +122,8 @@ namespace ShopifyApi
                     {
                         Title = title,
                         Rules = rules,
-                    });
+                         PublishedScope = "published"
+                    },true);
                 }
                 catch (ShopifyRateLimitException se)
                 {
@@ -143,7 +144,7 @@ namespace ShopifyApi
 
          public async Task<string> UpdateProduct(long id,string title,string vendor, string bodyHtml,
             string productType,string []urlImages,string tag,
-            string sku, decimal price, decimal weight,string barcode
+            string sku, decimal price, decimal weight,string barcode, DateTimeOffset? publishedAt
             )
         {
             string sResult = "";
@@ -155,8 +156,9 @@ namespace ShopifyApi
                     lim.Add(new ProductImage()
                     {
                         Src = imurl,
-                        Filename = imurl
+                        Filename = imurl 
                         //Attachment = "R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="
+                         
                     });
                 }
             }else
@@ -170,11 +172,11 @@ namespace ShopifyApi
                     Title = title,
                     Vendor = vendor,
                     BodyHtml = bodyHtml,
-                    ProductType = productType
-                    ,
+                    ProductType = productType,
+                   PublishedAt = publishedAt,
                     Images = lim, 
                     Tags=tag,
-                   
+                    PublishedScope = "published"
                 };
 
             product.Variants = new ProductVariant[]
@@ -337,7 +339,8 @@ namespace ShopifyApi
                     ProductType = productType
                     ,
                     Images = lim, 
-                    Tags=tag
+                    Tags=tag,
+                    PublishedScope = "published"
                 };
 
             product.Variants = new ProductVariant[]
@@ -355,7 +358,7 @@ namespace ShopifyApi
                 try
                 {
                       RequestWait();
-            product = await productService.CreateAsync(product);
+            product = await productService.CreateAsync(product,new ProductCreateOptions() {  Published=true });
 
                      }
                 catch (ShopifyRateLimitException se)

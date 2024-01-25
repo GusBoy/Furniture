@@ -1275,12 +1275,13 @@ namespace FurnitureService
                     var ucsplit = ucProd.Info.CategoryWondersign.Split(';');
                     foreach (var ucSimple in ucsplit)
                     {
-                      if (ucSimple.Contains("Direct Express")) continue;
+                      string catName =   ucSimple.Trim();
+                      if (catName.Contains("Direct Express")) continue;
                       
-                      ucProd.Info.CategoryWondersign = ucSimple;
-                      if(!checkCats.Contains(ucSimple))
+                      ucProd.Info.CategoryWondersign = catName;
+                      if(!checkCats.Contains(catName))
                         {
-                            checkCats.Add(ucSimple);
+                            checkCats.Add(catName);
                         }
                     }
                 }
@@ -1321,8 +1322,8 @@ namespace FurnitureService
                         }
                     }
 
-                
 
+                DateTimeOffset? theLastUpdatePublished = DateTime.Now.AddDays(-1) ;
              
                  int threadsCnt = SSettings.ExportBigCommerceThreadCount;
                    int cnt = 0, shopUpdated=0, shopCreated=0, shopError=0;
@@ -1405,6 +1406,10 @@ namespace FurnitureService
 
                               var prodSh=shClient.GetProduct(existsProd.SyncId).Result;
 
+                            if(prodSh.PublishedAt==null)
+                            {
+                                prodSh.PublishedAt = theLastUpdatePublished;
+                            }
 
                             if(prodSh.Images?.Count() == prod.Info.imageSet.Count())
                             {
@@ -1422,7 +1427,7 @@ namespace FurnitureService
                             prod.Info.ComplexSku,
                             priceRes,
                             Convert.ToDecimal(prod.Info.standardShippingWeight),
-                            prod.Info.upc
+                            prod.Info.upc,prodSh.PublishedAt
                             ).Result;
 
                             shopUpdated++;
