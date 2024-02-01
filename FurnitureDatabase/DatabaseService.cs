@@ -935,7 +935,13 @@ namespace FurnitureDatabase
                      m.statusDescription = "Ignore";
                 }
 
+                if (m.standardShippingWeight == 0)
+                {
+                     m.statusDescription = "Ignore";
+                }
             }
+
+           
             #endregion
 
              
@@ -3372,12 +3378,12 @@ namespace FurnitureDatabase
             return res;
         }
 
-         public async Task<int> ProductDeleteShopify(string sku)
+         public async Task<int> ProductDeleteShopify(string sku,string customer)
         {
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
-                res = await cn.ExecuteNonQueryAsync("DELETE ShopifyExport where sku=@Sku;", new { Sku = sku});
+                res = await cn.ExecuteNonQueryAsync("DELETE ShopifyExport where sku=@Sku and Customer=@Customer;", new { Sku = sku, Customer=customer});
             }
 
             return res;

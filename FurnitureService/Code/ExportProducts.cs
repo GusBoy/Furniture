@@ -1178,7 +1178,7 @@ namespace FurnitureService
                                 string sResult = shClient.ProductDelete(prodShopDb.SyncId).Result;
                                 Program.LogIt(Program.LogType.Info, "delete discontinued product =" + prodShopDb.Sku + " id=" + prodShopDb.SyncId + " created:" + prodShopDb.SyncDate + " error:" + sResult, log);
                               
-                                  _ =db.ProductDeleteShopify(mainSku.Sku);
+                                  _ =db.ProductDeleteShopify(mainSku.Sku,SSettings.AshleyCustomer);
                                 lock (locker)
                                 {
                                     realDeletedDisconProd++;
@@ -1337,6 +1337,7 @@ namespace FurnitureService
                         var existsProd = mainsShopify.FirstOrDefault(c => c.Sku == prod.Info.sku);
                         if (existsProd != null)
                         {
+                            existsProd.Processed = true;
                             if (existsProd.SyncDate > prod.Info.LastUpdateFull)
                             {
                                 Program.LogIt(Program.LogType.Info, "Ignore update product due updates:" + prod.Info.sku, log);
@@ -1449,6 +1450,51 @@ namespace FurnitureService
                     }
                 //}foreach
                 });//foreach Parallel
+
+                //delete unproccessed products
+
+                var unproccessed = mainsShopify.FindAll(c => c.Processed == false);
+                cnt = 0;
+                foreach(var unprod in unproccessed)
+                {
+                    try
+                    {
+                       
+                      await  shClient.ProductDelete(unprod.SyncId);
+                        Program.LogIt(Program.LogType.Info,  unprod.Sku+ " unproccessed deleted shopify. "+cnt+" of "+unproccessed.Count, log);
+                     var resDelete = await  db.ProductDeleteShopify(unprod.Sku,SSettings.AshleyCustomer);
+                        if (resDelete > 0)
+                        {
+                            Program.LogIt(Program.LogType.Info, unprod.Sku + " unproccessed deleted in db.", log);
+                        }else
+                        {
+                            Program.LogIt(Program.LogType.Info, unprod.Sku + " unproccessed not found in db for delete.", log);
+                        }
+
+                        cnt++;
+                    }
+                    catch (Exception ex)
+                    {
+                        string err = ex.ToString();
+                        if (err.Contains("(404 Not Found)"))
+                        {
+                            var resDelete = await db.ProductDeleteShopify(unprod.Sku, SSettings.AshleyCustomer);
+                            if (resDelete > 0)
+                            {
+                                Program.LogIt(Program.LogType.Info, unprod.Sku + "excep unproccessed deleted in db.", log);
+                            }
+                            else
+                            {
+                                Program.LogIt(Program.LogType.Info, unprod.Sku + "excep unproccessed not found in db for delete.", log);
+                            }
+                        }
+                        shopError++;
+                        Program.LogIt(Program.LogType.Error,  unprod.Sku+ " " +err, log);
+                    }
+                }
+
+
+
 
                  notifyLog.AddNotify(notifyLog.ShopifyProductsUpdated,shopUpdated);
  
@@ -3747,10 +3793,18 @@ namespace FurnitureService
                     ProductReturnByCategoryResponse prodResult = null;
                     do
                     {
+                        //if(cat.custom_url.url != "/living-room/")
+                        //{
+                        //    continue;
+                        //}
 
+                        // 21104/17/64/08
                         prodResult = bcapi.ProductGetAllByCategory(page, BcApi.LimitCategoryProduct, cat.id);
                         page++;
                         var products = prodResult.data;
+
+                       // products = products.Where(cc =>cc.sku=="21104/17/64/08").ToArray();
+
 
                         Program.LogIt(Program.LogType.Info,"p:"+ page + " of " +  prodResult.meta.pagination.total_pages+" cat:"+catsAmount+" of "+bigCategories.Count+" "+cat.custom_url.url,logFile);
                         int threadscount = SSettings.ExportBigCommerceThreadCount;
@@ -3780,15 +3834,27 @@ namespace FurnitureService
                                         {
                                             if(variants.data!=null && optionsRes.data!=null )
                                             {
-                                                if (variants.data.Length == optionsRes.data.Length)
+                                                if (variants.data.Length == 1 && optionsRes.data.Length == 0) return;
+
+                                                if(variants.data.Length != optionsRes.data.Length)
                                                 {
-                                                    if (variants.data[0].option_values.Length != optionsRes.data[0].option_values.Length)
+                                                   deleteAll = true;
+                                                }
+
+                                                if (optionsRes.data.Length > 0)
+                                                {
+                                                    if (variants.data.Length == optionsRes.data[0].option_values.Length)
+                                                    {
+                                                        if (variants.data[0].option_values.Length != optionsRes.data[0].option_values.Length)
+                                                        {
+                                                            deleteAll = true;
+                                                        }
+
+                                                    }
+                                                    else
                                                     {
                                                         deleteAll = true;
                                                     }
-                                                }else
-                                                {
-                                                        deleteAll = true;
                                                 }
 
                                             }
@@ -3804,17 +3870,7 @@ namespace FurnitureService
 
                                         if (deleteAll)
                                         {
-
-                                            if (optionsRes != null && optionsRes.data != null)
-                                            {
-                                                foreach (var o in optionsRes.data)
-                                                {
-                                                    bcapi.OptionsDeleteById(prod.id, o);
-                                                    Program.LogIt(Program.LogType.Info, "OptionDelete=" + o.name + " sku=" + prod.sku, logFile);
-                                                }
-                                            }
-
-                                            //   var variants = bcapi.VariantsGetAll(prod.id);
+                                             //   var variants = bcapi.VariantsGetAll(prod.id);
                                             if (variants != null && variants.data != null)
                                             {
                                                 foreach (var v in variants.data)
@@ -3826,6 +3882,17 @@ namespace FurnitureService
                                                     }
                                                 }
                                             }
+
+                                            if (optionsRes != null && optionsRes.data != null)
+                                            {
+                                                foreach (var o in optionsRes.data)
+                                                {
+                                                    bcapi.OptionsDeleteById(prod.id, o);
+                                                    Program.LogIt(Program.LogType.Info, "OptionDelete=" + o.name + " sku=" + prod.sku, logFile);
+                                                }
+                                            }
+
+                                           
                                         }
                                     }
 
