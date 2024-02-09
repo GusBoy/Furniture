@@ -144,8 +144,8 @@ namespace ShopifyApi
 
          public async Task<string> UpdateProduct(long id,string title,string vendor, string bodyHtml,
             string productType,string []urlImages,string tag,
-            string sku, decimal price, decimal weight,string barcode, DateTimeOffset? publishedAt
-            )
+            string sku, decimal price, decimal weight,string barcode, DateTimeOffset? publishedAt,
+            decimal? compareAtPrice=null)
         {
             string sResult = "";
             List<ProductImage> lim =  new List<ProductImage>();//null;
@@ -182,7 +182,7 @@ namespace ShopifyApi
             product.Variants = new ProductVariant[]
             { 
                 new ProductVariant() { Title="Default",
-                    Price=price,
+                    Price=price, CompareAtPrice=compareAtPrice,
                     SKU=sku,
                     InventoryManagement="shopify", Barcode=barcode,Weight=weight,WeightUnit="lb",
             } };
@@ -317,7 +317,8 @@ namespace ShopifyApi
         }
         public async Task<ShopifyResult> CreateProduct(string title,string vendor, string bodyHtml,
             string productType,string []urlImages,string tag,
-            string sku, decimal price, decimal weight,string barcode )
+            string sku, decimal price, decimal weight,string barcode,
+            decimal? compareAtPrice=null )
         {
             string sResult = "";
             var lim = new List<ProductImage>();
@@ -346,7 +347,7 @@ namespace ShopifyApi
             product.Variants = new ProductVariant[]
             { 
                 new ProductVariant() { Title="Default",
-                    Price=price,
+                    Price=price,CompareAtPrice=compareAtPrice,
                     SKU=sku,
                     InventoryManagement="shopify", Barcode=barcode,Weight=weight,WeightUnit="lb"
             } };

@@ -1322,6 +1322,8 @@ namespace FurnitureService
                         }
                     }
 
+                
+               // mains = mains.FindAll(c=>c.Info.sku=="A3000146");
 
                 DateTimeOffset? theLastUpdatePublished = DateTime.Now.AddDays(-1) ;
              
@@ -1416,7 +1418,20 @@ namespace FurnitureService
                             {
                                 prod.Info.imageSet = null;
                             }
-                             
+                            decimal? priceCompared = null;
+                            ShopifySharp.ProductVariant  firstVar = prodSh.Variants?.FirstOrDefault();
+                            if (firstVar != null)
+                            {
+                                 priceCompared = firstVar.CompareAtPrice;
+                                if(priceCompared.HasValue)
+                                {
+                                    if(priceRes>=priceCompared)
+                                    {
+                                        priceCompared = null;
+                                    }
+                                }
+
+                            }
 
                              var res = shClient.UpdateProduct(existsProd.SyncId,
                             ProdName,
@@ -1428,7 +1443,7 @@ namespace FurnitureService
                             prod.Info.ComplexSku,
                             priceRes,
                             Convert.ToDecimal(prod.Info.standardShippingWeight),
-                            prod.Info.upc,prodSh.PublishedAt
+                            prod.Info.upc,prodSh.PublishedAt,priceCompared
                             ).Result;
 
                             shopUpdated++;
@@ -2178,30 +2193,72 @@ namespace FurnitureService
                         {
                             bcapi.OptionsDeleteById(ProductReturn1.id, OptionOriginal);
                         }
+                        try
+                        {
+                            if (main.OptionSelected == "Colors")
+                            {
+                                CreateOrUpdateColorOptionsV3(bcapi, main, ProductReturn1, null);
+                            }
+                            else
+                            if (main.OptionSelected == "Options")
+                            {
+                                CreateOrUpdateColorOptionsV3(bcapi, main, ProductReturn1, null);
 
-                        if (main.OptionSelected == "Colors")
+
+                            }
+                            else
+                            if (main.OptionSelected.Contains("Left/Right"))
+                            {
+                                CreateOrUpdateColorOptionsV3(bcapi, main, ProductReturn1, new string[] { "Left Arm", "Right Arm" });
+
+
+                            }
+                            else
+                            if (main.OptionSelected.Contains("Right/Left"))
+                            {
+                                CreateOrUpdateColorOptionsV3(bcapi, main, ProductReturn1, new string[] { "Right Arm", "Left Arm" });
+                            }
+                        } catch (Exception exx)
                         {
-                         
-                          CreateOrUpdateColorOptionsV3(bcapi, main, ProductReturn1,null);
+
+
+                           Program.LogIt(Program.LogType.Error,"sku:"+main.Info.sku+"  " + exx.ToString(), log + "variants");
+
+                            if (exx.ToString().Contains("Too Many Requests."))
+                            {
+                                Program.LogIt(Program.LogType.Info, "pause=" + SSettings.ExportBigCommercePause / 1000 + " sec", log);
+                                System.Threading.Thread.Sleep(SSettings.ExportBigCommercePause);
+                                goto TooManyRequests;
+                            }
+
+                            #region DeleteOptions
+                            var variants = bcapi.VariantsGetAll(ProductReturn1.id);
+                            var optionsRes = bcapi.OptionsGetByProduct(ProductReturn1.id);
+
+                            if (variants != null && variants.data != null)
+                            {
+                                foreach (var v in variants.data)
+                                {
+                                    if (v.sku != ProductReturn1.sku)
+                                    {
+                                        bcapi.VariantsDelete(v);
+                                        Program.LogIt(Program.LogType.Info, "Ex VariantDelete=" + v.sku + " sku=" + ProductReturn1.sku, log+"variants");
+                                    }
+                                }
+                            }
+
+                            if (optionsRes != null && optionsRes.data != null)
+                            {
+                                foreach (var o in optionsRes.data)
+                                {
+                                    bcapi.OptionsDeleteById(ProductReturn1.id, o);
+                                    Program.LogIt(Program.LogType.Info, "Ex OptionDelete=" + o.name + " sku=" + ProductReturn1.sku, log+"variants");
+                                }
+                            }
+                            #endregion
+
                         }
-                        else
-                        if (main.OptionSelected == "Options")
-                        {
-                              CreateOrUpdateColorOptionsV3(bcapi, main, ProductReturn1,null);
-                        
-                          
-                        }else
-                        if (main.OptionSelected.Contains("Left/Right"))
-                        {
-                              CreateOrUpdateColorOptionsV3(bcapi, main, ProductReturn1,new string[] { "Left Arm", "Right Arm" });
-                             
-                         
-                        }else
-                        if (main.OptionSelected.Contains("Right/Left"))
-                        {
-                              CreateOrUpdateColorOptionsV3(bcapi, main, ProductReturn1,new string[] {  "Right Arm","Left Arm" });
-                        }
-                        
+
                         variantProductRealUpdated++;
                         //Left/Right-Colors
 
@@ -3812,7 +3869,6 @@ namespace FurnitureService
                         {
                             try
                             {
-                               
                                 if (exceptSkus != null && Array.IndexOf(exceptSkus, prod.sku) >= 0  )
                                 {
                                     Program.LogIt(Program.LogType.Info, prod.sku + " skip " + cat.custom_url.url, logFile);
@@ -3835,28 +3891,17 @@ namespace FurnitureService
                                             if(variants.data!=null && optionsRes.data!=null )
                                             {
                                                 if (variants.data.Length == 1 && optionsRes.data.Length == 0) return;
-
-                                                if(variants.data.Length != optionsRes.data.Length)
-                                                {
-                                                   deleteAll = true;
-                                                }
-
+                                                //need exist 1-variant, variant.options.length>0  and variant.options.length=variant.Option_Values.length
                                                 if (optionsRes.data.Length > 0)
                                                 {
-                                                    if (variants.data.Length == optionsRes.data[0].option_values.Length)
+                                                    if (optionsRes.data[0].option_values.Length==0)
                                                     {
-                                                        if (variants.data[0].option_values.Length != optionsRes.data[0].option_values.Length)
-                                                        {
+                                                        
                                                             deleteAll = true;
-                                                        }
-
                                                     }
-                                                    else
-                                                    {
-                                                        deleteAll = true;
-                                                    }
-                                                }
-
+                                                   
+                                                    Program.LogIt(Program.LogType.Info,prod.sku+" has variant",logFile);
+                                                } 
                                             }
                                             else
                                             {
@@ -3892,7 +3937,11 @@ namespace FurnitureService
                                                 }
                                             }
 
-                                           
+
+                                        }
+                                        else
+                                        {
+
                                         }
                                     }
 
