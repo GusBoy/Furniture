@@ -31,7 +31,7 @@ namespace FurnitureService
 
         protected override void OnStop()
         {
-
+            Program.LogIt(Program.LogType.Info, "The service stopped");
             Program.Stop();
         }
     }

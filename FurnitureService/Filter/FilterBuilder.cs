@@ -384,7 +384,7 @@ namespace FurnitureFilter
             var bigCategories = bcapi.CategoryGetAll().data.Where(b => b.is_visible).ToList();
             int cntCategories = 0;
 
-            bigCategories = bigCategories.OrderBy(cc => cc.custom_url.url).ToList();
+            bigCategories = bigCategories.Where(c=>c.custom_url!=null).OrderBy(cc => cc.custom_url.url).ToList();
            // bigCategories = bigCategories.FindAll(cc => cc.custom_url.url.StartsWith("/bedroom")).ToList();
              foreach (var cat in bigCategories)
             // int threadsCount = SSettings.ExportBigCommerceThreadCount;

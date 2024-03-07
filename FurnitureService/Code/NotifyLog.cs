@@ -29,6 +29,12 @@ namespace FurnitureService
         public string DiscontinuedProducts = "Discontinued products";
         public string DiscontinuedProductsCount = "Discontinued products count";
 
+        public string DiscontinuedShopifyProductsCount = "Discontinued shopify products count";
+
+         public string ShopifyProductsUpdated = "Shopify Products Updated";
+         public string ShopifyProductsCreated = "Shopify Products Created";
+         public string ShopifyProductsError = "Shopify Products Error";
+
         public string PrepareExportToBigcommerce = "Prepare export to Bigcommerce";
         public string ChannelNotFound = "Product Channel not found";
 
@@ -43,7 +49,10 @@ namespace FurnitureService
         public string CoasterAPIProductsInserted = "Coaster API inserted products";
         public string CoasterAPIProductsDiscontinued = "Coaster API discontinued products";
         public string CoasterAPIAddedNewCategory = "Coaster API Added new Category";
-        public string NotFoundCategory = "Not found category";
+        public string NotFoundCategory = "Not found category or name";
+
+
+
 
         private Dictionary<string, string> notifies = null;
 

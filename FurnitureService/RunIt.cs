@@ -189,13 +189,13 @@ namespace FurnitureService
             {
                 NotifyLog notifyLog = new NotifyLog();
 
-                await new ImportProducts(notifyLog).FillAshleyProductsByDivisions();
+              await new ImportProducts(notifyLog).FillAshleyProductsByDivisions();
 
-                await new ImportProducts(notifyLog).FillAshleyProductsByPage();
+                 await new ImportProducts(notifyLog).FillAshleyProductsByPage();
 
-                await new ImportProducts(notifyLog).FillAshleyPackageApiByPage(saveonlypageinfo: false);
+               await new ImportProducts(notifyLog).FillAshleyPackageApiByPage(saveonlypageinfo: false);
 
-                (new ImportProducts(notifyLog)).FillComplexSkuProductsCustomer();
+                (new ImportProducts(notifyLog)).FillComplexSkuPackageProductsCustomer();
 
                // (new ImportProducts(notifyLog)).FillComplexSkuAPIPackageProducts();
 
@@ -213,15 +213,26 @@ namespace FurnitureService
 
 
             // Ashley Direct Search
-             FSTask taskAshleyDirect = new FSTask(SSettings.AshleyDirectUpdateByPageTime);
-            taskAshleyDirect.action = new Action(async () =>
+             FSTask taskAshleyDirectByCustomer = new FSTask(SSettings.AshleyDirectUpdateByPageTime);
+            taskAshleyDirectByCustomer.action = new Action(async () =>
             {
-                 NotifyLog notifyLog = new NotifyLog();
+                NotifyLog notifyLog = new NotifyLog();
 
-                await new ImportProducts(notifyLog).FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: false);
-                await new ImportProducts(notifyLog).FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: true);
-                new ImportProducts(notifyLog).FillAshleyDirectUpdateProductsByCustomer();
-                new ImportProducts(notifyLog).FillComplexSkuProductsCustomer();
+                var import =  new ImportProducts(notifyLog);
+
+               // await import.FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: false);
+
+               //  await import.FillAshleyDirectUpdateProductsByPageAndCustomer(isPkg: true);
+              
+              //  import.FillAshleyDirectUpdateProductsByCustomer();
+                
+              // import.FillComplexSkuPackageProductsCustomer();
+
+              //  import.FillComplexSkuByCustomer();
+
+              
+              
+
                 await new ExportProducts(notifyLog).ExportToBigCommerceV3Customer();
 
                 await notifyLog.SendLogAsync("Ashley Direct Search Report "+DateTime.Now);
@@ -229,6 +240,38 @@ namespace FurnitureService
                 notifyLog.Reset();
 
             });
+
+               FSTask taskAshleyDirectCustomer = new FSTask(TimeSpan.MaxValue);
+            taskAshleyDirectCustomer.action = new Action(async () =>
+            {
+                 NotifyLog notifyLog = new NotifyLog();
+
+               //new ImportProducts(notifyLog).FillComplexSkuPackageProductsCustomer();
+
+               await new ExportProducts(notifyLog).ExportToBigCommerceV3Customer();
+
+               
+
+                notifyLog.Reset();
+
+            });
+
+             FSTask taskExportShopifyCustomer = new FSTask(SSettings.ExportShopifyTime);
+            taskExportShopifyCustomer.action = new Action(async () =>
+            {
+                 NotifyLog notifyLog = new NotifyLog();
+
+     
+
+               await new ExportProducts(notifyLog).ExportShopifyCustomer();
+
+               
+
+                notifyLog.Reset();
+
+            });
+
+
 
             //Fill products by Direct.
             FSTask taskAshleyFillProductDirect = new FSTask(SSettings.AshleyDirectUpdateByItemTime);
@@ -270,7 +313,17 @@ namespace FurnitureService
                       notifyLog.AddNotify(notifyLog.UnauthorizedAshleyApi, "Attention Unauthorized Error");
                 }
 
+
+             
+
+
                  (new ImportProducts(notifyLog)).FillComplexSku();
+
+
+
+                 await new ExportProducts(notifyLog).ExportShopifyCustomer();
+
+
 
                  await new ExportProducts(notifyLog).ExportToBigCommerceV3();
                
@@ -354,6 +407,21 @@ namespace FurnitureService
                 taskBigCommerceFilters.StartTimer();
             });
 
+              FSTask taskExportBigCommerceCustomer = new FSTask(TimeSpan.MaxValue);
+            taskExportBigCommerceCustomer.action = new Action(async () =>
+            {
+                 NotifyLog notifyLog = new NotifyLog();
+
+                await new ExportProducts(notifyLog).ExportToBigCommerceV3Customer();
+
+                await notifyLog.SendLogAsync("taskExportBigCommerceCustomer "+DateTime.Now);
+
+                notifyLog.Reset();
+
+               // taskExportBigCommerceCustomer.StartTimer();
+            });
+
+
             #region ExportBigCommerce
 
             FSTask taskExportBigCommerce = new FSTask(SSettings.ExportBigCommerceTime);
@@ -401,7 +469,15 @@ namespace FurnitureService
                     switch (run)
                     {  
                         case "DirectByCustomer":
-                            taskAshleyDirect.Execute(null, null);
+                            taskAshleyDirectByCustomer.Execute(null, null);
+                            break;
+
+                           case "ExportBigCommerceCustomer":
+                            taskAshleyDirectCustomer.Execute(null, null);
+                            break;
+                           
+                        case "ExportShopifyCustomer":
+                            taskExportShopifyCustomer.Execute(null, null);
                             break;
 
                         case "FillFromAPIAndSaveAllCoasterProducts":
@@ -431,6 +507,8 @@ namespace FurnitureService
                         case "ExportBigCommerce":
                             taskExportBigCommerce.Execute(null, null);
                             break;
+
+                      
 
                         case "StartFilter":
                             taskBigCommerceFilters.Execute(null, null);
@@ -527,7 +605,19 @@ namespace FurnitureService
                             {
                                 Program.LogIt(Program.LogType.Error, ex, "DeleteVariants");
                             }
+                            break;
+                            case "DeleteWrongVariants":
+                            try
+                            {
+                                
+                               new ExportProducts(notifyLogAll).DeleteWrongVariants();
+                                notifyLogAll.Reset();
 
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "DeleteWrongVariants");
+                            }
                             break;
                           
                             case "UpdateVariants":
@@ -692,7 +782,7 @@ namespace FurnitureService
                 taskAshleyApi.StartTimer();
                 taskAshleyApiFillProducts.StartTimer();
 
-                taskAshleyDirect.StartTimer();
+                taskAshleyDirectByCustomer.StartTimer();
                 taskAshleyFillProductDirect.StartTimer();
 
                 taskExportBigCommerce.StartTimer();

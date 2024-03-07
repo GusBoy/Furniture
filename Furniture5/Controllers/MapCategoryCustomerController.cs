@@ -26,7 +26,7 @@ namespace Furniture5.Controllers
             }
             else
             {
-                return View("~/Views/MapCategory/List",db.GetListMapCategoryDTOCustomer(Code.SSettings.Customer));
+                return View("List",db.GetListMapCategoryDTOCustomer(Code.SSettings.Customer));
             }
         }      
 
