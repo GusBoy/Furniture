@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 16
-VisualStudioVersion = 16.0.31911.196
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.33516.290
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Furniture5", "Furniture5\Furniture5.csproj", "{0AC5EF83-1F11-4D49-B2FB-71D1328AAF88}"
 	ProjectSection(ProjectDependencies) = postProject
@@ -38,6 +38,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FurnitureFilter", "FurnitureFilter\FurnitureFilter.csproj", "{9A6A52F5-7601-41DF-B7D9-1CECBE9F5A9C}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClientWeb", "ClientWeb\ClientWeb.csproj", "{A3F14A72-2341-4E44-8CF8-F96DEEDC20AE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FreightClubApi", "FreightClubAPI\FreightClubApi.csproj", "{0EE82FD7-DF07-4A06-923E-3901ECF4BBEC}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -153,6 +155,18 @@ Global
 		{A3F14A72-2341-4E44-8CF8-F96DEEDC20AE}.Release|Any CPU.Build.0 = Release|Any CPU
 		{A3F14A72-2341-4E44-8CF8-F96DEEDC20AE}.Release|x86.ActiveCfg = Release|Any CPU
 		{A3F14A72-2341-4E44-8CF8-F96DEEDC20AE}.Release|x86.Build.0 = Release|Any CPU
+		{0EE82FD7-DF07-4A06-923E-3901ECF4BBEC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0EE82FD7-DF07-4A06-923E-3901ECF4BBEC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0EE82FD7-DF07-4A06-923E-3901ECF4BBEC}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{0EE82FD7-DF07-4A06-923E-3901ECF4BBEC}.Debug|x86.Build.0 = Debug|Any CPU
+		{0EE82FD7-DF07-4A06-923E-3901ECF4BBEC}.ExportToServer|Any CPU.ActiveCfg = ExportToServer|Any CPU
+		{0EE82FD7-DF07-4A06-923E-3901ECF4BBEC}.ExportToServer|Any CPU.Build.0 = ExportToServer|Any CPU
+		{0EE82FD7-DF07-4A06-923E-3901ECF4BBEC}.ExportToServer|x86.ActiveCfg = ExportToServer|Any CPU
+		{0EE82FD7-DF07-4A06-923E-3901ECF4BBEC}.ExportToServer|x86.Build.0 = ExportToServer|Any CPU
+		{0EE82FD7-DF07-4A06-923E-3901ECF4BBEC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0EE82FD7-DF07-4A06-923E-3901ECF4BBEC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0EE82FD7-DF07-4A06-923E-3901ECF4BBEC}.Release|x86.ActiveCfg = Release|Any CPU
+		{0EE82FD7-DF07-4A06-923E-3901ECF4BBEC}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

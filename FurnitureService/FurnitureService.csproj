@@ -344,6 +344,10 @@
       <Project>{df37f758-881f-42b2-a280-ac6ed7a94750}</Project>
       <Name>CoasterApi</Name>
     </ProjectReference>
+    <ProjectReference Include="..\FreightClubAPI\FreightClubApi.csproj">
+      <Project>{0ee82fd7-df07-4a06-923e-3901ecf4bbec}</Project>
+      <Name>FreightClubApi</Name>
+    </ProjectReference>
     <ProjectReference Include="..\FurnitureCommon\FurnitureCommon.csproj">
       <Project>{f565ecce-f1b3-4d88-9d76-f02a7c1b8320}</Project>
       <Name>FurnitureCommon</Name>
