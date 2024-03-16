@@ -681,13 +681,13 @@ namespace Furniture5.Controllers
             return View(prod);
         }
 
-        
-         [Authorize]
-        public ActionResult BigCommerceList(string id = "by3All",string showerrors="0",bool checkDateAvail=false)
+
+        [Authorize]
+        public ActionResult BigCommerceList(string id = "by3All", string showerrors = "0", bool checkDateAvail = false, bool express = false)
         {
             ViewData["id"] = id;
-            
-            ViewBag.ShowErrors = (showerrors!="0")?"1":"0";
+
+            ViewBag.ShowErrors = (showerrors != "0") ? "1" : "0";
 
             List<FurnitureCommon.MainProductDirect> mains1 = null;
             object omains = MemoryCache.Default.Get("BigCommerceList" + id);
@@ -696,8 +696,8 @@ namespace Furniture5.Controllers
             {
                 //mains1 = new FurnitureDatabase.FDatabase().GetGroupedProductsDirect(id, SSettings.IgnoreSKUs, SSettings.IgnoreCategories);
                 //mains1 = new FurnitureCommon.GroupProducts().Convert(mains);
-                
-                    var db = new FurnitureDatabase.FDatabase();
+
+                var db = new FurnitureDatabase.FDatabase();
                 if (SSettings.UseNewVersion)
                 {
                     mains1 = db.GetProductsDirectDateAvailableCustomer(SSettings.Customer, SSettings.IgnoreSKUs, SSettings.IgnoreSeriesExport, checkDateAvail: false);// SSettings.IgnoreCategoriesExport
@@ -706,17 +706,17 @@ namespace Furniture5.Controllers
                 }
                 else
                 {
-                    mains1 = db.GetProductsDirectDateAvailable( SSettings.IgnoreSKUs,null,SSettings.IgnoreSeriesExport,false);// SSettings.IgnoreCategoriesExport
-                    
-                  
+                    mains1 = db.GetProductsDirectDateAvailable(SSettings.IgnoreSKUs, null, SSettings.IgnoreSeriesExport, false);// SSettings.IgnoreCategoriesExport
+
+
 
                     mains1 = new GroupProducts().FillSingleProduct(mains1, ready4Export: false, SSettings.IgnoreCategories);
                     mains1 = new GroupProducts().GroupByAll2All(mains1);
                 }
-                  
-                   
 
-                
+
+
+
                 MemoryCache.Default.AddOrGetExisting("BigCommerceList" + id, mains1, DateTime.Now.AddMinutes(60));
 
 
@@ -725,18 +725,19 @@ namespace Furniture5.Controllers
             {
                 mains1 = omains as List<FurnitureCommon.MainProductDirect>;
             }
-            
-            if (showerrors=="1")
+
+            if (showerrors == "1")
             {
                 List<FurnitureCommon.MainProductDirect> mainserrors = new List<MainProductDirect>();
 
-                foreach(var m in mains1)
+                foreach (var m in mains1)
                 {
-                    if(m.Entities.Where(pp=>pp.SyncError!=null).Count()>0)
+                    if (m.Entities.Where(pp => pp.SyncError != null).Count() > 0)
                     {
                         mainserrors.Add(m);
-                    }else
-                    if(m.Info.SyncError!=null)
+                    }
+                    else
+                    if (m.Info.SyncError != null)
                     {
                         mainserrors.Add(m);
                     }
@@ -752,7 +753,7 @@ namespace Furniture5.Controllers
                     if (m.Entities.Where(pp => pp.SyncError != null).Count() > 0)
                     {
                         bool willAdd = false;
-                        foreach(var item in m.Entities)
+                        foreach (var item in m.Entities)
                         {
                             if (Utils.CheckExportError(item.SyncError))
                             {
@@ -769,7 +770,7 @@ namespace Furniture5.Controllers
                     else
                     if (m.Info.SyncError != null)
                     {
-                        if(  Utils.CheckExportError(m.Info.SyncError)  )
+                        if (Utils.CheckExportError(m.Info.SyncError))
                         {
                             mainserrors.Add(m);
                         }
@@ -779,30 +780,30 @@ namespace Furniture5.Controllers
                 mains1 = mainserrors;
             }
 
-            if(checkDateAvail)
+            if (checkDateAvail)
             {
                 List<FurnitureCommon.MainProductDirect> mainCheckAvailableDate = new List<MainProductDirect>();
-                var timeNow =  DateTime.Now.AddDays(-2);
-                foreach(var m in mains1)
+                var timeNow = DateTime.Now.AddDays(-2);
+                foreach (var m in mains1)
                 {
-                      List<ProductDirect> availableList = new List<ProductDirect>();
+                    List<ProductDirect> availableList = new List<ProductDirect>();
                     ProductavailabilityinfoDirect availInfo = null;
-                      foreach(var item in m.Entities)
-                      {
-                         availInfo = item.productAvailabilityInfo.FirstOrDefault();
+                    foreach (var item in m.Entities)
+                    {
+                        availInfo = item.productAvailabilityInfo.FirstOrDefault();
                         if (availInfo.firstDate != null)
                         {
                             if (availInfo.firstDate < timeNow)
                             {
                                 availableList.Add(item);
-                                
-                               
+
+
                             }
                         }
-                      }
-                      m.Entities = availableList;
-                      if (m.Info.productAvailabilityInfo != null)
-                      {
+                    }
+                    m.Entities = availableList;
+                    if (m.Info.productAvailabilityInfo != null)
+                    {
                         availInfo = m.Info.productAvailabilityInfo.FirstOrDefault();
                         if (availInfo != null)
                         {
@@ -811,14 +812,38 @@ namespace Furniture5.Controllers
                                 mainCheckAvailableDate.Add(m);
                             }
                         }
-                      }
+                    }
 
-                      
+
                 }
-
                 mains1 = mainCheckAvailableDate;
             }
 
+            if (express)
+            {
+                List<FurnitureCommon.MainProductDirect> mainExpress = new List<MainProductDirect>();
+
+                foreach (var m in mains1)
+                {
+                    List<ProductDirect> availableList = new List<ProductDirect>();
+                    foreach (var item in m.Entities)
+                    {
+                        if (item.isExpressShip)
+                        {
+                            availableList.Add(item);
+                        }
+                    }
+                    m.Entities = availableList;
+
+                    if (m.Info.isExpressShip)
+                    {
+                        mainExpress.Add(m);
+                    }
+                }
+
+                mains1 = mainExpress;
+            }
+         
             var pv = new PageViewModel(mains1.Count, 0, 99999);
 
             var model = new ProductDirectListViewModel

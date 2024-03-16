@@ -419,6 +419,21 @@ namespace FurnitureService
 
             #region ExportBigCommerce
 
+            FSTask taskExportBigCommerceNoImagesVariants = new FSTask(SSettings.ExportBigCommerceTime);
+            taskExportBigCommerceNoImagesVariants.action = new Action(async () =>
+            {
+                 NotifyLog notifyLog = new NotifyLog();
+
+                await new ExportProducts(notifyLog).ExportToBigCommerceV3(false);
+
+                await notifyLog.SendLogAsync("taskExportBigCommerce "+DateTime.Now);
+
+                notifyLog.Reset();
+
+                taskExportBigCommerceNoImagesVariants.StartTimer();
+            });
+
+
             FSTask taskExportBigCommerce = new FSTask(SSettings.ExportBigCommerceTime);
             taskExportBigCommerce.action = new Action(async () =>
             {
@@ -462,7 +477,9 @@ namespace FurnitureService
                 {
 
                     switch (run)
-                    {  
+                    {    case "ExportBigCommerceNoImagesVariants":
+                            taskExportBigCommerceNoImagesVariants.Execute(null, null);
+                            break;
                         case "DirectByCustomer":
                             taskAshleyDirectByCustomer.Execute(null, null);
                             break;

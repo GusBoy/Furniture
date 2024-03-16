@@ -282,7 +282,7 @@ namespace FurnitureCommon
             return conditionCheck;
         }
 
-         public List<MainProductDirect> GroupByAll2All(List<MainProductDirect> mainsIntro)
+         public List<MainProductDirect> GroupByAll2All(List<MainProductDirect> mainsIntro, bool  addImages=true)
         {
             List<MainProductDirect> mainsGroups = new List<MainProductDirect>();
             FurnitureCommon.MainProductDirect prev = null;
@@ -370,8 +370,10 @@ namespace FurnitureCommon
                  if (groupWithEqualName.Entities.Select(c => c.color).Distinct().Count() == 1)// один цвет у всех
                             {
 
-                       
-                                FillProductWithPictures(groupWithEqualName.Entities, groupWithEqualName.Info);
+                                    if (addImages)
+                                    {
+                                        FillProductWithPictures(groupWithEqualName.Entities, groupWithEqualName.Info);
+                                    }
                               
                                 
                                // GroupAdd(ref Product2Show,ref MainInfo, ready4Export);
@@ -471,8 +473,12 @@ namespace FurnitureCommon
                               
                                 if (MainInfoColor.Info != null)
                                 {
-                                    FillProductWithPictures(MainInfoColor.Entities, MainInfoColor.Info);
-                                    groupWithEqualName.OptionSelected = MainInfoColor.OptionSelected;
+                                  if (addImages)
+                                     {
+                                       FillProductWithPictures(MainInfoColor.Entities, MainInfoColor.Info);
+                                        }
+                        groupWithEqualName.OptionSelected = MainInfoColor.OptionSelected;
+                        
                                    // GroupAdd(ref Product2Show,ref MainInfoColor, ready4Export);
                                 }
 
@@ -505,8 +511,10 @@ namespace FurnitureCommon
 
                         }
                     }
-
-                     FillProductWithPictures(groupVar.Entities, m.Info);
+                    if (addImages)
+                    {
+                        FillProductWithPictures(groupVar.Entities, m.Info);
+                    }
                 }
 
 

@@ -479,7 +479,42 @@ namespace FurnitureCommon
             string colorOrStyle = item.color != null ? item.color.Replace("/", " ") : item.style;
             return (colorOrStyle+" "+(item.alternateDescription3 +"").Replace(item.seriesName, "") + " " +perBox).Replace("  "," ").Trim();
         }
+         public static  double RoundDownToNintyNine(double number)
+        {
+            if (number < 1)
+            {
+                return 0.99;
+            }
 
+            if (number < 100)
+            {
+                double intPart = Math.Truncate(number);
+                double floatPart = number - intPart;
+                if (floatPart < 0.5)
+                {
+                    return (intPart - 1) + 0.99;
+                }
+                else
+                {
+                    return intPart + 0.99;
+                }
+            }
+            else
+            {
+                double tenPart = Math.Truncate(number / 10) * 10;
+                double dozenPart = number - tenPart;
+                if (dozenPart < 5)
+                {
+                    return (tenPart - 10) + 9.99;
+                }
+                else
+                {
+                    return tenPart + 9.99;
+                }
+            }
+        }
+
+      
          public static string  CreateProductName4ExportDirect(ProductDirect item)
         {
             if (item.sku.StartsWith("CST-"))
