@@ -180,6 +180,8 @@ namespace BigCommerceAPI
            // return true;
             try
             {
+
+
                 return GetSizeOfImage(url).Result != 0;
 
             }

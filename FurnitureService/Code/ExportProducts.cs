@@ -2152,9 +2152,11 @@ namespace FurnitureService
 
                // mains = mains.FindAll(cc =>checkIt.Contains(cc.Info.sku));
 
-                mains = mains.FindAll(cc => !cc.Info.sku.StartsWith("CST-"));
+               
 
                 DeleteDiscontinuedProductsV3(mains);
+
+               //  mains = mains.FindAll(cc => !cc.Info.sku.StartsWith("CST-"));
 
 
                 var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken,SSettings.ExportBigCommercePause,
@@ -4283,7 +4285,24 @@ namespace FurnitureService
             }
 
         }
-     
+        
+         private string ReplaceCoasterUrl(string sku,string url)
+        {
+            if(sku.StartsWith("CST-"))
+            {
+               //string url = "https://pictures.coastercenter.com/items/108211/108211_02xHD.jpg";
+                
+                url = Regex.Replace(url, @"HD\.jpg$", "900.jpg");
+
+                if(!url.EndsWith("900.jpg"))
+                {
+                    return string.Empty;
+                }
+            }
+
+            return url;
+        }
+
          private void CreateOrUpdateColorOptionsV3(BcApi bcapi,MainProductDirect mainProduct, ProductReturn ProductReturn,string[] arrayValue)
         {
             string log = "BigCom",priority="",first="",second="";
@@ -4316,6 +4335,8 @@ namespace FurnitureService
             foreach (var gVar in groupWithEqualName)
             {
                 string image_url = Utils.UrlWellFormed(gVar.itemColorSwatch);
+
+                image_url = ReplaceCoasterUrl(gVar.sku, image_url);
 
                 if (image_url!=null && !  bcapi.CheckImageRequest(image_url))
                 {
@@ -5865,6 +5886,9 @@ namespace FurnitureService
                if (ProdExist == null)
                {
                    Program.LogIt(Program.LogType.Info, "Try load " + prod.sku + "  url=" + imurl, "ImageRequests");
+
+                   imurl = ReplaceCoasterUrl(pMain.Info.sku, imurl);
+
                    if (bcapi.CheckImageRequest(imurl))
                    {
                        Program.LogIt(Program.LogType.Info, prod.sku + " url=" + imurl + " image found.", "ImageRequests");

@@ -52,6 +52,39 @@ namespace FurnitureService
             }
         }
 
+         private static string imageStorageWebPath;
+        /// <summary>
+        /// </summary>
+        public static string ImageStorageWebPath
+        {
+            get
+            {
+                if (imageStorageWebPath == null)
+                {
+                    imageStorageWebPath = (ConfigurationManager.AppSettings["ImageStorageWebPath"] +"");
+                }
+
+                return imageStorageWebPath;
+            }
+        }
+
+        private static string imageStorageFilePath;
+        /// <summary>
+        /// </summary>
+        public static string ImageStorageFilePath
+        {
+            get
+            {
+                if (imageStorageFilePath == null)
+                {
+                    imageStorageFilePath = (ConfigurationManager.AppSettings["ImageStorageFilePath"] +"");
+                }
+
+                return imageStorageFilePath;
+            }
+        }
+
+
         private static string shopifyClientId;
         /// <summary>
         /// </summary>
