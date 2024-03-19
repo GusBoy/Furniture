@@ -678,7 +678,19 @@ namespace FurnitureService
                                 Program.LogIt(Program.LogType.Error, ex, "SyncCategory");
                             }break;
 
-                            case "DeleteProducts":
+                            case "DeleteCoasterProducts":
+                            try
+                            {
+                               _= new ExportProducts(notifyLogAll).ExportToDeleteCoasterProducts();
+                                 notifyLogAll.Reset();
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "DeleteCoasterProducts");
+                            }
+
+                            break;
+                             case "DeleteProducts":
                             try
                             {
                                _= new ExportProducts(notifyLogAll).ExportToDeleteProductsV2();
@@ -690,7 +702,6 @@ namespace FurnitureService
                             }
 
                             break;
-
                             case "FillPackageApiByPage":
                             try
                             {

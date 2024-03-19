@@ -1762,7 +1762,7 @@ namespace FurnitureService
                 mains = new GroupProducts().GroupByAll2All(mains);
 
                 Program.LogIt(Program.LogType.Info, "End GroupByAll2All", log);
-              //   mains = mains.FindAll(c => c.Info.sku == "PKG010765" );
+               
               //  mains = mains.FindAll(c => c.Info.ComplexSku == "70200/17/66" || c.Info.ComplexSku == "70200/16/67" );
  
                 //mains = mains.FindAll(c => c.Info.sku == "A3000045" || c.Info.sku == "A3000144" || c.Info.sku == "A3000145" || c.Info.sku == "A3000146");
@@ -2152,12 +2152,12 @@ namespace FurnitureService
 
                // mains = mains.FindAll(cc =>checkIt.Contains(cc.Info.sku));
 
-               
+             
 
                 DeleteDiscontinuedProductsV3(mains);
 
-               //  mains = mains.FindAll(cc => !cc.Info.sku.StartsWith("CST-"));
-
+                //  mains = mains.FindAll(cc => cc.Info.sku.StartsWith("CST-"));
+              //  mains = mains.FindAll(cc => cc.Info.sku.StartsWith("CST-224491KW"));
 
                 var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken,SSettings.ExportBigCommercePause,
                       new Action( () =>{
@@ -3654,6 +3654,145 @@ namespace FurnitureService
             }
 
         }
+
+          public async Task ExportToDeleteCoasterProducts()
+          {
+            string log = "DeleteCoasterProducts";
+            try
+            {
+
+                 string [] exceptSkus = null;
+
+                if (SSettings.ExceptDeleteProductSkusPath != string.Empty)
+                {
+                    Program.LogIt(Program.LogType.Info, "Loaded Except Skus:" + SSettings.ExceptDeleteProductSkusPath, log);
+
+                    string skusText = System.IO.File.ReadAllText(SSettings.ExceptDeleteProductSkusPath);
+
+                    exceptSkus = skusText.Split(new string[] { "\r\n" },StringSplitOptions.RemoveEmptyEntries);
+                }
+
+
+                var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId,
+                    SSettings.BigCommmerceAccessToken,
+                    SSettings.ExportBigCommercePause,
+                     new Action( () =>{
+                       Program.LogIt(Program.LogType.Info, "Pause Req:" +SSettings.ExportBigCommercePause+" Threads:"+SSettings.ExportBigCommerceThreadCount, log);
+                     })
+                    );
+
+                var bigCategories = bcapi.CategoryGetAll().data.ToList();
+                int? ChannelId = null;
+
+                if(!String.IsNullOrEmpty( SSettings.BigCommmerceChannel))
+                {
+                    try
+                    {
+                        ChannelResponse channelResponse = bcapi.ChannelGetAll();
+                        if(channelResponse.data==null)
+                        {
+                              Program.LogIt(Program.LogType.Error, "Channel "+SSettings.BigCommmerceChannel+" not found", log);
+                              return;
+                        }
+
+                        var channel = channelResponse.data.FirstOrDefault(c => c.name == SSettings.BigCommmerceChannel);
+
+                        if(channel==null)
+                        {
+                              Program.LogIt(Program.LogType.Error, "Channel "+SSettings.BigCommmerceChannel+" not found", log);
+                              return;
+                        }
+
+                        ChannelId = channel.id;
+
+                    }catch(Exception ex)
+                    {
+                         Program.LogIt(Program.LogType.Error, "Channel "+SSettings.BigCommmerceChannel+" not found", log);
+                        return;
+                   
+                    }
+
+                }
+
+
+                int catsAmount = 0;
+                foreach (var cat in bigCategories)
+                {
+                    catsAmount++;
+                    int page = 0;
+                    ProductReturnByCategoryResponse prodResult = null;
+                    do
+                    {
+
+                        prodResult = bcapi.ProductGetAllByCategory(page, BcApi.LimitCategoryProduct, cat.id);
+                        page++;
+                        var products = prodResult.data;
+
+                        Program.LogIt(Program.LogType.Info,"p:"+ page + " of " +  prodResult.meta.pagination.total_pages+" cat:"+catsAmount+" of "+bigCategories.Count, log);
+
+                        List<string> list4Delete = new List<string>();
+                        List<string> list4DeleteSkus = new List<string>();
+                        List<string> list4Skip = new List<string>();
+                        try
+                        {
+                        foreach (var prod in products)
+                        {
+                                if (exceptSkus != null && Array.IndexOf(exceptSkus, prod.sku) >= 0)
+                                {
+                                    list4Skip.Add(prod.sku);
+                                }
+                                else
+                                {
+                                    if (GlobalIgnore(prod.sku))
+                                    {
+                                          list4Skip.Add(prod.sku);
+                                    }
+                                    else
+                                    {
+                                        if (prod.sku.StartsWith("CST-"))
+                                        {
+                                            list4Delete.Add("" + prod.id);
+                                            list4DeleteSkus.Add(prod.sku);
+                                            Program.LogIt(Program.LogType.Info, prod.sku + " deleted in " + cat.custom_url.url, log);
+                                             bcapi.ProductDelete(prod.id+"");
+                                        }else
+                                        {
+                                              list4Skip.Add(prod.sku);
+                                        }
+                                    }
+                                }
+                        }//);
+                         
+                          
+                            Program.LogIt(Program.LogType.Info, String.Join(",", list4Skip) + " skip in " + cat.custom_url.url, log);
+                        
+                        
+                        
+                        }
+                        catch (Exception exx)
+                        {
+                                Program.LogIt(Program.LogType.Error,exx.ToString(), log);
+                        }
+
+
+
+                       
+                        if (prodResult.meta.pagination.total_pages == 0) break;
+
+                    } while (prodResult.meta.pagination.current_page != prodResult.meta.pagination.total_pages);
+
+                }
+
+                   Program.LogIt(Program.LogType.Info, "Finished deleting.", log);
+            }
+            catch(Exception ex)
+            { 
+                 Program.LogIt(Program.LogType.Error, ex.ToString(), log);
+            }
+
+        }
+
+
         public async Task ExportToDeleteProductsV2()
           {
             try
@@ -5876,13 +6015,15 @@ namespace FurnitureService
             }
 
             var cntThreads = SSettings.ExportBigCommerceThreadCount/2;
+             
+            cntThreads = cntThreads == 0 ? 1 : cntThreads;
             // foreach (var im in pMain.Info.imageSet)
             Parallel.ForEach(pMain.Info.imageSet, new ParallelOptions() { MaxDegreeOfParallelism = cntThreads  }, im =>
            {
                if (im.Length < 13) return;// continue; //fixed for https://pict
 
-                string imurl = Utils.UrlWellFormed(im);
-
+                string imurl =  ReplaceCoasterUrl(pMain.Info.sku, Utils.UrlWellFormed(im));
+               var imm = imurl;
                if (ProdExist == null)
                {
                    Program.LogIt(Program.LogType.Info, "Try load " + prod.sku + "  url=" + imurl, "ImageRequests");
@@ -5911,7 +6052,7 @@ namespace FurnitureService
                }
                else
                {
-                   string sFileName = im.Substring(im.LastIndexOf('/'));
+                   string sFileName = imm.Substring(im.LastIndexOf('/'));
                    string[] remove = { ".JPG", ".JPEG", ".jpg", ".jpeg", ".png", ".PNG" };
                    foreach (string item in remove)
                    {

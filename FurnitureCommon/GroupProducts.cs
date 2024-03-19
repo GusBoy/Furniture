@@ -256,6 +256,11 @@ namespace FurnitureCommon
         {
             bool conditionCheck = false;
 
+            if (ent.ComplexSku.StartsWith("CST-") )
+            {
+                return conditionCheck;
+            }
+
             //if (ent.ComplexSku.StartsWith("CST-") && ent.ComplexSku.StartsWith("CST-"))
             //{
             //     conditionCheck = shortPrevSeriaId == shorSeriaId && ent.alternateDescription3==prev.alternateDescription3; //&& prev.itemClass == ent.itemClass;

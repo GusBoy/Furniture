@@ -804,7 +804,7 @@ namespace FurnitureDatabase
             DateTime now = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day).AddDays(1);
            
             List<ProductDirect> listSaved = LoadItemsProductDirect();
-           
+            //  listSaved = listSaved.FindAll(c => c.ComplexSku == "5450235" );
             #region filter
             foreach (var m in listSaved)
             {
