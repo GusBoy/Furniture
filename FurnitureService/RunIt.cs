@@ -34,8 +34,8 @@ namespace FurnitureService
             try
             {
 
-                FreightClubApiClient fcClient = new FreightClubApiClient("https://api.freightclub.com/api", "nO2XjHrnTQAWKfW0rka5d56ar54lkVvDE_SAT78v6bvZhABtIxDSAeYupLqQezyGJCRblMmx-e7RpTQyhqom5SY1xN4zrX8BNtJ3tKHRnP_mbNeMK8MXyk0r2J9rrbAPAtb6_TKSJX8tnmBCDrbaFGrGJUKychq9yvJAIZ04_l1-F4MjoSTDPhSKgIEf05GWAXfWLXEBTjPIA8YhjNLKb1zCfuoQMhRDscLfRPCxKjnxDrSLND5rh-TFXP4OlxQ4K-0KOgOD-NNGC16s4nmaY2eUxqTbDrpB3ymLQlS_evN7ItF7v-_nQKVdp3MXlVrlwHxsLoqyU-lly3Ed3PRdaf2hE2krPAJyNGuWn-HQOfZ13qfLFsJS5A-EuoE2RNkeMCKntBqrE9e2s8y1AIcd1tGQF3d5PDH_iv1h1YzRVjo09fearSbKo3cHCTBDqdCVnSd2_1zUlxaGzFdGL9SWm9T1kHnr7ddyWeA7Fk7xS7iqHQipqfNaGzGrwF4oFoyAEVkjp9X7iTk0m6Gq6mYXaLgu6pwtu3Dyvf-o4d_uB01EfdsRG8cL-ka9RpYBULwo23Fqo1MO4o7LYAaG2G7WLKEKb1vWCr7rYYSjjJYs6JdOiNiqPsoPHlQxMC_p9Hw86wTCsE39A15K_EVJcgBjae5YhkRWgFzomqaiSD4a16YAEliY3X6ExB7aghRuB6LZzTGPOi-lGdn8jirIQxB7kaJivWwJL-dn19yjScnFmbo");
-                var reslt = fcClient.GetOrdersList(new DateTime(2022,1,1), new DateTime(2024,1,1)).Result;
+                //FreightClubApiClient fcClient = new FreightClubApiClient("https://api.freightclub.com/api", "nO2XjHrnTQAWKfW0rka5d56ar54lkVvDE_SAT78v6bvZhABtIxDSAeYupLqQezyGJCRblMmx-e7RpTQyhqom5SY1xN4zrX8BNtJ3tKHRnP_mbNeMK8MXyk0r2J9rrbAPAtb6_TKSJX8tnmBCDrbaFGrGJUKychq9yvJAIZ04_l1-F4MjoSTDPhSKgIEf05GWAXfWLXEBTjPIA8YhjNLKb1zCfuoQMhRDscLfRPCxKjnxDrSLND5rh-TFXP4OlxQ4K-0KOgOD-NNGC16s4nmaY2eUxqTbDrpB3ymLQlS_evN7ItF7v-_nQKVdp3MXlVrlwHxsLoqyU-lly3Ed3PRdaf2hE2krPAJyNGuWn-HQOfZ13qfLFsJS5A-EuoE2RNkeMCKntBqrE9e2s8y1AIcd1tGQF3d5PDH_iv1h1YzRVjo09fearSbKo3cHCTBDqdCVnSd2_1zUlxaGzFdGL9SWm9T1kHnr7ddyWeA7Fk7xS7iqHQipqfNaGzGrwF4oFoyAEVkjp9X7iTk0m6Gq6mYXaLgu6pwtu3Dyvf-o4d_uB01EfdsRG8cL-ka9RpYBULwo23Fqo1MO4o7LYAaG2G7WLKEKb1vWCr7rYYSjjJYs6JdOiNiqPsoPHlQxMC_p9Hw86wTCsE39A15K_EVJcgBjae5YhkRWgFzomqaiSD4a16YAEliY3X6ExB7aghRuB6LZzTGPOi-lGdn8jirIQxB7kaJivWwJL-dn19yjScnFmbo");
+                //var reslt = fcClient.GetOrdersList(new DateTime(2022,1,1), new DateTime(2024,1,1)).Result;
 
                 if (!String.IsNullOrEmpty(SSettings.ServiceApiUrl))
                 {
@@ -117,8 +117,10 @@ namespace FurnitureService
                 Program.LogIt(logtype: Program.LogType.Error, dberror);
                 return;
             }
-            
 
+
+            //new ImportProducts(new NotifyLog()).SetCoasterProductFieldForGroupingValue().Wait();
+            
             //new ImportProducts(new NotifyLog()).CoasterAPIProductsFillToDatabase().Wait();
             //new ImportProducts(new NotifyLog()).CoasterAutoProcessDuplicatedNames().Wait();
 
