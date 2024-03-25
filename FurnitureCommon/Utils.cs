@@ -41,7 +41,7 @@ namespace FurnitureCommon
     public static class Utils
     {
         private static Dictionary<string, string> libColors = null;  
-        private static string Lib(string srt)
+        public static string Lib(string srt)
         {
             if (libColors == null)
             {

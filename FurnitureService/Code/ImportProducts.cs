@@ -5,6 +5,7 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -3160,6 +3161,31 @@ namespace FurnitureService
             catch (Exception exception)
             {
                 Program.LogIt(Program.LogType.Error, exception.ToString(), logName);
+            }
+        }
+
+        public async Task SetCoasterProductFieldForGroupingValue()
+        {
+            var products = db.GetCoasterProductAll(SSettings.AshleyCustomer);
+            foreach (var product in products)
+            {
+                var prodFromJson = JsonConvert.DeserializeObject<CoasterProductAPI>(product.FullData);
+                string prodName = prodFromJson.Name;
+                for(int i = 0; i < 10; i++)
+                {
+                    prodName = prodName.Replace(i + " PC ", "");
+                }
+                string resultWithoutColors = "";
+                foreach (var word in prodName.Split(' '))
+                {
+                        
+                        if (Utils.Lib(word.ToLower()) == null)
+                        {
+                            resultWithoutColors += word + " ";
+                        }
+                }
+                prodName = resultWithoutColors + " " + product.GroupNumber;
+                await db.SetCoasterProductFieldForGrouping(product.Sku, prodName);
             }
         }
 

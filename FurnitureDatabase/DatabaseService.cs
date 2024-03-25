@@ -4065,6 +4065,13 @@ namespace FurnitureDatabase
                 await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET isDiscontinued = @IsDiscontinued, FullData=@FullData where sku=@Sku", new { Sku = sku, IsDiscontinued= isDiscontinued, FullData = fullData });
             }
         }
+        public async Task SetCoasterProductFieldForGrouping(string sku, string fieldForGrouping)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET fieldForGrouping = @fieldForGrouping where sku=@Sku", new { Sku = sku, fieldForGrouping = fieldForGrouping });
+            }
+        }
         public async Task SetCoasterProductNameWithNoColor(string sku, string productNameNoColor)
         {
             using (var cn = new SqlConnection(ashleysql))
