@@ -801,7 +801,7 @@ namespace FurnitureDatabase
 
         public List<MainProductDirect> GetProductsDirectDateAvailable( List<string> IgnoreSkus=null, List<string> ignoreCategories =null, List<string> ignoreSeries=null,bool checkDateAvail=true)
         { 
-            DateTime now = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day).AddDays(1);
+            DateTime now = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day).AddDays(3);
            
             List<ProductDirect> listSaved = LoadItemsProductDirect();
             //  listSaved = listSaved.FindAll(c => c.ComplexSku == "5450235" );
@@ -935,10 +935,7 @@ namespace FurnitureDatabase
                      m.statusDescription = "Ignore";
                 }
 
-                if (m.standardShippingWeight == 0)
-                {
-                     m.statusDescription = "Ignore";
-                }
+                
             }
 
            
@@ -970,6 +967,15 @@ namespace FurnitureDatabase
                     }
 
                     ent.standardShippingWeight = sumWeight;
+                    if(sumWeight==0)
+                    {
+                          continue;
+                    }
+                }
+
+                if (ent.standardShippingWeight == 0 )
+                {
+                    continue;
                 }
 
                  var m = new MainProductDirect();

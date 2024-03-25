@@ -2137,7 +2137,7 @@ namespace FurnitureService
 
                  
                  // mains = mains.FindAll(c => c.Entities.Count>0);
-             //    mains = mains.FindAll(c => c.Info.ComplexSku == "CST-224751KE-S4" || c.Info.ComplexSku == "CST-224751KE-S4" );
+               // mains = mains.FindAll(c => c.Info.Category.Contains("Sofa and Loveseat") );
               
                 // mains = mains.Where(p => p.Info.ComplexSku.StartsWith("10006/16/46/65/08")).ToList();
                //bigCategories = bigCategories.FindAll(cc => cc.custom_url.url.Contains("LivingRoom/Sectionals/Stationary")).ToList();
