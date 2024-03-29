@@ -622,4 +622,59 @@ namespace FurnitureCommon
             return   res;
         }
     }
+
+    public class Algo
+    {
+        public class Box
+        {
+            public float Height { get; set; }
+            public float Width { get; set; }
+            public float Depth { get; set; }
+        }
+
+      public static Box CalculateOptimalSpace(List<Box> boxes)
+    {
+        boxes = boxes.OrderByDescending(b => b.Height).ToList();
+
+        float maxHeight = 0, maxWidth = 0, maxDepth = 0;
+        List<float> heights = new List<float>();
+        List<float> widths = new List<float>();
+        List<float> depths = new List<float>();
+
+        foreach (Box box in boxes)
+        {
+            heights.Add(box.Height);
+            maxHeight = Math.Max(maxHeight, box.Height);
+            widths.Add(box.Width);
+            maxWidth = Math.Max(maxWidth, box.Width);
+            depths.Add(box.Depth);
+            maxDepth = Math.Max(maxDepth, box.Depth);
+        }
+
+        float[] levels = new float[Convert.ToInt32(maxHeight) + 1];
+
+        foreach (float width in widths)
+        {
+            int minIndex = Array.IndexOf(levels, levels.Where((val, idx) => val < width && idx < levels.Length - 1).Min());
+            levels[minIndex] = Math.Max(levels[minIndex], width);
+        }
+
+        maxWidth = levels.Max();
+
+        float[] rows = new float[Convert.ToInt32(maxWidth) + 1];
+
+        foreach (float level in levels)
+        {
+            foreach (float depth in depths.Where(d => widths[depths.IndexOf(d)] == level))
+            {
+                int minIndex = Array.IndexOf(rows, rows.Where((val, idx) => val < depth && idx < rows.Length - 1).Min());
+                rows[minIndex] = Math.Max(rows[minIndex], depth);
+            }
+        }
+
+        maxDepth = rows.Max();
+
+       return new Box() { Height = maxHeight, Width = maxWidth, Depth = maxDepth };
+    }
+    }
 }

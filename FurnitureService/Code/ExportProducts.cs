@@ -4431,7 +4431,7 @@ namespace FurnitureService
             {
                //string url = "https://pictures.coastercenter.com/items/108211/108211_02xHD.jpg";
                 
-                url = Regex.Replace(url, @"HD\.jpg$", "900.jpg");
+                url = Regex.Replace(url+"", @"HD\.jpg$", "900.jpg")+"";
 
                 if(!url.EndsWith("900.jpg"))
                 {
@@ -5743,6 +5743,11 @@ namespace FurnitureService
                 prod.sale_price = ProdExist.sale_price;
                 prod.map_price = ProdExist.map_price;
                 prod.weight = ProdExist.weight;
+             
+                prod.height = ProdExist.height;
+                prod.width = ProdExist.width;
+                prod.depth = ProdExist.depth;
+
                 prod.categories = ProdExist.categories;
                 prod.variants = ProdExist.variants;
                 prod.brand_id = ProdExist.brand_id;
@@ -5897,6 +5902,25 @@ namespace FurnitureService
                 ProductChanged = true;
             }
 
+              double width = Convert.ToDouble(pMain.Info.standardCartonWidth);
+            if (prod.width != width)
+            {
+                prod.width = width;
+                ProductChanged = true;
+            }
+
+            double height = Convert.ToDouble(pMain.Info.standardCartonHeight);
+            if (prod.height != height)
+            {
+                prod.height = height;
+                ProductChanged = true;
+            }
+             double depth = Convert.ToDouble(pMain.Info.standardCartonDepth);
+            if (prod.depth != depth)
+            {
+                prod.depth = depth;
+                ProductChanged = true;
+            }
 
             if ( String.IsNullOrEmpty( prod.description))
             {

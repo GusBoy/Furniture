@@ -955,22 +955,34 @@ namespace FurnitureDatabase
                 if (ent.itemComponentQuantities != null && ent.itemComponentQuantities.Length > 0 && ent.standardShippingWeight == 0)
                 {
                     float sumWeight = 0;
-
+                    List<Algo.Box> boxes = new List<Algo.Box>();
                     foreach (var it in ent.itemComponentQuantities)
                     {
                         var found = listSaved.FirstOrDefault(s => s.sku == it.sku);
                         if (found != null)
                         {
                             sumWeight += found.standardShippingWeight;
+                            boxes.Add(new Algo.Box() { Height= found.standardShippingHeight,
+                                                       Width=found.standardShippingWidth ,
+                                                       Depth=found.standardShippingDepth }
+                            );
                         }
 
                     }
-
+                   
+                    Algo.Box  space = Algo.CalculateOptimalSpace(boxes);
                     ent.standardShippingWeight = sumWeight;
+                    ent.standardShippingHeight = space.Height;
+                    ent.standardShippingWidth= space.Width;
+                    ent.standardShippingDepth   = space.Depth;
+
                     if(sumWeight==0)
                     {
                           continue;
                     }
+
+
+
                 }
 
                 if (ent.standardShippingWeight == 0 )
@@ -4080,11 +4092,11 @@ namespace FurnitureDatabase
             }
         }
     
-        public async Task SetCoasterProductFieldForGroupingValue()
+        public async Task<int> SetCoasterProductFieldForGroupingValue()
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-                await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET FieldForGrouping = Collection + '' + GroupNumber; ");
+              return  await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET FieldForGrouping = Collection + '' + GroupNumber; ");
             }
         }
 

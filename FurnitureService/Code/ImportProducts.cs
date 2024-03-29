@@ -3148,7 +3148,11 @@ namespace FurnitureService
                 }
 
                 await db.CoasterMarkDuplicatedNames();
-                await db.SetCoasterProductFieldForGroupingValue();
+
+                var updatedRecords = await db.SetCoasterProductFieldForGroupingValue();
+                Program.LogIt(Program.LogType.Info, "Execute SetCoasterProductFieldForGroupingValue="+updatedRecords, logName);
+
+                
 
                 await CoasterAutoProcessDuplicatedNames();
 
