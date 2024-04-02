@@ -3149,7 +3149,7 @@ namespace FurnitureService
 
                 await db.CoasterMarkDuplicatedNames();
 
-                var updatedRecords = await db.SetCoasterProductFieldForGroupingValue();
+               var updatedRecords=  await SetCoasterProductFieldForGroupingValue();
                 Program.LogIt(Program.LogType.Info, "Execute SetCoasterProductFieldForGroupingValue="+updatedRecords, logName);
 
                 
@@ -3168,9 +3168,10 @@ namespace FurnitureService
             }
         }
 
-        public async Task SetCoasterProductFieldForGroupingValue()
+        public async Task<int> SetCoasterProductFieldForGroupingValue()
         {
             var products = db.GetCoasterProductAll(SSettings.AshleyCustomer);
+            int cnt = 0;
             foreach (var product in products)
             {
                 var prodFromJson = JsonConvert.DeserializeObject<CoasterProductAPI>(product.FullData);
@@ -3189,8 +3190,14 @@ namespace FurnitureService
                         }
                 }
                 prodName = resultWithoutColors + " " + product.GroupNumber;
-                await db.SetCoasterProductFieldForGrouping(product.Sku, prodName);
+
+                if (product.FieldForGrouping != prodName)
+                {
+                    cnt += await db.SetCoasterProductFieldForGrouping(product.Sku, prodName);
+                }
             }
+
+            return cnt;
         }
 
         public async Task CoasterAutoProcessDuplicatedNames()
