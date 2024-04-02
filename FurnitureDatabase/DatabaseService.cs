@@ -954,29 +954,18 @@ namespace FurnitureDatabase
 
                 if (ent.itemComponentQuantities != null && ent.itemComponentQuantities.Length > 0 && ent.standardShippingWeight == 0)
                 {
-                    float sumWeight = 0;
-                    List<Algo.Box> boxes = new List<Algo.Box>();
-                    foreach (var it in ent.itemComponentQuantities)
-                    {
-                        var found = listSaved.FirstOrDefault(s => s.sku == it.sku);
-                        if (found != null)
-                        {
-                            sumWeight += found.standardShippingWeight;
-                            boxes.Add(new Algo.Box() { Height= found.standardShippingHeight,
-                                                       Width=found.standardShippingWidth ,
-                                                       Depth=found.standardShippingDepth }
-                            );
-                        }
-
-                    }
                    
-                    Algo.Box  space = Algo.CalculateOptimalSpace(boxes);
-                    ent.standardShippingWeight = sumWeight;
-                    ent.standardShippingHeight = space.Height;
-                    ent.standardShippingWidth= space.Width;
-                    ent.standardShippingDepth   = space.Depth;
 
-                    if(sumWeight==0)
+                    var algo = new Algo();
+                    ent.standardShippingWeight = algo.GetWeightsSumBoxes(ent,listSaved);
+
+                    var box = algo.CalculateOptimalSpace(ent, listSaved);
+
+                    ent.standardCartonHeight = box.Height;
+                    ent.standardCartonWidth = box.Width;
+                    ent.standardCartonDepth = box.Depth;
+
+                    if (  ent.standardShippingWeight==0)
                     {
                           continue;
                     }
