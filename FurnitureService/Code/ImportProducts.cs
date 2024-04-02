@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace FurnitureService
@@ -3175,11 +3176,13 @@ namespace FurnitureService
             foreach (var product in products)
             {
                 var prodFromJson = JsonConvert.DeserializeObject<CoasterProductAPI>(product.FullData);
-                string prodName = prodFromJson.Name;
-                for(int i = 0; i < 10; i++)
-                {
-                    prodName = prodName.Replace(i + " PC ", "");
-                }
+                string prodName = prodFromJson.Name+"";
+                //for(int i = 0; i < 10; i++)
+                //{
+                //    prodName = prodName.Replace(i + " PC ", "");
+                //}
+                prodName = Regex.Replace(prodName, @"\b(\d+-piece|\d+\sPC)\b","");
+
                 string resultWithoutColors = "";
                 foreach (var word in prodName.Split(' '))
                 {

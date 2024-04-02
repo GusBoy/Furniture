@@ -118,8 +118,11 @@ namespace FurnitureService
                 return;
             }
 
+          // _= new ImportProducts(new NotifyLog()).SaveAllCoasterProductsToProductImported(SSettings.AshleyCustomer).Result ;
 
-            //new ImportProducts(new NotifyLog()).SetCoasterProductFieldForGroupingValue().Wait();
+         //  var r = new ImportProducts(new NotifyLog()).SetCoasterProductFieldForGroupingValue().Result;
+
+
             
             //new ImportProducts(new NotifyLog()).CoasterAPIProductsFillToDatabase().Wait();
             //new ImportProducts(new NotifyLog()).CoasterAutoProcessDuplicatedNames().Wait();
