@@ -1,0 +1,113 @@
+﻿
+using FurnitureFilter;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.IO;
+using System.Linq;
+using System.Net.Configuration;
+using System.Web;
+using System.Xml.Serialization;
+
+namespace FurnitureService
+{
+    public static class SSettings
+    {
+        private static string logUrl;
+        public static string LogUrl
+        {
+            get
+            {
+                if (logUrl == null)
+                {
+                    logUrl = ConfigurationManager.AppSettings["LogUrl"] + "";
+                }
+
+                return logUrl;
+            }
+        }
+
+        private static string logError;
+        public static string LogError
+        {
+            get
+            {
+                if (logError == null)
+                {
+                    logError = ConfigurationManager.AppSettings["LogError"] + "";
+                }
+
+                return logError;
+            }
+        }
+
+        private static string bigcommerceSettingsApp;
+        public static string BigcommerceSettingsAppPath
+        {
+            get
+            {
+                if (bigcommerceSettingsApp == null)
+                {
+                    bigcommerceSettingsApp = ConfigurationManager.AppSettings["BigcommerceSettingsApp"] + "";
+                }
+
+                return bigcommerceSettingsApp;
+            }
+        }
+
+        public static float FixedPriceShipping = 50;
+
+        public static List<BigcommerceSetting> bigcommerceSettings = new List<BigcommerceSetting>();
+        public static List<BigcommerceSetting> BigcommerceSettings
+        {
+            get
+            {
+                var serializer = new XmlSerializer(typeof(List<BigcommerceSetting>));     
+
+                using (Stream reader = new FileStream(SSettings.BigcommerceXmlSettingsPath, FileMode.Open))
+                {
+                    // Call the Deserialize method to restore the object's state.
+                    bigcommerceSettings = (List<BigcommerceSetting>)serializer.Deserialize(reader);
+                }
+                return bigcommerceSettings;
+            }
+            set
+            { 
+                using (var stream = new FileStream(SSettings.BigcommerceXmlSettingsPath, FileMode.Create))
+                {
+                    var serializer = new XmlSerializer(typeof(List<BigcommerceSetting>));
+                    serializer.Serialize(stream, value);
+                }  
+            }
+        }
+
+        private static string bigcommerceXmlSettingsPath;
+        public static string BigcommerceXmlSettingsPath
+        {
+            get
+            {
+                if (bigcommerceXmlSettingsPath == null)
+                {
+                    bigcommerceXmlSettingsPath = ConfigurationManager.AppSettings["BigcommerceXmlSettingsPath"] + "";
+                }
+
+                return bigcommerceXmlSettingsPath;
+            }
+        }
+
+        private static string serviceApiUrl;
+        public static string ServiceApiUrl
+        {
+            get
+            {
+                if (serviceApiUrl == null)
+                {
+                    serviceApiUrl = ConfigurationManager.AppSettings["ServiceApiUrl"] + "";
+                }
+
+                return serviceApiUrl;
+            }
+        }
+
+    }
+}

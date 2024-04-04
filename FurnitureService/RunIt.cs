@@ -107,7 +107,7 @@ namespace FurnitureService
 
             //var resultI = db.IsEqualSKUs("50301/16/57/46/77/19/57/41", "50301/16/19/41/46/57/77");
 
-            Program.LogIt(Program.LogType.Info, "Server started.");
+        /*    Program.LogIt(Program.LogType.Info, "Server started.");
 
             var db = new FurnitureDatabase.FDatabase();
 
@@ -116,7 +116,7 @@ namespace FurnitureService
             {
                 Program.LogIt(logtype: Program.LogType.Error, dberror);
                 return;
-            }
+            }*/
 
 
             //new ImportProducts(new NotifyLog()).SetCoasterProductFieldForGroupingValue().Wait();

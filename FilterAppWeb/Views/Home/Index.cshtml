@@ -1,0 +1,180 @@
+﻿@{
+    ViewBag.Title = "Home Page";
+}
+
+@model FilterAppWeb.Controllers.FilterAppViewModel
+
+@using (Html.BeginForm())
+{
+    <br />
+    <table width="700px">
+        <tr>
+            <td>
+                <b>WebDav Path: </b>
+            </td>
+            <td width="400px">
+                @Html.TextBoxFor(m => m.WebDavPath)<br />
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <b>WebDav User: </b>
+            </td>
+            <td>
+                @Html.TextBoxFor(m => m.WebDavUser)<br />
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <b>WebDav Token: </b>
+            </td>
+            <td>
+                @Html.TextBoxFor(m => m.WebDavToken)<br />
+            </td>
+        </tr>
+    </table>
+    <br />
+    <div>
+        <a href="/Home/Start/orange5" class="btn btn-primary btn-lg">Synchronize</a>
+    </div>
+    <br />
+    <br />
+    <div>
+        <a id="btnName" class="btn btn-primary btn-lg">Update Thrame</a>
+        <label id="labelUpdatingProcess" style="display:none;">Updating...</label>
+    </div>
+
+
+
+    if (Model.WasInstalled)
+    {
+        <div>
+            <br />
+
+
+            <h2>Orange Filters </h2>
+            <div>
+                @Html.CheckBoxFor(m => m.On)
+                @Html.LabelFor(m => m.On, " ON")
+            </div>
+
+
+            <h3>Filters </h3>
+            <br />
+            @for (int i = 0; i < Model.FiltersViewModels.Count; i++)
+            {
+                @Html.HiddenFor(m => m.FiltersViewModels[i].Id)
+                <div>
+                    @Html.CheckBoxFor(m => m.FiltersViewModels[i].IsChecked)
+                    @Html.LabelFor(m => m.FiltersViewModels[i].IsChecked, Model.FiltersViewModels[i].Text)
+                </div>
+            }
+            <br />
+
+            <h3>Ranges</h3>
+            <br />
+
+            @for (int i = 0; i < Model.RangesViewModels.Count; i++)
+            {
+                @Html.HiddenFor(m => m.RangesViewModels[i].Id)
+                <div>
+                    @Html.CheckBoxFor(m => m.RangesViewModels[i].IsChecked)
+                    @Html.LabelFor(m => m.RangesViewModels[i].IsChecked, Model.RangesViewModels[i].Text)
+                </div>
+            }
+
+            <h3>Sorting</h3>
+            <br />
+
+            @Html.DropDownListFor(model => model.SortingValue, Model.RatingList)
+
+            <br />
+            <br />
+            <input type="submit" value="Save" />
+
+        </div>
+    }
+
+
+
+}
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script>
+    $("#btnName").on("click", function () {
+        $("#labelUpdatingProcess").show();
+        $("#labelUpdatingProcess").html("Updating...");
+        $.ajax({
+            url: "/Home/UpdateThrame/orange5",   //url of {controller/action}
+            type: "get",  //type of request (http verb)
+            success: function (response) {
+                // on successful response
+                $("#labelUpdatingProcess").html("Updated!!!");
+            },
+            error: function (xhr) {
+                //on error response
+            }
+        });
+    });
+</script>
+
+<style>
+    .submit-progress-bg {
+        background-color: lightgray;
+        opacity: .5;
+    }
+
+    .submit-progress {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        height: 6em;
+        padding-top: 2.3em;
+        z-index: 1;
+        /* The following properties are the ones most likely to change */
+        width: 20em;
+        /* Set 'margin-left' to a negative number that is 1/2 of 'width' */
+        margin-left: -10em;
+        padding-left: 2.1em;
+        background-color: black;
+        color: white;
+        -webkit-border-radius: 0.4em;
+        -moz-border-radius: 0.4em;
+        border-radius: 0.4em;
+        box-shadow: 0.4em 0.4em rgba(0,0,0,0.6);
+        -webkit-box-shadow: 0.4em 0.4em rgba(0,0,0,0.6);
+        -moz-box-shadow: 0.4em 0.4em rgba(0,0,0,0.6);
+    }
+
+    /* Changing style for spinner */
+    .submit-progress {
+        padding-top: 2em;
+        width: 23em;
+        margin-left: -11.5em; /* Set to a negative number that is 1/2 of the width */
+    }
+
+        .submit-progress i {
+            margin-right: 0.5em;
+        }
+
+    .hidden {
+        display: none;
+    }
+</style>
+<script>
+    var showLoader = function (form) {
+        $("<div />").css({
+            'position': 'fixed',
+            'left': 0,
+            'right': 0,
+            'bottom': 0,
+            'top': 0,
+            'background': '#0020ff36',
+            'z-index': '99',
+            'text-align': 'center'
+        }).appendTo($("body"))
+            .append(
+                $("<img />").attr("src", "https://mir-s3-cdn-cf.behance.net/project_modules/disp/35771931234507.564a1d2403b3a.gif")
+            );
+    }
+</script>

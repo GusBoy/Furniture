@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.5.33516.290
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.33801.447
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Furniture5", "Furniture5\Furniture5.csproj", "{0AC5EF83-1F11-4D49-B2FB-71D1328AAF88}"
 	ProjectSection(ProjectDependencies) = postProject
@@ -44,6 +44,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShopifyApi", "ShopifyApi\ShopifyApi.csproj", "{5355442D-F58A-4585-96D9-1B9853D5307C}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FreightClubApi", "FreightClubAPI\FreightClubApi.csproj", "{0EE82FD7-DF07-4A06-923E-3901ECF4BBEC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FilterAppWeb", "FilterAppWeb\FilterAppWeb.csproj", "{C481542A-9346-48E4-A9BD-765B87448D71}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -183,6 +185,18 @@ Global
 		{0EE82FD7-DF07-4A06-923E-3901ECF4BBEC}.Release|Any CPU.Build.0 = Release|Any CPU
 		{0EE82FD7-DF07-4A06-923E-3901ECF4BBEC}.Release|x86.ActiveCfg = Release|Any CPU
 		{0EE82FD7-DF07-4A06-923E-3901ECF4BBEC}.Release|x86.Build.0 = Release|Any CPU
+		{C481542A-9346-48E4-A9BD-765B87448D71}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C481542A-9346-48E4-A9BD-765B87448D71}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C481542A-9346-48E4-A9BD-765B87448D71}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{C481542A-9346-48E4-A9BD-765B87448D71}.Debug|x86.Build.0 = Debug|Any CPU
+		{C481542A-9346-48E4-A9BD-765B87448D71}.ExportToServer|Any CPU.ActiveCfg = Debug|Any CPU
+		{C481542A-9346-48E4-A9BD-765B87448D71}.ExportToServer|Any CPU.Build.0 = Debug|Any CPU
+		{C481542A-9346-48E4-A9BD-765B87448D71}.ExportToServer|x86.ActiveCfg = Debug|Any CPU
+		{C481542A-9346-48E4-A9BD-765B87448D71}.ExportToServer|x86.Build.0 = Debug|Any CPU
+		{C481542A-9346-48E4-A9BD-765B87448D71}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C481542A-9346-48E4-A9BD-765B87448D71}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C481542A-9346-48E4-A9BD-765B87448D71}.Release|x86.ActiveCfg = Release|Any CPU
+		{C481542A-9346-48E4-A9BD-765B87448D71}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
