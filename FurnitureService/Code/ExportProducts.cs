@@ -2144,8 +2144,8 @@ namespace FurnitureService
                
                 //|| c.Info.sku == "7500918" || c.Info.sku == "7500218" || c.Info.sku == "7500518"
                 //|| c.Info.sku == "7500718" || c.Info.sku == "7500818"
-                //);
-                //mains = mains.FindAll(cc => cc.Info.sku.StartsWith("CST-603411PP"));
+                //);where sku='CST-100206' or sku='CST-100205'
+               mains = mains.FindAll(cc => cc.Info.sku.StartsWith("CST-100206") || cc.Info.sku.StartsWith("CST-100205"));
             
                // mains = mains.FindAll(cc => cc.Info.sku.StartsWith("PKG000037"));
 
@@ -4478,15 +4478,15 @@ namespace FurnitureService
 
                 image_url = ReplaceCoasterUrl(gVar.sku, image_url);
 
-                if (image_url!=null && !  bcapi.CheckImageRequest(image_url))
-                {
-                    var db = new FurnitureDatabase.FDatabase();
+                //if (image_url!=null && !  bcapi.CheckImageRequest(image_url))
+                //{
+                //    var db = new FurnitureDatabase.FDatabase();
                   
 
-                    Program.LogIt(Program.LogType.Error, gVar.sku+ " not found:" + image_url, "BigCom");
+                //    Program.LogIt(Program.LogType.Error, gVar.sku+ " not found:" + image_url, "BigCom");
 
-                    continue;
-                }
+                //    continue;
+                //}
                 string side = "";
 
                 if (arrayValue != null)
