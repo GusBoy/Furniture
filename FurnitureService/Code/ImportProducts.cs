@@ -1867,7 +1867,7 @@ namespace FurnitureService
 
                     try
                     {
-                        Program.LogIt(Program.LogType.Info, "Try Load page:" + i, "apiByPage");
+                        Program.LogIt(Program.LogType.Info, "Try Load page:" + i+" lastImported:"+lastImported.ToString(), "apiByPage");
                         DateTime startUrl = DateTime.Now;
 
 
