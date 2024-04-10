@@ -348,7 +348,7 @@ namespace FurnitureService
                   NotifyLog notifyLog = new NotifyLog();
                 try
                 {
-                    await new ImportProducts(notifyLog).FillAshleyProductsByPage();
+                    await new ImportProducts(notifyLog).FillAshleyProductsByPage(true);
                 }catch(UnException)
                 {
                     notifyLog.AddNotify(notifyLog.UnauthorizedAshleyApi, "Auth error");
