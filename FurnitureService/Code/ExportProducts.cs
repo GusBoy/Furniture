@@ -2145,7 +2145,7 @@ namespace FurnitureService
                 //|| c.Info.sku == "7500918" || c.Info.sku == "7500218" || c.Info.sku == "7500518"
                 //|| c.Info.sku == "7500718" || c.Info.sku == "7500818"
                 //);where sku='CST-100206' or sku='CST-100205'
-               mains = mains.FindAll(cc => cc.Info.sku.StartsWith("CST-100206") || cc.Info.sku.StartsWith("CST-100205"));
+             //  mains = mains.FindAll(cc => cc.Info.sku.StartsWith("CST-100206") || cc.Info.sku.StartsWith("CST-100205"));
             
                // mains = mains.FindAll(cc => cc.Info.sku.StartsWith("PKG000037"));
 
