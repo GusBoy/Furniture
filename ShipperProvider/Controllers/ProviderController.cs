@@ -2,16 +2,29 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
+using System.IO;
 using System.Linq;
+using System.Net.NetworkInformation;
 using System.Text;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace ShipperProvider.Controllers
 {
     public class ProviderController : Controller
     {
+        private string  App_Data
+        {
+            get
+            {
+                return   Path.Combine(HttpContext.Request.PhysicalApplicationPath, "App_Data"); 
+            }
+        }
+
+
+
         private void LogRequest(HttpContextBase context)
     {
         var requestContent = new StringBuilder();
@@ -96,20 +109,38 @@ namespace ShipperProvider.Controllers
             return View();
         }
 
+       
          public ActionResult rate()
         {
             LogRequest(HttpContext);
 
+           
+            return this.Content(System.IO.File.ReadAllText(App_Data + "\\RateResponse1.json") , "application/json", System.Text.Encoding.UTF8);
+           
 
-            return View();
+         //   return View();
         }
           public ActionResult check_connection_options()
         {
             
             LogRequest(HttpContext);
+            //Request
+            /*
+            X-Auth-Token: {{ACCESS_TOKEN}}
+            Content-Type: application/json
+            Accept: application/json
+            {  "connection_options": {    "account_id": "a1ty"  }}
+            */
+
+              // return error:  {   "valid": false,   "messages": [    {      "text": "Your account ID is invalid",      "type": "ERROR"    }  ]}
 
 
-            return View();
+
+            //Request example {\r\n  \"connection_options\": {}\r\n}
+
+         
+            return this.Content(System.IO.File.ReadAllText(App_Data + "\\check_connection_options.json") , "application/json", System.Text.Encoding.UTF8);
+           // return View();
         }
     }
 }

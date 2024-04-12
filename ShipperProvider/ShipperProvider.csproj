@@ -167,6 +167,10 @@
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
     <Content Include="NLog.config" />
+    <Content Include="App_Data\RateResponse.json" />
+    <Content Include="App_Data\RateRequestExample.json" />
+    <Content Include="App_Data\check_connection_options.json" />
+    <Content Include="App_Data\RateResponse1.json" />
     <None Include="NLog.xsd">
       <SubType>Designer</SubType>
     </None>
@@ -199,7 +203,6 @@
     <Content Include="Views\Provider\rate.cshtml" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="App_Data\" />
     <Folder Include="Logs\" />
     <Folder Include="Models\" />
   </ItemGroup>

@@ -1,0 +1,78 @@
+﻿{
+  "quote_id": "example_quote",
+  "messages": [],
+  "carrier_quotes": [
+    {
+      "carrier_info": {
+        "code": "usps_pitney_bowes",
+        "display_name": "USPS"
+      },
+      "quotes": [
+        {
+          "code": "",
+          "rate_id": "9vcV1JfckPJZW2pjeNXcKP5y",
+          "display_name": "USPS Priority Mail",
+          "cost": {
+            "currency": "USD",
+            "amount": 6.35
+          },
+          "transit_time": {
+            "units": "BUSINESS_DAYS",
+            "duration": 1
+          },
+          "dispatch_date": "2018-08-29T00:00:00-05:00"
+        },
+        {
+          "code": "",
+          "rate_id": "EakTRTvck2XYGVAQw9Mza8WW",
+          "display_name": "USPS Priority Mail Express",
+          "cost": {
+            "currency": "USD",
+            "amount": 22.98
+          },
+          "transit_time": {
+            "units": "BUSINESS_DAYS",
+            "duration": 1
+          },
+          "dispatch_date": "2018-08-29T00:00:00-05:00"
+        }
+      ]
+    },
+    {
+      "carrier_info": {
+        "code": "fedex",
+        "display_name": "FedEx"
+      },
+      "quotes": [
+        {
+          "code": "GND",
+          "rate_id": "JnQ2MPqkAMX9cBsw0jyt551R",
+          "display_name": "FedEx Ground",
+          "cost": {
+            "currency": "USD",
+            "amount": 8.53
+          },
+          "transit_time": {
+            "units": "BUSINESS_DAYS",
+            "duration": 1
+          },
+          "dispatch_date": "2018-09-05T11:00:00-05:00"
+        },
+        {
+          "code": "2DA",
+          "rate_id": "QwygEz9XjZx1bT9rfDZsVxSy",
+          "display_name": "FedEx 2 Day",
+          "cost": {
+            "currency": "USD",
+            "amount": 10.47
+          },
+          "transit_time": {
+            "units": "BUSINESS_DAYS",
+            "duration": 2
+          },
+          "dispatch_date": "2018-09-05T11:00:00-05:00"
+        }
+      ]
+    }
+  ]
+}
