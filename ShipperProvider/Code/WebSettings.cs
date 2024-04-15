@@ -16,7 +16,6 @@ namespace ShipperProvider
     public static  class WebSettings
     {
         private static String versionApp;
-
         public static String VersionApp
         {
             get
@@ -29,6 +28,35 @@ namespace ShipperProvider
             }
 
         }
+
+          private static String bigCommerceAppId;
+        public static String BigCommerceAppId
+        {
+            get
+            {
+                if (bigCommerceAppId == null)
+                {
+                    bigCommerceAppId = ConfigurationManager.AppSettings["BigCommerceAppId"] + "";
+                }
+                return bigCommerceAppId;
+            }
+
+        }
+
+          private static String bigCommerceAppSecretId;
+        public static String BigCommerceAppSecretId
+        {
+            get
+            {
+                if (bigCommerceAppSecretId == null)
+                {
+                    bigCommerceAppSecretId = ConfigurationManager.AppSettings["BigCommerceAppSecretId"] + "";
+                }
+                return bigCommerceAppSecretId;
+            }
+
+        }
+
 
 
         private static String pathBackup;

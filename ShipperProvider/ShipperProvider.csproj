@@ -171,6 +171,7 @@
     <Content Include="App_Data\RateRequestExample.json" />
     <Content Include="App_Data\check_connection_options.json" />
     <Content Include="App_Data\RateResponse1.json" />
+    <Content Include="App_Data\connection.json" />
     <None Include="NLog.xsd">
       <SubType>Designer</SubType>
     </None>
@@ -201,6 +202,7 @@
     <Content Include="Views\Home\Contact.cshtml" />
     <Content Include="Views\Home\Index.cshtml" />
     <Content Include="Views\Provider\rate.cshtml" />
+    <Content Include="Views\Provider\Auth.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Logs\" />

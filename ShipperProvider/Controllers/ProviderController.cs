@@ -109,7 +109,8 @@ namespace ShipperProvider.Controllers
             return View();
         }
 
-       
+   
+ 
          public ActionResult rate()
         {
             LogRequest(HttpContext);
@@ -142,5 +143,17 @@ namespace ShipperProvider.Controllers
             return this.Content(System.IO.File.ReadAllText(App_Data + "\\check_connection_options.json") , "application/json", System.Text.Encoding.UTF8);
            // return View();
         }
+         public ActionResult  connection()
+        {
+            
+            LogRequest(HttpContext);
+           
+
+
+         
+            return this.Content(System.IO.File.ReadAllText(App_Data + "\\connection.json") , "application/json", System.Text.Encoding.UTF8);
+           // return View();
+        }
+
     }
 }
