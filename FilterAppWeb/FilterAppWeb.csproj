@@ -185,7 +185,7 @@
     <Compile Include="Models\CheckBoxModel.cs" />
     <Compile Include="Models\OauthResponseDto.cs" />
     <Compile Include="Models\OauthUserDto.cs" />
-    <Compile Include="Models\BitcomerceResultJson.cs" />
+    <Compile Include="Models\BigcommerceResultJson.cs" />
     <Compile Include="Models\UserItem.cs" />
     <Compile Include="Models\VerifiedSignedRequest.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

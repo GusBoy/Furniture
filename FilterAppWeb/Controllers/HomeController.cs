@@ -224,7 +224,7 @@ namespace FilterAppWeb.Controllers
             if (signedPayload.Length > 0)
             {              
 
-                VerifiedSignedRequest verifiedSignedRequest = CryptoHelper.VerifySigned(signedPayload, FilterAppSecret);
+                VerifiedSignedRequest verifiedSignedRequest = CryptoHelper.VerifySignedRequest(signedPayload, FilterAppSecret);
                 if (verifiedSignedRequest != null)
                 {
                     System.IO.File.WriteAllText(SSettings.LogUrl, verifiedSignedRequest.user.email);

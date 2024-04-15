@@ -11,7 +11,7 @@ namespace FilterAppWeb.Helper
 {
     public class CryptoHelper
     {        
-        public static VerifiedSignedRequest VerifySigned(string signedRequest, string secret)
+        public static VerifiedSignedRequest VerifySignedRequest(string signedRequest, string secret)
         {
             string[] parts = signedRequest.Split('.');
             string encodedData = parts[0];
