@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace FurnitureService
@@ -1292,6 +1293,12 @@ namespace FurnitureService
                     SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress, SSettings.AshleyWarehouse))
                 {
                     DateTime? lastImport = db.GetLastPkgProductImportedDesc();
+
+                    if (lastImport != null)
+                    {
+                        lastImport = lastImport.Value.AddDays(-7);
+                    }
+
                     notifyLog.AddNotify(notifyLog.LastImportedDatePKG, lastImport.ToString());
                     List<ProductAPI> skusCatalog = new List<ProductAPI>();
 
@@ -1787,7 +1794,7 @@ namespace FurnitureService
         /// api
         /// </summary>
         /// <returns></returns>
-        public async Task FillAshleyProductsByPage()
+        public async Task FillAshleyProductsByPage(bool AllUpdate=false)
         {
             DateTime? lastImported = null;
 
@@ -1796,10 +1803,16 @@ namespace FurnitureService
                     SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress, SSettings.AshleyWarehouse))
             {
 
+                  _ = await db.StateLoadPageAPIUpdate(1,SSettings.AshleyCustomer);
+                 _ = await db.StateLastApiImportSkuUpdate(null,SSettings.AshleyCustomer);
+
                 FurnitureCommon.EntityList result = null;
                 var StateDTO = db.GetState(SSettings.AshleyCustomer);
                 int i = StateDTO.PageLoadProductAPI, sum = (i - 1) * SSettings.AshleyGetItems;
                 DateTime start = DateTime.Now;
+
+              
+
 
                 List<FurnitureCommon.ProductDirect> dbProducts = db.GetProductAllLastUpdated();
 
@@ -1830,18 +1843,31 @@ namespace FurnitureService
 
                 lastImported = db.GetLastProductImportedDesc();
 
-                if (lastImported == DateTime.MinValue) lastImported = DateTime.Now.AddYears(-3);
+
+                if (lastImported == DateTime.MinValue) { lastImported = DateTime.Now.AddYears(-3); }
+                else
+                {
+                    lastImported.Value.AddDays(-7);
+                }
+
+              
+
 
                 notifyLog.AddNotify(notifyLog.LastImportedDate, lastImported.ToString());
 
                 string lastResultJson = "";
+
+                  if(AllUpdate)
+                {
+                    lastImported = null;
+                }
 
                 do
                 {
 
                     try
                     {
-                        Program.LogIt(Program.LogType.Info, "Try Load page:" + i, "apiByPage");
+                        Program.LogIt(Program.LogType.Info, "Try Load page:" + i+" lastImported:"+lastImported.ToString(), "apiByPage");
                         DateTime startUrl = DateTime.Now;
 
 
@@ -3149,7 +3175,7 @@ namespace FurnitureService
 
                 await db.CoasterMarkDuplicatedNames();
 
-                var updatedRecords = await db.SetCoasterProductFieldForGroupingValue();
+               var updatedRecords=  await SetCoasterProductFieldForGroupingValue();
                 Program.LogIt(Program.LogType.Info, "Execute SetCoasterProductFieldForGroupingValue="+updatedRecords, logName);
 
                 
@@ -3168,17 +3194,20 @@ namespace FurnitureService
             }
         }
 
-        public async Task SetCoasterProductFieldForGroupingValue()
+        public async Task<int> SetCoasterProductFieldForGroupingValue()
         {
             var products = db.GetCoasterProductAll(SSettings.AshleyCustomer);
+            int cnt = 0;
             foreach (var product in products)
             {
                 var prodFromJson = JsonConvert.DeserializeObject<CoasterProductAPI>(product.FullData);
-                string prodName = prodFromJson.Name;
-                for(int i = 0; i < 10; i++)
-                {
-                    prodName = prodName.Replace(i + " PC ", "");
-                }
+                string prodName = prodFromJson.Name+"";
+                //for(int i = 0; i < 10; i++)
+                //{
+                //    prodName = prodName.Replace(i + " PC ", "");
+                //}
+                prodName = Regex.Replace(prodName, @"\b(\d+-piece|\d+\sPC)\b","");
+
                 string resultWithoutColors = "";
                 foreach (var word in prodName.Split(' '))
                 {
@@ -3189,8 +3218,14 @@ namespace FurnitureService
                         }
                 }
                 prodName = resultWithoutColors + " " + product.GroupNumber;
-                await db.SetCoasterProductFieldForGrouping(product.Sku, prodName);
+
+                if (product.FieldForGrouping != prodName)
+                {
+                    cnt += await db.SetCoasterProductFieldForGrouping(product.Sku, prodName);
+                }
             }
+
+            return cnt;
         }
 
         public async Task CoasterAutoProcessDuplicatedNames()

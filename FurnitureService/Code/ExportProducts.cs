@@ -2144,9 +2144,10 @@ namespace FurnitureService
                
                 //|| c.Info.sku == "7500918" || c.Info.sku == "7500218" || c.Info.sku == "7500518"
                 //|| c.Info.sku == "7500718" || c.Info.sku == "7500818"
-                //);
-                //mains = mains.FindAll(cc => cc.Info.sku.StartsWith("CST-603411PP"));
-                // mains = mains.FindAll(cc => cc.Info.sku.StartsWith("CST-100056"));
+                //);where sku='CST-100206' or sku='CST-100205'
+             //  mains = mains.FindAll(cc => cc.Info.sku.StartsWith("CST-100206") || cc.Info.sku.StartsWith("CST-100205"));
+            
+               // mains = mains.FindAll(cc => cc.Info.sku.StartsWith("PKG000037"));
 
                // string[] checkIt = new string[] {"CST-224031Q", "CST-802439", "CST-224451Q-S5", "CST-650354-S2", "CST-224401KW-S5", "CST-609540LRP", "CST-500500", "CST-301301", "CST-600002", "CST-602304P", "CST-509731-S2", "CST-509881-S3", "CST-800901-S3", "CST-609542", "CST-609543", "CST-609543P", "CST-602562P", "CST-350132F", "CST-224463", "CST-224405", "CST-224451Q", "CST-224401KE-S5", "CST-224401KW-S4", "CST-130006", "CST-215961Q", "CST-215961Q-S4", "CST-215961Q-S5", "CST-215964", "CST-223391KE", "CST-223391KE-S5", "CST-223391KW", "CST-223391KW-S4", "CST-223391KW-S5", "CST-223392", "CST-223394"," CST-224031KE-S4"," CST-222721KE-S4"," CST-603394P-S2"};
 
@@ -2261,7 +2262,7 @@ namespace FurnitureService
 
                          try
                          {
-                             Program.LogIt(Program.LogType.Info, "\t\t\t\t" + cnt + " of " + mainsCount, log);
+                             Program.LogIt(Program.LogType.Info, main.Info.sku+ "\t\t\t\t" + cnt + " of " + mainsCount, log);
 
                              if(main.Info.Sync2BCdate!=null && main.Info.LastUpdateFull<main.Info.Sync2BCdate)
                              {
@@ -4477,15 +4478,15 @@ namespace FurnitureService
 
                 image_url = ReplaceCoasterUrl(gVar.sku, image_url);
 
-                if (image_url!=null && !  bcapi.CheckImageRequest(image_url))
-                {
-                    var db = new FurnitureDatabase.FDatabase();
+                //if (image_url!=null && !  bcapi.CheckImageRequest(image_url))
+                //{
+                //    var db = new FurnitureDatabase.FDatabase();
                   
 
-                    Program.LogIt(Program.LogType.Error, gVar.sku+ " not found:" + image_url, "BigCom");
+                //    Program.LogIt(Program.LogType.Error, gVar.sku+ " not found:" + image_url, "BigCom");
 
-                    continue;
-                }
+                //    continue;
+                //}
                 string side = "";
 
                 if (arrayValue != null)
@@ -6220,6 +6221,10 @@ namespace FurnitureService
                         primVariant.upc = prod.upc;
                         primVariant.weight = prod.weight;
                         primVariant.fixed_cost_shipping_price = prod.fixed_cost_shipping_price;
+                        primVariant.width = (float)prod.width;
+                        primVariant.height =(float) prod.height;
+                        primVariant.depth =(float) prod.depth;
+
                         bcapi.VariantsUpdate(primVariant);
 
                         VariantMetafieldsUpdate(bcapi, pMain.Info, primVariant);
@@ -6258,7 +6263,14 @@ namespace FurnitureService
                     {
                         if (v.video_id != null && ProdExist.videos.FirstOrDefault(c => c.video_id == v.video_id) == null)
                         {
-                            bcapi.VideoCreate(new video() { video_id = v.video_id, product_id = ProdExist.id });
+                            try
+                            {
+                                bcapi.VideoCreate(new video() { video_id = v.video_id, product_id = ProdExist.id });
+
+                            }catch(Exception ex)
+                            {
+                               Program.LogIt(Program.LogType.Error,prod.sku+ "   " + ex.ToString(),"video");
+                            }
                         }
                     }
                 }
@@ -6305,10 +6317,17 @@ namespace FurnitureService
                 foreach (var v in listAvailable)
                 {
                     if (v.video_id != null )
+                {
+                    try
                     {
-                    bcapi.VideoCreate(new video() { video_id = v.video_id, product_id = productReturn.id });
+                        bcapi.VideoCreate(new video() { video_id = v.video_id, product_id = productReturn.id });
+                    }
+                    catch (Exception ex)
+                    {
+                        Program.LogIt(Program.LogType.Error, prod.sku + "   " + ex.ToString(), "video");
                     }
                 }
+            }
 
             pMain.Info.Sync2BC = productReturn.id;
            return productReturn;

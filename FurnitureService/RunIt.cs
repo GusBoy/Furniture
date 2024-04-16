@@ -118,8 +118,11 @@ namespace FurnitureService
                 return;
             }*/
 
+          // _= new ImportProducts(new NotifyLog()).SaveAllCoasterProductsToProductImported(SSettings.AshleyCustomer).Result ;
 
-            //new ImportProducts(new NotifyLog()).SetCoasterProductFieldForGroupingValue().Wait();
+         //  var r = new ImportProducts(new NotifyLog()).SetCoasterProductFieldForGroupingValue().Result;
+
+
             
             //new ImportProducts(new NotifyLog()).CoasterAPIProductsFillToDatabase().Wait();
             //new ImportProducts(new NotifyLog()).CoasterAutoProcessDuplicatedNames().Wait();
@@ -345,7 +348,7 @@ namespace FurnitureService
                   NotifyLog notifyLog = new NotifyLog();
                 try
                 {
-                    await new ImportProducts(notifyLog).FillAshleyProductsByPage();
+                    await new ImportProducts(notifyLog).FillAshleyProductsByPage(true);
                 }catch(UnException)
                 {
                     notifyLog.AddNotify(notifyLog.UnauthorizedAshleyApi, "Auth error");
