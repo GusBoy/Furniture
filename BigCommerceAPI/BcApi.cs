@@ -7,6 +7,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -109,7 +110,7 @@ namespace BigCommerceAPI
             this.pauseMessage = pauseMessage;
         }
 
-        public  VerifiedSignedRequest VerifySignedRequest(string signedRequest, string secret)
+        public  BCVerifiedSignedRequest VerifySignedRequest(string signedRequest, string secret)
     {
         string[] parts = signedRequest.Split('.');
         string encodedData = parts[0];
@@ -127,11 +128,10 @@ namespace BigCommerceAPI
         }
         if (!SlowEquals(Encoding.UTF8.GetBytes(expectedSignature), Encoding.UTF8.GetBytes(signature)))
         {
-            Console.Error.WriteLine("Bad signed request from BigCommerce!");
-            return null;
+            throw new Exception("Bad signed request from BigCommerce!");
         }        
 
-        return JsonConvert.DeserializeObject<VerifiedSignedRequest>(jsonStr);
+        return JsonConvert.DeserializeObject<BCVerifiedSignedRequest>(jsonStr);
     }
 
     // from: https://bryanavery.co.uk/cryptography-net-avoiding-timing-attack/
@@ -153,6 +153,36 @@ namespace BigCommerceAPI
     }
 
 
+        public async void GetAccessTokenOAuth2(string AppId,string AppSecret,string RedirectUri, string code,string scope, string context)
+        {
+                 HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, "https://login.bigcommerce.com/oauth2/token");
+                Dictionary<string, string> body = new Dictionary<string, string>()
+                {
+                {"client_id", AppId},
+                {"client_secret", AppSecret },
+                {"redirect_uri", RedirectUri},
+                {"grant_type", "authorization_code"},
+                {"code", code},
+                {"scope", scope},
+                {"context",context}
+                };
+                request.Content = new FormUrlEncodedContent(body);
+
+
+            using (HttpClient client = new HttpClient())
+            {
+                HttpResponseMessage response = await client.SendAsync(request);
+                string content = await response.Content.ReadAsStringAsync();
+
+                BCOauthResponse oauthResponse = JsonConvert.DeserializeObject<BCOauthResponse>(content);
+
+
+
+            }
+
+
+                
+        }
 
          public async Task<long> GetSizeOfImage(string imageUrl)
         {
