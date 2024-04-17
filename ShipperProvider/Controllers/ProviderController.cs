@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using BigCommerceAPI;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -9,6 +10,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
+using System.Web.Routing;
 using static System.Net.Mime.MediaTypeNames;
 
 namespace ShipperProvider.Controllers
@@ -90,6 +92,16 @@ namespace ShipperProvider.Controllers
         {
             LogRequest(HttpContext);
 
+               //var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken,SSettings.ExportBigCommercePause
+               //     ,  new Action( () =>{
+               //         Program.LogIt(Program.LogType.Info, "Pause Req:" + SSettings.ExportBigCommercePause + " Threads:" + SSettings.ExportBigCommerceThreadCount, log);
+               //      })
+               //     );
+            var bcapi = new BcApi( null,null,null,3000,
+                  Utils.AddLog("BCRequest", "message",NLog.LogLevel.Info);
+                       
+                     })
+                    );
            
 
             return View();
@@ -98,6 +110,7 @@ namespace ShipperProvider.Controllers
           public ActionResult Load()
         {
              LogRequest(HttpContext);
+
 
             return View();
         }

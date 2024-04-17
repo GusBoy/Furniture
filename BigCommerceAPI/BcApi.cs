@@ -87,9 +87,9 @@ namespace BigCommerceAPI
     public class BcApi
     {
        
-        private string ClientId = "";
-        private string StoreId = "";
-        private string AccessToken = "";
+        public string ClientId { get; set; } = "";
+        public string StoreId { get; set; } = "";
+        public string AccessToken { get; set; } = "";
 
         private string baseUrl = "";
         private int pauseTime = 0;
@@ -98,7 +98,12 @@ namespace BigCommerceAPI
 
         public const int LimitCategoryProduct = 9;
 
-        public BcApi(string clientId, string storeId, string accessToken, int pauseTime, Action pauseMessage = null)
+        public BcApi()
+        {
+
+        }
+
+         private void Init(string clientId, string storeId, string accessToken, int pauseTime, Action pauseMessage = null)
         {
 
             // https://api.bigcommerce.com/stores/v6qnks6i43/v3}
@@ -108,6 +113,11 @@ namespace BigCommerceAPI
             AccessToken = accessToken;
             this.pauseTime = pauseTime;
             this.pauseMessage = pauseMessage;
+        }
+
+        public BcApi(string clientId, string storeId, string accessToken, int pauseTime, Action pauseMessage = null)
+        {
+            Init(clientId, storeId, accessToken, pauseTime, pauseMessage);
         }
 
         public  BCVerifiedSignedRequest VerifySignedRequest(string signedRequest, string secret)
@@ -153,7 +163,7 @@ namespace BigCommerceAPI
     }
 
 
-        public async void GetAccessTokenOAuth2(string AppId,string AppSecret,string RedirectUri, string code,string scope, string context)
+        public async Task<BCOauthResponse> GetAccessTokenOAuth2(string AppId,string AppSecret,string RedirectUri, string code,string scope, string context)
         {
                  HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, "https://login.bigcommerce.com/oauth2/token");
                 Dictionary<string, string> body = new Dictionary<string, string>()
@@ -176,10 +186,13 @@ namespace BigCommerceAPI
 
                 BCOauthResponse oauthResponse = JsonConvert.DeserializeObject<BCOauthResponse>(content);
 
+                AccessToken = oauthResponse.access_token;
 
+                StoreId = oauthResponse.context;
+
+                return oauthResponse;
 
             }
-
 
                 
         }
