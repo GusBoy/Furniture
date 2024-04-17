@@ -571,7 +571,7 @@ namespace FurnitureService
                             }
                             catch (Exception ex)
                             {
-                                Program.LogIt(Program.LogType.Error, ex, "apiByItem2Direct");
+                                Program.LogIt(Program.LogType.Error, ex, "AutomapCategories");
                             }
 
                             break;
