@@ -191,8 +191,12 @@ namespace FilterAppWeb.Controllers
                             bigcommerceSettingsList.Clear();
 
                             bigcommerceSettingsList.Add(bigcommerceSetting);
-
                             SSettings.BigcommerceSettings = bigcommerceSettingsList;
+
+                            // adding setting to the database
+                            FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+                            await db.AddFilterAppSettings(bigcommerceSetting.UserId, bigcommerceSetting.StoreId, bigcommerceSetting.UserEmail,
+                                bigcommerceSetting.AccessToken, bigcommerceSetting.WebDavPath, bigcommerceSetting.WebDavToken, bigcommerceSetting.WebDavUser);
 
                             s = string.Format("access_token: {0} ,email: {1},store_hash: {2} ", oauthResponse.access_token, oauthResponse.user.email, oauthResponse.context);
 

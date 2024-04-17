@@ -261,6 +261,10 @@
       <Project>{f565ecce-f1b3-4d88-9d76-f02a7c1b8320}</Project>
       <Name>FurnitureCommon</Name>
     </ProjectReference>
+    <ProjectReference Include="..\FurnitureDatabase\FurnitureDatabase.csproj">
+      <Project>{cbbe16b8-f10a-43e0-bd4a-dc082aa2ca03}</Project>
+      <Name>FurnitureDatabase</Name>
+    </ProjectReference>
     <ProjectReference Include="..\FurnitureFilter\FurnitureFilter.csproj">
       <Project>{9a6a52f5-7601-41df-b7d9-1cecbe9f5a9c}</Project>
       <Name>FurnitureFilter</Name>
