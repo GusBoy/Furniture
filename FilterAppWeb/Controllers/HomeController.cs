@@ -118,8 +118,7 @@ namespace FilterAppWeb.Controllers
         public async Task<ActionResult> Auth()
         {
             try
-            {           
-
+            {
                 var qry = HttpContext.Request.QueryString;
                 string s = "";
 
@@ -135,7 +134,6 @@ namespace FilterAppWeb.Controllers
   "scope": "store_v2_orders store_channel_listings_read_only",
   "grant_type": "authorization_code",
   "redirect_uri": "https://your_app.example.com/auth"
-
                 */
 
                 System.IO.File.WriteAllText(SSettings.LogUrl, "start");
@@ -166,10 +164,10 @@ namespace FilterAppWeb.Controllers
                         var bigcommerceSettingsList = SSettings.BigcommerceSettings;
 
                         OauthResponseDto oauthResponse = JsonConvert.DeserializeObject<OauthResponseDto>(content);
-                          HttpContext.Session["store_hash"] = oauthResponse.context;
-                          HttpContext.Session["access_token"] = oauthResponse.access_token;
-                          HttpContext.Session["user_id"] = oauthResponse.user.id;
-                          HttpContext.Session["user_email"] = oauthResponse.user.email;
+                        HttpContext.Session["store_hash"] = oauthResponse.context;
+                        HttpContext.Session["access_token"] = oauthResponse.access_token;
+                        HttpContext.Session["user_id"] = oauthResponse.user.id;
+                        HttpContext.Session["user_email"] = oauthResponse.user.email;
 
                         // If the merchant installed the app via an external link, redirect back to the 
                         // BC installation success page for this app
@@ -177,7 +175,7 @@ namespace FilterAppWeb.Controllers
                         if (qry["external_install"] != "")
                         {
                             var bigcommerceSetting = new BigcommerceSetting();
-                            bigcommerceSetting.ClientId = FilterAppId;                          
+                            bigcommerceSetting.ClientId = FilterAppId;
                             bigcommerceSetting.UserId = oauthResponse.user.id.ToString();
                             bigcommerceSetting.UserEmail = oauthResponse.user.email;
                             bigcommerceSetting.AccessToken = oauthResponse.access_token;
@@ -196,11 +194,22 @@ namespace FilterAppWeb.Controllers
                                 bigcommerceSetting.AccessToken, bigcommerceSetting.WebDavPath, bigcommerceSetting.WebDavToken, bigcommerceSetting.WebDavUser);
 
                             s = string.Format("access_token: {0} ,email: {1},store_hash: {2} ", oauthResponse.access_token, oauthResponse.user.email, oauthResponse.context);
+                            await Mailer.SendEmailAsync("FiltersApp was installed on the new site", 
+                                @"FiltersApp was installed on the new site and you need to set up admin parameter for it", SSettings.SendEmailNotificationEmails,
+                from: SSettings.SmtpSectionMail.From,
+                port: SSettings.SmtpSectionMail.Network.Port,
+                enableSSL: SSettings.SmtpSectionMail.Network.EnableSsl,
+                 sendEmailNotification: SSettings.SendEmailNotification,
+                smtpUser: SSettings.SmtpSectionMail.Network.UserName,
+                smtpPwd: SSettings.SmtpSectionMail.Network.Password,
+                smtpserver: SSettings.SmtpSectionMail.Network.Host
+                );
+
 
                             System.IO.File.WriteAllText(SSettings.LogUrl, s);
-                            
+
                             //  return Redirect("https://login.bigcommerce.com/app/" + client_id + "/install/succeeded");
-                            
+
                             return Redirect("/");
                         }
                     }
@@ -208,10 +217,10 @@ namespace FilterAppWeb.Controllers
                 }
 
                 if (qry.HasKeys())
-                {                  
+                {
                 }
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 System.IO.File.WriteAllText(SSettings.LogUrl, ex.Message);
             }
