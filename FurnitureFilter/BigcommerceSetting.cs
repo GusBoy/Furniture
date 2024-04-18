@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Linq;
 using System.Xml.Serialization;
 
 namespace FurnitureFilter
@@ -14,7 +10,6 @@ namespace FurnitureFilter
         public string ClientId;
         public string StoreId;
         public string AccessToken;
-        public string Pause;
         public string WebDavUser;
         public string WebDavToken;
         public string WebDavPath;
@@ -24,8 +19,6 @@ namespace FurnitureFilter
         public string FilterList;
         public string UserId;
         public string UserEmail;
-        public string OwnerId;
-
 
         [XmlIgnore]
         private string[] _logins;

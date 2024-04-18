@@ -13,6 +13,20 @@ namespace FurnitureService
 {
     public static class SSettings
     {
+        private static string redirectUri;
+        public static string RedirectUri
+        {
+            get
+            {
+                if (redirectUri == null)
+                {
+                    redirectUri = ConfigurationManager.AppSettings["RedirectUri"] + "";
+                }
+
+                return redirectUri;
+            }
+        }
+
         private static string logUrl;
         public static string LogUrl
         {

@@ -23,7 +23,6 @@ namespace FilterAppWeb.Controllers
     {
         private string FilterAppId = "1ei6oftjr3e43lgognmaxl0ruiuyjm3";
         private string FilterAppSecret = "91d0aac5cc73bc19c5ec373a471af186c1661270724f6af4b4129762dee77d45";
-        private string RedirectUri = "https://filterapp.orange5.com/home/auth";
         private FilterAppViewModel FilterAppViewModel = new FilterAppViewModel();
       
         long interval = 30000; //30 секунд
@@ -145,7 +144,7 @@ namespace FilterAppWeb.Controllers
                 {
                 {"client_id", FilterAppId},
                 {"client_secret", FilterAppSecret },
-                {"redirect_uri", RedirectUri},
+                {"redirect_uri", SSettings.RedirectUri},
                 {"grant_type", "authorization_code"},
                 {"code", qry["code"]},
                 {"scope", qry["scope"]},
@@ -175,9 +174,7 @@ namespace FilterAppWeb.Controllers
                         // If the merchant installed the app via an external link, redirect back to the 
                         // BC installation success page for this app
 
-
-                        var qry2 = HttpContext.Request.QueryString;
-                        if (qry2["external_install"] != "")
+                        if (qry["external_install"] != "")
                         {
                             var bigcommerceSetting = new BigcommerceSetting();
                             bigcommerceSetting.ClientId = FilterAppId;                          

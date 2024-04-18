@@ -26,8 +26,6 @@ namespace FurnitureFilter
         private object lockAddList = new object();
         public void Start(string domain = "", string log = "filter")
         {
-
-
             try
             {
                 var bigcommerceSettings = SSettings.BigcommerceSettings;
