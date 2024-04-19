@@ -190,8 +190,10 @@ namespace FilterAppWeb.Controllers
 
                             // adding setting to the database
                             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-                            await db.AddFilterAppSettings(bigcommerceSetting.UserId, bigcommerceSetting.StoreId, bigcommerceSetting.UserEmail,
-                                bigcommerceSetting.AccessToken, bigcommerceSetting.WebDavPath, bigcommerceSetting.WebDavToken, bigcommerceSetting.WebDavUser);
+                            await db.AddFilterAppSettings(
+                                Guid.NewGuid(), "", "", bigcommerceSetting.ClientId, bigcommerceSetting.StoreId, bigcommerceSetting.AccessToken,
+                                bigcommerceSetting.WebDavPath, bigcommerceSetting.WebDavToken, bigcommerceSetting.WebDavUser,
+                                bigcommerceSetting.UserId, bigcommerceSetting.UserEmail, false, false, "", "");
 
                             s = string.Format("access_token: {0} ,email: {1},store_hash: {2} ", oauthResponse.access_token, oauthResponse.user.email, oauthResponse.context);
                             await Mailer.SendEmailAsync("FiltersApp was installed on the new site", 

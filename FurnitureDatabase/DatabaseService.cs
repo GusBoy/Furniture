@@ -3038,14 +3038,31 @@ namespace FurnitureDatabase
             }
         }
 
-        public async Task AddFilterAppSettings(string userId, string storeId, string userEmail, string accessToken, string webDavPath, string webDavToken, string webDavUser)
+        public async Task AddFilterAppSettings(
+            Guid settingsId, string  name, string domain, string clientId, string storeId, string accessToken, string webDavPath,
+            string webDavToken, string webDavUser, string userId, string userEmail, bool dontLoadProductsFromSubCats, bool dontAddCatsToFilter, 
+            string logins, string filterList)
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-                await cn.ExecuteNonQueryAsync("INSERT INTO FilterAppSettingsBigCommerce (UserId, StoreId, UserEmail, AccessToken, WebDavPath, WebDavToken, WebDavUser) " +
-                    " VALUES (@UserId, @StoreId, @UserEmail, @AccessToken, @WebDavPath, @WebDavToken, @WebDavUser) ", new { UserId = userId, StoreId = storeId, UserEmail = userEmail, 
-                        AccessToken = accessToken, WebDavPath = webDavPath, WebDavToken = webDavToken, WebDavUser = webDavUser }); 
-            }
+                await cn.ExecuteNonQueryAsync("INSERT INTO FilterAppSettingsBigCommerce (SettingsId, Name, Domain, ClientId, StoreId, AccessToken, WebDavPath, WebDavToken, " +
+                    "WebDavUser, UserId, UserEmail, DontLoadProductsFromSubCats, DontAddCatsToFilter, Logins, FilterList) " +
+                    " VALUES (@SettingsId, @Name, @Domain, @ClientId, @StoreId, @AccessToken, @WebDavPath, @WebDavToken, " +
+                    "@WebDavUser, @UserId, @UserEmail, @DontLoadProductsFromSubCats, @DontAddCatsToFilter, @Logins, @FilterList) ", new {
+                        SettingsId = settingsId,
+                        Name = name,
+                        Domain = domain,
+                        ClientId = clientId,
+                        StoreId = storeId,
+                        AccessToken = accessToken,
+                        WebDavPath = webDavPath,
+                        WebDavToken = webDavToken,
+                        WebDavUser = webDavUser, UserId = userId, 
+                        UserEmail = userEmail, 
+                        DontLoadProductsFromSubCats = dontLoadProductsFromSubCats, 
+                        DontAddCatsToFilter = dontAddCatsToFilter, 
+                        Logins = logins, FilterList = filterList  }); 
+                    }
         }
 
         public  async Task<int> ProductUpdateOrInsertDirect(ProductAvailableDTO product, string datajson,int page)
