@@ -30,18 +30,15 @@ namespace FurnitureService.Controllers
             return login;
         }
 
-        private bool HasAccess(string domain)
+        private bool HasAccess()
         {
-             var login = GetLogin();
+            var login = GetLogin();
 
-                bool access = false;
-                foreach(var d in SSettings.BigcommerceSettings)
-                {
-                    if(d.ContainsLogin(login) && domain ==d.Domain)
-                    {
-                        access = true;break;
-                    }
-                }
+            bool access = false;
+            if (login == SSettings.SecretKeyToRunFurnitureService)
+            {
+                access = true;
+            }
             return access;
         }
 
@@ -54,15 +51,15 @@ namespace FurnitureService.Controllers
 
                 foreach (var bigc in bigcs)
                 {
-                    if (!fstasks.ContainsKey(bigc.Domain))
+                    if (!fstasks.ContainsKey(bigc.StoreId))
                     {
                         FSTask BigCommerceFilters = new FSTask(TimeSpan.MaxValue);
                         BigCommerceFilters.action = new Action(() =>
                         {
-                            new FilterBuilder().Start(bigc.Domain, log);
-                            Program.LogIt(Program.LogType.Info, "WorkController.Loaded: " + bigc.Domain, log);
+                            new FilterBuilder().Start(bigc.StoreId, log);
+                            Program.LogIt(Program.LogType.Info, "WorkController.Loaded: " + bigc.StoreId, log);
                         });
-                        fstasks.Add(bigc.Domain, BigCommerceFilters);
+                        fstasks.Add(bigc.StoreId, BigCommerceFilters);
                     }
                 }
             }
@@ -75,19 +72,18 @@ namespace FurnitureService.Controllers
        
 
         [HttpGet] //http://localhost:8090/api/Work/RunFilter/nashcofurniture
-        public HttpResponseMessage RunFilter(string id)
+        public HttpResponseMessage RunFilter(string id)   //storeID
         {
             string log = "WorkController";
             try
             {
                 Program.LogIt(Program.LogType.Info, "WorkController.RunFilter "+id,log );
                
-                if( HasAccess(id)== false)
+                if( HasAccess()== false)
                 {
-                    Program.LogIt(Program.LogType.Error, "WorkController.RunFilter "+id +" access denied.",log );
+                    Program.LogIt(Program.LogType.Error, "WorkController.RunFilter storeId "+id +" access denied.",log );
                     return Request.CreateResponse(HttpStatusCode.OK,"Access denied for this domain", Configuration.Formatters.JsonFormatter);
                 }
-
 
                 if (fstasks.ContainsKey(id))
                 {
@@ -100,14 +96,10 @@ namespace FurnitureService.Controllers
                     {
                         fstasks[id].ExecuteBegin(null, null);
                         return Request.CreateResponse(HttpStatusCode.OK,"Executed", Configuration.Formatters.JsonFormatter);
-                    }
-                    
-                     
+                    }                     
                 }
             
                 return Request.CreateResponse(HttpStatusCode.OK,"Can not find domain", Configuration.Formatters.JsonFormatter);
-     
-
                  
             }catch(Exception ex)
             {
@@ -126,7 +118,7 @@ namespace FurnitureService.Controllers
                 
 
                 Program.LogIt(Program.LogType.Info, "WorkController.StatusFilter "+id,log );
-                if(HasAccess(id)== false)
+                if(HasAccess()== false)
                 {
                     Program.LogIt(Program.LogType.Error, "WorkController.StatusFilter "+id +" access denied.",log );
                     return Request.CreateResponse(HttpStatusCode.OK,"Access denied for this domain", Configuration.Formatters.JsonFormatter);

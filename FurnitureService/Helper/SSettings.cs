@@ -1,4 +1,5 @@
-﻿using FurnitureFilter;
+﻿using FurnitureCommon;
+using FurnitureFilter;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -12,6 +13,19 @@ namespace FurnitureService
 {
     public static class SSettings
     {
+        private static string secretKeyToRunFurnitureService;
+        public static string SecretKeyToRunFurnitureService
+        {
+            get
+            {
+                if (secretKeyToRunFurnitureService == null)
+                {
+                    secretKeyToRunFurnitureService = ConfigurationManager.AppSettings["SecretKeyToRunFurnitureService"] + "";
+                }
+
+                return secretKeyToRunFurnitureService;
+            }
+        }
         private static float? coasterFreight;
         public static float CoasterFreight
         {

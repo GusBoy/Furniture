@@ -385,7 +385,7 @@ namespace FilterAppWeb.Controllers
             return result;
         }
 
-        public async Task<ActionResult> Start(string id)
+        public async Task<ActionResult> Start(string storeId)
         {
             try
             {
@@ -403,7 +403,7 @@ namespace FilterAppWeb.Controllers
 
                 System.IO.File.AppendAllText(SSettings.LogError, "Start");
                 Orange5ServiceAPI api = new Orange5ServiceAPI();
-                string result = await api.RunFilter(id, "orange5");
+                string result = await api.RunFilter(storeId, SSettings.SecretKeyToRunFurnitureService);
                 HttpContext.Session["WasStarted"] = true;
 
                 System.IO.File.AppendAllText(SSettings.LogError, "Synchronizing...");

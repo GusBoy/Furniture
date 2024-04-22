@@ -14,6 +14,20 @@ namespace FurnitureService
 {
     public static class SSettings
     {
+
+        private static string secretKeyToRunFurnitureService;
+        public static string SecretKeyToRunFurnitureService
+        {
+            get
+            {
+                if (secretKeyToRunFurnitureService == null)
+                {
+                    secretKeyToRunFurnitureService = ConfigurationManager.AppSettings["SecretKeyToRunFurnitureService"] + "";
+                }
+
+                return secretKeyToRunFurnitureService;
+            }
+        }
         private static string redirectUri;
         public static string RedirectUri
         {

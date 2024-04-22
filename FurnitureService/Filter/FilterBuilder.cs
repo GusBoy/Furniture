@@ -1,5 +1,6 @@
 ﻿using BigCommerceAPI;
 using BigCommerceAPI.Data;
+using FurnitureCommon;
 using FurnitureService;
 using Newtonsoft.Json;
 using System;

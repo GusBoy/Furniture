@@ -81,7 +81,7 @@ namespace ClientWeb.Code
             }
         }
 
-        public async Task<string> RunFilter(string domain, string login)
+        public async Task<string> RunFilter(string storeId, string secretKeyToRunFurnitureService)
         {
             string responseText = "";
             using (var client = new HttpClient())
@@ -91,11 +91,11 @@ namespace ClientWeb.Code
                 try
                 {
                     //client.DefaultRequestHeaders.Add("Authorization", "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword)));
-                    client.DefaultRequestHeaders.Add("Client_Id", login);
+                    client.DefaultRequestHeaders.Add("Client_Id", secretKeyToRunFurnitureService);
                     //client.DefaultRequestHeaders.Add("Accept-Language", "en");
                     //client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
 
-                    var request = await client.GetAsync(SSettings.ServiceApiUrl + "/api/Work/RunFilter/" + domain);
+                    var request = await client.GetAsync(SSettings.ServiceApiUrl + "/api/Work/RunFilter/" + storeId);
 
                     responseText = await request.Content.ReadAsStringAsync();
 
