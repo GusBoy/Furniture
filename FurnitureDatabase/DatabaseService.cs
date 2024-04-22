@@ -29,7 +29,8 @@ namespace FurnitureDatabase
         private int daysback = -2;
         public FDatabase()
         {
-            //RepoDb.SqlServerBootstrap.Initialize();
+            GlobalConfiguration.Setup().UseSqlServer();
+            // RepoDb.SqlServerBootstrap.Initialize();
  
             if(!Int32.TryParse(ConfigurationManager.AppSettings["AshleyDaysBack"] + "",out daysback))
             {
@@ -3243,7 +3244,7 @@ namespace FurnitureDatabase
                                 new { UserId=setts.UserId, StoreId=setts.StoreId, UserEmail=setts.UserEmail, AccessToken=setts.AccessToken });
             }
 
-            return result;
+            return result; 
         }
 
          public int ShippingAppSettingsBigCommerceUpdate(ShippingAppSettingsBigCommerce setts)
@@ -3269,8 +3270,8 @@ namespace FurnitureDatabase
             using (var cn = new SqlConnection(ashleysql))
             { 
                     result = cn.ExecuteNonQuery("DELETE FROM ShippingAppSettingsBigCommerce "
-                                +"  Where UserId =@UserId and StoreId = @StoreId ", 
-                                new { UserId=setts.UserId, StoreId=setts.StoreId });
+                                +"  Where UserId =@UserId and UserEmail = @UserEmail ", 
+                                new { UserId=setts.UserId, UserEmail=setts.UserEmail });
             }
 
             return result;

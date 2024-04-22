@@ -82,6 +82,8 @@ namespace ShipperProvider.Controllers
 
         public ActionResult Index()
         {
+           
+
             return View();
         }
 
@@ -127,7 +129,7 @@ namespace ShipperProvider.Controllers
                 };
 
                 db.ShippingAppSettingsBigCommerceInsert(Shipps);
-            
+                
             }
 
 
