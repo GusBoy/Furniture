@@ -58,7 +58,7 @@ namespace Furniture5.Stock
                     }
                 }
 
-                if (outOfStockDate != "" && subscribe ? prod.Subscribe == null && (bool)prod.Subscribe : true 
+                if (outOfStockDate != "" && subscribe ? prod.Subscribe  && prod.Subscribe : true 
                         && Convert.ToDateTime(outOfStockDate).Date == DateTime.Now.Date)
                 {
                     var inventoryModel = new InventoryModel

@@ -17,6 +17,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using System.Security.Cryptography;
 using System.IO;
+using Azure.Core;
 
 namespace FurnitureDatabase
 {
@@ -28,8 +29,8 @@ namespace FurnitureDatabase
         private int daysback = -2;
         public FDatabase()
         {
-             RepoDb.SqlServerBootstrap.Initialize();
-
+            //RepoDb.SqlServerBootstrap.Initialize();
+ 
             if(!Int32.TryParse(ConfigurationManager.AppSettings["AshleyDaysBack"] + "",out daysback))
             {
                 daysback = -2;
@@ -1825,7 +1826,7 @@ namespace FurnitureDatabase
         public List<CategoryDTO> GetListCategoriesDirect()
         {
             List<CategoryDTO> categoryDTOs = new List<CategoryDTO>();
-            int cnt = 0;
+         //   int cnt = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
                   var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [CategoryWondersign] As CategoryName, Category as CategoryAshley  from ProductImported where not CategoryWondersign is null    order by 1");
@@ -3230,6 +3231,68 @@ namespace FurnitureDatabase
             return res;
         }
 
+        public int ShippingAppSettingsBigCommerceInsert(ShippingAppSettingsBigCommerce setts)
+        {
+            //[Sku]       ,[SyncId]       ,[SyncDate]       ,[Customer]       ,[SyncError]
+          
+           int result = 0;            
+            using (var cn = new SqlConnection(ashleysql))
+            { 
+                    result = cn.ExecuteNonQuery("INSERT INTO  ShippingAppSettingsBigCommerce(UserId, StoreId, UserEmail, AccessToken) "
+                                +"VALUES  (@UserId, @StoreId, @UserEmail, @AccessToken)", 
+                                new { UserId=setts.UserId, StoreId=setts.StoreId, UserEmail=setts.UserEmail, AccessToken=setts.AccessToken });
+            }
+
+            return result;
+        }
+
+         public int ShippingAppSettingsBigCommerceUpdate(ShippingAppSettingsBigCommerce setts)
+        {
+            //[Sku]       ,[SyncId]       ,[SyncDate]       ,[Customer]       ,[SyncError]
+          
+           int result = 0;            
+            using (var cn = new SqlConnection(ashleysql))
+            { 
+                    result = cn.ExecuteNonQuery("UPDATE  ShippingAppSettingsBigCommerce "
+                                +"SET UserEmail =@UserEmail, AccessToken =@AccessToken Where UserId =@UserId and StoreId = @StoreId ", 
+                                new { UserId=setts.UserId, StoreId=setts.StoreId, UserEmail=setts.UserEmail, AccessToken=setts.AccessToken });
+            }
+
+            return result;
+        }
+
+          public int ShippingAppSettingsBigCommerceDelete(ShippingAppSettingsBigCommerce setts)
+        {
+            //[Sku]       ,[SyncId]       ,[SyncDate]       ,[Customer]       ,[SyncError]
+          
+           int result = 0;            
+            using (var cn = new SqlConnection(ashleysql))
+            { 
+                    result = cn.ExecuteNonQuery("DELETE FROM ShippingAppSettingsBigCommerce "
+                                +"  Where UserId =@UserId and StoreId = @StoreId ", 
+                                new { UserId=setts.UserId, StoreId=setts.StoreId });
+            }
+
+            return result;
+        }
+
+        public ShippingAppSettingsBigCommerce ShippingAppSettingsBigCommerceGet(string userId, string storeId)
+        {
+            //[Sku]       ,[SyncId]       ,[SyncDate]       ,[Customer]       ,[SyncError]
+
+            ShippingAppSettingsBigCommerce result = null;
+            using (var cn = new SqlConnection(ashleysql))
+            { 
+                  var  results= cn.ExecuteQuery<ShippingAppSettingsBigCommerce>("SELECT TOP 1 UserId, StoreId, UserEmail, AccessToken FROM  ShippingAppSettingsBigCommerce "
+                                +"Where UserId=@UserId and StoreId=@StoreId", 
+                                new { UserId=userId, StoreId=storeId });
+
+                result = results.FirstOrDefault();
+            }
+
+            return result;
+        }
+
 
         public  async Task<int> StateLoadPageAPIUpdate(int page,string customer)
         {
@@ -3686,9 +3749,9 @@ namespace FurnitureDatabase
                     {
                         product = res.FirstOrDefault();
                     }
-                } 
+                }
 
-                return product.Subscribe == null ? false : (bool)product.Subscribe;
+            return product.Subscribe;// == null ? false : product.Subscribe;
         }
 
 

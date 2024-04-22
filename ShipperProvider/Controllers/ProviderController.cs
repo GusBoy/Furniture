@@ -1,4 +1,5 @@
 ﻿using BigCommerceAPI;
+using BigCommerceAPI.Data;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -25,7 +26,17 @@ namespace ShipperProvider.Controllers
             }
         }
 
-
+        private BCVerifiedSignedRequest CurrUser
+        {
+            set { HttpContext.Session["user"] = value; }
+            get {
+                    if(HttpContext.Session["user"]!=null)
+                    {
+                    return HttpContext.Session["user"] as BCVerifiedSignedRequest;
+                    }
+                    return null;
+                    }
+        }
 
         private void LogRequest(HttpContextBase context)
     {
@@ -88,36 +99,122 @@ namespace ShipperProvider.Controllers
             return View();
         }
 
-        public ActionResult Auth()
+        public async Task<ActionResult> Auth()
         {
             LogRequest(HttpContext);
 
-               //var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId, SSettings.BigCommmerceAccessToken,SSettings.ExportBigCommercePause
-               //     ,  new Action( () =>{
-               //         Program.LogIt(Program.LogType.Info, "Pause Req:" + SSettings.ExportBigCommercePause + " Threads:" + SSettings.ExportBigCommerceThreadCount, log);
-               //      })
-               //     );
-            var bcapi = new BcApi( null,null,null,3000,
-                  Utils.AddLog("BCRequest", "message",NLog.LogLevel.Info);
-                       
+            
+            var bcapi = new BcApi( null,null,null,3000,    new Action( () =>{
+                  Utils.AddLog("ProviderController.Auth", "PAUSE",NLog.LogLevel.Info);
+                     }));
+            
+            var r = Request.QueryString;
+
+
+
+            var  response = await bcapi.GetAccessTokenOAuth2(WebSettings.BigCommerceAppId, WebSettings.BigCommerceAppSecretId, WebSettings.BigCommerceAppRedirectUri, r["code"], r["scope"],r["context"]);
+
+            if (response != null) 
+            { 
+                    FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+
+                var Shipps = new FurnitureDatabase.Model.ShippingAppSettingsBigCommerce()
+                {
+                    UserId=response.user.id,
+                    AccessToken =response.access_token,
+                    StoreId =response.context,
+                    UserEmail=response.user.email
+                };
+
+                db.ShippingAppSettingsBigCommerceInsert(Shipps);
+            
+            }
+
+
+
+            return View();
+        }
+
+         private string verify(string signed_payload)
+         {
+              string signedPayload = signed_payload;
+
+            if (signedPayload.Length > 0)
+            {              
+              var bcapi = new BcApi( null,null,null,3000,    new Action( () =>{
+                  Utils.AddLog("ProviderController.Load", "PAUSE",NLog.LogLevel.Info);
                      })
                     );
-           
+
+                var verifiedSignedRequest = bcapi.VerifySignedRequest(signedPayload, WebSettings.BigCommerceAppSecretId);
+
+                if (verifiedSignedRequest != null)
+                {
+                   
+                    CurrUser=verifiedSignedRequest;
+                    //HttpContext.Session["user_email"] = verifiedSignedRequest.user.email;
+                    //HttpContext.Session["owner_id"] = verifiedSignedRequest.owner.id;
+                    //HttpContext.Session["owner_email"] = verifiedSignedRequest.owner.email;
+                    //HttpContext.Session["store_hash"] = verifiedSignedRequest.context;
+ 
+                }
+                else
+                {
+                    return "The signed request from BigCommerce could not be validated.";
+                
+                }
+            }
+            else
+            {
+               return  "The signed request from BigCommerce was empty.";
+            }
+
+            return null;
+         }
+
+          public ActionResult Load(string signed_payload)
+        {
+             LogRequest(HttpContext);
+
+            string error = verify(signed_payload);
+            if( error == null)
+            {
+                ViewBag.User = CurrUser.user.email;
+
+
+            }else
+            {
+                ViewBag.Error = error;
+            }
 
             return View();
         }
 
-          public ActionResult Load()
+           public ActionResult Uninstall(string signed_payload)
         {
              LogRequest(HttpContext);
+             string error = verify(signed_payload);
+            if( error == null)
+            {
+                ViewBag.User = CurrUser.user.email;
 
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
 
-            return View();
-        }
+                var Shipps = new FurnitureDatabase.Model.ShippingAppSettingsBigCommerce()
+                {
+                    UserId = CurrUser.user.id,
+                    //AccessToken =CurrUser.,
+                    //StoreId =CurrUser.context,
+                    UserEmail=CurrUser.user.email
+                };
 
-           public ActionResult Uninstall()
-        {
-             LogRequest(HttpContext);
+                db.ShippingAppSettingsBigCommerceDelete(Shipps);
+            
+
+            }else
+            {
+                ViewBag.Error = error;
+            }
 
             return View();
         }

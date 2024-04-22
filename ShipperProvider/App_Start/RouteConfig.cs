@@ -16,7 +16,7 @@ namespace ShipperProvider
             routes.MapRoute(
                 name: "Default",
                 url: "{controller}/{action}/{id}",
-                defaults: new { controller = "Home", action = "Index", id = UrlParameter.Optional }
+                defaults: new { controller = "Provider", action = "Index", id = UrlParameter.Optional }
             );
         }
     }

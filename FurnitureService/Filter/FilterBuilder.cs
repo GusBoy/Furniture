@@ -508,7 +508,7 @@ namespace FurnitureFilter
 
                         if (item.custom_fields.Length > 0)
                         {
-                            var y = 0;
+                           
                         }
 
                         item.catName = cat.name;
@@ -722,7 +722,7 @@ namespace FurnitureFilter
                             float? w = float.Parse(customFild.value.Replace(" lbs", ""));
                             if (w != null && w > 0 && viewProduct.Weight == 0) viewProduct.Weight = w;
                         }
-                        catch (Exception ex)
+                        catch (Exception  )
                         {
                             customFild.value = Regex.Replace(customFild.value, @"[^\u0000-\u007F]", String.Empty);
                             float? w = float.Parse(customFild.value.Replace(" lbs.", ""));

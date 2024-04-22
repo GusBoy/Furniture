@@ -28,7 +28,19 @@ namespace ShipperProvider
             }
 
         }
+   private static String bigCommerceAppRedirectUri;
+        public static String BigCommerceAppRedirectUri
+        {
+            get
+            {
+                if (bigCommerceAppRedirectUri == null)
+                {
+                    bigCommerceAppRedirectUri = ConfigurationManager.AppSettings["BigCommerceAppRedirectUri"] + "";
+                }
+                return bigCommerceAppRedirectUri;
+            }
 
+        }
           private static String bigCommerceAppId;
         public static String BigCommerceAppId
         {

@@ -1802,7 +1802,7 @@ namespace FurnitureService
 
                         ChannelId = channel.id;
 
-                    }catch(Exception ex)
+                    }catch(Exception )
                     {
                          Program.LogIt(Program.LogType.Error, "Channel "+SSettings.BigCommmerceChannel+" not found", log);
                         return;
@@ -1905,7 +1905,7 @@ namespace FurnitureService
                              {
                                  db.StateLastBigCommerceUploadUpdateErrorCustomer(main.Info.sku, ex.Message, SSettings.AshleyCustomer).Wait();
                              }
-                             }catch(Exception exx)
+                             }catch(Exception )
                              {
                                 Program.LogIt(Program.LogType.Error, "Exception with db  pause=" + SSettings.ExportBigCommercePause / 1000 + " sec", log);
                                 System.Threading.Thread.Sleep(SSettings.ExportBigCommercePause);
@@ -2614,7 +2614,7 @@ namespace FurnitureService
                         ChannelId = channel.id;
 
                     }
-                    catch (Exception ex)
+                    catch (Exception )
                     {
                         Program.LogIt(Program.LogType.Error, "Channel " + SSettings.BigCommmerceChannel + " not found", log);
                         return;
@@ -3190,7 +3190,7 @@ namespace FurnitureService
 
                                                 }
 
-                                            }catch(Exception exx)
+                                            }catch(Exception )
                                             {
                                                Program.LogIt(Program.LogType.Error,dbProduct.Sku,"Prod-"+ sfx);
                                                 return;
@@ -3706,7 +3706,7 @@ namespace FurnitureService
 
                         ChannelId = channel.id;
 
-                    }catch(Exception ex)
+                    }catch(Exception )
                     {
                          Program.LogIt(Program.LogType.Error, "Channel "+SSettings.BigCommmerceChannel+" not found", log);
                         return;
@@ -3843,7 +3843,7 @@ namespace FurnitureService
 
                         ChannelId = channel.id;
 
-                    }catch(Exception ex)
+                    }catch(Exception )
                     {
                          Program.LogIt(Program.LogType.Error, "Channel "+SSettings.BigCommmerceChannel+" not found", "deleted");
                         return;
@@ -3971,7 +3971,7 @@ namespace FurnitureService
 
                         ChannelId = channel.id;
 
-                    }catch(Exception ex)
+                    }catch(Exception )
                     {
                          Program.LogIt(Program.LogType.Error, "Channel "+SSettings.BigCommmerceChannel+" not found", logFile);
                         return;
