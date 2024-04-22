@@ -3037,7 +3037,51 @@ namespace FurnitureDatabase
 
             }
         }
-
+        public async Task DeleteFilterAppSettings(Guid settingsId)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                await cn.ExecuteNonQueryAsync("DELETE FROM FilterAppSettingsBigCommerce WHERE SettingsId = @SettingsId ", new
+                    {
+                        SettingsId = settingsId
+                    });
+            }
+        }
+        public async Task UpdateFilterAppSettings(BigcommerceSetting setting)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                await cn.ExecuteNonQueryAsync("UPDATE FilterAppSettingsBigCommerce SET " +
+                    " Name=@Name, Domain=@Domain, ClientId=@ClientId, StoreId=@StoreId, AccessToken=@AccessToken, WebDavPath=@WebDavPath, WebDavToken=@WebDavToken, " +
+                    "WebDavUser, UserId, UserEmail, DontLoadProductsFromSubCats, DontAddCatsToFilter, Logins, FilterList) " +
+                    " WHERE SettingsId = @SettingsId ", new
+                    {
+                        SettingsId = setting.SettingsId,
+                        Name = setting.Name,
+                        Domain = setting.Domain,
+                        ClientId = setting.ClientId,
+                        StoreId = setting.StoreId,
+                        AccessToken = setting.AccessToken,
+                        WebDavPath = setting.WebDavPath,
+                        WebDavToken = setting.WebDavToken,
+                        WebDavUser = setting.WebDavUser,
+                        UserId = setting.UserId,
+                        UserEmail = setting.UserEmail,
+                        DontLoadProductsFromSubCats = setting.DontLoadProductsFromSubCats,
+                        DontAddCatsToFilter = setting.DontAddCatsToFilter,
+                        Logins = setting.Logins,
+                        FilterList = setting.FilterList
+                    });
+            }
+        }
+        public async Task<BigcommerceSetting> GetFilterAppSettingById(Guid settingsId)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var res = await cn.ExecuteQueryAsync<BigcommerceSetting>("Select top 1 * from FilterAppSettingsBigCommerce where SettingsId=@SettingsId", new { SettingsId = settingsId });
+                return res.FirstOrDefault();
+            }
+        }
         public async Task AddFilterAppSettings(
             Guid settingsId, string  name, string domain, string clientId, string storeId, string accessToken, string webDavPath,
             string webDavToken, string webDavUser, string userId, string userEmail, bool dontLoadProductsFromSubCats, bool dontAddCatsToFilter, 

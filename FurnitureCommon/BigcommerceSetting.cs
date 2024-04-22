@@ -1,10 +1,12 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Xml.Serialization;
 
-namespace FurnitureFilter
+namespace FurnitureCommon
 {
     public class BigcommerceSetting
     {
+        public Guid SettingsId;
         public string Name;
         public string Domain;
         public string ClientId;

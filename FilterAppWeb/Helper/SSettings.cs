@@ -1,4 +1,5 @@
 ﻿
+using FurnitureCommon;
 using FurnitureFilter;
 using System;
 using System.Collections.Generic;
