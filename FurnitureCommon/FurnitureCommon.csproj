@@ -79,6 +79,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Algo.cs" />
+    <Compile Include="BigcommerceSetting.cs" />
     <Compile Include="DomainsInfo.cs" />
     <Compile Include="Filters\CheckBoxViewModel.cs" />
     <Compile Include="Filters\FilterSettings.cs" />

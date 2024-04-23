@@ -44,7 +44,6 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="BigcommerceSetting.cs" />
     <Compile Include="CastomFildBigComerceApi.cs" />
     <Compile Include="CategoryWithProductAndCustomFields.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -54,6 +53,10 @@
     <ProjectReference Include="..\BigCommerceAPI\BigCommerceAPI.csproj">
       <Project>{d706ec18-0383-41e7-84e2-9063f0ae2c02}</Project>
       <Name>BigCommerceAPI</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\FurnitureCommon\FurnitureCommon.csproj">
+      <Project>{f565ecce-f1b3-4d88-9d76-f02a7c1b8320}</Project>
+      <Name>FurnitureCommon</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

@@ -24,7 +24,6 @@ namespace FilterAppWeb.Controllers
     {
         private string FilterAppId = "1ei6oftjr3e43lgognmaxl0ruiuyjm3";
         private string FilterAppSecret = "91d0aac5cc73bc19c5ec373a471af186c1661270724f6af4b4129762dee77d45";
-        private string RedirectUri = "https://filterapp.orange5.com/home/auth";
         private FilterAppViewModel FilterAppViewModel = new FilterAppViewModel();
         private string path = "C:\\Temp\\BigcommerceFiltersSettings\\vxysi4y4gosettings.json";
 
@@ -151,8 +150,7 @@ namespace FilterAppWeb.Controllers
         public async Task<ActionResult> Auth()
         {
             try
-            {           
-
+            {
                 var qry = HttpContext.Request.QueryString;
                 string s = "";
 
@@ -168,7 +166,6 @@ namespace FilterAppWeb.Controllers
   "scope": "store_v2_orders store_channel_listings_read_only",
   "grant_type": "authorization_code",
   "redirect_uri": "https://your_app.example.com/auth"
-
                 */
 
                 System.IO.File.WriteAllText(SSettings.LogUrl, "start");
@@ -177,7 +174,7 @@ namespace FilterAppWeb.Controllers
                 {
                 {"client_id", FilterAppId},
                 {"client_secret", FilterAppSecret },
-                {"redirect_uri", RedirectUri},
+                {"redirect_uri", SSettings.RedirectUri},
                 {"grant_type", "authorization_code"},
                 {"code", qry["code"]},
                 {"scope", qry["scope"]},
@@ -199,20 +196,18 @@ namespace FilterAppWeb.Controllers
                         var bigcommerceSettingsList = SSettings.BigcommerceSettings;
 
                         OauthResponseDto oauthResponse = JsonConvert.DeserializeObject<OauthResponseDto>(content);
-                          HttpContext.Session["store_hash"] = oauthResponse.context;
-                          HttpContext.Session["access_token"] = oauthResponse.access_token;
-                          HttpContext.Session["user_id"] = oauthResponse.user.id;
-                          HttpContext.Session["user_email"] = oauthResponse.user.email;
+                        HttpContext.Session["store_hash"] = oauthResponse.context;
+                        HttpContext.Session["access_token"] = oauthResponse.access_token;
+                        HttpContext.Session["user_id"] = oauthResponse.user.id;
+                        HttpContext.Session["user_email"] = oauthResponse.user.email;
 
                         // If the merchant installed the app via an external link, redirect back to the 
                         // BC installation success page for this app
 
-
-                        var qry2 = HttpContext.Request.QueryString;
-                        if (qry2["external_install"] != "")
+                        if (qry["external_install"] != "")
                         {
                             var bigcommerceSetting = new BigcommerceSetting();
-                            bigcommerceSetting.ClientId = FilterAppId;                          
+                            bigcommerceSetting.ClientId = FilterAppId;
                             bigcommerceSetting.UserId = oauthResponse.user.id.ToString();
                             bigcommerceSetting.UserEmail = oauthResponse.user.email;
                             bigcommerceSetting.AccessToken = oauthResponse.access_token;
@@ -223,15 +218,32 @@ namespace FilterAppWeb.Controllers
                             bigcommerceSettingsList.Clear();
 
                             bigcommerceSettingsList.Add(bigcommerceSetting);
-
                             SSettings.BigcommerceSettings = bigcommerceSettingsList;
 
+                            // adding setting to the database
+                            FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+                            await db.AddFilterAppSettings(
+                                Guid.NewGuid(), "", "", bigcommerceSetting.ClientId, bigcommerceSetting.StoreId, bigcommerceSetting.AccessToken,
+                                bigcommerceSetting.WebDavPath, bigcommerceSetting.WebDavToken, bigcommerceSetting.WebDavUser,
+                                bigcommerceSetting.UserId, bigcommerceSetting.UserEmail, false, false, "", "");
+
                             s = string.Format("access_token: {0} ,email: {1},store_hash: {2} ", oauthResponse.access_token, oauthResponse.user.email, oauthResponse.context);
+                            await Mailer.SendEmailAsync("FiltersApp was installed on the new site", 
+                                @"FiltersApp was installed on the new site and you need to set up admin parameter for it", SSettings.SendEmailNotificationEmails,
+                from: SSettings.SmtpSectionMail.From,
+                port: SSettings.SmtpSectionMail.Network.Port,
+                enableSSL: SSettings.SmtpSectionMail.Network.EnableSsl,
+                 sendEmailNotification: SSettings.SendEmailNotification,
+                smtpUser: SSettings.SmtpSectionMail.Network.UserName,
+                smtpPwd: SSettings.SmtpSectionMail.Network.Password,
+                smtpserver: SSettings.SmtpSectionMail.Network.Host
+                );
+
 
                             System.IO.File.WriteAllText(SSettings.LogUrl, s);
-                            
+
                             //  return Redirect("https://login.bigcommerce.com/app/" + client_id + "/install/succeeded");
-                            
+
                             return Redirect("/");
                         }
                     }
@@ -239,10 +251,10 @@ namespace FilterAppWeb.Controllers
                 }
 
                 if (qry.HasKeys())
-                {                  
+                {
                 }
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 System.IO.File.WriteAllText(SSettings.LogUrl, ex.Message);
             }
@@ -405,7 +417,7 @@ namespace FilterAppWeb.Controllers
             return result;
         }
 
-        public async Task<ActionResult> Start(string id)
+        public async Task<ActionResult> Start(string storeId)
         {
             try
             {
@@ -423,7 +435,7 @@ namespace FilterAppWeb.Controllers
 
                 System.IO.File.AppendAllText(SSettings.LogError, "Start");
                 Orange5ServiceAPI api = new Orange5ServiceAPI();
-                string result = await api.RunFilter(id, "orange5");
+                string result = await api.RunFilter(storeId, SSettings.SecretKeyToRunFurnitureService);
                 HttpContext.Session["WasStarted"] = true;
 
                 System.IO.File.AppendAllText(SSettings.LogError, "Synchronizing...");
