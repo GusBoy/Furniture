@@ -3074,6 +3074,20 @@ namespace FurnitureDatabase
                     });
             }
         }
+        public List<BigcommerceSetting> GetAllFilterAppSetting()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                return cn.ExecuteQuery<BigcommerceSetting>("Select * from FilterAppSettingsBigCommerce ").ToList<BigcommerceSetting>();
+            }
+        }
+        public async Task<List<BigcommerceSetting>> GetAllFilterAppSettingAsync()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                return (await cn.ExecuteQueryAsync<BigcommerceSetting>("Select * from FilterAppSettingsBigCommerce ")).ToList<BigcommerceSetting>();
+            }            
+        }
         public async Task<BigcommerceSetting> GetFilterAppSettingByStoreId(Guid storeId)
         {
             using (var cn = new SqlConnection(ashleysql))

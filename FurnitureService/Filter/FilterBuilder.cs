@@ -29,7 +29,8 @@ namespace FurnitureFilter
         {
             try
             {
-                var bigcommerceSettings = SSettings.BigcommerceSettings;
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+                var bigcommerceSettings = db.GetAllFilterAppSetting(); //SSettings.BigcommerceSettings;
 
                 if (domain != "")
                 {
