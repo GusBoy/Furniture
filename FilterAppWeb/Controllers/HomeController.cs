@@ -15,6 +15,7 @@ using FurnitureCommon;
 using FilterAppWeb.ViewModel;
 using FilterAppWeb.Models;
 using FilterAppWeb.Helper;
+using FurnitureCommon.Filters;
 
 namespace FilterAppWeb.Controllers
 {
@@ -24,7 +25,9 @@ namespace FilterAppWeb.Controllers
         private string FilterAppId = "1ei6oftjr3e43lgognmaxl0ruiuyjm3";
         private string FilterAppSecret = "91d0aac5cc73bc19c5ec373a471af186c1661270724f6af4b4129762dee77d45";
         private FilterAppViewModel FilterAppViewModel = new FilterAppViewModel();
-      
+        private string path = "C:\\Temp\\BigcommerceFiltersSettings\\vxysi4y4gosettings.json";
+
+
         long interval = 30000; //30 секунд
         static object synclock = new object();
 
@@ -39,51 +42,54 @@ namespace FilterAppWeb.Controllers
 
                 List<DomainsInfo> domains = new List<DomainsInfo>();
                 Orange5ServiceAPI api = new Orange5ServiceAPI();
-                domains = await api.GetStatusFilter(domainName);
+              //  domains = await api.GetStatusFilter(domainName);
 
                 bool wasStarted = false;
-                using (StreamReader r = new StreamReader(SSettings.BigcommerceSettingsAppPath))
+            /*    using (StreamReader r = new StreamReader(path))
                 {
                     string json2 = r.ReadToEnd();
                     FilterAppViewModel = JsonConvert.DeserializeObject<FilterAppViewModel>(json2);   
                 }
 
                 if (FilterAppViewModel.WasStarted)
-                {                  
-                    foreach (var domain in domains)
-                    {                      
-                        if (domain.Domain == domainName)
-                        {
+                {  */                
+                   // foreach (var domain in domains)
+                  //  {                      
+                      //  if (domain.Domain == domainName)
+                       // {
                             System.IO.File.AppendAllText(SSettings.LogError, domainName);
                             //    System.IO.File.AppendAllText(domainName, "Start");,,
-                            if (domain.Status == "Not running")
-                            {
-                                System.IO.File.WriteAllText(SSettings.LogError, domain.Domain);
-                                System.IO.File.WriteAllText(SSettings.LogError, domain.Status);
+                           // if (domain.Status == "Not running")
+                          //  {
+                              //  System.IO.File.WriteAllText(SSettings.LogError, domain.Domain);
+                            //    System.IO.File.WriteAllText(SSettings.LogError, domain.Status);
 
                                 FilterAppViewModel filterAppViewModelLoaded = new FilterAppViewModel();
-                                using (StreamReader r = new StreamReader(SSettings.BigcommerceSettingsAppPath))
+                                using (StreamReader r = new StreamReader(path))
                                 {
                                     string json2 = r.ReadToEnd();
-                                    filterAppViewModelLoaded = JsonConvert.DeserializeObject<FilterAppViewModel>(json2);
-                                    filterAppViewModelLoaded.WasInstalled = true;
+                                    FilterSettings filterSettings = JsonConvert.DeserializeObject<FilterSettings>(json2);
+                    FilterAppViewModel.FiltersViewModels = filterSettings.FiltersViewModels;
+                    FilterAppViewModel.RangesViewModels = GetRanges();
+                    FilterAppViewModel.RatingList = GetRating();
+                    FilterAppViewModel.WasInstalled = true;
 
-                                   /* GenerateSettings(filterAppViewModelLoaded,
+                                 /*   GenerateSettings(filterAppViewModelLoaded,
                                         filterAppViewModelLoaded.FiltersViewModels,
                                         filterAppViewModelLoaded.RangesViewModels);*/
                                 }
                                 FilterAppViewModel.WasInstalled = true;
                                 ViewBag.Message = "Synchronized";
-                            }
-                            else
-                            {
-                                FilterAppViewModel.WasInstalled = false;
+                          //  }
+                          //  else
+                          //  {
+                             /*   FilterAppViewModel.WasInstalled = false;
                                 Response.Headers.Add("Refresh", "10");
-                                ViewBag.Message = "Synchronizing...";
-                            }
-                        }
-                    }
-                }
+                                ViewBag.Message = "Synchronizing...";*/
+                          //  }
+                      //  }
+                    //}
+              //  }
             }
             catch(Exception ex)
             {
@@ -94,6 +100,32 @@ namespace FilterAppWeb.Controllers
             return View(FilterAppViewModel);
         }
 
+
+        private IList<CheckBoxViewModel> GetRanges()
+        {
+            return new List<CheckBoxViewModel>
+            {
+                new CheckBoxViewModel { Id = 1, Text = "Price", IsChecked = true },
+                new CheckBoxViewModel { Id = 2, Text = "Width", IsChecked = true },
+                new CheckBoxViewModel { Id = 2, Text = "Height", IsChecked = true },
+                new CheckBoxViewModel { Id = 2, Text = "Depth ", IsChecked = true },
+                new CheckBoxViewModel { Id = 2, Text = "Weight ", IsChecked = true },
+            };
+        }
+
+        private IList<SelectListItem> GetRating()
+        {
+            return new List<SelectListItem>
+            {
+                new SelectListItem { Text = "Featured Items", Value = "featured" },
+                new SelectListItem { Text = "Best Selling", Value = "bestselling" },
+                new SelectListItem { Text = "A to Z", Value = "alphaasc" },
+                new SelectListItem { Text = "Z to A", Value = "alphadesc" },
+                new SelectListItem { Text = "Price: Ascending", Value = "priceasc" },
+                new SelectListItem { Text = "Price: Descending", Value = "pricedesc" }
+            };
+        }
+
         [HttpPost]
         public ActionResult Index(FilterAppViewModel model, CheckBoxModel[] FiltersViewModels, CheckBoxModel[] RangesViewModels)
         {
@@ -101,12 +133,12 @@ namespace FilterAppWeb.Controllers
             {
                 FilterAppViewModel.On = model.On;
                 FilterAppViewModel.SortingValue = model.SortingValue;
-                using (StreamReader r = new StreamReader(SSettings.BigcommerceSettingsAppPath))
+                using (StreamReader r = new StreamReader(path))
                 {
               //  GenerateSettings(model, FiltersViewModels.ToList(), RangesViewModels.ToList());
                 
                     var json = JsonConvert.SerializeObject(FilterAppViewModel);
-                    System.IO.File.WriteAllText(SSettings.BigcommerceSettingsAppPath, json);
+                    System.IO.File.WriteAllText(path, json);
 
                  /*   UploadFileToWebDavAsync2("https://orange5.mybigcommerce.com/dav/content/Filter/settings.json",
                            SSettings.BigcommerceSettingsAppPath,
@@ -184,7 +216,7 @@ namespace FilterAppWeb.Controllers
                             bigcommerceSetting.AccessToken = oauthResponse.access_token;
                             bigcommerceSetting.StoreId = oauthResponse.context;
                             bigcommerceSetting.WebDavPath = FilterAppViewModel.WebDavPath;
-                            bigcommerceSetting.WebDavToken = FilterAppViewModel.WebDavPath;
+                            bigcommerceSetting.WebDavToken = FilterAppViewModel.WebDavToken;
                             bigcommerceSetting.WebDavUser = FilterAppViewModel.WebDavUser;
                             bigcommerceSettingsList.Clear();
 
