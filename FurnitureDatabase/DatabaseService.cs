@@ -3054,7 +3054,7 @@ namespace FurnitureDatabase
                 await cn.ExecuteNonQueryAsync("UPDATE FilterAppSettingsBigCommerce SET " +
                     " Name=@Name, Domain=@Domain, ClientId=@ClientId, StoreId=@StoreId, AccessToken=@AccessToken, WebDavPath=@WebDavPath, WebDavToken=@WebDavToken, " +
                     "WebDavUser=@WebDavUser, UserId=@UserId, UserEmail=@UserEmail, DontLoadProductsFromSubCats=@DontLoadProductsFromSubCats, DontAddCatsToFilter=@DontAddCatsToFilter, "+
-                    " Logins = @Logins, FilterList=@FilterList " +
+                    " Logins = @Logins, FilterList=@FilterList, LastSync=@LastSync, CurrentStatus=@CurrentStatus " +
                     " WHERE SettingsId = @SettingsId ", new
                     {
                         SettingsId = setting.SettingsId,
@@ -3071,7 +3071,9 @@ namespace FurnitureDatabase
                         DontLoadProductsFromSubCats = setting.DontLoadProductsFromSubCats,
                         DontAddCatsToFilter = setting.DontAddCatsToFilter,
                         Logins = setting.Logins,
-                        FilterList = setting.FilterList
+                        FilterList = setting.FilterList,
+                        LastSync = setting.LastSync,
+                        CurrentStatus = setting.CurrentStatus
                     });
             }
         }
@@ -3089,7 +3091,7 @@ namespace FurnitureDatabase
                 return (await cn.ExecuteQueryAsync<BigcommerceSetting>("Select * from FilterAppSettingsBigCommerce ")).ToList<BigcommerceSetting>();
             }            
         }
-        public async Task<BigcommerceSetting> GetFilterAppSettingByStoreIdAsync(string storeId)
+        public async Task<BigcommerceSetting> GetFilterAppSettingByStoreId(string storeId)
         {
             using (var cn = new SqlConnection(ashleysql))
             {

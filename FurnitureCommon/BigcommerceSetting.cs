@@ -21,6 +21,9 @@ namespace FurnitureCommon
         public string FilterList { get; set; }
         public string UserId { get; set; }
         public string UserEmail { get; set; }
+        public string CurrentStatus { get; set; }
+        public DateTime? LastSync { get; set; }
+
 
         [XmlIgnore]
         private string[] _logins;

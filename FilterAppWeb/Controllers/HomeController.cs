@@ -50,7 +50,7 @@ namespace FilterAppWeb.Controllers
 
                 FilterAppViewModel.StoreId = id;
               
-                FilterAppViewModel.BigcommerceSetting = await db.GetFilterAppSettingByStoreIdAsync(Utils.CleanStoreId(id));
+                FilterAppViewModel.BigcommerceSetting = await db.GetFilterAppSettingByStoreId(Utils.CleanStoreId(id));
 
                 FilterAppViewModel.WebDavUser = FilterAppViewModel.BigcommerceSetting.WebDavUser;
                 FilterAppViewModel.WebDavPath = FilterAppViewModel.BigcommerceSetting.WebDavPath;               
@@ -102,7 +102,7 @@ namespace FilterAppWeb.Controllers
                 FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
 
                 db.GetBrandsListDirect();
-                FilterAppViewModel.BigcommerceSetting = await db.GetFilterAppSettingByStoreIdAsync(model.StoreId);
+                FilterAppViewModel.BigcommerceSetting = await db.GetFilterAppSettingByStoreId(model.StoreId);
 
                 FilterAppViewModel.BigcommerceSetting.WebDavPath = model.WebDavPath;
                 FilterAppViewModel.BigcommerceSetting.WebDavUser = model.WebDavUser;
