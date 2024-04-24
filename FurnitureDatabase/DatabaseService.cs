@@ -3053,7 +3053,8 @@ namespace FurnitureDatabase
             {
                 await cn.ExecuteNonQueryAsync("UPDATE FilterAppSettingsBigCommerce SET " +
                     " Name=@Name, Domain=@Domain, ClientId=@ClientId, StoreId=@StoreId, AccessToken=@AccessToken, WebDavPath=@WebDavPath, WebDavToken=@WebDavToken, " +
-                    "WebDavUser, UserId, UserEmail, DontLoadProductsFromSubCats, DontAddCatsToFilter, Logins, FilterList) " +
+                    "WebDavUser=@WebDavUser, UserId=@UserId, UserEmail=@UserEmail, DontLoadProductsFromSubCats=@DontLoadProductsFromSubCats, DontAddCatsToFilter=@DontAddCatsToFilter, "+
+                    " Logins = @Logins, FilterList=@FilterList " +
                     " WHERE SettingsId = @SettingsId ", new
                     {
                         SettingsId = setting.SettingsId,
