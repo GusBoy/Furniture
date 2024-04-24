@@ -37,6 +37,9 @@ namespace FilterAppWeb.Controllers
         {
             try
             {
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+                db.GetListMapCategoryDTO();
+
                 if (id == null) return View(FilterAppViewModel);
 
                 string domainName = "orange5";

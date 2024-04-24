@@ -3053,7 +3053,8 @@ namespace FurnitureDatabase
             {
                 await cn.ExecuteNonQueryAsync("UPDATE FilterAppSettingsBigCommerce SET " +
                     " Name=@Name, Domain=@Domain, ClientId=@ClientId, StoreId=@StoreId, AccessToken=@AccessToken, WebDavPath=@WebDavPath, WebDavToken=@WebDavToken, " +
-                    "WebDavUser, UserId, UserEmail, DontLoadProductsFromSubCats, DontAddCatsToFilter, Logins, FilterList) " +
+                    "WebDavUser=@WebDavUser, UserId=@UserId, UserEmail=@UserEmail, DontLoadProductsFromSubCats=@DontLoadProductsFromSubCats, DontAddCatsToFilter=@DontAddCatsToFilter, "+
+                    " Logins = @Logins, FilterList=@FilterList " +
                     " WHERE SettingsId = @SettingsId ", new
                     {
                         SettingsId = setting.SettingsId,
@@ -3074,17 +3075,21 @@ namespace FurnitureDatabase
                     });
             }
         }
-
-        public  BigcommerceSetting GetFilterAppSettingByStoreId(string storeId)
+        public List<BigcommerceSetting> GetAllFilterAppSetting()
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-                var res = cn.ExecuteQuery<BigcommerceSetting>("Select top 1 * from FilterAppSettingsBigCommerce where StoreId=@StoreId", new { StoreId = storeId });
-                return res.FirstOrDefault();
+                return cn.ExecuteQuery<BigcommerceSetting>("Select * from FilterAppSettingsBigCommerce ").ToList<BigcommerceSetting>();
             }
         }
-
-        public async Task<BigcommerceSetting> GetFilterAppSettingByStoreIdyAsync(string storeId)
+        public async Task<List<BigcommerceSetting>> GetAllFilterAppSettingAsync()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                return (await cn.ExecuteQueryAsync<BigcommerceSetting>("Select * from FilterAppSettingsBigCommerce ")).ToList<BigcommerceSetting>();
+            }            
+        }
+        public async Task<BigcommerceSetting> GetFilterAppSettingByStoreId(Guid storeId)
         {
             using (var cn = new SqlConnection(ashleysql))
             {

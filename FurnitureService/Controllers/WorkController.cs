@@ -47,7 +47,8 @@ namespace FurnitureService.Controllers
             string log = "WorkController";
             try
             {
-                var bigcs = SSettings.BigcommerceSettings;
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+                var bigcs = db.GetAllFilterAppSetting(); //SSettings.BigcommerceSettings;
 
                 foreach (var bigc in bigcs)
                 {

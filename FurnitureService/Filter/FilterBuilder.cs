@@ -60,9 +60,10 @@ namespace FurnitureFilter
         {
             try
             {
-                var bigcommerceSettings = SSettings.BigcommerceSettings;
-                 
-                if(domain!="")
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+                var bigcommerceSettings = db.GetAllFilterAppSetting(); //SSettings.BigcommerceSettings;
+
+                if (domain != "")
                 {
                     bigcommerceSettings = bigcommerceSettings.FindAll(s => s.Domain == domain);
                 }
