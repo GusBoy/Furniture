@@ -49,9 +49,12 @@ namespace FilterAppWeb.Controllers
                 FilterAppViewModel.WasInstalled = true;
 
                 FilterAppViewModel.StoreId = id;
-                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-                db.GetBrandsListDirect();
-                FilterAppViewModel.BigcommerceSetting = await db.GetFilterAppSettingByStoreIdyAsync(Utils.CleanStoreId(id));             
+              
+                FilterAppViewModel.BigcommerceSetting = await db.GetFilterAppSettingByStoreIdAsync(Utils.CleanStoreId(id));
+
+                FilterAppViewModel.WebDavUser = FilterAppViewModel.BigcommerceSetting.WebDavUser;
+                FilterAppViewModel.WebDavPath = FilterAppViewModel.BigcommerceSetting.WebDavPath;               
+                FilterAppViewModel.WebDavToken = FilterAppViewModel.BigcommerceSetting.WebDavToken;
 
                 FilterAppViewModel filterAppViewModelLoaded = new FilterAppViewModel();
                 using (StreamReader r = new StreamReader(SSettings.BigcommerceFiltersSettingsPath + FilterAppViewModel.StoreId + "settings.json"))
@@ -99,25 +102,28 @@ namespace FilterAppWeb.Controllers
                 FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
 
                 db.GetBrandsListDirect();
-                var settings = await db.GetFilterAppSettingByStoreIdyAsync(model.StoreId);
+                FilterAppViewModel.BigcommerceSetting = await db.GetFilterAppSettingByStoreIdAsync(model.StoreId);
 
-                settings.WebDavPath = model.WebDavPath;
-                settings.WebDavUser = model.WebDavUser;
-                settings.WebDavToken = model.WebDavToken;
+                FilterAppViewModel.BigcommerceSetting.WebDavPath = model.WebDavPath;
+                FilterAppViewModel.BigcommerceSetting.WebDavUser = model.WebDavUser;
+                FilterAppViewModel.BigcommerceSetting.WebDavToken = model.WebDavToken;
 
-                await db.UpdateFilterAppSettings(settings);
+
+                await db.UpdateFilterAppSettings(FilterAppViewModel.BigcommerceSetting);
 
                 GenerateSettings(model);
                 FilterAppViewModel.FilterSettings.On = model.FilterSettings.On;
                 FilterAppViewModel.FilterSettings.SortingValue = model.FilterSettings.SortingValue;
 
                 var json = JsonConvert.SerializeObject(FilterAppViewModel.FilterSettings);
-                System.IO.File.WriteAllText(SSettings.BigcommerceFiltersSettingsPath + model.StoreId + "settings.json", json);
+                var fileSettings = SSettings.BigcommerceFiltersSettingsPath + model.StoreId + "settings.json";
 
-                /*   UploadFileToWebDavAsync2("https://orange5.mybigcommerce.com/dav/content/Filter/settings.json",
-                          SSettings.BigcommerceSettingsAppPath,
-                          "s.roscovan@gmail.com",
-                          "6fd4f8394e1515b4c0109c9ec65228a9c069749b");*/
+                System.IO.File.WriteAllText(fileSettings, json);
+
+                WebDavClient.UploadFile(FilterAppViewModel.BigcommerceSetting.WebDavPath + "/content/Filter/settings.json",
+                          fileSettings,
+                          FilterAppViewModel.BigcommerceSetting.WebDavUser,
+                          FilterAppViewModel.BigcommerceSetting.WebDavToken);
 
             }
 
@@ -312,6 +318,9 @@ namespace FilterAppWeb.Controllers
 
         public async Task<ActionResult> Start(FilterAppViewModel model)
         {
+
+            WebDavClient.CreateDirectory("https://orange5.mybigcommerce.com/dav/content", "OrangeFilters", "usicov@gmail.com", "c5a01edb539d572c0610a879a4fbd7394bf70525");
+
             try
             {
             /*    FilterAppViewModel filterAppViewModelLoaded = new FilterAppViewModel();

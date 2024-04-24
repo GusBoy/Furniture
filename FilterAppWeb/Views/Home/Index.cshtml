@@ -50,11 +50,12 @@
 
     <br />
     <br />
-    <div>
-        <a href="/Home/Start/orange5" class="btn btn-primary btn-lg">Synchronize</a>
-    </div>
-
-
+    if (!String.IsNullOrEmpty(Model.WebDavPath) && !String.IsNullOrEmpty(Model.WebDavUser) && !String.IsNullOrEmpty(Model.WebDavToken))
+    {
+        <div>
+            <a href="/Home/Start/orange5" class="btn btn-primary btn-lg">Synchronize</a>
+        </div>
+    }
 
 
     if (Model.WasInstalled)

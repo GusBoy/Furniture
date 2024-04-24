@@ -83,6 +83,7 @@
     <Compile Include="DomainsInfo.cs" />
     <Compile Include="Filters\CheckBoxViewModel.cs" />
     <Compile Include="Filters\FilterSettings.cs" />
+    <Compile Include="Filters\WebDav.cs" />
     <Compile Include="Stats.cs" />
     <Compile Include="CategoryDirect.cs" />
     <Compile Include="Coaster\CoasterCategoryAPI.cs" />

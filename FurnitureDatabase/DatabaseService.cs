@@ -3089,7 +3089,7 @@ namespace FurnitureDatabase
                 return (await cn.ExecuteQueryAsync<BigcommerceSetting>("Select * from FilterAppSettingsBigCommerce ")).ToList<BigcommerceSetting>();
             }            
         }
-        public async Task<BigcommerceSetting> GetFilterAppSettingByStoreId(Guid storeId)
+        public async Task<BigcommerceSetting> GetFilterAppSettingByStoreIdAsync(string storeId)
         {
             using (var cn = new SqlConnection(ashleysql))
             {
