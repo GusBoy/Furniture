@@ -1,5 +1,6 @@
 ﻿using BigCommerceAPI;
 using BigCommerceAPI.Data;
+using FurnitureCommon;
 using FurnitureCommon.Filters;
 using FurnitureService;
 using Newtonsoft.Json;
@@ -19,7 +20,7 @@ using System.Xml.Serialization;
 
 namespace FurnitureFilter
 {
-    public class BigcommerceSetting
+    /*public class BigcommerceSetting
     {
         public string Name;
         public string Domain;
@@ -49,7 +50,7 @@ namespace FurnitureFilter
             }
             return false;
         }
-    }
+    }*/
 
     public class FilterBuilder
     {
@@ -168,7 +169,7 @@ namespace FurnitureFilter
                             // if (categoriesChield.CategoryUrl != null && categoriesChield.CategoryUrl.IndexOf(categoriesParent.CategoryUrl.Replace("-2", "").Replace("2", "")) >= 0)
                             if (categoriesChield.CategoryUrl != null && categoriesChield.CategoryUrl.StartsWith(categoriesParent.CategoryUrl.Replace("-2", "").Replace("2", "")) == true)
                             {
-                                if (bigcommerceSettiing.DontLoadProductsFromSubCats != "True")
+                                if (bigcommerceSettiing.DontLoadProductsFromSubCats)
                                 {
                                     foreach (var product in categoriesChield.Products)
                                     {
@@ -367,6 +368,7 @@ namespace FurnitureFilter
 
 
                 var filterSettings = new FilterSettings();
+                filterSettings.Init();
                 filterSettings.FiltersViewModels = checkBoxViewModels;
 
                 var json = JsonConvert.SerializeObject(filterSettings);
@@ -645,7 +647,7 @@ namespace FurnitureFilter
                 //{
 
                 //}
-                if (bigcommerceSettiing.DontAddCatsToFilter != "True")
+                if (bigcommerceSettiing.DontAddCatsToFilter)
                 {
                     if (!String.IsNullOrEmpty(product.catName))
                     {

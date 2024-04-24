@@ -112,6 +112,20 @@ namespace FurnitureService
             }
         }
 
+        private static string bigcommerceFiltersSettingsPath;
+        public static string BigcommerceFiltersSettingsPath
+        {
+            get
+            {
+                if (bigcommerceFiltersSettingsPath == null)
+                {
+                    bigcommerceFiltersSettingsPath = ConfigurationManager.AppSettings["bigcommerceFiltersSettingsPath"] + "";
+                }
+
+                return bigcommerceFiltersSettingsPath;
+            }
+        }
+
         private static string logError;
         public static string LogError
         {
@@ -124,6 +138,47 @@ namespace FurnitureService
 
                 return logError;
             }
+        }
+
+        private static String bigCommerceAppRedirectUri;
+        public static String BigCommerceAppRedirectUri
+        {
+            get
+            {
+                if (bigCommerceAppRedirectUri == null)
+                {
+                    bigCommerceAppRedirectUri = ConfigurationManager.AppSettings["BigCommerceAppRedirectUri"] + "";
+                }
+                return bigCommerceAppRedirectUri;
+            }
+
+        }
+        private static String bigCommerceAppId;
+        public static String BigCommerceAppId
+        {
+            get
+            {
+                if (bigCommerceAppId == null)
+                {
+                    bigCommerceAppId = ConfigurationManager.AppSettings["BigCommerceAppId"] + "";
+                }
+                return bigCommerceAppId;
+            }
+
+        }
+
+        private static String bigCommerceAppSecretId;
+        public static String BigCommerceAppSecretId
+        {
+            get
+            {
+                if (bigCommerceAppSecretId == null)
+                {
+                    bigCommerceAppSecretId = ConfigurationManager.AppSettings["BigCommerceAppSecretId"] + "";
+                }
+                return bigCommerceAppSecretId;
+            }
+
         }
 
         private static string bigcommerceSettingsApp;

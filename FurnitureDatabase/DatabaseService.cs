@@ -3074,7 +3074,17 @@ namespace FurnitureDatabase
                     });
             }
         }
-        public async Task<BigcommerceSetting> GetFilterAppSettingByStoreId(Guid storeId)
+
+        public  BigcommerceSetting GetFilterAppSettingByStoreId(string storeId)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var res = cn.ExecuteQuery<BigcommerceSetting>("Select top 1 * from FilterAppSettingsBigCommerce where StoreId=@StoreId", new { StoreId = storeId });
+                return res.FirstOrDefault();
+            }
+        }
+
+        public async Task<BigcommerceSetting> GetFilterAppSettingByStoreIdyAsync(string storeId)
         {
             using (var cn = new SqlConnection(ashleysql))
             {
@@ -3082,6 +3092,7 @@ namespace FurnitureDatabase
                 return res.FirstOrDefault();
             }
         }
+
         public async Task<BigcommerceSetting> GetFilterAppSettingById(Guid settingsId)
         {
             using (var cn = new SqlConnection(ashleysql))

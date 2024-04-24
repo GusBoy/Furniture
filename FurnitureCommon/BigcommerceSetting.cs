@@ -6,21 +6,21 @@ namespace FurnitureCommon
 {
     public class BigcommerceSetting
     {
-        public Guid SettingsId;
-        public string Name;
-        public string Domain;
-        public string ClientId;
-        public string StoreId;
-        public string AccessToken;
-        public string WebDavUser;
-        public string WebDavToken;
-        public string WebDavPath;
-        public string DontLoadProductsFromSubCats;
-        public string DontAddCatsToFilter;
-        public string Logins;
-        public string FilterList;
-        public string UserId;
-        public string UserEmail;
+        public Guid SettingsId { get; set; }
+        public string Name { get; set; }
+        public string Domain { get; set; }
+        public string ClientId { get; set; }
+        public string StoreId { get; set; }
+        public string AccessToken { get; set; }
+        public string WebDavUser { get; set; }
+        public string WebDavToken { get; set; }
+        public string WebDavPath { get; set; }
+        public bool DontLoadProductsFromSubCats { get; set; }
+        public bool DontAddCatsToFilter { get; set; }
+        public string Logins { get; set; }
+        public string FilterList { get; set; }
+        public string UserId { get; set; }
+        public string UserEmail { get; set; }
 
         [XmlIgnore]
         private string[] _logins;

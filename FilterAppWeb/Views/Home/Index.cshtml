@@ -8,6 +8,15 @@
 {
     <br />
     <table width="700px">
+        <tr style="display:none;">
+            <td>
+                <b>WebDav Path: </b>
+            </td>
+            <td width="400px">
+                @Html.TextBoxFor(m => m.StoreId)<br />
+            </td>
+        </tr>
+        <tr>
         <tr>
             <td>
                 <b>WebDav Path: </b>
@@ -35,14 +44,16 @@
     </table>
     <br />
     <div>
-        <a href="/Home/Start/orange5" class="btn btn-primary btn-lg">Synchronize</a>
-    </div>
-    <br />
-    <br />
-    <div>       
-        <input type="submit" value="Save"  class="btn btn-primary btn-lg"/>
+        <input type="submit" value="Save" class="btn btn-primary btn-lg" />
         <label id="labelUpdatingProcess" style="display:none;">Updating...</label>
     </div>
+
+    <br />
+    <br />
+    <div>
+        <a href="/Home/Start/orange5" class="btn btn-primary btn-lg">Synchronize</a>
+    </div>
+
 
 
 
@@ -54,19 +65,19 @@
 
             <h2>Orange Filters </h2>
             <div>
-                @Html.CheckBoxFor(m => m.On)
-                @Html.LabelFor(m => m.On, " ON")
+                @Html.CheckBoxFor(m => m.FilterSettings.On)
+                @Html.LabelFor(m => m.FilterSettings.On, " ON")
             </div>
 
 
             <h3>Filters </h3>
             <br />
-            @for (int i = 0; i < Model.FiltersViewModels.Count; i++)
+            @for (int i = 0; i < Model.FilterSettings.FiltersViewModels.Count; i++)
             {
-                @Html.HiddenFor(m => m.FiltersViewModels[i].Id)
+                @Html.HiddenFor(m => m.FilterSettings.FiltersViewModels[i].Id)
                 <div>
-                    @Html.CheckBoxFor(m => m.FiltersViewModels[i].IsChecked)
-                    @Html.LabelFor(m => m.FiltersViewModels[i].IsChecked, Model.FiltersViewModels[i].Text)
+                    @Html.CheckBoxFor(m => m.FilterSettings.FiltersViewModels[i].IsChecked)
+                    @Html.LabelFor(m => m.FilterSettings.FiltersViewModels[i].IsChecked, Model.FilterSettings.FiltersViewModels[i].Text)
                 </div>
             }
             <br />
@@ -74,23 +85,23 @@
             <h3>Ranges</h3>
             <br />
 
-            @for (int i = 0; i < Model.RangesViewModels.Count; i++)
+            @for (int i = 0; i < Model.FilterSettings.RangesViewModels.Count; i++)
             {
-                @Html.HiddenFor(m => m.RangesViewModels[i].Id)
+                @Html.HiddenFor(m => m.FilterSettings.RangesViewModels[i].Id)
                 <div>
-                    @Html.CheckBoxFor(m => m.RangesViewModels[i].IsChecked)
-                    @Html.LabelFor(m => m.RangesViewModels[i].IsChecked, Model.RangesViewModels[i].Text)
+                    @Html.CheckBoxFor(m => m.FilterSettings.RangesViewModels[i].IsChecked)
+                    @Html.LabelFor(m => m.FilterSettings.RangesViewModels[i].IsChecked, Model.FilterSettings.RangesViewModels[i].Text)
                 </div>
             }
 
             <h3>Sorting</h3>
             <br />
 
-            @Html.DropDownListFor(model => model.SortingValue, Model.RatingList)
+            @Html.DropDownListFor(model => model.FilterSettings.SortingValue, Model.FilterSettings.RatingList)
 
             <br />
             <br />
-            <input type="submit" value="Save" />
+            <input type="submit" value="Save" class="btn btn-primary btn-lg" />
 
         </div>
     }

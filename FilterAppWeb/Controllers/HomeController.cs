@@ -16,79 +16,68 @@ using FilterAppWeb.ViewModel;
 using FilterAppWeb.Models;
 using FilterAppWeb.Helper;
 using FurnitureCommon.Filters;
+using System.Web;
+using System.Text;
 
 namespace FilterAppWeb.Controllers
 {
 
     public class HomeController : Controller
     {
-        private string FilterAppId = "1ei6oftjr3e43lgognmaxl0ruiuyjm3";
-        private string FilterAppSecret = "91d0aac5cc73bc19c5ec373a471af186c1661270724f6af4b4129762dee77d45";
+      
         private FilterAppViewModel FilterAppViewModel = new FilterAppViewModel();
-        private string path = "C:\\Temp\\BigcommerceFiltersSettings\\vxysi4y4gosettings.json";
+        private string fileName = "vxysi4y4gosettings.json";
+        private string path = "vxysi4y4gosettings.json";
 
 
         long interval = 30000; //30 секунд
         static object synclock = new object();
 
-        public async Task<ActionResult> Index()
-        {            
+        public async Task<ActionResult> Index(string id)
+        {
             try
             {
+                if (id == null) return View(FilterAppViewModel);
+
                 string domainName = "orange5";
 
                 List<DomainsInfo> domains = new List<DomainsInfo>();
                 Orange5ServiceAPI api = new Orange5ServiceAPI();
-              //  domains = await api.GetStatusFilter(domainName);
+                FilterAppViewModel.WasInstalled = true;
 
-                bool wasStarted = false;
-            /*    using (StreamReader r = new StreamReader(path))
+                FilterAppViewModel.StoreId = id;
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+                db.GetBrandsListDirect();
+                FilterAppViewModel.BigcommerceSetting = await db.GetFilterAppSettingByStoreIdyAsync(Utils.CleanStoreId(id));             
+
+                FilterAppViewModel filterAppViewModelLoaded = new FilterAppViewModel();
+                using (StreamReader r = new StreamReader(SSettings.BigcommerceFiltersSettingsPath + FilterAppViewModel.StoreId + "settings.json"))
                 {
                     string json2 = r.ReadToEnd();
-                    FilterAppViewModel = JsonConvert.DeserializeObject<FilterAppViewModel>(json2);   
+                    FilterSettings filterSettings = JsonConvert.DeserializeObject<FilterSettings>(json2);
+                    FilterAppViewModel.FilterSettings = filterSettings;
+
+                    FilterAppViewModel.WasInstalled = true;
+                    GenerateSettings(FilterAppViewModel);
+
                 }
 
-                if (FilterAppViewModel.WasStarted)
-                {  */                
-                   // foreach (var domain in domains)
-                  //  {                      
-                      //  if (domain.Domain == domainName)
-                       // {
-                            System.IO.File.AppendAllText(SSettings.LogError, domainName);
-                            //    System.IO.File.AppendAllText(domainName, "Start");,,
-                           // if (domain.Status == "Not running")
-                          //  {
-                              //  System.IO.File.WriteAllText(SSettings.LogError, domain.Domain);
-                            //    System.IO.File.WriteAllText(SSettings.LogError, domain.Status);
+                FilterAppViewModel.WasInstalled = true;
+                ViewBag.Message = "Synchronized";/*
+             //  }
+             //  else
+             //  {
+                /*   FilterAppViewModel.WasInstalled = false;
+                   Response.Headers.Add("Refresh", "10");
+                   ViewBag.Message = "Synchronizing...";*/
+                //  }
+                //  }
+                //}
+                //  }
 
-                                FilterAppViewModel filterAppViewModelLoaded = new FilterAppViewModel();
-                                using (StreamReader r = new StreamReader(path))
-                                {
-                                    string json2 = r.ReadToEnd();
-                                    FilterSettings filterSettings = JsonConvert.DeserializeObject<FilterSettings>(json2);
-                    FilterAppViewModel.FiltersViewModels = filterSettings.FiltersViewModels;
-                    FilterAppViewModel.RangesViewModels = GetRanges();
-                    FilterAppViewModel.RatingList = GetRating();
-                    FilterAppViewModel.WasInstalled = true;
 
-                                 /*   GenerateSettings(filterAppViewModelLoaded,
-                                        filterAppViewModelLoaded.FiltersViewModels,
-                                        filterAppViewModelLoaded.RangesViewModels);*/
-                                }
-                                FilterAppViewModel.WasInstalled = true;
-                                ViewBag.Message = "Synchronized";
-                          //  }
-                          //  else
-                          //  {
-                             /*   FilterAppViewModel.WasInstalled = false;
-                                Response.Headers.Add("Refresh", "10");
-                                ViewBag.Message = "Synchronizing...";*/
-                          //  }
-                      //  }
-                    //}
-              //  }
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 System.IO.File.WriteAllText(SSettings.LogError, ex.Message);
                 ViewBag.Message = ex.Message;
@@ -98,82 +87,94 @@ namespace FilterAppWeb.Controllers
         }
 
 
-        private IList<CheckBoxViewModel> GetRanges()
-        {
-            return new List<CheckBoxViewModel>
-            {
-                new CheckBoxViewModel { Id = 1, Text = "Price", IsChecked = true },
-                new CheckBoxViewModel { Id = 2, Text = "Width", IsChecked = true },
-                new CheckBoxViewModel { Id = 2, Text = "Height", IsChecked = true },
-                new CheckBoxViewModel { Id = 2, Text = "Depth ", IsChecked = true },
-                new CheckBoxViewModel { Id = 2, Text = "Weight ", IsChecked = true },
-            };
-        }
-
-        private IList<SelectListItem> GetRating()
-        {
-            return new List<SelectListItem>
-            {
-                new SelectListItem { Text = "Featured Items", Value = "featured" },
-                new SelectListItem { Text = "Best Selling", Value = "bestselling" },
-                new SelectListItem { Text = "A to Z", Value = "alphaasc" },
-                new SelectListItem { Text = "Z to A", Value = "alphadesc" },
-                new SelectListItem { Text = "Price: Ascending", Value = "priceasc" },
-                new SelectListItem { Text = "Price: Descending", Value = "pricedesc" }
-            };
-        }
-
         [HttpPost]
-        public ActionResult Index(FilterAppViewModel model, CheckBoxModel[] FiltersViewModels, CheckBoxModel[] RangesViewModels)
+        public async Task<ActionResult> Index(FilterAppViewModel model, CheckBoxViewModel[] FiltersViewModels, CheckBoxViewModel[] RangesViewModels)
         {
             if (ModelState.IsValid)
             {
-                FilterAppViewModel.On = model.On;
-                FilterAppViewModel.SortingValue = model.SortingValue;
-                using (StreamReader r = new StreamReader(path))
-                {
-              //  GenerateSettings(model, FiltersViewModels.ToList(), RangesViewModels.ToList());
-                
-                    var json = JsonConvert.SerializeObject(FilterAppViewModel);
-                    System.IO.File.WriteAllText(path, json);
 
-                 /*   UploadFileToWebDavAsync2("https://orange5.mybigcommerce.com/dav/content/Filter/settings.json",
-                           SSettings.BigcommerceSettingsAppPath,
-                           "s.roscovan@gmail.com",
-                           "6fd4f8394e1515b4c0109c9ec65228a9c069749b");*/
-                }
-            }            
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+
+                db.GetBrandsListDirect();
+                var settings = await db.GetFilterAppSettingByStoreIdyAsync(model.StoreId);
+
+                settings.WebDavPath = model.WebDavPath;
+                settings.WebDavUser = model.WebDavUser;
+                settings.WebDavToken = model.WebDavToken;
+
+                await db.UpdateFilterAppSettings(settings);
+
+                GenerateSettings(model);
+                FilterAppViewModel.FilterSettings.On = model.FilterSettings.On;
+                FilterAppViewModel.FilterSettings.SortingValue = model.FilterSettings.SortingValue;
+
+                var json = JsonConvert.SerializeObject(FilterAppViewModel.FilterSettings);
+                System.IO.File.WriteAllText(SSettings.BigcommerceFiltersSettingsPath + model.StoreId + "settings.json", json);
+
+                /*   UploadFileToWebDavAsync2("https://orange5.mybigcommerce.com/dav/content/Filter/settings.json",
+                          SSettings.BigcommerceSettingsAppPath,
+                          "s.roscovan@gmail.com",
+                          "6fd4f8394e1515b4c0109c9ec65228a9c069749b");*/
+
+            }
 
             return RedirectToAction("Index");
         }
 
+        private void GenerateSettings(FilterAppViewModel filterAppViewModelLoaded)
+        {
+            FilterAppViewModel.WebDavPath = filterAppViewModelLoaded.WebDavPath;
+            FilterAppViewModel.WebDavUser = filterAppViewModelLoaded.WebDavUser;
+            FilterAppViewModel.WebDavToken = filterAppViewModelLoaded.WebDavToken;
+
+            if (filterAppViewModelLoaded.StoreId != null)
+            {
+                using (StreamReader r = new StreamReader(SSettings.BigcommerceFiltersSettingsPath + filterAppViewModelLoaded.StoreId + "settings.json"))
+                {
+                    string json2 = r.ReadToEnd();
+                    FilterSettings filterSettings = JsonConvert.DeserializeObject<FilterSettings>(json2);
+                    FilterAppViewModel.FilterSettings = filterSettings;
+                }
+            }          
+
+            for (int i = 0; i < filterAppViewModelLoaded.FilterSettings.FiltersViewModels.Count; i++)
+            {
+                FilterAppViewModel.FilterSettings.FiltersViewModels[i].IsChecked = filterAppViewModelLoaded.FilterSettings.FiltersViewModels[i].IsChecked;
+            }
+
+            for (int i = 0; i < filterAppViewModelLoaded.FilterSettings.RangesViewModels.Count; i++)
+            {
+                FilterAppViewModel.FilterSettings.RangesViewModels[i].IsChecked = filterAppViewModelLoaded.FilterSettings.RangesViewModels[i].IsChecked;
+            }
+
+            foreach (var retingItem in FilterAppViewModel.FilterSettings.RatingList)
+            {
+                if (retingItem.Value == filterAppViewModelLoaded.FilterSettings.SortingValue)
+                {
+                    retingItem.Selected = true;
+                }
+            }
+
+          /*  if (filterAppViewModelLoaded.SortingValue != null)
+            {
+                FilterAppViewModel.FilterSettings.SortingValue = filterAppViewModelLoaded.SortingValue;
+            }*/
+        }
+
         public async Task<ActionResult> Auth()
         {
+            LogRequest(HttpContext);
             try
             {
                 var qry = HttpContext.Request.QueryString;
                 string s = "";
 
-                //  Key: account_uuid, value: c3fd59c8 - b143 - 472a - 98f8 - 5ac03afb7e49
-                //  Key:code, value: ix0smmprux71gbfof0cz6s37vacuzx8
-                //  Key:context, value: stores / bazcprnli8
-                //  Key: scope, value: store_v2_default users_basic_information
-                /*
-                "client_id": { CLIENT_ID},
-  "client_secret": { CLIENT_SECRET},
-  "code": "qr6h3thvbvag2ffq",
-  "context": "stores/g5cd38",
-  "scope": "store_v2_orders store_channel_listings_read_only",
-  "grant_type": "authorization_code",
-  "redirect_uri": "https://your_app.example.com/auth"
-                */
-
-                System.IO.File.WriteAllText(SSettings.LogUrl, "start");
+                System.IO.File.WriteAllText(SSettings.LogUrl, "start -" +  DateTime.Now.ToString());
                 HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, "https://login.bigcommerce.com/oauth2/token");
                 Dictionary<string, string> body = new Dictionary<string, string>()
                 {
-                {"client_id", FilterAppId},
-                {"client_secret", FilterAppSecret },
+                {"client_id", SSettings.BigCommerceAppId},
+                {"client_secret", SSettings.BigCommerceAppSecretId },
                 {"redirect_uri", SSettings.RedirectUri},
                 {"grant_type", "authorization_code"},
                 {"code", qry["code"]},
@@ -189,10 +190,10 @@ namespace FilterAppWeb.Controllers
 
                 System.IO.File.WriteAllText(SSettings.LogUrl, content);
 
-                if (response.IsSuccessStatusCode)
-                {
-                    if (response.StatusCode == HttpStatusCode.OK)
-                    {
+              //  if (response.IsSuccessStatusCode)
+          //      {
+               //     if (response.StatusCode == HttpStatusCode.OK)
+               //     {
                         var bigcommerceSettingsList = SSettings.BigcommerceSettings;
 
                         OauthResponseDto oauthResponse = JsonConvert.DeserializeObject<OauthResponseDto>(content);
@@ -207,11 +208,11 @@ namespace FilterAppWeb.Controllers
                         if (qry["external_install"] != "")
                         {
                             var bigcommerceSetting = new BigcommerceSetting();
-                            bigcommerceSetting.ClientId = FilterAppId;
+                            bigcommerceSetting.ClientId = SSettings.BigCommerceAppId;
                             bigcommerceSetting.UserId = oauthResponse.user.id.ToString();
                             bigcommerceSetting.UserEmail = oauthResponse.user.email;
                             bigcommerceSetting.AccessToken = oauthResponse.access_token;
-                            bigcommerceSetting.StoreId = oauthResponse.context;
+                            bigcommerceSetting.StoreId = Utils.CleanStoreId(oauthResponse.context);
                             bigcommerceSetting.WebDavPath = FilterAppViewModel.WebDavPath;
                             bigcommerceSetting.WebDavToken = FilterAppViewModel.WebDavToken;
                             bigcommerceSetting.WebDavUser = FilterAppViewModel.WebDavUser;
@@ -228,6 +229,9 @@ namespace FilterAppWeb.Controllers
                                 bigcommerceSetting.UserId, bigcommerceSetting.UserEmail, false, false, "", "");
 
                             s = string.Format("access_token: {0} ,email: {1},store_hash: {2} ", oauthResponse.access_token, oauthResponse.user.email, oauthResponse.context);
+
+                    
+                            System.IO.File.AppendAllText(SSettings.LogUrl, "\\r\\n add to db");
                             await Mailer.SendEmailAsync("FiltersApp was installed on the new site", 
                                 @"FiltersApp was installed on the new site and you need to set up admin parameter for it", SSettings.SendEmailNotificationEmails,
                 from: SSettings.SmtpSectionMail.From,
@@ -238,17 +242,17 @@ namespace FilterAppWeb.Controllers
                 smtpPwd: SSettings.SmtpSectionMail.Network.Password,
                 smtpserver: SSettings.SmtpSectionMail.Network.Host
                 );
-
+                            
 
                             System.IO.File.WriteAllText(SSettings.LogUrl, s);
 
                             //  return Redirect("https://login.bigcommerce.com/app/" + client_id + "/install/succeeded");
 
-                            return Redirect("/");
+                            return Redirect("/home/index/" + bigcommerceSetting.StoreId);
                         }
-                    }
+                //    }
                     return Redirect("/");
-                }
+           //     }
 
                 if (qry.HasKeys())
                 {
@@ -256,7 +260,9 @@ namespace FilterAppWeb.Controllers
             }
             catch (Exception ex)
             {
-                System.IO.File.WriteAllText(SSettings.LogUrl, ex.Message);
+                System.IO.File.WriteAllText(SSettings.LogError, ex.Message);
+                Utils.AddLog("Auth", ex.ToString(), NLog.LogLevel.Error);
+               
             }
 
             return View();
@@ -265,10 +271,12 @@ namespace FilterAppWeb.Controllers
         public ActionResult Load(string signed_payload)
         {
             string signedPayload = signed_payload;
+            string storeId = "";
+
             if (signedPayload.Length > 0)
             {              
 
-                VerifiedSignedRequest verifiedSignedRequest = CryptoHelper.VerifySignedRequest(signedPayload, FilterAppSecret);
+                VerifiedSignedRequest verifiedSignedRequest = CryptoHelper.VerifySignedRequest(signedPayload, SSettings.BigCommerceAppSecretId);
                 if (verifiedSignedRequest != null)
                 {
                     System.IO.File.WriteAllText(SSettings.LogUrl, verifiedSignedRequest.user.email);
@@ -276,13 +284,15 @@ namespace FilterAppWeb.Controllers
                     HttpContext.Session["user_email"] = verifiedSignedRequest.user.email;
                     HttpContext.Session["owner_id"] = verifiedSignedRequest.owner.id;
                     HttpContext.Session["owner_email"] = verifiedSignedRequest.owner.email;
-                    HttpContext.Session["store_hash"] = verifiedSignedRequest.context;
+                    HttpContext.Session["store_hash"] = storeId = Utils.CleanStoreId(verifiedSignedRequest.context);
+                    FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
 
+               
 
                     //var filters = GetFilters();
-                   // var json = JsonConvert.SerializeObject(filters);
+                    // var json = JsonConvert.SerializeObject(filters);
 
-                  //  System.IO.File.WriteAllText(pathFile, json);
+                    //  System.IO.File.WriteAllText(pathFile, json);
                 }
                 else
                 {
@@ -294,134 +304,14 @@ namespace FilterAppWeb.Controllers
                 return Error("The signed request from BigCommerce was empty.");
             }
 
-            return Redirect("/");         
-        }  
+             return Redirect("/home/index/" + storeId);
+        }          
 
-        private BigcommerceResultJson GetRequest(string url, string jsonData, string method = "GET")
-        {
-
-            var t = "https://api.bigcommerce.com/stores/v6qnks6i43/" + url;
-         
-            string dataApi = "";
-            BigcommerceResultJson result = new BigcommerceResultJson();
-           
-            try
-            {
-                HttpWebRequest req = (HttpWebRequest)WebRequest.Create(t); ;
-                req.Credentials = new NetworkCredential(FilterAppId, "8que0fwi40bz3u6rk1hzbmeq8n94dw");
-                req.Method = method;
-                req.Accept = "application/json";
-                req.ContentType = "application/json";
-                req.Headers["X-Auth-Token"] = "8que0fwi40bz3u6rk1hzbmeq8n94dw";
-                req.Headers["Language"] = "en-US";
-
-
-                req.Headers.Add(HttpRequestHeader.AcceptEncoding, "gzip, deflate");
-
-                if (jsonData != null)
-                {
-                    using (var streamWriter = new StreamWriter(req.GetRequestStream()))
-                    {
-                        streamWriter.Write(jsonData);
-                    }
-                }
-
-                using (var resp = (HttpWebResponse)req.GetResponse())
-                {
-                    try
-                    {
-                        result.xRateLimitRequestsLeft = Int32.Parse(resp.Headers["x-rate-limit-requests-left"]);
-                        result.xRateLimitTimeResetMs = Int32.Parse(resp.Headers["x-rate-limit-time-reset-ms"]);
-                        result.xRateLimitRequestsQuota = Int32.Parse(resp.Headers["x-rate-limit-requests-quota"]);
-                        result.xRateLimitTimeWindowMs = Int32.Parse(resp.Headers["x-rate-limit-time-window-ms"]);
-                    }
-                    catch { }
-
-
-                    using (var str = resp.GetResponseStream())
-                    using (var gsr = new GZipStream(str, CompressionMode.Decompress))
-                    using (var sr = new StreamReader(gsr))
-                    {
-                        string responseText = sr.ReadToEnd();
-                        result.Result = responseText;
-
-
-                    }
-                    result.Status = resp.StatusCode;
-
-                }
-            }
-            catch (WebException e)
-            {
-
-                try
-                {
-                    if (e.Response == null)
-                    {
-                        throw new Exception("WebException:" + e.ToString() + "\r\n");
-                    }
-                    using (WebResponse response = e.Response)
-                    {
-                        dataApi = response.Headers["x-rate-limit-requests-left"] + "/" +
-                    response.Headers["x-rate-limit-time-reset-ms"] + "/" +
-                    response.Headers["x-rate-limit-requests-quota"] + "/" +
-                    response.Headers["x-rate-limit-time-window-ms"];
-
-
-                        HttpWebResponse resp = (HttpWebResponse)response;
-                        using (var str = resp.GetResponseStream())
-                        using (var gsr = new GZipStream(str, CompressionMode.Decompress))
-                        using (var sr = new StreamReader(gsr))
-
-                        {
-                            string responseText = sr.ReadToEnd();
-
-                        /*    result = JsonConvert.DeserializeObject<ResultJson>(responseText);
-                            if (result != null)
-                            {
-                                result.Status = resp.StatusCode;
-                            }
-                            else
-                            {
-                                result = new ResultJson() { Status = resp.StatusCode, title = e.Message };
-                            }
-
-                            if (((int)result.Status) == 429)
-                            {
-                                this.pauseMessage.Invoke();
-                                System.Threading.Thread.Sleep(pauseTime);
-                                goto tooManyRequest;
-                            }*/
-
-                        }
-
-                    }
-                }
-                catch (Exception exx)
-                {
-                    throw new Exception("WebException:" + e.ToString() + "\r\n" + exx.ToString() + "\r\n" + dataApi);
-                }
-            }
-            catch (Exception ex)
-            {
-
-                result.errors = new Dictionary<string, string>();
-                result.errors.Add("exception", ex.Message + " " + dataApi);
-            }
-          
-            if (result == null)
-            {
-                result = new BigcommerceResultJson();
-            }
-
-            return result;
-        }
-
-        public async Task<ActionResult> Start(string storeId)
+        public async Task<ActionResult> Start(FilterAppViewModel model)
         {
             try
             {
-                FilterAppViewModel filterAppViewModelLoaded = new FilterAppViewModel();
+            /*    FilterAppViewModel filterAppViewModelLoaded = new FilterAppViewModel();
                 using (StreamReader r = new StreamReader(SSettings.BigcommerceSettingsAppPath))
                 {
                     string json2 = r.ReadToEnd();
@@ -431,11 +321,11 @@ namespace FilterAppWeb.Controllers
 
                     var json = JsonConvert.SerializeObject(filterAppViewModelLoaded);
                     System.IO.File.WriteAllText(SSettings.BigcommerceSettingsAppPath, json);
-                }
+                }*/
 
                 System.IO.File.AppendAllText(SSettings.LogError, "Start");
                 Orange5ServiceAPI api = new Orange5ServiceAPI();
-                string result = await api.RunFilter(storeId, SSettings.SecretKeyToRunFurnitureService);
+                string result = await api.RunFilter(model.BigcommerceSetting.StoreId, SSettings.SecretKeyToRunFurnitureService);
                 HttpContext.Session["WasStarted"] = true;
 
                 System.IO.File.AppendAllText(SSettings.LogError, "Synchronizing...");
@@ -460,5 +350,45 @@ namespace FilterAppWeb.Controllers
 
         //access_token: 8que0fwi40bz3u6rk1hzbmeq8n94dw ,email: disarea@gmail.com,store_hash: stores/v6qnks6i43          
 
+        private void LogRequest(HttpContextBase context)
+        {
+            var requestContent = new StringBuilder();
+            var request = context.Request;
+
+            requestContent.AppendLine($"\r\n{request.HttpMethod.ToUpper()} {request.RawUrl}");
+
+            requestContent.AppendLine("--headers");
+
+
+
+            foreach (var key in request.Headers.AllKeys)
+            {
+                requestContent.AppendLine($"{key}:{request.Headers[key]}");
+            }
+
+            requestContent.AppendLine("--form headers");
+
+
+
+            foreach (var key in request.Form.AllKeys)
+            {
+                requestContent.AppendLine($"{key}:{request.Form[key]}");
+            }
+
+
+
+            if (request.InputStream != null && request.InputStream.Length > 0)
+            {
+
+                requestContent.AppendLine("-- body");
+                using (var reader = new System.IO.StreamReader(request.InputStream))
+                {
+                    var requestBody = reader.ReadToEnd();
+                    requestContent.AppendLine(requestBody);
+                }
+            }
+
+            Utils.AddLog("LogRequest", requestContent.ToString(), NLog.LogLevel.Info);
+        }
     }
 }

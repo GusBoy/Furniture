@@ -5,18 +5,60 @@ namespace FurnitureCommon.Filters
 {
     public class FilterSettings
     {
-        public IList<CheckBoxViewModel> FiltersViewModels;
-        public IList<CheckBoxViewModel> RangesViewModels;
-        public IList<SelectListItem> RatingList;
+        public IList<CheckBoxViewModel> FiltersViewModels { get; set; }
+        private IList<CheckBoxViewModel> rangesViewModels { get; set; }
+        private IList<SelectListItem> ratingList { get; set; }
+        public string SortingValue { get; set; }
+        public string StoreId { get; set; }
+        public bool On { get; set; } = false;
+
+        public IList<CheckBoxViewModel> RangesViewModels
+        {
+            get
+            {
+                if(rangesViewModels == null)
+                {
+                    rangesViewModels = new List<CheckBoxViewModel>();
+                }
+
+                return rangesViewModels;
+            }
+            set
+            {
+                rangesViewModels = value;
+            }
+        }
+
+        public IList<SelectListItem> RatingList
+        {
+            get
+            {
+                if (ratingList == null)
+                {
+                    ratingList = new List<SelectListItem>();
+                }
+
+                return ratingList;
+            }
+            set
+            {
+                ratingList = value;
+            }
+        }
 
         public FilterSettings()
-        {
+        {          
+        }
+
+        public void Init()
+        { 
             RangesViewModels = GetRanges();
             RatingList = GetRating();
         }
 
         private IList<CheckBoxViewModel> GetRanges()
         {
+          
             return new List<CheckBoxViewModel>
             {
                 new CheckBoxViewModel { Id = 1, Text = "Price", IsChecked = true },
@@ -28,7 +70,8 @@ namespace FurnitureCommon.Filters
         }
 
         private IList<SelectListItem> GetRating()
-        {
+        {         
+
             return new List<SelectListItem>
             {
                 new SelectListItem { Text = "Featured Items", Value = "featured" },

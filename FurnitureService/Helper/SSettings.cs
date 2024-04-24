@@ -812,13 +812,13 @@ namespace FurnitureService
             }
         }
 
-        public static List<BigcommerceSetting> BigcommerceSettings
+        public static List<FurnitureCommon.BigcommerceSetting> BigcommerceSettings
         {
             get
             {
-                 var serializer = new XmlSerializer(typeof(List<BigcommerceSetting>));
+                 var serializer = new XmlSerializer(typeof(List<FurnitureCommon.BigcommerceSetting>));
 
-                var bigcommerceSettings = new List<BigcommerceSetting>();
+                var bigcommerceSettings = new List<FurnitureCommon.BigcommerceSetting>();
 
                 var path = SSettings.BigcommerceXmlSettingsPath;
                 
@@ -826,7 +826,7 @@ namespace FurnitureService
                 using (Stream reader = new FileStream(path, FileMode.Open))
                 {
                     // Call the Deserialize method to restore the object's state.
-                    bigcommerceSettings = (List<BigcommerceSetting>)serializer.Deserialize(reader);
+                    bigcommerceSettings = (List<FurnitureCommon.BigcommerceSetting>)serializer.Deserialize(reader);
                 }
                 return bigcommerceSettings;
             }
@@ -875,7 +875,7 @@ namespace FurnitureService
         }
 
 
-        public static List<BigcommerceSetting> FilterList
+     /*   public static List<BigcommerceSetting> FilterList
         {
             get
             {
@@ -893,7 +893,7 @@ namespace FurnitureService
                 }
                 return bigcommerceSettings;
             }
-        }
+        }*/
 
         private static string bigcommerceProductJsonPath;
         public static string BigcommerceProductJsonPath
