@@ -86,9 +86,14 @@ namespace BigCommerceAPI
 
     public class BcApi
     {
-       
+        public const string BASE_URL = "https://api.bigcommerce.com/stores/";
         public string ClientId { get; set; } = "";
-        public string StoreId { get; set; } = "";
+
+        private string storeId;
+        public string StoreId { get { return storeId; } set { 
+                storeId= value;
+             baseUrl = BASE_URL + value + "/";
+            } }
         public string AccessToken { get; set; } = "";
 
         private string baseUrl = "";
@@ -107,7 +112,7 @@ namespace BigCommerceAPI
         {
 
             // https://api.bigcommerce.com/stores/v6qnks6i43/v3}
-            baseUrl = "https://api.bigcommerce.com/stores/" + storeId + "/";
+            baseUrl = BASE_URL + storeId + "/";
             ClientId = clientId;
             StoreId = storeId;
             AccessToken = accessToken;
@@ -189,6 +194,8 @@ namespace BigCommerceAPI
                 AccessToken = oauthResponse.access_token;
 
                 StoreId = oauthResponse.context;
+
+                ClientId = AppId;
 
                 return oauthResponse;
 
@@ -491,6 +498,54 @@ namespace BigCommerceAPI
 
             return prod;
         }
+
+         public string CarrierCreate(string carrier_id)
+        {
+           // ProductResponse prod = null;
+
+           // string jsonData = Serialize(carrier);
+
+           string jsonData = "{  \"carrier_id\" : \"carrier_"+carrier_id+"\",  \"connection\" : {}}";
+
+            ResultJson data = GetRequest("v2/shipping/carrier/connection", jsonData, "POST");
+            if (data.Status == HttpStatusCode.NoContent)
+            {
+                 
+                return data.Result;
+
+            }
+            else
+            {
+
+                ExceptionThrow(data);
+            }
+            return "";
+            //return prod;
+        }
+        public string CarrierDelete (string carrier_id)
+        {
+           // ProductResponse prod = null;
+
+           // string jsonData = Serialize(carrier);
+
+           string jsonData = "{  \"carrier_id\" : \"carrier_"+carrier_id+"\",  \"connection\" : {}}";
+
+            ResultJson data = GetRequest("v2/shipping/carrier/connection", jsonData, "POST");
+            if (data.Status == HttpStatusCode.NoContent)
+            {
+                 
+                return data.Result;
+
+            }
+            else
+            {
+
+                ExceptionThrow(data);
+            }
+            return "";
+            //return prod;
+        }
+
         public video VideoCreate(video video)
         {
             video prod = null;

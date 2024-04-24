@@ -106,7 +106,7 @@ namespace ShipperProvider.Controllers
             LogRequest(HttpContext);
 
             
-            var bcapi = new BcApi( null,null,null,3000,    new Action( () =>{
+            var bcapi = new BcApi( WebSettings.BigCommerceAppId,null,null,3000,    new Action( () =>{
                   Utils.AddLog("ProviderController.Auth", "PAUSE",NLog.LogLevel.Info);
                      }));
             
@@ -114,21 +114,33 @@ namespace ShipperProvider.Controllers
 
 
 
-            var  response = await bcapi.GetAccessTokenOAuth2(WebSettings.BigCommerceAppId, WebSettings.BigCommerceAppSecretId, WebSettings.BigCommerceAppRedirectUri, r["code"], r["scope"],r["context"]);
+            var  response = await bcapi.GetAccessTokenOAuth2(WebSettings.BigCommerceAppId,
+                WebSettings.BigCommerceAppSecretId, WebSettings.BigCommerceAppRedirectUri,
+                r["code"], r["scope"],r["context"]);
 
-            if (response != null) 
-            { 
-                    FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+            if (response != null)
+            {
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
 
                 var Shipps = new FurnitureDatabase.Model.ShippingAppSettingsBigCommerce()
                 {
-                    UserId=response.user.id,
-                    AccessToken =response.access_token,
-                    StoreId =response.context,
-                    UserEmail=response.user.email
+                    UserId = response.user.id,
+                    AccessToken = response.access_token,
+                    StoreId = response.context.Replace("stores/",""),
+                    UserEmail = response.user.email
                 };
 
                 db.ShippingAppSettingsBigCommerceInsert(Shipps);
+
+                var bcapi1 = new BcApi(WebSettings.BigCommerceAppId, Shipps.StoreId, Shipps.AccessToken, 30, new Action(() => {
+                    Utils.AddLog("ProviderController.Auth", "PAUSE", NLog.LogLevel.Info);
+                }));
+
+                var prod = bcapi1.ProductGetById(137474);
+
+                  
+                //{  "carrier_id" : "auspost",  "connection" : {  "auth_key" : "yourAusPostAuthKey",  "test_mode" : false  }}
+                bcapi1.CarrierCreate("carrier_400");
                 
             }
 
