@@ -61,11 +61,11 @@ namespace FilterAppWeb.Controllers
                         FilterSettings filterSettings = JsonConvert.DeserializeObject<FilterSettings>(json2);
                         FilterAppViewModel.FilterSettings = filterSettings;
 
-                        FilterAppViewModel.WasInstalled = true;
+                      //  FilterAppViewModel.WasInstalled = true;
                         GenerateSettings(FilterAppViewModel);
                     }
 
-                    FilterAppViewModel.WasInstalled = true;
+                   // FilterAppViewModel.WasInstalled = true;
                     ViewBag.Message = "Synchronized";
                 }
                 else
