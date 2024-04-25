@@ -36,52 +36,44 @@ namespace FilterAppWeb.Controllers
         public async Task<ActionResult> Index(string id)
         {
             try
-            {
-                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-                db.GetListMapCategoryDTO();
-
+            {                        
                 if (id == null) return View(FilterAppViewModel);
 
-                string domainName = "orange5";
-
-                List<DomainsInfo> domains = new List<DomainsInfo>();
+                var db = new FurnitureDatabase.FDatabase(); 
                 Orange5ServiceAPI api = new Orange5ServiceAPI();
-                FilterAppViewModel.WasInstalled = true;
+                var domains = await api.GetStatusFilter(id);
 
-                FilterAppViewModel.StoreId = id;
-              
+                FilterAppViewModel.StoreId = id;              
                 FilterAppViewModel.BigcommerceSetting = await db.GetFilterAppSettingByStoreId(Utils.CleanStoreId(id));
 
-                FilterAppViewModel.WebDavUser = FilterAppViewModel.BigcommerceSetting.WebDavUser;
-                FilterAppViewModel.WebDavPath = FilterAppViewModel.BigcommerceSetting.WebDavPath;               
-                FilterAppViewModel.WebDavToken = FilterAppViewModel.BigcommerceSetting.WebDavToken;
+                FilterAppViewModel.WasStarted = FilterAppViewModel.BigcommerceSetting.CurrentStatus == "sync";
 
-                FilterAppViewModel filterAppViewModelLoaded = new FilterAppViewModel();
-                using (StreamReader r = new StreamReader(SSettings.BigcommerceFiltersSettingsPath + FilterAppViewModel.StoreId + "settings.json"))
+                if (!FilterAppViewModel.WasStarted)
                 {
-                    string json2 = r.ReadToEnd();
-                    FilterSettings filterSettings = JsonConvert.DeserializeObject<FilterSettings>(json2);
-                    FilterAppViewModel.FilterSettings = filterSettings;
+                    FilterAppViewModel.WebDavUser = FilterAppViewModel.BigcommerceSetting.WebDavUser;
+                    FilterAppViewModel.WebDavPath = FilterAppViewModel.BigcommerceSetting.WebDavPath;
+                    FilterAppViewModel.WebDavToken = FilterAppViewModel.BigcommerceSetting.WebDavToken;
+
+                    FilterAppViewModel filterAppViewModelLoaded = new FilterAppViewModel();
+                    using (StreamReader r = new StreamReader(SSettings.BigcommerceFiltersSettingsPath + FilterAppViewModel.StoreId + "settings.json"))
+                    {
+                        string json2 = r.ReadToEnd();
+                        FilterSettings filterSettings = JsonConvert.DeserializeObject<FilterSettings>(json2);
+                        FilterAppViewModel.FilterSettings = filterSettings;
+
+                        FilterAppViewModel.WasInstalled = true;
+                        GenerateSettings(FilterAppViewModel);
+                    }
 
                     FilterAppViewModel.WasInstalled = true;
-                    GenerateSettings(FilterAppViewModel);
-
+                    ViewBag.Message = "Synchronized";
                 }
-
-                FilterAppViewModel.WasInstalled = true;
-                ViewBag.Message = "Synchronized";/*
-             //  }
-             //  else
-             //  {
-                /*   FilterAppViewModel.WasInstalled = false;
-                   Response.Headers.Add("Refresh", "10");
-                   ViewBag.Message = "Synchronizing...";*/
-                //  }
-                //  }
-                //}
-                //  }
-
-
+                else
+                {
+                    FilterAppViewModel.WasInstalled = false;
+                    Response.Headers.Add("Refresh", "10");
+                    ViewBag.Message = "Synchronizing...";
+                 }
             }
             catch (Exception ex)
             {
@@ -98,16 +90,13 @@ namespace FilterAppWeb.Controllers
         {
             if (ModelState.IsValid)
             {
-
-                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-
-                db.GetBrandsListDirect();
+                var db = new FurnitureDatabase.FDatabase();
+                
                 FilterAppViewModel.BigcommerceSetting = await db.GetFilterAppSettingByStoreId(model.StoreId);
 
                 FilterAppViewModel.BigcommerceSetting.WebDavPath = model.WebDavPath;
                 FilterAppViewModel.BigcommerceSetting.WebDavUser = model.WebDavUser;
                 FilterAppViewModel.BigcommerceSetting.WebDavToken = model.WebDavToken;
-
 
                 await db.UpdateFilterAppSettings(FilterAppViewModel.BigcommerceSetting);
 
@@ -162,12 +151,7 @@ namespace FilterAppWeb.Controllers
                 {
                     retingItem.Selected = true;
                 }
-            }
-
-          /*  if (filterAppViewModelLoaded.SortingValue != null)
-            {
-                FilterAppViewModel.FilterSettings.SortingValue = filterAppViewModelLoaded.SortingValue;
-            }*/
+            }         
         }
 
         public async Task<ActionResult> Auth()
@@ -316,29 +300,19 @@ namespace FilterAppWeb.Controllers
              return Redirect("/home/index/" + storeId);
         }          
 
-        public async Task<ActionResult> Start(FilterAppViewModel model)
+        public async Task<ActionResult> Start(string id)
         {
+            var db = new FurnitureDatabase.FDatabase();
+            var settings = await db.GetFilterAppSettingByStoreId(Utils.CleanStoreId(id));
+            settings.CurrentStatus = "sync";
+            await db.UpdateFilterAppSettings(settings);
 
-            WebDavClient.CreateDirectory("https://orange5.mybigcommerce.com/dav/content", "OrangeFilters", "usicov@gmail.com", "c5a01edb539d572c0610a879a4fbd7394bf70525");
+            // WebDavClient.CreateDirectory("https://orange5.mybigcommerce.com/dav/content", "OrangeFilters", "usicov@gmail.com", "c5a01edb539d572c0610a879a4fbd7394bf70525");
 
             try
-            {
-            /*    FilterAppViewModel filterAppViewModelLoaded = new FilterAppViewModel();
-                using (StreamReader r = new StreamReader(SSettings.BigcommerceSettingsAppPath))
-                {
-                    string json2 = r.ReadToEnd();
-                    r.Close();
-                    filterAppViewModelLoaded = JsonConvert.DeserializeObject<FilterAppViewModel>(json2);
-                    filterAppViewModelLoaded.WasStarted = true;
-
-                    var json = JsonConvert.SerializeObject(filterAppViewModelLoaded);
-                    System.IO.File.WriteAllText(SSettings.BigcommerceSettingsAppPath, json);
-                }*/
-
-                System.IO.File.AppendAllText(SSettings.LogError, "Start");
+            {  
                 Orange5ServiceAPI api = new Orange5ServiceAPI();
-                string result = await api.RunFilter(model.BigcommerceSetting.StoreId, SSettings.SecretKeyToRunFurnitureService);
-                HttpContext.Session["WasStarted"] = true;
+                string result = await api.RunFilter(id, SSettings.SecretKeyToRunFurnitureService);             
 
                 System.IO.File.AppendAllText(SSettings.LogError, "Synchronizing...");
                 System.IO.File.AppendAllText(SSettings.LogError, result);
@@ -371,8 +345,6 @@ namespace FilterAppWeb.Controllers
 
             requestContent.AppendLine("--headers");
 
-
-
             foreach (var key in request.Headers.AllKeys)
             {
                 requestContent.AppendLine($"{key}:{request.Headers[key]}");
@@ -380,18 +352,13 @@ namespace FilterAppWeb.Controllers
 
             requestContent.AppendLine("--form headers");
 
-
-
             foreach (var key in request.Form.AllKeys)
             {
                 requestContent.AppendLine($"{key}:{request.Form[key]}");
             }
 
-
-
             if (request.InputStream != null && request.InputStream.Length > 0)
             {
-
                 requestContent.AppendLine("-- body");
                 using (var reader = new System.IO.StreamReader(request.InputStream))
                 {
