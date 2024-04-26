@@ -6,6 +6,8 @@ using Newtonsoft.Json;
 using System.Net.Http;
 using Newtonsoft.Json.Converters;
 using FurnitureCommon;
+using FreightClubApi.Data;
+using System.Net.Http.Headers;
 
 namespace FreightClubAPI
 {   
@@ -65,10 +67,43 @@ namespace FreightClubAPI
                 return await request.Content.ReadAsStringAsync();
             }
         }
-        public async Task<CoasterInventoryAPI[]> GetOrdersList(DateTime from, DateTime to)
+        private async Task<string> ProcessWebRequest(string urlWithParameters,string jsonData)
         {
-            var jsonResult = await ProcessWebRequest("/orders/export/" + from.ToString("yyyy-MM-dd") + "/" + to.ToString("yyyy-MM-dd"));
-            return JsonConvert.DeserializeObject<CoasterInventoryAPI[]>(jsonResult);
+            using (var client = new HttpClient())
+            {
+                client.DefaultRequestHeaders.Add("Accept-Language", "en");
+                client.DefaultRequestHeaders.Add("ContentType", "application/json");
+                client.DefaultRequestHeaders.Add("Authorization", "Bearer " + authorization);
+                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));//ACCEPT header
+
+                
+                HttpRequestMessage requestMessage = new HttpRequestMessage(HttpMethod.Post,BaseUrl + urlWithParameters);
+          
+
+                requestMessage.Content=new StringContent(jsonData,Encoding.UTF8, 
+                                    "application/json");
+                  
+                var request = await client.SendAsync(requestMessage);
+
+                return await request.Content.ReadAsStringAsync();
+            }
+        }
+        //public async Task<CoasterInventoryAPI[]> GetOrdersList(DateTime from, DateTime to)
+        //{
+        //    var jsonResult = await ProcessWebRequest("/orders/export/" + from.ToString("yyyy-MM-dd") + "/" + to.ToString("yyyy-MM-dd"));
+        //    return JsonConvert.DeserializeObject<CoasterInventoryAPI[]>(jsonResult);
+        //}
+
+         public async Task<GetRateResponse> GetRate(GetRateRequest req,int maxTime)
+        {
+            var jsonResult = await ProcessWebRequest("/Rate/GetRate?maxTime="+maxTime, Serialize(req));
+            return JsonConvert.DeserializeObject<GetRateResponse>(jsonResult);
+        }
+
+        public async Task<GetRateResponse> GetRate(string req,int maxTime)
+        {
+            var jsonResult = await ProcessWebRequest("/Rate/GetRate?maxTime="+maxTime,  req);
+            return JsonConvert.DeserializeObject<GetRateResponse>(jsonResult);
         }
 
         public void Dispose()

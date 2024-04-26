@@ -209,6 +209,7 @@
     <Content Include="Content\bootstrap-grid.rtl.css.map" />
     <Content Include="Content\bootstrap-grid.min.css.map" />
     <Content Include="Content\bootstrap-grid.css.map" />
+    <Content Include="App_Data\GetRate.json" />
     <None Include="NLog.xsd">
       <SubType>Designer</SubType>
     </None>
@@ -272,6 +273,10 @@
     <ProjectReference Include="..\BigCommerceAPI\BigCommerceAPI.csproj">
       <Project>{d706ec18-0383-41e7-84e2-9063f0ae2c02}</Project>
       <Name>BigCommerceAPI</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\FreightClubAPI\FreightClubApi.csproj">
+      <Project>{0ee82fd7-df07-4a06-923e-3901ecf4bbec}</Project>
+      <Name>FreightClubApi</Name>
     </ProjectReference>
     <ProjectReference Include="..\FurnitureCommon\FurnitureCommon.csproj">
       <Project>{f565ecce-f1b3-4d88-9d76-f02a7c1b8320}</Project>

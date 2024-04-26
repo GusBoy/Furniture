@@ -80,6 +80,13 @@ namespace ShipperProvider
         }
         #endregion
 
+        public static string FirstCharToUpper(string input)
+        {
+            if (String.IsNullOrEmpty(input))
+                throw new ArgumentException("ARGH!");
+            return input.First().ToString().ToUpper() + String.Join("", input.Skip(1));
+        }
+
         public static double GenerateTokenExpiration(DateTime clientTimeNow, int seconds)
         {
             DateTime origin = new DateTime(1970, 1, 1, 0, 0, 0);

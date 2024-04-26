@@ -3277,7 +3277,7 @@ namespace FurnitureDatabase
             return result;
         }
 
-        public ShippingAppSettingsBigCommerce ShippingAppSettingsBigCommerceGet(string userId, string storeId)
+        public ShippingAppSettingsBigCommerce ShippingAppSettingsBigCommerceGet(int userId, string storeId)
         {
             //[Sku]       ,[SyncId]       ,[SyncDate]       ,[Customer]       ,[SyncError]
 

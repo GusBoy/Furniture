@@ -530,7 +530,7 @@ namespace BigCommerceAPI
 
            string jsonData = "{  \"carrier_id\" : \"carrier_"+carrier_id+"\",  \"connection\" : {}}";
 
-            ResultJson data = GetRequest("v2/shipping/carrier/connection", jsonData, "POST");
+            ResultJson data = GetRequest("v2/shipping/carrier/connection", jsonData, "DELETE");
             if (data.Status == HttpStatusCode.NoContent)
             {
                  

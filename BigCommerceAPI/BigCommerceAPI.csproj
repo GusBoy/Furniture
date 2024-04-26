@@ -64,6 +64,8 @@
   <ItemGroup>
     <Compile Include="BcApi.cs" />
     <Compile Include="Data\BCVerifiedSignedRequest.cs" />
+    <Compile Include="Data\ShippingRateRequest.cs" />
+    <Compile Include="Data\ShippingRateResponse.cs" />
     <Compile Include="Data\Carrier.cs" />
     <Compile Include="Data\OptionObjectUpdate.cs" />
     <Compile Include="Data\VariantMetafield.cs" />

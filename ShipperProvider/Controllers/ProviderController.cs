@@ -1,5 +1,7 @@
 ﻿using BigCommerceAPI;
 using BigCommerceAPI.Data;
+ 
+using FreightClubAPI;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -7,9 +9,11 @@ using System.Collections.Specialized;
 using System.IO;
 using System.Linq;
 using System.Net.NetworkInformation;
+using System.Net.Sockets;
 using System.Text;
 using System.Threading.Tasks;
 using System.Web;
+using System.Web.Http;
 using System.Web.Mvc;
 using System.Web.Routing;
 using static System.Net.Mime.MediaTypeNames;
@@ -80,9 +84,50 @@ namespace ShipperProvider.Controllers
     }
 
 
-        public ActionResult Index()
+        public async Task<ActionResult> Index()
         {
            
+            //  FreightClubApiClient fcClient = new FreightClubApiClient(WebSettings.FreightClubAppUrl,WebSettings.FreightClubSecretId);
+
+            //FreightClubApi.Data.GetRateRequest req = new FreightClubApi.Data.GetRateRequest();
+
+            //req.OrderReferenceID = "test1";
+            //req.PickupDate = "2024-04-30";
+            //req.PickupLocation = new FreightClubApi.Data.Pickuplocation();
+            //req.PickupLocation.ZipCode = "45218";//b&b
+            //req.PickupLocation.Country = "US";
+            //req.PickupLocation.LocationType = "Commercial";
+          
+            //req.DropOffLocation = new FreightClubApi.Data.Dropofflocation();
+            //req.DropOffLocation.LocationType = "Residential";
+            //req.DropOffLocation.ZipCode = "59002";//Louisiana,Gonzales 70737  Dis=45018
+            //req.DropOffLocation.Address1 = "5678 Destination Street";
+            //req.DropOffLocation.Address2 = "Unit 101";
+            //req.DropOffLocation.Country = "US";
+
+
+          
+            //req.TotalDeclaredValue = new FreightClubApi.Data.Totaldeclaredvalue();
+            //req.TotalDeclaredValue.Value = 300;
+            //req.TotalDeclaredValue.Unit = "USD";
+            //req.Boxes = new FreightClubApi.Data.Box[1];
+            //req.Boxes[0] = new FreightClubApi.Data.Box();
+            //req.Boxes[0].Description = "Round Table Ashley";
+            //req.Boxes[0].Sku = "sku01";
+            //req.Boxes[0].Quantity = 1;
+            //req.Boxes[0].Category = new FreightClubApi.Data.Category() { ID = "610" };
+            //req.Boxes[0].DeclaredValue = new FreightClubApi.Data.Declaredvalue() { Unit = "USD", Value = 300 };
+            //req.Boxes[0].Dimension=new FreightClubApi.Data.Dimension() { Unit="Inch", Height=50.1F, Width=30.2F,Length=30.3F };
+            //req.Boxes[0].Weight = new FreightClubApi.Data.Weight() { Unit = "LB", Value = 30.2F };
+            //req.ServiceLevel = "RoomOfChoice";//354 Room of choise 
+
+            //var result =  await  fcClient.GetRate(req,30);
+
+          //  string s = System.IO.File.ReadAllText(App_Data + "\\GetRate.json");
+      
+          //  var result =  await  fcClient.GetRate(s,30);
+
+
 
             return View();
         }
@@ -135,12 +180,9 @@ namespace ShipperProvider.Controllers
                 var bcapi1 = new BcApi(WebSettings.BigCommerceAppId, Shipps.StoreId, Shipps.AccessToken, 30, new Action(() => {
                     Utils.AddLog("ProviderController.Auth", "PAUSE", NLog.LogLevel.Info);
                 }));
-
-                var prod = bcapi1.ProductGetById(137474);
-
-                  
+                 
                 //{  "carrier_id" : "auspost",  "connection" : {  "auth_key" : "yourAusPostAuthKey",  "test_mode" : false  }}
-                bcapi1.CarrierCreate("carrier_400");
+                bcapi1.CarrierCreate(WebSettings.CarrierName);
                 
             }
 
@@ -166,6 +208,7 @@ namespace ShipperProvider.Controllers
                 {
                    
                     CurrUser=verifiedSignedRequest;
+                    CurrUser.context = CurrUser.context.Replace("stores/", "");
                     //HttpContext.Session["user_email"] = verifiedSignedRequest.user.email;
                     //HttpContext.Session["owner_id"] = verifiedSignedRequest.owner.id;
                     //HttpContext.Session["owner_email"] = verifiedSignedRequest.owner.email;
@@ -222,26 +265,169 @@ namespace ShipperProvider.Controllers
                     UserEmail=CurrUser.user.email
                 };
 
+                var shipping = db.ShippingAppSettingsBigCommerceGet(Shipps.UserId, CurrUser.context);
+
                 db.ShippingAppSettingsBigCommerceDelete(Shipps);
-            
+                 
 
             }else
             {
                 ViewBag.Error = error;
             }
-
             return View();
         }
 
    
  
-         public ActionResult rate()
+         public async Task<ActionResult> rate([FromBody] BigCommerceAPI.Data.ShippingRate.ShippingRateRequest request)
         {
+            try { 
             LogRequest(HttpContext);
 
-           
-            return this.Content(System.IO.File.ReadAllText(App_Data + "\\RateResponse1.json") , "application/json", System.Text.Encoding.UTF8);
-           
+           // return this.Content(System.IO.File.ReadAllText(App_Data + "\\RateResponse.json") , "application/json", System.Text.Encoding.UTF8);
+
+
+            FreightClubApiClient fcClient = new FreightClubApiClient(WebSettings.FreightClubAppUrl,WebSettings.FreightClubSecretId);
+
+
+                var errors = new List<BigCommerceAPI.Data.ShippingRate.Message>();
+                errors.Add(new BigCommerceAPI.Data.ShippingRate.Message() {
+                   text = "Delivery time starts from the day the goods are shipped.", type = "INFO"
+                });
+
+             
+            FreightClubApi.Data.GetRateRequest req = new FreightClubApi.Data.GetRateRequest();
+
+            req.OrderReferenceID = "";
+            req.PickupDate = DateTime.Now.AddDays(7).ToShortDateString();
+            req.PickupLocation = new FreightClubApi.Data.Pickuplocation();
+            req.PickupLocation.City = request.base_options.origin.city;//"45218";//b&b
+                
+            req.PickupLocation.ZipCode = request.base_options.origin.zip;//"45218";//b&b
+            req.PickupLocation.Country =request.base_options.origin.country_iso2;
+            req.PickupLocation.Address1 =request.base_options.origin.street_1;
+            req.PickupLocation.Address2 =request.base_options.origin.street_2;
+            req.PickupLocation.LocationType = Utils.FirstCharToUpper(request.base_options.origin.address_type);
+          
+            req.DropOffLocation = new FreightClubApi.Data.Dropofflocation();
+            req.DropOffLocation.LocationType =Utils.FirstCharToUpper(request.base_options.destination.address_type);
+            req.DropOffLocation.ZipCode = request.base_options.destination.zip; //"59002";//Louisiana,Gonzales 70737  Dis=45018
+            req.DropOffLocation.Address1 = request.base_options.destination.street_1;// "5678 Destination Street";
+            req.DropOffLocation.Address2 = request.base_options.destination.street_2; //"Unit 101";
+            req.DropOffLocation.Country = request.base_options.destination.country_iso2;
+            req.DropOffLocation.City = request.base_options.destination.city;
+                 
+            req.Boxes = new FreightClubApi.Data.Box[request.base_options.items.Length];
+                float sumPrice = 0;
+                string currencyUnit = "";
+                for (int i = 0; i < request.base_options.items.Length; i++)
+                {
+                     var it = request.base_options.items[i];
+
+                   
+                    var box = new FreightClubApi.Data.Box();
+
+                  
+                    box.Description = it.name;
+                    box.Sku = it.sku;
+                    box.Quantity = it.quantity;
+                    box.Category = new FreightClubApi.Data.Category() { ID = "610" }; //???
+
+                    float price = float.Parse(it.declared_value.amount);
+                    sumPrice += price;
+                    currencyUnit = it.declared_value.currency.ToUpper();
+                    box.DeclaredValue = new FreightClubApi.Data.Declaredvalue()
+                    {
+                        Unit = currencyUnit, Value = price
+                    };
+
+                   box.Dimension = new FreightClubApi.Data.Dimension()
+                    {
+                        Unit = (it.height.units == "in") ? ("Inch") : (it.height.units),
+                        Height = float.Parse(it.height.value),
+                        Width = float.Parse(it.width.value),
+                        Length = float.Parse(it.length.value)
+                    };
+
+                    box.Weight = new FreightClubApi.Data.Weight() { 
+                        Unit = it.weight.units.ToUpper(), 
+                        Value = float.Parse(it.weight.value)
+                    };
+
+                     if( box.Dimension.Height*box.Dimension.Width*box.Dimension.Length==0 )
+                    {
+                        errors.Add(new BigCommerceAPI.Data.ShippingRate.Message()
+                        {
+                            text = "There isn't dimensions of the product " + it.sku + ". Can't calculate delivery",
+                            type = "ERROR"
+                        });
+                        continue;
+                    } 
+
+                    
+                    req.Boxes[i] = box;
+                    req.ServiceLevel = "RoomOfChoice";//354 Room of choise 
+                }
+          
+
+            req.TotalDeclaredValue = new FreightClubApi.Data.Totaldeclaredvalue();
+            req.TotalDeclaredValue.Value = sumPrice;
+            req.TotalDeclaredValue.Unit = currencyUnit;
+
+
+            Utils.AddLog("Provider.rate","FreightClubApi.Data.GetRateRequest\r\n"+fcClient.Serialize(req), NLog.LogLevel.Info);
+
+            var result = await fcClient.GetRate(req, 15);
+              
+                 
+            var sh = new BigCommerceAPI.Data.ShippingRate.ShippingRateResponse();
+
+            sh.quote_id =request.base_options.customer.customer_id+"_"+request.base_options.destination.zip;
+            sh.messages = errors.ToArray();
+
+                var QuotesObj = result.CompositeRateQuote.FirstOrDefault();
+                if (QuotesObj != null)
+                {
+                    sh.carrier_quotes = new BigCommerceAPI.Data.ShippingRate.Carrier_Quotes[1];
+                    sh.carrier_quotes[0] = new BigCommerceAPI.Data.ShippingRate.Carrier_Quotes();
+                    sh.carrier_quotes[0].carrier_info = new BigCommerceAPI.Data.ShippingRate.Carrier_Info()
+                    {
+                        code = WebSettings.CarrierName,
+                        display_name = "BB Shipping"
+                    };
+
+                    sh.carrier_quotes[0].quotes = new BigCommerceAPI.Data.ShippingRate.Quote[QuotesObj.Quotes.Length];  //[QuotesObj.Quotes.Length];
+                    for (int i = 0; i < sh.carrier_quotes[0].quotes.Length; i++)
+                    {
+                        var q = new BigCommerceAPI.Data.ShippingRate.Quote();
+  
+                         
+                       q.code = QuotesObj.Quotes[i].CarrierScacCode;
+                       q.rate_id = ""+QuotesObj.Quotes[i].CarrierId;
+                       q.display_name = QuotesObj.Quotes[i].CarrierName;
+                       q.cost = new BigCommerceAPI.Data.ShippingRate.Cost() { 
+                           currency =  req.TotalDeclaredValue.Unit.ToUpper(),
+                           amount = req.TotalDeclaredValue.Value  };
+                       q.transit_time = new BigCommerceAPI.Data.ShippingRate.Transit_Time() { units = "BUSINESS_DAYS", duration = Convert.ToInt32( QuotesObj.Quotes[i].TransitDays.Value )};
+                       q.dispatch_date = DateTime.Now.AddDays(7).ToString("yyyy-MM-ddTHH:mm:sszzz");
+
+                        sh.carrier_quotes[0].quotes[i] = q;
+                         
+                    }
+                }
+
+                string json = fcClient.Serialize(sh);
+                 
+                Utils.AddLog("ProviderController.rate","BigCommerceAPI.Data.ShippingRate.ShippingRateResponse\r\n"+json, NLog.LogLevel.Info);
+
+            return this.Content(json , "application/json", System.Text.Encoding.UTF8);
+           }
+            catch(Exception ex)
+            {
+                Utils.AddLog("ProviderController.rate", ex.ToString(), NLog.LogLevel.Error);
+                
+                return this.Content("" , "application/json", System.Text.Encoding.UTF8);
+            }
 
          //   return View();
         }
