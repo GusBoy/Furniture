@@ -120,7 +120,7 @@ namespace FurnitureService
 
          private static string service;
         /// <summary>
-        /// Direct to your Door
+        ///  
         /// </summary>
         public static string Service
         {

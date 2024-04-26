@@ -382,7 +382,7 @@ namespace ShipperProvider.Controllers
                  
             var sh = new BigCommerceAPI.Data.ShippingRate.ShippingRateResponse();
 
-            sh.quote_id =request.base_options.customer.customer_id+"_"+request.base_options.destination.zip;
+            sh.quote_id =result.Quote;
             sh.messages = errors.ToArray();
 
                 var QuotesObj = result.CompositeRateQuote.FirstOrDefault();
@@ -406,8 +406,8 @@ namespace ShipperProvider.Controllers
                        q.rate_id = ""+QuotesObj.Quotes[i].CarrierId;
                        q.display_name = QuotesObj.Quotes[i].CarrierName;
                        q.cost = new BigCommerceAPI.Data.ShippingRate.Cost() { 
-                           currency =  req.TotalDeclaredValue.Unit.ToUpper(),
-                           amount = req.TotalDeclaredValue.Value  };
+                           currency =  result.TotalNetCharge.Unit.ToUpper(),
+                           amount = QuotesObj.Quotes[i].NetCharge.Value  };
                        q.transit_time = new BigCommerceAPI.Data.ShippingRate.Transit_Time() { units = "BUSINESS_DAYS", duration = Convert.ToInt32( QuotesObj.Quotes[i].TransitDays.Value )};
                        q.dispatch_date = DateTime.Now.AddDays(7).ToString("yyyy-MM-ddTHH:mm:sszzz");
 
