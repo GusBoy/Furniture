@@ -62,7 +62,7 @@ namespace FurnitureFilter
             {
                 FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
 
-               // var scriptForJson = ScriptManager.GetScriptClassForJsonApi("https://orange5.mybigcommerce.com/");
+                var scriptForJson = ScriptManager.GetScriptClassForJsonApi("https://orange5.mybigcommerce.com/");
 
                 var bigcommerceSettings = db.GetAllFilterAppSetting(); // SSettings.BigcommerceSettings;
 
@@ -76,25 +76,31 @@ namespace FurnitureFilter
                 {
                     try
                     {
-                        //AddJstoSite(scriptForJson, bigcommerceSetting);
+                        AddJstoSite(scriptForJson, bigcommerceSetting);
 
-                      /*  Init.GenerateFolderOnWebDav(bigcommerceSetting.WebDavPath + "/content/",
+                        Init.GenerateFolderOnWebDav(SSettings.BigcommerceSettingsTopFolderName, bigcommerceSetting.WebDavPath,
                             SSettings.BigcommerceSettingsAppLocalPathFolders,
                             bigcommerceSetting.WebDavUser,
-                            bigcommerceSetting.WebDavToken);*/
+                            bigcommerceSetting.WebDavToken);
 
                         Program.LogIt(Program.LogType.Info, "Start Site:" + bigcommerceSetting.Domain, log + "_" + bigcommerceSetting.Name);
 
                         var sitePath = SSettings.BigcommerceProductJsonPath + bigcommerceSetting.StoreId;
                         Directory.CreateDirectory(sitePath);                         
 
-                        var webDavPathCat = bigcommerceSetting.WebDavPath + "/content/Filter";
+                        var webDavPathCat = bigcommerceSetting.WebDavPath + SSettings.BigcommerceSettingsTopFolderName;
 
                         var filterList = GetFilterList(bigcommerceSetting.FilterList);
                         GenerateJsonFromBitcomerceApi(bigcommerceSetting.StoreId, sitePath, webDavPathCat + "/Category", bigcommerceSetting, filterList);
                         getAllProducts(sitePath, webDavPathCat + "/AllProducts/", bigcommerceSetting, filterList);
                         Program.LogIt(Program.LogType.Info, "Uploaded All products:" + bigcommerceSetting.StoreId, log + "_" + bigcommerceSetting.Name);
                         Program.LogIt(Program.LogType.Info, "End Site:" + bigcommerceSetting.Domain, log + "_" + bigcommerceSetting.Name);
+
+
+                        BigcommerceSetting settings = db.GetFilterAppSettingByStoreId(bigcommerceSetting.StoreId).Result;
+                        settings.CurrentStatus = "";
+                        settings.LastSync = DateTime.Now;
+                        _ = db.UpdateFilterAppSettings(settings);
                     }
                     catch (Exception ex)
                     {
@@ -380,7 +386,7 @@ namespace FurnitureFilter
                                      sourceFilePath,
                                      bigcommerceSettiing.WebDavUser,
                                      bigcommerceSettiing.WebDavToken, cntCat, categoryWithProductAndCustomFields.Count);
-                          Program.LogIt(Program.LogType.Error, "Upload disabled ", log + "_" + bigcommerceSettiing.Name);                         
+                         // Program.LogIt(Program.LogType.Error, "Upload disabled ", log + "_" + bigcommerceSettiing.Name);                         
 
 
                         cntCat++;

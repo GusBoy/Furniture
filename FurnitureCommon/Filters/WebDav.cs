@@ -20,11 +20,11 @@ namespace FurnitureCommon.Filters
                 webClient.UploadFile(path, "PUT", sourceFilePath);
                 webClient.Dispose();
 
-                //  Program.LogIt(Program.LogType.Info, "Uploaded -  " + cnt + " of " + all + " " + path, log);
+                  //Program.LogIt(Program.LogType.Info, "Uploaded -  " + cnt + " of " + all + " " + path, log);
             }
             catch (Exception ex)
             {
-                //  Program.LogIt(Program.LogType.Error, "func UploadFileToWebDavAsyn " + sourceFilePath + "\r\n" + ex.ToString(), log);
+                 // Program.LogIt(Program.LogType.Error, "func UploadFileToWebDavAsyn " + sourceFilePath + "\r\n" + ex.ToString(), log);
             }
         }
 
@@ -46,7 +46,7 @@ namespace FurnitureCommon.Filters
                 HttpWebResponse httpMkColResponse = (HttpWebResponse)httpMkColRequest.GetResponse();
 
                 //Write the response status to the console.
-                Console.WriteLine(@"MKCOL Response: {0}", httpMkColResponse.StatusDescription);
+                Console.WriteLine(@"MKCOL Response: {0}", httpMkColResponse.StatusDescription + ", Folder "  + directoryName + " created");
             }
             catch(Exception ex)
             {

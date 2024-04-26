@@ -51,7 +51,7 @@ namespace ClientWeb.Code
             }
         }
 
-        public async Task<List<DomainsInfo>> GetStatusFilter(string login)
+        public async Task<bool> GetStatusFilter(string id)
         {
             using (var client = new HttpClient())
             {
@@ -60,24 +60,23 @@ namespace ClientWeb.Code
                 try
                 {
                     //client.DefaultRequestHeaders.Add("Authorization", "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword)));
-                    client.DefaultRequestHeaders.Add("Client_Id", login);
+                    client.DefaultRequestHeaders.Add("Client_Id", SSettings.SecretKeyToRunFurnitureService);
                     //client.DefaultRequestHeaders.Add("Accept-Language", "en");
                     //client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
 
 
-                    var request = await client.GetAsync(SSettings.ServiceApiUrl + "/api/Work/StatusFilter");
+                    var request = await client.GetAsync(SSettings.ServiceApiUrl + "/api/Work/StatusFilter/" + id);
 
                     responseText = await request.Content.ReadAsStringAsync();
 
-                    resultList = JsonConvert.DeserializeObject<List<DomainsInfo>>(responseText);
-
+                    if (responseText.IndexOf("Not running") < 0) return true;                  
                 }
                 catch (Exception ex)
                 {
                     throw new Exception(ex.ToString() + " DATA:" + "\r\n" + responseText);
                 }
 
-                return resultList;
+                return false;
             }
         }
 

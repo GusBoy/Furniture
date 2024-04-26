@@ -156,17 +156,22 @@ namespace FurnitureService.Controllers
                 Program.LogIt(Program.LogType.Info, "WorkController.StatusFilter ",log );
                 List<DomainsInfo> domains = new List<DomainsInfo>();
 
-                foreach (var dom in SSettings.BigcommerceSettings)
+
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+                var bigcs = db.GetAllFilterAppSetting();
+
+                foreach (var dom in bigcs)
                 {
-                    if (fstasks.ContainsKey(dom.Domain) && dom.ContainsLogin(login) )
+                    if (fstasks.ContainsKey(dom.Domain) /*&& dom.ContainsLogin(login)*/ )
                     {
                         DomainsInfo newdom = new DomainsInfo();
                         newdom.Domain = dom.Domain;
                         newdom.Name = dom.Name;
+                        newdom.StoreID = dom.StoreId;
                         newdom.WebDavPath = dom.WebDavPath;
-                        if(fstasks[dom.Domain].BusySince != DateTime.MinValue)
+                        if(fstasks[dom.StoreId].BusySince != DateTime.MinValue)
                         {
-                            newdom.Status = "Running since " + fstasks[dom.Domain].BusySince.ToString();                          
+                            newdom.Status = "Running since " + fstasks[dom.StoreId].BusySince.ToString();                          
                         }else
                         {
                             newdom.Status = "Not running";

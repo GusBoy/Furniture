@@ -13,11 +13,10 @@ namespace FurnitureCommon.Filters
 
         }
 
-        public static void GenerateFolderOnWebDav(string baseSitePath, string localPath, string userName, string password)
+        public static void GenerateFolderOnWebDav(string topFolderName, string baseSitePath, string localPath, string userName, string password)
         {
             try
-            {
-                string topFolderName = "OrageFilters";
+            {               
                 string cssFolderName = "css/";
                 string jsFolderName = "js/";
                 string imgFolderName = "img/";
