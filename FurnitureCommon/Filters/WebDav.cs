@@ -30,21 +30,37 @@ namespace FurnitureCommon.Filters
 
         public static void CreateDirectory(string webDavUrl, string directoryName, string username, string password)
         {
-            string targetUrl = $"{webDavUrl.TrimEnd('/')}/{directoryName}";
-            //Create an HTTP request for the URL.
-            HttpWebRequest httpMkColRequest = (HttpWebRequest)WebRequest.Create(targetUrl);
-            // Set up new credentials.
-            httpMkColRequest.Credentials = new NetworkCredential(username, password);
-            // Pre-authenticate the request.
-            httpMkColRequest.PreAuthenticate = true;
-            // Define the HTTP method.
-            httpMkColRequest.Method = @"MKCOL";
+            try
+            {
+                string targetUrl = $"{webDavUrl.TrimEnd('/')}/{directoryName}";
+                //Create an HTTP request for the URL.
+                HttpWebRequest httpMkColRequest = (HttpWebRequest)WebRequest.Create(targetUrl);
+                // Set up new credentials.
+                httpMkColRequest.Credentials = new NetworkCredential(username, password);
+                // Pre-authenticate the request.
+                httpMkColRequest.PreAuthenticate = true;
+                // Define the HTTP method.
+                httpMkColRequest.Method = @"MKCOL";
 
-            // Retrieve the response.
-            HttpWebResponse httpMkColResponse = (HttpWebResponse)httpMkColRequest.GetResponse();
+                // Retrieve the response.
+                HttpWebResponse httpMkColResponse = (HttpWebResponse)httpMkColRequest.GetResponse();
 
-            //Write the response status to the console.
-            Console.WriteLine(@"MKCOL Response: {0}", httpMkColResponse.StatusDescription);
+                //Write the response status to the console.
+                Console.WriteLine(@"MKCOL Response: {0}", httpMkColResponse.StatusDescription);
+            }
+            catch(Exception ex)
+            {
+                if (ex.Message.IndexOf("405") > 0)
+                {
+                    return;
+                }
+                else
+                {
+                    throw new Exception(ex.Message);
+                }
+
+            }
+
         }
     }
 }

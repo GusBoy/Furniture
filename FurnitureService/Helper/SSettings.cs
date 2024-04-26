@@ -846,6 +846,20 @@ namespace FurnitureService
             }
         }
 
+        private static string bigcommerceSettingsAppLocalPathFolders;
+        public static string BigcommerceSettingsAppLocalPathFolders
+        {
+            get
+            {
+                if (bigcommerceSettingsAppLocalPathFolders == null)
+                {
+                    bigcommerceSettingsAppLocalPathFolders = ConfigurationManager.AppSettings["BigcommerceSettingsAppLocalPathFolders"] + "";
+                }
+
+                return bigcommerceSettingsAppLocalPathFolders;
+            }
+        }
+
         private static string bigcommerceFiltersSettingsPath;
         public static string BigcommerceFiltersSettingsPath
         {

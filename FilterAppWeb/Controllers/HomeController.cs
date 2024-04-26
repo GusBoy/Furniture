@@ -23,12 +23,8 @@ namespace FilterAppWeb.Controllers
 {
 
     public class HomeController : Controller
-    {
-      
-        private FilterAppViewModel FilterAppViewModel = new FilterAppViewModel();
-        private string fileName = "vxysi4y4gosettings.json";
-        private string path = "vxysi4y4gosettings.json";
-
+    {      
+        private FilterAppViewModel FilterAppViewModel = new FilterAppViewModel();     
 
         long interval = 30000; //30 секунд
         static object synclock = new object();
@@ -44,16 +40,16 @@ namespace FilterAppWeb.Controllers
                 var domains = await api.GetStatusFilter(id);
 
                 FilterAppViewModel.StoreId = id;              
-                FilterAppViewModel.BigcommerceSetting = await db.GetFilterAppSettingByStoreId(Utils.CleanStoreId(id));
+                FilterAppViewModel.BigcommerceSetting = await db.GetFilterAppSettingByStoreId(Utils.CleanStoreId(id));            
 
-                FilterAppViewModel.WasStarted = FilterAppViewModel.BigcommerceSetting.CurrentStatus == "sync";
+              //  FilterAppViewModel.WasStarted = FilterAppViewModel.BigcommerceSetting.CurrentStatus == "sync";
+
+                FilterAppViewModel.WebDavUser = FilterAppViewModel.BigcommerceSetting.WebDavUser;
+                FilterAppViewModel.WebDavPath = FilterAppViewModel.BigcommerceSetting.WebDavPath;
+                FilterAppViewModel.WebDavToken = FilterAppViewModel.BigcommerceSetting.WebDavToken;
 
                 if (!FilterAppViewModel.WasStarted)
                 {
-                    FilterAppViewModel.WebDavUser = FilterAppViewModel.BigcommerceSetting.WebDavUser;
-                    FilterAppViewModel.WebDavPath = FilterAppViewModel.BigcommerceSetting.WebDavPath;
-                    FilterAppViewModel.WebDavToken = FilterAppViewModel.BigcommerceSetting.WebDavToken;
-
                     FilterAppViewModel filterAppViewModelLoaded = new FilterAppViewModel();
                     using (StreamReader r = new StreamReader(SSettings.BigcommerceFiltersSettingsPath + FilterAppViewModel.StoreId + "settings.json"))
                     {
@@ -71,7 +67,7 @@ namespace FilterAppWeb.Controllers
                 else
                 {
                     FilterAppViewModel.WasInstalled = false;
-                    Response.Headers.Add("Refresh", "10");
+                    //Response.Headers.Add("Refresh", "10");
                     ViewBag.Message = "Synchronizing...";
                  }
             }
@@ -84,35 +80,41 @@ namespace FilterAppWeb.Controllers
             return View(FilterAppViewModel);
         }
 
-
         [HttpPost]
         public async Task<ActionResult> Index(FilterAppViewModel model, CheckBoxViewModel[] FiltersViewModels, CheckBoxViewModel[] RangesViewModels)
         {
             if (ModelState.IsValid)
             {
-                var db = new FurnitureDatabase.FDatabase();
-                
-                FilterAppViewModel.BigcommerceSetting = await db.GetFilterAppSettingByStoreId(model.StoreId);
+                try
+                {
+                    var db = new FurnitureDatabase.FDatabase();
 
-                FilterAppViewModel.BigcommerceSetting.WebDavPath = model.WebDavPath;
-                FilterAppViewModel.BigcommerceSetting.WebDavUser = model.WebDavUser;
-                FilterAppViewModel.BigcommerceSetting.WebDavToken = model.WebDavToken;
+                    FilterAppViewModel.BigcommerceSetting = await db.GetFilterAppSettingByStoreId(model.StoreId);
 
-                await db.UpdateFilterAppSettings(FilterAppViewModel.BigcommerceSetting);
+                    FilterAppViewModel.BigcommerceSetting.WebDavPath = model.WebDavPath;
+                    FilterAppViewModel.BigcommerceSetting.WebDavUser = model.WebDavUser;
+                    FilterAppViewModel.BigcommerceSetting.WebDavToken = model.WebDavToken;
 
-                GenerateSettings(model);
-                FilterAppViewModel.FilterSettings.On = model.FilterSettings.On;
-                FilterAppViewModel.FilterSettings.SortingValue = model.FilterSettings.SortingValue;
+                    await db.UpdateFilterAppSettings(FilterAppViewModel.BigcommerceSetting);
 
-                var json = JsonConvert.SerializeObject(FilterAppViewModel.FilterSettings);
-                var fileSettings = SSettings.BigcommerceFiltersSettingsPath + model.StoreId + "settings.json";
+                    GenerateSettings(model);
+                    FilterAppViewModel.FilterSettings.On = model.FilterSettings.On;
+                    FilterAppViewModel.FilterSettings.SortingValue = model.FilterSettings.SortingValue;
 
-                System.IO.File.WriteAllText(fileSettings, json);
+                    var json = JsonConvert.SerializeObject(FilterAppViewModel.FilterSettings);
+                    var fileSettings = SSettings.BigcommerceFiltersSettingsPath + model.StoreId + "settings.json";
 
-                WebDavClient.UploadFile(FilterAppViewModel.BigcommerceSetting.WebDavPath + "/content/Filter/settings.json",
-                          fileSettings,
-                          FilterAppViewModel.BigcommerceSetting.WebDavUser,
-                          FilterAppViewModel.BigcommerceSetting.WebDavToken);
+                    System.IO.File.WriteAllText(fileSettings, json);
+
+                    WebDavClient.UploadFile(FilterAppViewModel.BigcommerceSetting.WebDavPath + "/content/Filter/settings.json",
+                              fileSettings,
+                              FilterAppViewModel.BigcommerceSetting.WebDavUser,
+                              FilterAppViewModel.BigcommerceSetting.WebDavToken);
+                }
+                catch(Exception ex)
+                {
+
+                }
 
             }
 
@@ -133,11 +135,14 @@ namespace FilterAppWeb.Controllers
                     FilterSettings filterSettings = JsonConvert.DeserializeObject<FilterSettings>(json2);
                     FilterAppViewModel.FilterSettings = filterSettings;
                 }
-            }          
+            }
 
-            for (int i = 0; i < filterAppViewModelLoaded.FilterSettings.FiltersViewModels.Count; i++)
+            if (filterAppViewModelLoaded.FilterSettings.FiltersViewModels != null)
             {
-                FilterAppViewModel.FilterSettings.FiltersViewModels[i].IsChecked = filterAppViewModelLoaded.FilterSettings.FiltersViewModels[i].IsChecked;
+                for (int i = 0; i < filterAppViewModelLoaded.FilterSettings.FiltersViewModels.Count; i++)
+                {
+                    FilterAppViewModel.FilterSettings.FiltersViewModels[i].IsChecked = filterAppViewModelLoaded.FilterSettings.FiltersViewModels[i].IsChecked;
+                }
             }
 
             for (int i = 0; i < filterAppViewModelLoaded.FilterSettings.RangesViewModels.Count; i++)
