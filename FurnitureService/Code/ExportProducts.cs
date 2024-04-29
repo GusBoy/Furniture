@@ -2114,6 +2114,9 @@ namespace FurnitureService
                 mains = new GroupProducts().GroupByAll2All(mains);
                 Program.LogIt(Program.LogType.Info, "End GroupByAll2All", log);
 
+
+
+
                  Program.LogIt(Program.LogType.Info, "Begin compare prods name", log);
                 Dictionary<string, int> dicProdNames = new Dictionary<string, int>(); 
                 for(int i=0;i<mains.Count;i++)
@@ -2135,9 +2138,9 @@ namespace FurnitureService
                 }
                 Program.LogIt(Program.LogType.Info, "End compare prods name", log);
 
-                 
-                 // mains = mains.FindAll(c => c.Entities.Count>0);
-               // mains = mains.FindAll(c => c.Info.Category.Contains("Sofa and Loveseat") );
+
+                // mains = mains.FindAll(c => c.Entities.Count>0);
+                mains = mains.Where(cc=>!cc.Info.sku.StartsWith("CST-")).Take(2000).ToList();
               
                 // mains = mains.Where(p => p.Info.ComplexSku.StartsWith("10006/16/46/65/08")).ToList();
                //bigCategories = bigCategories.FindAll(cc => cc.custom_url.url.Contains("LivingRoom/Sectionals/Stationary")).ToList();
