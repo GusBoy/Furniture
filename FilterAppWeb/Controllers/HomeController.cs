@@ -58,7 +58,7 @@ namespace FilterAppWeb.Controllers
                 if (!FilterAppViewModel.WasStarted && FilterAppViewModel.WasInstalled)
                 {
                     FilterAppViewModel filterAppViewModelLoaded = new FilterAppViewModel();
-                    using (StreamReader r = new StreamReader(SSettings.BigcommerceFiltersSettingsPath + FilterAppViewModel.StoreId + "settings.json"))
+                    using (StreamReader r = new StreamReader(SSettings.BigcommerceProductJsonPath + FilterAppViewModel.StoreId + "\\settings.json"))
                     {
                         string json2 = r.ReadToEnd();
                         FilterSettings filterSettings = JsonConvert.DeserializeObject<FilterSettings>(json2);
@@ -108,11 +108,11 @@ namespace FilterAppWeb.Controllers
                     FilterAppViewModel.FilterSettings.SortingValue = model.FilterSettings.SortingValue;
 
                     var json = JsonConvert.SerializeObject(FilterAppViewModel.FilterSettings);
-                    var fileSettings = SSettings.BigcommerceFiltersSettingsPath + model.StoreId + "settings.json";
+                    var fileSettings = SSettings.BigcommerceProductJsonPath + FilterAppViewModel.BigcommerceSetting.StoreId + "\\settings.json";
 
                     System.IO.File.WriteAllText(fileSettings, json);
 
-                    WebDavClient.UploadFile(FilterAppViewModel.BigcommerceSetting.WebDavPath + "/content/Filter/settings.json",
+                    WebDavClient.UploadFile(FilterAppViewModel.BigcommerceSetting.WebDavPath + "/content/OrageFilters/Category/settings.json",
                               fileSettings,
                               FilterAppViewModel.BigcommerceSetting.WebDavUser,
                               FilterAppViewModel.BigcommerceSetting.WebDavToken);
@@ -135,7 +135,7 @@ namespace FilterAppWeb.Controllers
 
             if (filterAppViewModelLoaded.StoreId != null)
             {
-                using (StreamReader r = new StreamReader(SSettings.BigcommerceFiltersSettingsPath + filterAppViewModelLoaded.StoreId + "settings.json"))
+                using (StreamReader r = new StreamReader(SSettings.BigcommerceProductJsonPath + filterAppViewModelLoaded.StoreId + "\\settings.json"))
                 {
                     string json2 = r.ReadToEnd();
                     FilterSettings filterSettings = JsonConvert.DeserializeObject<FilterSettings>(json2);
