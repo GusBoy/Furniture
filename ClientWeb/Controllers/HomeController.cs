@@ -154,6 +154,8 @@ namespace ClientWeb.Controllers
             try
             {
                 Orange5ServiceAPI api = new Orange5ServiceAPI();
+             
+
                 string result = await api.RunFilter(id,User.Identity.Name);
 
             }catch(Exception ex)

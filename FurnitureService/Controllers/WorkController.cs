@@ -18,8 +18,20 @@ namespace FurnitureService.Controllers
    public class WorkController : ApiController
     {
         private static Dictionary<string, FSTask> fstasks = new Dictionary<string, FSTask>();
+        
 
         private string GetLogin()
+        {
+            var headers = Request.Headers;
+                string login = "";
+                if (headers.Contains("login"))
+                {
+                    login = headers.GetValues("login").First();
+                }
+            return login;
+        }  
+
+        private string GetClientId()
         {
             var headers = Request.Headers;
                 string login = "";
@@ -30,12 +42,14 @@ namespace FurnitureService.Controllers
             return login;
         }
 
+
         private bool HasAccess()
         {
-            var login = GetLogin();
+
+            var clientId = GetClientId();
 
             bool access = false;
-            if (login == SSettings.SecretKeyToRunFurnitureService)
+            if (clientId == SSettings.SecretKeyToRunFurnitureService)
             {
                 access = true;
             }
@@ -85,6 +99,15 @@ namespace FurnitureService.Controllers
                     Program.LogIt(Program.LogType.Error, "WorkController.RunFilter storeId "+id +" access denied.",log );
                     return Request.CreateResponse(HttpStatusCode.OK,"Access denied for this domain", Configuration.Formatters.JsonFormatter);
                 }
+             
+                string login = GetLogin();
+               var settings =  new FurnitureDatabase.FDatabase().GetAllFilterAppSetting();
+                   if(settings.FirstOrDefault(cc=>cc.StoreId==id && cc.Logins==GetLogin())==null)
+                { 
+                   Program.LogIt(Program.LogType.Error, "WorkController.RunFilter storeId "+id +" and login "+login+" access denied.",log );
+                    return Request.CreateResponse(HttpStatusCode.OK,"Access denied for this domain", Configuration.Formatters.JsonFormatter);
+                }
+
 
                 if (fstasks.ContainsKey(id))
                 {
@@ -124,6 +147,13 @@ namespace FurnitureService.Controllers
                     Program.LogIt(Program.LogType.Error, "WorkController.StatusFilter "+id +" access denied.",log );
                     return Request.CreateResponse(HttpStatusCode.OK,"Access denied for this domain", Configuration.Formatters.JsonFormatter);
                 }
+                 string login = GetLogin();
+               var settings =  new FurnitureDatabase.FDatabase().GetAllFilterAppSetting();
+                   if(settings.FirstOrDefault(cc=>cc.StoreId==id && cc.Logins==GetLogin())==null)
+                { 
+                   Program.LogIt(Program.LogType.Error, "WorkController.RunFilter storeId "+id +" and login "+login+" access denied.",log );
+                    return Request.CreateResponse(HttpStatusCode.OK,"Access denied for this domain", Configuration.Formatters.JsonFormatter);
+                }
 
 
                 if (fstasks.ContainsKey(id))
@@ -156,13 +186,17 @@ namespace FurnitureService.Controllers
                 Program.LogIt(Program.LogType.Info, "WorkController.StatusFilter ",log );
                 List<DomainsInfo> domains = new List<DomainsInfo>();
 
+                
+               var settings =  new FurnitureDatabase.FDatabase().GetAllFilterAppSetting();
+              
+
 
                 FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-                var bigcs = db.GetAllFilterAppSetting();
+                var bigcs = settings;
 
                 foreach (var dom in bigcs)
                 {
-                    if (fstasks.ContainsKey(dom.Domain) /*&& dom.ContainsLogin(login)*/ )
+                    if (fstasks.ContainsKey(dom.StoreId) &&   dom.Logins == login )
                     {
                         DomainsInfo newdom = new DomainsInfo();
                         newdom.Domain = dom.Domain;
@@ -197,15 +231,19 @@ namespace FurnitureService.Controllers
             {
                   var login = GetLogin();
 
+                  var settings =  new FurnitureDatabase.FDatabase().GetAllFilterAppSetting();
+
                 List<DomainsInfo> domains = new List<DomainsInfo>();
-                 foreach(var d in SSettings.BigcommerceSettings)
+
+                 foreach(var d in settings)
                 {
-                    if (d.ContainsLogin(login))
+                    if (d.Logins==login)
                     {
                         domains.Add(new DomainsInfo()
                         {
                             Name = d.Name,
                             Domain = d.Domain,
+                            StoreID=d.StoreId,
                             WebDavPath = d.WebDavPath,
                             DontAddCatsToFilter = d.DontAddCatsToFilter,
                             DontLoadProductsFromSubCats = d.DontLoadProductsFromSubCats

@@ -11,7 +11,7 @@ using System.Net.Configuration;
 using System.Net.Mail;
 using System.Text;
 
-namespace OSS.StatsAndBackup
+namespace ClientWeb
 {
     public static  class WebSettings
     {
@@ -31,17 +31,17 @@ namespace OSS.StatsAndBackup
         }
 
 
-        private static String pathBackup;
+        private static String secretKeyToRunFurnitureService;
 
-        public static String PathBackup
+        public static String SecretKeyToRunFurnitureService
         {
             get
             {
-                if (pathBackup == null)
+                if (secretKeyToRunFurnitureService == null)
                 {
-                    pathBackup = ConfigurationManager.AppSettings["PathBackup"] + "";
+                    secretKeyToRunFurnitureService = ConfigurationManager.AppSettings["SecretKeyToRunFurnitureService"] + "";
                 }
-                return pathBackup;
+                return secretKeyToRunFurnitureService;
             }
 
         }

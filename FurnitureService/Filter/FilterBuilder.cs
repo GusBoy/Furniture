@@ -56,13 +56,13 @@ namespace FurnitureFilter
     {
         private bool dontUploadToWebDav = false;
         private object lockAddList = new object();
-        public void Start(string storeId= "v6qnks6i43", string log = "filter")
+        public void Start(string storeId="", string log = "filter")
         {
             try
             {
                 FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
 
-                var scriptForJson = ScriptManager.GetScriptClassForJsonApi("https://orange5.mybigcommerce.com/");
+                //var scriptForJson = ScriptManager.GetScriptClassForJsonApi("https://orange5.mybigcommerce.com/");
 
                 var bigcommerceSettings = db.GetAllFilterAppSetting(); // SSettings.BigcommerceSettings;
 
@@ -76,7 +76,17 @@ namespace FurnitureFilter
                 {
                     try
                     {
-                        AddJstoSite(scriptForJson, bigcommerceSetting);
+                        //try
+                        //{
+                        //    if (bigcommerceSetting.Logins != "bm")
+                        //    {
+                        //        AddJstoSite(scriptForJson, bigcommerceSetting);
+                        //    }
+
+                        //}catch(Exception)
+                        //{
+
+                        //}
 
                         Init.GenerateFolderOnWebDav(SSettings.BigcommerceSettingsTopFolderName, bigcommerceSetting.WebDavPath,
                             SSettings.BigcommerceSettingsAppLocalPathFolders,

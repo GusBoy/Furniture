@@ -55,7 +55,8 @@ namespace ClientWeb.Code
                 try
                 {
                 //client.DefaultRequestHeaders.Add("Authorization", "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword)));
-                client.DefaultRequestHeaders.Add("Client_Id", login);
+                client.DefaultRequestHeaders.Add("Login", login);
+                client.DefaultRequestHeaders.Add("Client_Id", WebSettings.SecretKeyToRunFurnitureService);
                 //client.DefaultRequestHeaders.Add("Accept-Language", "en");
                 //client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
                 
@@ -85,7 +86,8 @@ namespace ClientWeb.Code
                 try
                 {
                 //client.DefaultRequestHeaders.Add("Authorization", "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword)));
-                  client.DefaultRequestHeaders.Add("Client_Id", login);
+                  client.DefaultRequestHeaders.Add("Client_Id", WebSettings.SecretKeyToRunFurnitureService);
+                    client.DefaultRequestHeaders.Add("Login", login);
                 //client.DefaultRequestHeaders.Add("Accept-Language", "en");
                 //client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
                  
@@ -114,7 +116,8 @@ namespace ClientWeb.Code
                 try
                 {
                 //client.DefaultRequestHeaders.Add("Authorization", "Basic " + Convert.ToBase64String(Encoding.Default.GetBytes(UserPassword)));
-              client.DefaultRequestHeaders.Add("Client_Id", login);
+                    client.DefaultRequestHeaders.Add("Client_Id", WebSettings.SecretKeyToRunFurnitureService);
+                    client.DefaultRequestHeaders.Add("Login", login);
                 //client.DefaultRequestHeaders.Add("Accept-Language", "en");
                 //client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
                 
