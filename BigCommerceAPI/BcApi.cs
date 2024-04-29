@@ -1312,5 +1312,35 @@ namespace BigCommerceAPI
             return wbreturn;
         }
 
+
+        #region Template
+        public ScriptReturn AddScript(Script script)
+        {
+            ScriptReturn result = null;
+
+            string jsonData = Serialize(script);
+
+            ResultJson data = GetRequest("v3/content/scripts", jsonData, "POST");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<ScriptReturn>(data.Result);
+            }
+            else
+            {
+                string s = string.Empty;
+                if (data.errors != null)
+                {
+                    s = String.Join(",", data.errors);
+                };
+
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + data.title + " " + s);
+            }
+
+            return result;
+        }
+
+        #endregion
+
     }
 }

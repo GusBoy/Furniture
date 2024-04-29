@@ -23,12 +23,8 @@ namespace FilterAppWeb.Controllers
 {
 
     public class HomeController : Controller
-    {
-      
-        private FilterAppViewModel FilterAppViewModel = new FilterAppViewModel();
-        private string fileName = "vxysi4y4gosettings.json";
-        private string path = "vxysi4y4gosettings.json";
-
+    {      
+        private FilterAppViewModel FilterAppViewModel = new FilterAppViewModel();     
 
         long interval = 30000; //30 секунд
         static object synclock = new object();
@@ -36,44 +32,50 @@ namespace FilterAppWeb.Controllers
         public async Task<ActionResult> Index(string id)
         {
             try
-            {                        
+            {
                 if (id == null) return View(FilterAppViewModel);
+                var db = new FurnitureDatabase.FDatabase();
 
-                var db = new FurnitureDatabase.FDatabase(); 
-                Orange5ServiceAPI api = new Orange5ServiceAPI();
-                var domains = await api.GetStatusFilter(id);
 
-                FilterAppViewModel.StoreId = id;              
+                FilterAppViewModel.StoreId = id;
                 FilterAppViewModel.BigcommerceSetting = await db.GetFilterAppSettingByStoreId(Utils.CleanStoreId(id));
 
-                FilterAppViewModel.WasStarted = FilterAppViewModel.BigcommerceSetting.CurrentStatus == "sync";
+                FilterAppViewModel.WasInstalled = FilterAppViewModel.BigcommerceSetting.LastSync != null;
 
-                if (!FilterAppViewModel.WasStarted)
+                FilterAppViewModel.WebDavUser = FilterAppViewModel.BigcommerceSetting.WebDavUser;
+                FilterAppViewModel.WebDavPath = FilterAppViewModel.BigcommerceSetting.WebDavPath;
+                FilterAppViewModel.WebDavToken = FilterAppViewModel.BigcommerceSetting.WebDavToken;
+
+
+                Orange5ServiceAPI api = new Orange5ServiceAPI();
+                FilterAppViewModel.WasStarted = await api.GetStatusFilter(id);
+
+                if (FilterAppViewModel.BigcommerceSetting.CurrentStatus == null) { 
+                    ViewBag.Message = ""; 
+                    return View(FilterAppViewModel);  
+                }
+
+                if (!FilterAppViewModel.WasStarted && FilterAppViewModel.WasInstalled)
                 {
-                    FilterAppViewModel.WebDavUser = FilterAppViewModel.BigcommerceSetting.WebDavUser;
-                    FilterAppViewModel.WebDavPath = FilterAppViewModel.BigcommerceSetting.WebDavPath;
-                    FilterAppViewModel.WebDavToken = FilterAppViewModel.BigcommerceSetting.WebDavToken;
-
                     FilterAppViewModel filterAppViewModelLoaded = new FilterAppViewModel();
-                    using (StreamReader r = new StreamReader(SSettings.BigcommerceFiltersSettingsPath + FilterAppViewModel.StoreId + "settings.json"))
+                    using (StreamReader r = new StreamReader(SSettings.BigcommerceProductJsonPath + FilterAppViewModel.StoreId + "\\settings.json"))
                     {
                         string json2 = r.ReadToEnd();
                         FilterSettings filterSettings = JsonConvert.DeserializeObject<FilterSettings>(json2);
                         FilterAppViewModel.FilterSettings = filterSettings;
 
-                      //  FilterAppViewModel.WasInstalled = true;
+                        //  FilterAppViewModel.WasInstalled = true;
                         GenerateSettings(FilterAppViewModel);
                     }
 
-                   // FilterAppViewModel.WasInstalled = true;
+                    // FilterAppViewModel.WasInstalled = true;
                     ViewBag.Message = "Synchronized";
                 }
                 else
                 {
-                    FilterAppViewModel.WasInstalled = false;
                     Response.Headers.Add("Refresh", "10");
                     ViewBag.Message = "Synchronizing...";
-                 }
+                }                
             }
             catch (Exception ex)
             {
@@ -84,35 +86,41 @@ namespace FilterAppWeb.Controllers
             return View(FilterAppViewModel);
         }
 
-
         [HttpPost]
         public async Task<ActionResult> Index(FilterAppViewModel model, CheckBoxViewModel[] FiltersViewModels, CheckBoxViewModel[] RangesViewModels)
         {
             if (ModelState.IsValid)
             {
-                var db = new FurnitureDatabase.FDatabase();
-                
-                FilterAppViewModel.BigcommerceSetting = await db.GetFilterAppSettingByStoreId(model.StoreId);
+                try
+                {
+                    var db = new FurnitureDatabase.FDatabase();
 
-                FilterAppViewModel.BigcommerceSetting.WebDavPath = model.WebDavPath;
-                FilterAppViewModel.BigcommerceSetting.WebDavUser = model.WebDavUser;
-                FilterAppViewModel.BigcommerceSetting.WebDavToken = model.WebDavToken;
+                    FilterAppViewModel.BigcommerceSetting = await db.GetFilterAppSettingByStoreId(model.StoreId);
 
-                await db.UpdateFilterAppSettings(FilterAppViewModel.BigcommerceSetting);
+                    FilterAppViewModel.BigcommerceSetting.WebDavPath = model.WebDavPath;
+                    FilterAppViewModel.BigcommerceSetting.WebDavUser = model.WebDavUser;
+                    FilterAppViewModel.BigcommerceSetting.WebDavToken = model.WebDavToken;
 
-                GenerateSettings(model);
-                FilterAppViewModel.FilterSettings.On = model.FilterSettings.On;
-                FilterAppViewModel.FilterSettings.SortingValue = model.FilterSettings.SortingValue;
+                    await db.UpdateFilterAppSettings(FilterAppViewModel.BigcommerceSetting);
 
-                var json = JsonConvert.SerializeObject(FilterAppViewModel.FilterSettings);
-                var fileSettings = SSettings.BigcommerceFiltersSettingsPath + model.StoreId + "settings.json";
+                    GenerateSettings(model);
+                    FilterAppViewModel.FilterSettings.On = model.FilterSettings.On;
+                    FilterAppViewModel.FilterSettings.SortingValue = model.FilterSettings.SortingValue;
 
-                System.IO.File.WriteAllText(fileSettings, json);
+                    var json = JsonConvert.SerializeObject(FilterAppViewModel.FilterSettings);
+                    var fileSettings = SSettings.BigcommerceProductJsonPath + FilterAppViewModel.BigcommerceSetting.StoreId + "\\settings.json";
 
-                WebDavClient.UploadFile(FilterAppViewModel.BigcommerceSetting.WebDavPath + "/content/Filter/settings.json",
-                          fileSettings,
-                          FilterAppViewModel.BigcommerceSetting.WebDavUser,
-                          FilterAppViewModel.BigcommerceSetting.WebDavToken);
+                    System.IO.File.WriteAllText(fileSettings, json);
+
+                    WebDavClient.UploadFile(FilterAppViewModel.BigcommerceSetting.WebDavPath + "/content/OrageFilters/Category/settings.json",
+                              fileSettings,
+                              FilterAppViewModel.BigcommerceSetting.WebDavUser,
+                              FilterAppViewModel.BigcommerceSetting.WebDavToken);
+                }
+                catch(Exception ex)
+                {
+
+                }
 
             }
 
@@ -127,17 +135,20 @@ namespace FilterAppWeb.Controllers
 
             if (filterAppViewModelLoaded.StoreId != null)
             {
-                using (StreamReader r = new StreamReader(SSettings.BigcommerceFiltersSettingsPath + filterAppViewModelLoaded.StoreId + "settings.json"))
+                using (StreamReader r = new StreamReader(SSettings.BigcommerceProductJsonPath + filterAppViewModelLoaded.StoreId + "\\settings.json"))
                 {
                     string json2 = r.ReadToEnd();
                     FilterSettings filterSettings = JsonConvert.DeserializeObject<FilterSettings>(json2);
                     FilterAppViewModel.FilterSettings = filterSettings;
                 }
-            }          
+            }
 
-            for (int i = 0; i < filterAppViewModelLoaded.FilterSettings.FiltersViewModels.Count; i++)
+            if (filterAppViewModelLoaded.FilterSettings.FiltersViewModels != null)
             {
-                FilterAppViewModel.FilterSettings.FiltersViewModels[i].IsChecked = filterAppViewModelLoaded.FilterSettings.FiltersViewModels[i].IsChecked;
+                for (int i = 0; i < filterAppViewModelLoaded.FilterSettings.FiltersViewModels.Count; i++)
+                {
+                    FilterAppViewModel.FilterSettings.FiltersViewModels[i].IsChecked = filterAppViewModelLoaded.FilterSettings.FiltersViewModels[i].IsChecked;
+                }
             }
 
             for (int i = 0; i < filterAppViewModelLoaded.FilterSettings.RangesViewModels.Count; i++)
@@ -227,15 +238,14 @@ namespace FilterAppWeb.Controllers
                             System.IO.File.AppendAllText(SSettings.LogUrl, "\\r\\n add to db");
                             await Mailer.SendEmailAsync("FiltersApp was installed on the new site", 
                                 @"FiltersApp was installed on the new site and you need to set up admin parameter for it", SSettings.SendEmailNotificationEmails,
-                from: SSettings.SmtpSectionMail.From,
-                port: SSettings.SmtpSectionMail.Network.Port,
-                enableSSL: SSettings.SmtpSectionMail.Network.EnableSsl,
-                 sendEmailNotification: SSettings.SendEmailNotification,
-                smtpUser: SSettings.SmtpSectionMail.Network.UserName,
-                smtpPwd: SSettings.SmtpSectionMail.Network.Password,
-                smtpserver: SSettings.SmtpSectionMail.Network.Host
-                );
-                            
+                                    from: SSettings.SmtpSectionMail.From,
+                                    port: SSettings.SmtpSectionMail.Network.Port,
+                                    enableSSL: SSettings.SmtpSectionMail.Network.EnableSsl,
+                                    sendEmailNotification: SSettings.SendEmailNotification,
+                                    smtpUser: SSettings.SmtpSectionMail.Network.UserName,
+                                    smtpPwd: SSettings.SmtpSectionMail.Network.Password,
+                                    smtpserver: SSettings.SmtpSectionMail.Network.Host
+                                );
 
                             System.IO.File.WriteAllText(SSettings.LogUrl, s);
 
@@ -316,7 +326,7 @@ namespace FilterAppWeb.Controllers
 
                 System.IO.File.AppendAllText(SSettings.LogError, "Synchronizing...");
                 System.IO.File.AppendAllText(SSettings.LogError, result);
-                System.IO.File.AppendAllText(SSettings.LogError, HttpContext.Session["WasStarted"].ToString());
+              //  System.IO.File.AppendAllText(SSettings.LogError, HttpContext.Session["WasStarted"].ToString());
             }
             catch (Exception ex)
             {
@@ -325,7 +335,7 @@ namespace FilterAppWeb.Controllers
                 return View();
             }
 
-            return RedirectToAction("Index");
+            return Redirect("/home/index/" + id);
         }  
 
         private ActionResult Error(string message = "Internal Application Error")

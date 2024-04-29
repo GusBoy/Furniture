@@ -6,6 +6,9 @@
 
 @using (Html.BeginForm())
 {
+<div style="@(Model.WasStarted ? "disabled=disabled" : "disabled=''")">
+
+
     <br />
     <table width="700px">
         <tr style="display:none;">
@@ -43,22 +46,30 @@
         </tr>
     </table>
     <br />
+
+    @if (!Model.WasStarted)
+    {
     <div>
         <input type="submit" value="Save" class="btn btn-primary btn-lg" />
         <label id="labelUpdatingProcess" style="display:none;">Updating...</label>
     </div>
-
+    }
     <br />
     <br />
-    if (!String.IsNullOrEmpty(Model.WebDavPath) && !String.IsNullOrEmpty(Model.WebDavUser) && !String.IsNullOrEmpty(Model.WebDavToken))
+    @if (!String.IsNullOrEmpty(Model.WebDavPath) && !String.IsNullOrEmpty(Model.WebDavUser) && !String.IsNullOrEmpty(Model.WebDavToken))
     {
-        <div>
-            <a href="/Home/Start/orange5" class="btn btn-primary btn-lg">Synchronize</a>
-        </div>
+<div>
+    @if (!Model.WasStarted)
+    {
+        <a href="/Home/Start/@Model.StoreId" class="btn btn-primary btn-lg">Synchronize</a>
+    }
+        <h4>@ViewBag.Message</h4>
+    </div>
     }
 
 
-    if (Model.WasInstalled)
+
+    @if (Model.WasInstalled && Model.BigcommerceSetting != null && Model.BigcommerceSetting.CurrentStatus != "sync")
     {
         <div>
             <br />
@@ -108,7 +119,7 @@
     }
 
 
-
+</div>
 }
 
 <script src="~/Scripts/jquery-3.4.1.min.js"></script>

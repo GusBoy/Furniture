@@ -11,8 +11,8 @@ namespace FurnitureCommon
     {
         public string Name { get; set; }
         public string Domain{ get; set; }
-
         public string StoreID { get; set; }
+
         public string WebDavPath{ get; set; }
 
         public bool DontLoadProductsFromSubCats { get; set; }
