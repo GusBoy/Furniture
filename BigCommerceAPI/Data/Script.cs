@@ -6,6 +6,13 @@ using System.Threading.Tasks;
 
 namespace BigCommerceAPI.Data
 {
+
+    public class ScriptReturnList
+    {
+        public Data[] data { get; set; }
+        public Meta meta { get; set; }
+    }   
+
     public class ScriptReturn
     {
         public Data data { get; set; }
