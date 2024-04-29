@@ -4,44 +4,33 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@ViewBag.Title</title>
-    @Styles.Render("~/Content/css")
+    @Styles.Render("~/Content/css")  <!-- Ensure this includes Bootstrap 5 CSS -->
     @Scripts.Render("~/bundles/modernizr")
 </head>
 <body>
-    <div class="navbar navbar-inverse navbar-fixed-top">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
         <div class="container">
-            <div class="navbar-header">
-                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
-                    <span class="icon-bar"></span>
-                    <span class="icon-bar"></span>
-                    <span class="icon-bar"></span>
-                </button>
-                
-                <a class="navbar-brand" href="/"><img class="d-inline" height="30" src="/Images/orange5.png"  />   Orange5 Service </a>
-               @*Html.ActionLink("Orange5 Service", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })*@
-            </div>
-            <div class="navbar-collapse collapse">
-                <ul class="nav navbar-nav navbar-right">
-                 
-                    @if (ViewBag.HasAshleyPwd != 0 && ViewBag.HasAshleyPwd!=null)
+            <a class="navbar-brand" href="/">
+                <img class="d-inline" height="30" src="/Images/orange5.png" alt="Logo" />Orange5 Service
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNavDropdown">
+                <ul class="navbar-nav ms-auto">
+                    @if (ViewBag.HasAshleyPwd != 0 && ViewBag.HasAshleyPwd != null)
                     {
-                      <text><li>@Html.ActionLink("Ashley Login management", "AshleyLogin", "Home")</li></text>
+                        <li class="nav-item">@Html.ActionLink("Ashley Login management", "AshleyLogin", "Home", new { @class = "nav-link" })</li>
                     }
-
-    @*
-        <li>@Html.ActionLink("About", "About", "Home")</li>
-        <li>@Html.ActionLink("Contact", "Contact", "Home")</li>
-    *@
-    @if (User.Identity.IsAuthenticated)
-    {
-<li>@Html.ActionLink(@User.Identity.Name + " - Logout", "Logout", "Account", routeValues: null, htmlAttributes: new { title = "Logout" })</li>
-                    }    
-
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <li class="nav-item">@Html.ActionLink(User.Identity.Name + " - Logout", "Logout", "Account", routeValues: null, htmlAttributes: new { @class = "nav-link", title = "Logout" })</li>
+                    }
                 </ul>
             </div>
         </div>
-    </div>
-    <div class="container body-content">
+    </nav>
+    <div class="container mt-5 pt-5 body-content">
         @RenderBody()
         <hr />
         <footer>
@@ -49,8 +38,8 @@
         </footer>
     </div>
 
-    @Scripts.Render("~/bundles/jquery")
-    @Scripts.Render("~/bundles/bootstrap")
+    <!-- Remove jQuery and update the bootstrap script -->
+    @Scripts.Render("~/bundles/bootstrap")  <!-- Ensure this script bundle includes Bootstrap 5 JS -->
     @RenderSection("scripts", required: false)
 </body>
 </html>
