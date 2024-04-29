@@ -1340,6 +1340,35 @@ namespace BigCommerceAPI
             return result;
         }
 
+        public bool ScriptWasAddettoSite()
+        {
+            ScriptReturnList result = null;         
+
+            ResultJson data = GetRequest("v3/content/scripts", null, "GET");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<ScriptReturnList>(data.Result);
+
+               foreach(var script in result.data)
+                {
+                    if (script.name.IndexOf("OrangeFilter") > 0) return true;
+                }
+            }
+            else
+            {
+                string s = string.Empty;
+                if (data.errors != null)
+                {
+                    s = String.Join(",", data.errors);
+                };
+
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + data.title + " " + s);
+            }
+
+            return false;
+        }
+
         #endregion
 
     }

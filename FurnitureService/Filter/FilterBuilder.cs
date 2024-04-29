@@ -62,7 +62,7 @@ namespace FurnitureFilter
             {
                 FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
 
-                var scriptForJson = ScriptManager.GetScriptClassForJsonApi("https://orange5.mybigcommerce.com/");               
+             //   var scriptForJson = ScriptManager.GetScriptClassForJsonApi("https://orange5.mybigcommerce.com/");               
 
                 var bigcommerceSettings = db.GetAllFilterAppSetting(); // SSettings.BigcommerceSettings;
 
@@ -78,7 +78,7 @@ namespace FurnitureFilter
                     {
                        // if (bigcommerceSetting.CurrentStatus == null)
                        // {
-                            AddJstoSite(scriptForJson, bigcommerceSetting);
+                           
                        // }
 
                         Init.GenerateFolderOnWebDav(SSettings.BigcommerceSettingsTopFolderName, bigcommerceSetting.WebDavPath,
@@ -127,8 +127,10 @@ namespace FurnitureFilter
                       Program.LogIt(Program.LogType.Info, "Pause Req:" + SSettings.ExportBigCommercePause 
                           + " Threads:" + SSettings.ExportBigCommerceThreadCount, "_" + bigcommerceSettiing.Name);
                   }));
+         
 
             ScriptReturn scriptReturn = bcapi.AddScript(script);
+
         }
 
         public List<string> GetFilterList(string filterListString)

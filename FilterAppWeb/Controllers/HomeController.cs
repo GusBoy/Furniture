@@ -18,6 +18,8 @@ using FilterAppWeb.Helper;
 using FurnitureCommon.Filters;
 using System.Web;
 using System.Text;
+using BigCommerceAPI;
+using BigCommerceAPI.Data;
 
 namespace FilterAppWeb.Controllers
 {
@@ -35,7 +37,6 @@ namespace FilterAppWeb.Controllers
             {
                 if (id == null) return View(FilterAppViewModel);
                 var db = new FurnitureDatabase.FDatabase();
-
 
                 FilterAppViewModel.StoreId = id;
                 FilterAppViewModel.BigcommerceSetting = await db.GetFilterAppSettingByStoreId(Utils.CleanStoreId(id));
@@ -110,14 +111,21 @@ namespace FilterAppWeb.Controllers
                     var json = JsonConvert.SerializeObject(FilterAppViewModel.FilterSettings);
                     var fileSettings = SSettings.BigcommerceProductJsonPath + FilterAppViewModel.BigcommerceSetting.StoreId + "\\settings.json";
 
+
                     System.IO.File.WriteAllText(fileSettings, json);
 
                     WebDavClient.UploadFile(FilterAppViewModel.BigcommerceSetting.WebDavPath + "/content/OrageFilters/Category/settings.json",
                               fileSettings,
                               FilterAppViewModel.BigcommerceSetting.WebDavUser,
                               FilterAppViewModel.BigcommerceSetting.WebDavToken);
+
+
+
+                    InstallFolderAndScripts();
+
+
                 }
-                catch(Exception ex)
+                catch (Exception ex)
                 {
 
                 }
@@ -125,6 +133,35 @@ namespace FilterAppWeb.Controllers
             }
 
             return RedirectToAction("Index");
+        }
+
+        public void InstallFolderAndScripts()
+        {
+            var scriptForJson = ScriptManager.GetScriptClassForJsonApi(FilterAppViewModel.BigcommerceSetting.WebDavPath.Replace("dav", ""));
+
+            Init.GenerateFolderOnWebDav(SSettings.BigcommerceSettingsTopFolderName, FilterAppViewModel.BigcommerceSetting.WebDavUser,
+                  SSettings.BigcommerceSettingsAppLocalPathFolders,
+                  FilterAppViewModel.BigcommerceSetting.WebDavToken,
+                  FilterAppViewModel.BigcommerceSetting.WebDavToken);
+
+
+            var bcapi = new BcApi(
+                 FilterAppViewModel.BigcommerceSetting.ClientId,
+                 FilterAppViewModel.BigcommerceSetting.StoreId,
+                 FilterAppViewModel.BigcommerceSetting.AccessToken,
+                 SSettings.ExportBigCommercePause,
+                  new Action(() =>
+                  {
+                          /*   Program.LogIt(Program.LogType.Info, "Pause Req:" + SSettings.ExportBigCommercePause
+                                 + " Threads:" + SSettings.ExportBigCommerceThreadCount, "_" + bigcommerceSettiing.Name);*/
+                  }));
+
+
+            if (!bcapi.ScriptWasAddettoSite())
+            {
+                ScriptReturn scriptReturn = bcapi.AddScript(scriptForJson);
+            }
+
         }
 
         private void GenerateSettings(FilterAppViewModel filterAppViewModelLoaded)
@@ -234,8 +271,9 @@ namespace FilterAppWeb.Controllers
 
                             s = string.Format("access_token: {0} ,email: {1},store_hash: {2} ", oauthResponse.access_token, oauthResponse.user.email, oauthResponse.context);
 
-                    
-                            System.IO.File.AppendAllText(SSettings.LogUrl, "\\r\\n add to db");
+
+                 
+                    System.IO.File.AppendAllText(SSettings.LogUrl, "\\r\\n add to db");
                             await Mailer.SendEmailAsync("FiltersApp was installed on the new site", 
                                 @"FiltersApp was installed on the new site and you need to set up admin parameter for it", SSettings.SendEmailNotificationEmails,
                                     from: SSettings.SmtpSectionMail.From,
@@ -249,8 +287,7 @@ namespace FilterAppWeb.Controllers
 
                             System.IO.File.WriteAllText(SSettings.LogUrl, s);
 
-                            //  return Redirect("https://login.bigcommerce.com/app/" + client_id + "/install/succeeded");
-
+                 
                             return Redirect("/home/index/" + bigcommerceSetting.StoreId);
                         }
                 //    }
@@ -288,7 +325,7 @@ namespace FilterAppWeb.Controllers
                     HttpContext.Session["owner_id"] = verifiedSignedRequest.owner.id;
                     HttpContext.Session["owner_email"] = verifiedSignedRequest.owner.email;
                     HttpContext.Session["store_hash"] = storeId = Utils.CleanStoreId(verifiedSignedRequest.context);
-                    FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+                 
 
                
 
@@ -308,7 +345,34 @@ namespace FilterAppWeb.Controllers
             }
 
              return Redirect("/home/index/" + storeId);
-        }          
+        }
+        public void UnInstall(string signed_payload)
+        {
+            string storeId = ""; 
+            string signedPayload = signed_payload;
+
+            try
+            {
+                VerifiedSignedRequest verifiedSignedRequest = CryptoHelper.VerifySignedRequest(signedPayload, SSettings.BigCommerceAppSecretId);
+                if (verifiedSignedRequest != null)
+                {
+                    System.IO.File.WriteAllText(SSettings.LogUrl, verifiedSignedRequest.user.email);
+                    HttpContext.Session["user_id"] = verifiedSignedRequest.user.id;
+                    HttpContext.Session["user_email"] = verifiedSignedRequest.user.email;
+                    HttpContext.Session["owner_id"] = verifiedSignedRequest.owner.id;
+                    HttpContext.Session["owner_email"] = verifiedSignedRequest.owner.email;
+                    HttpContext.Session["store_hash"] = storeId = Utils.CleanStoreId(verifiedSignedRequest.context);
+                    FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+
+                    _ = db.DeleteFilterAppSettings(storeId);
+                }
+            }
+            catch(Exception ex)
+            {
+                System.IO.File.WriteAllText(SSettings.LogError, ex.Message);
+                Utils.AddLog("UnInstall", ex.ToString(), NLog.LogLevel.Error);
+            }
+        }
 
         public async Task<ActionResult> Start(string id)
         {
