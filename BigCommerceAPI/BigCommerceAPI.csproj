@@ -68,6 +68,7 @@
     <Compile Include="Data\ShippingRateResponse.cs" />
     <Compile Include="Data\Carrier.cs" />
     <Compile Include="Data\OptionObjectUpdate.cs" />
+    <Compile Include="Data\Script.cs" />
     <Compile Include="Data\VariantMetafield.cs" />
     <Compile Include="Data\Channel.cs" />
     <Compile Include="Data\CustomField.cs" />

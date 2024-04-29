@@ -1290,6 +1290,12 @@ namespace FurnitureService
                     SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress, SSettings.AshleyWarehouse))
                 {
                     DateTime? lastImport = db.GetLastPkgProductImportedDesc();
+
+                    if (lastImport != null)
+                    {
+                        lastImport = lastImport.Value.AddDays(-7);
+                    }
+
                     notifyLog.AddNotify(notifyLog.LastImportedDatePKG, lastImport.ToString());
                     List<ProductAPI> skusCatalog = new List<ProductAPI>();
 
@@ -1785,7 +1791,7 @@ namespace FurnitureService
         /// api
         /// </summary>
         /// <returns></returns>
-        public async Task FillAshleyProductsByPage()
+        public async Task FillAshleyProductsByPage(bool AllUpdate=false)
         {
             DateTime? lastImported = null;
 
@@ -1794,10 +1800,16 @@ namespace FurnitureService
                     SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress, SSettings.AshleyWarehouse))
             {
 
+                  _ = await db.StateLoadPageAPIUpdate(1,SSettings.AshleyCustomer);
+                 _ = await db.StateLastApiImportSkuUpdate(null,SSettings.AshleyCustomer);
+
                 FurnitureCommon.EntityList result = null;
                 var StateDTO = db.GetState(SSettings.AshleyCustomer);
                 int i = StateDTO.PageLoadProductAPI, sum = (i - 1) * SSettings.AshleyGetItems;
                 DateTime start = DateTime.Now;
+
+              
+
 
                 List<FurnitureCommon.ProductDirect> dbProducts = db.GetProductAllLastUpdated();
 
@@ -1828,18 +1840,31 @@ namespace FurnitureService
 
                 lastImported = db.GetLastProductImportedDesc();
 
-                if (lastImported == DateTime.MinValue) lastImported = DateTime.Now.AddYears(-3);
+
+                if (lastImported == DateTime.MinValue) { lastImported = DateTime.Now.AddYears(-3); }
+                else
+                {
+                    lastImported.Value.AddDays(-7);
+                }
+
+              
+
 
                 notifyLog.AddNotify(notifyLog.LastImportedDate, lastImported.ToString());
 
                 string lastResultJson = "";
+
+                  if(AllUpdate)
+                {
+                    lastImported = null;
+                }
 
                 do
                 {
 
                     try
                     {
-                        Program.LogIt(Program.LogType.Info, "Try Load page:" + i, "apiByPage");
+                        Program.LogIt(Program.LogType.Info, "Try Load page:" + i+" lastImported:"+lastImported.ToString(), "apiByPage");
                         DateTime startUrl = DateTime.Now;
 
 

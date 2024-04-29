@@ -801,7 +801,7 @@ namespace FurnitureDatabase
             return mains;
         }
 
-        public List<MainProductDirect> GetProductsDirectDateAvailable( List<string> IgnoreSkus=null, List<string> ignoreCategories =null, List<string> ignoreSeries=null,bool checkDateAvail=true)
+          public List<MainProductDirect> GetProductsDirectDateAvailable( List<string> IgnoreSkus=null, List<string> ignoreCategories =null, List<string> ignoreSeries=null,bool checkDateAvail=true)
         { 
             DateTime now = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day).AddDays(3);
            
@@ -3039,6 +3039,103 @@ namespace FurnitureDatabase
 
             }
         }
+        public async Task DeleteFilterAppSettings(Guid settingsId)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                await cn.ExecuteNonQueryAsync("DELETE FROM FilterAppSettingsBigCommerce WHERE SettingsId = @SettingsId ", new
+                    {
+                        SettingsId = settingsId
+                    });
+            }
+        }
+        public async Task UpdateFilterAppSettings(BigcommerceSetting setting)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                await cn.ExecuteNonQueryAsync("UPDATE FilterAppSettingsBigCommerce SET " +
+                    " Name=@Name, Domain=@Domain, ClientId=@ClientId, StoreId=@StoreId, AccessToken=@AccessToken, WebDavPath=@WebDavPath, WebDavToken=@WebDavToken, " +
+                    "WebDavUser=@WebDavUser, UserId=@UserId, UserEmail=@UserEmail, DontLoadProductsFromSubCats=@DontLoadProductsFromSubCats, DontAddCatsToFilter=@DontAddCatsToFilter, "+
+                    " Logins = @Logins, FilterList=@FilterList, LastSync=@LastSync, CurrentStatus=@CurrentStatus " +
+                    " WHERE SettingsId = @SettingsId ", new
+                    {
+                        SettingsId = setting.SettingsId,
+                        Name = setting.Name,
+                        Domain = setting.Domain,
+                        ClientId = setting.ClientId,
+                        StoreId = setting.StoreId,
+                        AccessToken = setting.AccessToken,
+                        WebDavPath = setting.WebDavPath,
+                        WebDavToken = setting.WebDavToken,
+                        WebDavUser = setting.WebDavUser,
+                        UserId = setting.UserId,
+                        UserEmail = setting.UserEmail,
+                        DontLoadProductsFromSubCats = setting.DontLoadProductsFromSubCats,
+                        DontAddCatsToFilter = setting.DontAddCatsToFilter,
+                        Logins = setting.Logins,
+                        FilterList = setting.FilterList,
+                        LastSync = setting.LastSync,
+                        CurrentStatus = setting.CurrentStatus
+                    });
+            }
+        }
+        public List<BigcommerceSetting> GetAllFilterAppSetting()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                return cn.ExecuteQuery<BigcommerceSetting>("Select * from FilterAppSettingsBigCommerce ").ToList<BigcommerceSetting>();
+            }
+        }
+        public async Task<List<BigcommerceSetting>> GetAllFilterAppSettingAsync()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                return (await cn.ExecuteQueryAsync<BigcommerceSetting>("Select * from FilterAppSettingsBigCommerce ")).ToList<BigcommerceSetting>();
+            }            
+        }
+        public async Task<BigcommerceSetting> GetFilterAppSettingByStoreId(string storeId)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var res = await cn.ExecuteQueryAsync<BigcommerceSetting>("Select top 1 * from FilterAppSettingsBigCommerce where StoreId=@StoreId", new { StoreId = storeId });
+                return res.FirstOrDefault();
+            }
+        }
+
+        public async Task<BigcommerceSetting> GetFilterAppSettingById(Guid settingsId)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var res = await cn.ExecuteQueryAsync<BigcommerceSetting>("Select top 1 * from FilterAppSettingsBigCommerce where SettingsId=@SettingsId", new { SettingsId = settingsId });
+                return res.FirstOrDefault();
+            }
+        }
+        public async Task AddFilterAppSettings(
+            Guid settingsId, string  name, string domain, string clientId, string storeId, string accessToken, string webDavPath,
+            string webDavToken, string webDavUser, string userId, string userEmail, bool dontLoadProductsFromSubCats, bool dontAddCatsToFilter, 
+            string logins, string filterList)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                await cn.ExecuteNonQueryAsync("INSERT INTO FilterAppSettingsBigCommerce (SettingsId, Name, Domain, ClientId, StoreId, AccessToken, WebDavPath, WebDavToken, " +
+                    "WebDavUser, UserId, UserEmail, DontLoadProductsFromSubCats, DontAddCatsToFilter, Logins, FilterList) " +
+                    " VALUES (@SettingsId, @Name, @Domain, @ClientId, @StoreId, @AccessToken, @WebDavPath, @WebDavToken, " +
+                    "@WebDavUser, @UserId, @UserEmail, @DontLoadProductsFromSubCats, @DontAddCatsToFilter, @Logins, @FilterList) ", new {
+                        SettingsId = settingsId,
+                        Name = name,
+                        Domain = domain,
+                        ClientId = clientId,
+                        StoreId = storeId,
+                        AccessToken = accessToken,
+                        WebDavPath = webDavPath,
+                        WebDavToken = webDavToken,
+                        WebDavUser = webDavUser, UserId = userId, 
+                        UserEmail = userEmail, 
+                        DontLoadProductsFromSubCats = dontLoadProductsFromSubCats, 
+                        DontAddCatsToFilter = dontAddCatsToFilter, 
+                        Logins = logins, FilterList = filterList  }); 
+                    }
+        }
 
         public  async Task<int> ProductUpdateOrInsertDirect(ProductAvailableDTO product, string datajson,int page)
         {
@@ -4134,7 +4231,7 @@ namespace FurnitureDatabase
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-               return await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET fieldForGrouping = @fieldForGrouping where sku=@Sku", new { Sku = sku, fieldForGrouping = fieldForGrouping });
+                return await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET fieldForGrouping = @fieldForGrouping where sku=@Sku", new { Sku = sku, fieldForGrouping = fieldForGrouping });
             }
         }
         public async Task SetCoasterProductNameWithNoColor(string sku, string productNameNoColor)
@@ -4145,13 +4242,13 @@ namespace FurnitureDatabase
             }
         }
     
-        //public async Task<int> SetCoasterProductFieldForGroupingValue()
-        //{
-        //    using (var cn = new SqlConnection(ashleysql))
-        //    {
-        //      return  await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET FieldForGrouping = Collection + '' + GroupNumber; ");
-        //    }
-        //}
+        public async Task<int> SetCoasterProductFieldForGroupingValue()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+              return  await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET FieldForGrouping = Collection + '' + GroupNumber; ");
+            }
+        }
 
         public IEnumerable<ProductImportedDTO> GetProductAllApi(bool includePKG=false)
         {

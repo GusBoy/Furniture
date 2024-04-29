@@ -11,11 +11,12 @@ namespace FurnitureCommon
     {
         public string Name { get; set; }
         public string Domain{ get; set; }
-        
+        public string StoreID { get; set; }
+
         public string WebDavPath{ get; set; }
 
-        public string DontLoadProductsFromSubCats{ get; set; }
-        public string DontAddCatsToFilter{ get; set; }
+        public bool DontLoadProductsFromSubCats { get; set; }
+        public bool DontAddCatsToFilter{ get; set; }
         public string Status{ get; set; }
         public string LastUpdated{ get; set; }
 

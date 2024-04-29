@@ -48,6 +48,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FreightClubApi", "FreightCl
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShipperProvider", "ShipperProvider\ShipperProvider.csproj", "{AAC20C65-825B-4820-9331-2DE106EEB497}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FilterAppWeb", "FilterAppWeb\FilterAppWeb.csproj", "{C481542A-9346-48E4-A9BD-765B87448D71}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU

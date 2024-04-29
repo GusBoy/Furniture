@@ -1,4 +1,5 @@
-﻿using FurnitureFilter;
+﻿using FurnitureCommon;
+using FurnitureFilter;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -12,6 +13,19 @@ namespace FurnitureService
 {
     public static class SSettings
     {
+        private static string secretKeyToRunFurnitureService;
+        public static string SecretKeyToRunFurnitureService
+        {
+            get
+            {
+                if (secretKeyToRunFurnitureService == null)
+                {
+                    secretKeyToRunFurnitureService = ConfigurationManager.AppSettings["SecretKeyToRunFurnitureService"] + "";
+                }
+
+                return secretKeyToRunFurnitureService;
+            }
+        }
         private static float? coasterFreight;
         public static float CoasterFreight
         {
@@ -798,13 +812,13 @@ namespace FurnitureService
             }
         }
 
-        public static List<BigcommerceSetting> BigcommerceSettings
+        public static List<FurnitureCommon.BigcommerceSetting> BigcommerceSettings
         {
             get
             {
-                 var serializer = new XmlSerializer(typeof(List<BigcommerceSetting>));
+                 var serializer = new XmlSerializer(typeof(List<FurnitureCommon.BigcommerceSetting>));
 
-                var bigcommerceSettings = new List<BigcommerceSetting>();
+                var bigcommerceSettings = new List<FurnitureCommon.BigcommerceSetting>();
 
                 var path = SSettings.BigcommerceXmlSettingsPath;
                 
@@ -812,11 +826,67 @@ namespace FurnitureService
                 using (Stream reader = new FileStream(path, FileMode.Open))
                 {
                     // Call the Deserialize method to restore the object's state.
-                    bigcommerceSettings = (List<BigcommerceSetting>)serializer.Deserialize(reader);
+                    bigcommerceSettings = (List<FurnitureCommon.BigcommerceSetting>)serializer.Deserialize(reader);
                 }
                 return bigcommerceSettings;
             }
-        }       
+        }
+
+        private static string bigcommerceSettingsApp;
+        public static string BigcommerceSettingsAppPath
+        {
+            get
+            {
+                if (bigcommerceSettingsApp == null)
+                {
+                    bigcommerceSettingsApp = ConfigurationManager.AppSettings["BigcommerceSettingsApp"] + "";
+                }
+
+                return bigcommerceSettingsApp;
+            }
+        }
+
+        private static string bigcommerceSettingsAppLocalPathFolders;
+        public static string BigcommerceSettingsAppLocalPathFolders
+        {
+            get
+            {
+                if (bigcommerceSettingsAppLocalPathFolders == null)
+                {
+                    bigcommerceSettingsAppLocalPathFolders = ConfigurationManager.AppSettings["BigcommerceSettingsAppLocalPathFolders"] + "";
+                }
+
+                return bigcommerceSettingsAppLocalPathFolders;
+            }
+        }
+
+        private static string bigcommerceSettingsTopFolderName;
+        public static string BigcommerceSettingsTopFolderName
+        {
+            get
+            {
+                if (bigcommerceSettingsTopFolderName == null)
+                {
+                    bigcommerceSettingsTopFolderName = ConfigurationManager.AppSettings["BigcommerceSettingsTopFolderName"] + "";
+                }
+
+                return bigcommerceSettingsTopFolderName;
+            }
+        }
+
+        private static string bigcommerceFiltersSettingsPath;
+        public static string BigcommerceFiltersSettingsPath
+        {
+            get
+            {
+                if (bigcommerceFiltersSettingsPath == null)
+                {
+                    bigcommerceFiltersSettingsPath = ConfigurationManager.AppSettings["BigcommerceFiltersSettingsPath"] + "";
+                }
+
+                return bigcommerceFiltersSettingsPath;
+            }
+        }
 
         private static string bigcommerceXmlSettingsPath;
         public static string BigcommerceXmlSettingsPath
@@ -833,7 +903,7 @@ namespace FurnitureService
         }
 
 
-        public static List<BigcommerceSetting> FilterList
+     /*   public static List<BigcommerceSetting> FilterList
         {
             get
             {
@@ -851,7 +921,7 @@ namespace FurnitureService
                 }
                 return bigcommerceSettings;
             }
-        }
+        }*/
 
         private static string bigcommerceProductJsonPath;
         public static string BigcommerceProductJsonPath
