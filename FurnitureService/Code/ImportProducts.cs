@@ -106,11 +106,8 @@ namespace FurnitureService
         }
 
          public async Task<int> AddCoasterProductToProductDirect(CoasterProductImportedDTO coasterProduct, float freight ,IEnumerable<ProductImportedDTO> productDtoList,StringBuilder sbLogg)
-        {
-           
+        {           
             if (coasterProduct.isDuplicatedName) return -1;
-            
-            
 
             ProductDirect productDirect = new ProductDirect();
             var coasterProductView = db.GetProcessedCoasterProduct(coasterProduct,sbLogg);
@@ -121,9 +118,6 @@ namespace FurnitureService
             {
                 coasterProductView.MainImageURL = "https://furniture.orange5.com/Images/image-coming-soon.jpg";
             }
-
-           
-
 
             productDirect.AllPrice = new ExtPriceProductAPI();
             productDirect.AllPrice.basePrice = (float)coasterProduct.Price;
@@ -196,7 +190,7 @@ namespace FurnitureService
                 itemNumber = coasterProduct.Sku
             }
             };
-
+                        
             var productSize = CoasterProductAPIUtils.GetSizeForProduct(productFromAPI);
             if (productSize != null)
             {
@@ -205,6 +199,10 @@ namespace FurnitureService
                 productDirect.standardWidth = (float)productSize.Width;//need size
             }
             var boxSize = CoasterProductAPIUtils.GetBoxSizeForProduct(productFromAPI);
+            if (boxSize == null)
+            {
+                boxSize = productSize;
+            }
             if (boxSize != null)
             {
                 productDirect.standardCartonDepth = (float)boxSize.Length;//need size

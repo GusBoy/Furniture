@@ -3039,14 +3039,14 @@ namespace FurnitureDatabase
 
             }
         }
-        public async Task DeleteFilterAppSettings(Guid settingsId)
+        public async Task DeleteFilterAppSettings(string StoreId)
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-                await cn.ExecuteNonQueryAsync("DELETE FROM FilterAppSettingsBigCommerce WHERE SettingsId = @SettingsId ", new
+                await cn.ExecuteNonQueryAsync("DELETE FROM FilterAppSettingsBigCommerce WHERE StoreId = @StoreId ", new
                     {
-                        SettingsId = settingsId
-                    });
+                        SettingsId = StoreId
+                });
             }
         }
         public async Task UpdateFilterAppSettings(BigcommerceSetting setting)

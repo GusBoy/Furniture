@@ -195,6 +195,48 @@ namespace FurnitureService
             }
         }
 
+        private static int? exportBigCommercePause;
+        public static int ExportBigCommercePause
+        {
+            get
+            {
+                if (exportBigCommercePause == null)
+                {
+                    exportBigCommercePause = Int32.Parse(ConfigurationManager.AppSettings["ExportBigCommercePause"] + "") * 1000;
+                }
+
+                return exportBigCommercePause.Value;
+            }
+        }
+
+        private static string bigcommerceSettingsAppLocalPathFolders;
+        public static string BigcommerceSettingsAppLocalPathFolders
+        {
+            get
+            {
+                if (bigcommerceSettingsAppLocalPathFolders == null)
+                {
+                    bigcommerceSettingsAppLocalPathFolders = ConfigurationManager.AppSettings["BigcommerceSettingsAppLocalPathFolders"] + "";
+                }
+
+                return bigcommerceSettingsAppLocalPathFolders;
+            }
+        }
+
+        private static string bigcommerceProductJsonPath;
+        public static string BigcommerceProductJsonPath
+        {
+            get
+            {
+                if (bigcommerceProductJsonPath == null)
+                {
+                    bigcommerceProductJsonPath = ConfigurationManager.AppSettings["BigcommerceProductJsonPath"] + "";
+                }
+
+                return bigcommerceProductJsonPath;
+            }
+        }
+
         private static string bigcommerceSettingsTopFolderName;
         public static string BigcommerceSettingsTopFolderName
         {
