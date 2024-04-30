@@ -56,7 +56,7 @@ namespace FurnitureFilter
     {
         private bool dontUploadToWebDav = false;
         private object lockAddList = new object();
-        public void Start(string storeId= "v6qnks6i43", string log = "filter")
+        public void Start(string storeId= "", string log = "filter")
         {
             try
             {
@@ -76,17 +76,17 @@ namespace FurnitureFilter
                 {
                     try
                     {
-                       // if (bigcommerceSetting.CurrentStatus == null)
-                       // {
-                           
-                       // }
+                        // if (bigcommerceSetting.CurrentStatus == null)
+                        // {
 
-                        Init.GenerateFolderOnWebDav(SSettings.BigcommerceSettingsTopFolderName, bigcommerceSetting.WebDavPath,
-                            SSettings.BigcommerceSettingsAppLocalPathFolders,
-                            bigcommerceSetting.WebDavUser,
-                            bigcommerceSetting.WebDavToken);
+                        // }
 
-                        Program.LogIt(Program.LogType.Info, "Start Site:" + bigcommerceSetting.Domain, log + "_" + bigcommerceSetting.Name);
+                        if (bigcommerceSetting.LastSync == null)
+                        {
+                            InstallFolderAndScripts(bigcommerceSetting);
+                        }
+
+                            Program.LogIt(Program.LogType.Info, "Start Site:" + bigcommerceSetting.StoreId, log + "_" + bigcommerceSetting.Name);
 
                         var sitePath = SSettings.BigcommerceProductJsonPath + bigcommerceSetting.StoreId;
                         Directory.CreateDirectory(sitePath);                         
@@ -116,7 +116,7 @@ namespace FurnitureFilter
             }
         }
 
-        public void AddJstoSite(Script script, BigcommerceSetting bigcommerceSettiing)
+      /*  public void AddJstoSite(Script script, BigcommerceSetting bigcommerceSettiing)
         {
             var bcapi = new BcApi(
                  bigcommerceSettiing.ClientId,
@@ -131,7 +131,7 @@ namespace FurnitureFilter
 
             ScriptReturn scriptReturn = bcapi.AddScript(script);
 
-        }
+        }*/
 
         public List<string> GetFilterList(string filterListString)
         {         
@@ -157,13 +157,13 @@ namespace FurnitureFilter
             {
                 string pathFile = path + "\\produtsWithCategories.json";
 
-           //     var products = GetAllProductWithCategoriesFromBitcomerceApi(bigcommerceSettiing);
+                var products = GetAllProductWithCategoriesFromBitcomerceApi(bigcommerceSettiing);
 
                 /*    JsonSerializerSettings settings = new JsonSerializerSettings();
                     settings.NullValueHandling = NullValueHandling.Ignore;*/
-             //  var json = JsonConvert.SerializeObject(products);
+               var json = JsonConvert.SerializeObject(products);
 
-            //   File.WriteAllText(pathFile, json);
+               File.WriteAllText(pathFile, json);
 
                var categoryWithProductAndCustomFields = new List<CategoryWithProductAndCustomFields>();
 
@@ -413,13 +413,20 @@ namespace FurnitureFilter
 
                 var json1 = JsonConvert.SerializeObject(filterSettings);
 
-                var bigcommerceFiltersSettingsPath = path + "\\settings.json";
-                File.WriteAllText(bigcommerceFiltersSettingsPath, json1);
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+                BigcommerceSetting settings = db.GetFilterAppSettingByStoreId(bigcommerceSettiing.StoreId).Result;
 
-                UploadFileToWebDavAsync2(webDavPath + "/settings.json",
-                       bigcommerceFiltersSettingsPath,
-                       bigcommerceSettiing.WebDavUser,
-                       bigcommerceSettiing.WebDavToken, 1, 1);
+                if (settings.LastSync == null)
+                {
+                    //InstallFolderAndScripts(bigcommerceSettiing);
+                    var bigcommerceFiltersSettingsPath = path + "\\settings.json";
+                    File.WriteAllText(bigcommerceFiltersSettingsPath, json1);
+
+                    UploadFileToWebDavAsync2(webDavPath + "/settings.json",
+                           bigcommerceFiltersSettingsPath,
+                           bigcommerceSettiing.WebDavUser,
+                           bigcommerceSettiing.WebDavToken, 1, 1);
+                }
 
                 var jsonCat = System.Text.Json.JsonSerializer.Serialize(categoryWithProductAndCustomFields);
                 File.WriteAllText(path + "\\produtsApiAll.json", jsonCat);
@@ -436,6 +443,35 @@ namespace FurnitureFilter
 
             string path = globalPath + "\\filter\\produtsApiCategories" + siteName + "All.json";
             File.WriteAllText(path, json);
+        }
+
+        public void InstallFolderAndScripts(BigcommerceSetting bigcommerceSettiing)
+        {
+            var scriptForJson = ScriptManager.GetScriptClassForJsonApi(bigcommerceSettiing.WebDavPath.Replace("dav", ""));
+
+            Init.GenerateFolderOnWebDav(SSettings.BigcommerceSettingsTopFolderName, bigcommerceSettiing.WebDavPath,
+                  SSettings.BigcommerceSettingsAppLocalPathFolders,
+                  bigcommerceSettiing.WebDavUser,
+                  bigcommerceSettiing.WebDavToken);
+
+
+            var bcapi = new BcApi(
+                 bigcommerceSettiing.ClientId,
+                 bigcommerceSettiing.StoreId,
+                 bigcommerceSettiing.AccessToken,
+                 SSettings.ExportBigCommercePause,
+                  new Action(() =>
+                  {
+                      /*   Program.LogIt(Program.LogType.Info, "Pause Req:" + SSettings.ExportBigCommercePause
+                             + " Threads:" + SSettings.ExportBigCommerceThreadCount, "_" + bigcommerceSettiing.Name);*/
+                  }));
+
+
+            if (!bcapi.ScriptWasAddettoSite())
+            {
+                ScriptReturn scriptReturn = bcapi.AddScript(scriptForJson);
+            }
+
         }
 
         public List<CategoryWithProductAndCustomFields> GetAllProductWithCategoriesFromBitcomerceApi(BigcommerceSetting bigcommerceSettiing)

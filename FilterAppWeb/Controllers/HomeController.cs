@@ -71,20 +71,21 @@ namespace FilterAppWeb.Controllers
 
                     // FilterAppViewModel.WasInstalled = true;
                     ViewBag.Message = "Synchronized";
+                   
                 }
                 else
                 {
                     Response.Headers.Add("Refresh", "10");
                     ViewBag.Message = "Synchronizing...";
-                }                
+                }
+                return View(FilterAppViewModel);
             }
             catch (Exception ex)
             {
                 System.IO.File.WriteAllText(SSettings.LogError, ex.Message);
                 ViewBag.Message = ex.Message;
-            }
-
-            return View(FilterAppViewModel);
+                return Redirect("/home/index/" + id);
+            }          
         }
 
         [HttpPost]
@@ -114,14 +115,14 @@ namespace FilterAppWeb.Controllers
 
                     System.IO.File.WriteAllText(fileSettings, json);
 
-                    WebDavClient.UploadFile(FilterAppViewModel.BigcommerceSetting.WebDavPath + "/content/OrageFilters/Category/settings.json",
+                    WebDavClient.UploadFile(FilterAppViewModel.BigcommerceSetting.WebDavPath + "/content/OrangeFilters/Category/settings.json",
                               fileSettings,
                               FilterAppViewModel.BigcommerceSetting.WebDavUser,
                               FilterAppViewModel.BigcommerceSetting.WebDavToken);
 
 
 
-                    InstallFolderAndScripts();
+                   // InstallFolderAndScripts();
 
 
                 }
