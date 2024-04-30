@@ -396,8 +396,25 @@ namespace ShipperProvider.Controllers
                         display_name = "BB Shipping"
                     };
 
-                    sh.carrier_quotes[0].quotes = new BigCommerceAPI.Data.ShippingRate.Quote[QuotesObj.Quotes.Length];  //[QuotesObj.Quotes.Length];
-                    for (int i = 0; i < sh.carrier_quotes[0].quotes.Length; i++)
+                   // sh.carrier_quotes[0].quotes = new BigCommerceAPI.Data.ShippingRate.Quote[QuotesObj.Quotes.Length];
+
+                    List<BigCommerceAPI.Data.ShippingRate.Quote> listQ = new List<BigCommerceAPI.Data.ShippingRate.Quote>();
+
+                    var q1 = new BigCommerceAPI.Data.ShippingRate.Quote();
+                    q1.code = "own";
+                    q1.rate_id = "1";
+                    q1.display_name = "Pickup From Store in Greenhills Ohio, 45218";
+                    q1.cost = new BigCommerceAPI.Data.ShippingRate.Cost()
+                    {
+                        currency = result.TotalNetCharge.Unit.ToUpper(),
+                        amount = 0
+                    };
+                    q1.transit_time = new BigCommerceAPI.Data.ShippingRate.Transit_Time() { units = "BUSINESS_DAYS", duration = 7 };
+                    q1.dispatch_date = DateTime.Now.AddDays(7).ToString("yyyy-MM-ddTHH:mm:sszzz");
+
+                    listQ.Add(q1);
+
+                    for (int i = 0; i < QuotesObj.Quotes.Length/*sh.carrier_quotes[0].quotes.Length*/; i++)
                     {
                         var q = new BigCommerceAPI.Data.ShippingRate.Quote();
   
@@ -411,12 +428,14 @@ namespace ShipperProvider.Controllers
                        q.transit_time = new BigCommerceAPI.Data.ShippingRate.Transit_Time() { units = "BUSINESS_DAYS", duration = Convert.ToInt32( QuotesObj.Quotes[i].TransitDays.Value )};
                        q.dispatch_date = DateTime.Now.AddDays(7).ToString("yyyy-MM-ddTHH:mm:sszzz");
 
-                        sh.carrier_quotes[0].quotes[i] = q;
-                         
+                        //sh.carrier_quotes[0].quotes[i] = q;
+                        listQ.Add(q);   
                     }
+
+                    sh.carrier_quotes[0].quotes = listQ.ToArray();
                 }
 
-                string json = fcClient.Serialize(sh);
+                string json = fcClient.Serialize(sh,NullValueHandling.Include,DefaultValueHandling.Include);
                  
                 Utils.AddLog("ProviderController.rate","BigCommerceAPI.Data.ShippingRate.ShippingRateResponse\r\n"+json, NLog.LogLevel.Info);
 

@@ -2140,7 +2140,7 @@ namespace FurnitureService
 
 
                 // mains = mains.FindAll(c => c.Entities.Count>0);
-              //  mains = mains.Where(cc=>!cc.Info.sku.StartsWith("CST-")).Take(2000).ToList();
+                mains = mains.Where(cc=>cc.Info.sku.StartsWith("CST-")).Take(2).ToList();
               
                 // mains = mains.Where(p => p.Info.ComplexSku.StartsWith("10006/16/46/65/08")).ToList();
                //bigCategories = bigCategories.FindAll(cc => cc.custom_url.url.Contains("LivingRoom/Sectionals/Stationary")).ToList();
@@ -6227,19 +6227,19 @@ namespace FurnitureService
                }
            });//}
 
-            foreach(var imkey in images4remove.Keys)
-            {
-                 var im = images4remove[imkey];
-                try
-                {
+            //foreach(var imkey in images4remove.Keys)
+            //{
+            //     var im = images4remove[imkey];
+            //    try
+            //    {
                    
-                    bcapi.ProductImageDelete(im);
-                    Program.LogIt(Program.LogType.Info,prod.sku+" image="+im.image_file,"ImageDelete");
-                }catch(Exception exx)
-                {
-                    Program.LogIt(Program.LogType.Error,prod.sku+" image="+im.image_file+"\r\n"+exx.ToString(),"ImageDelete");
-                }
-            }
+            //        bcapi.ProductImageDelete(im);
+            //        Program.LogIt(Program.LogType.Info,prod.sku+" image="+im.image_file,"ImageDelete");
+            //    }catch(Exception exx)
+            //    {
+            //        Program.LogIt(Program.LogType.Error,prod.sku+" image="+im.image_file+"\r\n"+exx.ToString(),"ImageDelete");
+            //    }
+            //}
 
 
             prod.images = pimages.ToArray();

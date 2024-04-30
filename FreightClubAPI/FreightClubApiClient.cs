@@ -35,12 +35,12 @@ namespace FreightClubAPI
             return JsonConvert.DeserializeObject<T>(json);
         }
 
-        public string Serialize(object obj)
+        public string Serialize(object obj,NullValueHandling IsNullSetts=NullValueHandling.Ignore,DefaultValueHandling IsDefaultSetts=DefaultValueHandling.Ignore)
         {
             Newtonsoft.Json.JsonSerializer serializer = new JsonSerializer();
             serializer.Converters.Add(new CustomDateTimeConverter());
-            serializer.NullValueHandling = NullValueHandling.Ignore;
-            serializer.DefaultValueHandling = DefaultValueHandling.Ignore;
+            serializer.NullValueHandling = IsNullSetts;
+            serializer.DefaultValueHandling = IsDefaultSetts;
             serializer.Formatting = Formatting.Indented;
 
             string json = string.Empty;
