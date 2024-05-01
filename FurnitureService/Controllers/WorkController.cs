@@ -155,14 +155,7 @@ namespace FurnitureService.Controllers
                     Program.LogIt(Program.LogType.Error, "WorkController.RunFilter storeId " + id + " and login " + login + " access denied.", log);
                     return Request.CreateResponse(HttpStatusCode.OK, "Access denied for this domain", Configuration.Formatters.JsonFormatter);
                 }
-                 string login = GetLogin();
-               var settings =  new FurnitureDatabase.FDatabase().GetAllFilterAppSetting();
-                   if(settings.FirstOrDefault(cc=>cc.StoreId==id && cc.Logins==GetLogin())==null)
-                { 
-                   Program.LogIt(Program.LogType.Error, "WorkController.RunFilter storeId "+id +" and login "+login+" access denied.",log );
-                    return Request.CreateResponse(HttpStatusCode.OK,"Access denied for this domain", Configuration.Formatters.JsonFormatter);
-                }
-
+               
 
                 if (fstasks.ContainsKey(id))
                 {

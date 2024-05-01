@@ -52,6 +52,20 @@ namespace FurnitureService
                 return exportBigCommerceThreadCount.Value;
             }
         }
+        private static bool? testMode;
+        public static bool TestMode
+        {
+            get
+            {
+                if (testMode == null)
+                {
+                    testMode =  (ConfigurationManager.AppSettings["TestMode"] +"")=="1";
+                }
+
+                return testMode.Value;
+            }
+        }
+
         private static int? exportBigCommercePause;
         public static int ExportBigCommercePause
         {

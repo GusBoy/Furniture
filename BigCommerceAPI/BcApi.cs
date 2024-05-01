@@ -374,7 +374,11 @@ namespace BigCommerceAPI
 
                             if( ((int)result.Status)==429)
                             {
-                                this.pauseMessage.Invoke();
+                                if (this.pauseMessage != null)
+                                {
+                                    this.pauseMessage.Invoke();
+                                }
+                                
                                 System.Threading.Thread.Sleep(pauseTime);
                                 goto tooManyRequest;
                             }
