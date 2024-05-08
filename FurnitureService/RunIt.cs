@@ -754,10 +754,20 @@ namespace FurnitureService
                                 Program.LogIt(Program.LogType.Error, ex, "ExportAuditImages");
                             }
                               break;   
-                         case "ExportSetThumbImages":
+                            case "ExportSetThumbImages":
                             try
                             {
                                 _ = new ExportProducts(notifyLogAll).ExportSetThumbImages();
+                                notifyLogAll.Reset();
+                            }
+                            catch (Exception ex)
+                            {
+                                Program.LogIt(Program.LogType.Error, ex, "ExportAuditImages");
+                            }
+                              break;   case "ExportSetProductSize":
+                            try
+                            {
+                                _ = new ExportProducts(notifyLogAll).ExportSetProductSize();
                                 notifyLogAll.Reset();
                             }
                             catch (Exception ex)

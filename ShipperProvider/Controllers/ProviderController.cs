@@ -366,9 +366,9 @@ namespace ShipperProvider.Controllers
 
                     
                     req.Boxes[i] = box;
-                    req.ServiceLevel = "RoomOfChoice";//354 Room of choise 
+                   
                 }
-          
+           req.ServiceLevel = "RoomOfChoice";//354 Room of choise 
 
             req.TotalDeclaredValue = new FreightClubApi.Data.Totaldeclaredvalue();
             req.TotalDeclaredValue.Value = sumPrice;

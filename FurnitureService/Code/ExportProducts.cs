@@ -3168,6 +3168,120 @@ namespace FurnitureService
             }
         }
 
+         public async Task ExportSetProductSize()
+          {
+             string log = "ExportSetSize";
+            try
+            { 
+                var bcapi = new BcApi(SSettings.BigCommmerceClientId, SSettings.BigCommmerceStoreId,
+                    SSettings.BigCommmerceAccessToken,
+                    SSettings.ExportBigCommercePause,
+                     new Action( () =>{
+                       Program.LogIt(Program.LogType.Info, "Pause Req:" +SSettings.ExportBigCommercePause+" Threads:"+SSettings.ExportBigCommerceThreadCount, log);
+                     })
+                    );
+
+                var locDb = new FurnitureDatabase.FDatabase();
+           
+                var bigCategories = bcapi.CategoryGetAll().data.ToList();
+                 //var bigCategories = bcapi.CategoryGetAll().data.Where(c=>c.custom_url.url=="/bedroom/kids-bedroom-sets/twin/").ToList();
+               
+                int catsAmount = 0;
+
+                //var dbproducts=locDb.GetProductDataAllDirect();
+
+
+                var db = new FurnitureDatabase.FDatabase();
+
+                 var mains = db.GetProductsDirectDateAvailable(IgnoreSkus: SSettings.IgnoreSkusExport, 
+                   ignoreCategories:SSettings.IgnoreCategoriesExport,
+                   ignoreSeries:SSettings.IgnoreSeriesExport,
+                   checkDateAvail:false);// SSettings.IgnoreCategoriesExpor
+
+            
+                int PageN = 0;
+
+                foreach (var cat in bigCategories)
+                {
+                    catsAmount++;
+                    int page = PageN;
+                    ProductReturnByCategoryResponse prodResult = null;
+                    do
+                    {
+                        try
+                        {
+                            prodResult = bcapi.ProductGetAllByCategory(page, BcApi.LimitCategoryProduct, cat.id);
+                             
+                            page++;
+
+  
+                            var products = prodResult.data;
+                            string sinfo = " of " + prodResult.meta.pagination.total_pages;
+                            sinfo += " cat:" + catsAmount;
+                            sinfo += " of " + bigCategories.Count + " ";
+                            sinfo += cat.custom_url==null?"no custom url":cat.custom_url.url;
+                            if(cat.custom_url==null) sinfo += "  " + cat.name;
+                            Program.LogIt(Program.LogType.Info, "p:" + page + sinfo ,  log);
+                            int threadsCnt = SSettings.ExportBigCommerceThreadCount;
+                            Parallel.ForEach(products, new ParallelOptions() { MaxDegreeOfParallelism = threadsCnt }, async ProdExist =>
+                            {
+                                try
+                                {
+
+                                    if (GlobalIgnore(ProdExist.sku))
+                                    {
+                                        Program.LogIt(Program.LogType.Info, ProdExist.sku + " skip " + cat.name, log);
+                                        return;
+                                    }
+
+                                    Program.LogIt(Program.LogType.Info,ProdExist.sku + " SizeCheck", log);
+                                              
+                                   if( ProdExist.width == 0 || ProdExist.height==0|| ProdExist.depth==0 )
+                                    {
+                                        var proddic = mains.FirstOrDefault(c => c.Info.ComplexSku == ProdExist.sku);
+                                        if(proddic!= null )
+                                        {
+                                            ProdExist.width = proddic.Info.standardCartonWidth;
+                                            ProdExist.height = proddic.Info.standardCartonHeight;
+                                            ProdExist.depth = proddic.Info.standardCartonDepth;
+                                            if( ProdExist.width == 0 || ProdExist.height==0|| ProdExist.depth==0 )
+                                            {
+                                                 Program.LogIt(Program.LogType.Info,ProdExist.sku + " SizeCheck", log+"-nosize");
+                                            }
+                                        }else
+                                        {
+                                            Program.LogIt(Program.LogType.Info,ProdExist.sku + " SizeCheck NoProduct", log+"-nosize");
+                                        }
+                                        
+                                    }
+
+ 
+                                }
+                                catch (Exception exx)
+                                {
+                                    Program.LogIt(Program.LogType.Error, ProdExist.sku + "  " + exx.ToString(), log);
+                                }
+
+                            });
+
+                            if (prodResult.meta.pagination.total_pages == 0) break;
+                        }catch(Exception ex1)
+                        {
+                              Program.LogIt(Program.LogType.Error,"page:"+ page + "  " + ex1.ToString(), log);
+                            continue;
+                        }
+
+                    } while (prodResult.meta.pagination.current_page != prodResult.meta.pagination.total_pages);
+
+                }
+
+                   Program.LogIt(Program.LogType.Info, "ProductSize check  finished.", log);
+            }
+            catch(Exception ex)
+            { 
+                 Program.LogIt(Program.LogType.Error, ex.ToString(), log);
+            }
+        }
 
         /// <summary>
         /// Берутся товары из бигкоммерс по категориям.
