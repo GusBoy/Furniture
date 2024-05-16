@@ -284,9 +284,8 @@ namespace ShipperProvider.Controllers
             try { 
             LogRequest(HttpContext);
 
-           // return this.Content(System.IO.File.ReadAllText(App_Data + "\\RateResponse.json") , "application/json", System.Text.Encoding.UTF8);
-
-
+            
+         
             FreightClubApiClient fcClient = new FreightClubApiClient(WebSettings.FreightClubAppUrl,WebSettings.FreightClubSecretId);
 
 
@@ -299,7 +298,7 @@ namespace ShipperProvider.Controllers
             FreightClubApi.Data.GetRateRequest req = new FreightClubApi.Data.GetRateRequest();
 
             req.OrderReferenceID = "";
-            req.PickupDate = DateTime.Now.AddDays(7).ToShortDateString();
+            req.PickupDate = DateTime.Now.AddDays(WebSettings.DispatchDays).ToShortDateString();
             req.PickupLocation = new FreightClubApi.Data.Pickuplocation();
             req.PickupLocation.City = request.base_options.origin.city;//"45218";//b&b
                 
@@ -368,11 +367,13 @@ namespace ShipperProvider.Controllers
                     req.Boxes[i] = box;
                    
                 }
-           req.ServiceLevel = "RoomOfChoice";//354 Room of choise 
+           req.ServiceLevel = WebSettings.ServiceLevel;//354 Room of choise 
 
             req.TotalDeclaredValue = new FreightClubApi.Data.Totaldeclaredvalue();
             req.TotalDeclaredValue.Value = sumPrice;
             req.TotalDeclaredValue.Unit = currencyUnit;
+            req.Accessorials = WebSettings.Accessorials;
+
 
 
             Utils.AddLog("Provider.rate","FreightClubApi.Data.GetRateRequest\r\n"+fcClient.Serialize(req), NLog.LogLevel.Info);
@@ -399,34 +400,41 @@ namespace ShipperProvider.Controllers
                    // sh.carrier_quotes[0].quotes = new BigCommerceAPI.Data.ShippingRate.Quote[QuotesObj.Quotes.Length];
 
                     List<BigCommerceAPI.Data.ShippingRate.Quote> listQ = new List<BigCommerceAPI.Data.ShippingRate.Quote>();
-
-                    var q1 = new BigCommerceAPI.Data.ShippingRate.Quote();
-                    q1.code = "own";
-                    q1.rate_id = "1";
-                    q1.display_name = "Pickup From Store in Greenhills Ohio, 45218";
-                    q1.cost = new BigCommerceAPI.Data.ShippingRate.Cost()
+                    if (WebSettings.AddLocalPickup)
                     {
-                        currency = result.TotalNetCharge.Unit.ToUpper(),
-                        amount = 0
-                    };
-                    q1.transit_time = new BigCommerceAPI.Data.ShippingRate.Transit_Time() { units = "BUSINESS_DAYS", duration = 7 };
-                    q1.dispatch_date = DateTime.Now.AddDays(7).ToString("yyyy-MM-ddTHH:mm:sszzz");
+                        var q1 = new BigCommerceAPI.Data.ShippingRate.Quote();
+                        q1.code = "own";
+                        q1.rate_id = "1";
+                        q1.display_name = WebSettings.PickupLocal;
+                        q1.cost = new BigCommerceAPI.Data.ShippingRate.Cost()
+                        {
+                            currency = result.TotalNetCharge.Unit.ToUpper(),
+                            amount = 0
+                        };
+                        q1.transit_time = new BigCommerceAPI.Data.ShippingRate.Transit_Time() { units = "BUSINESS_DAYS", duration = WebSettings.DispatchDays };
+                        q1.dispatch_date = DateTime.Now.AddDays(WebSettings.DispatchDays).ToString("yyyy-MM-ddTHH:mm:sszzz");
 
-                    listQ.Add(q1);
+                        listQ.Add(q1);
+                    }
 
                     for (int i = 0; i < QuotesObj.Quotes.Length/*sh.carrier_quotes[0].quotes.Length*/; i++)
                     {
                         var q = new BigCommerceAPI.Data.ShippingRate.Quote();
-  
-                         
-                       q.code = QuotesObj.Quotes[i].CarrierScacCode;
+
+                        q.code = QuotesObj.Quotes[i].CarrierScacCode;
+
+                        if( WebSettings.IgnoreDeliveryService.Contains(q.code))
+                        {
+                            continue;
+                        }
+
                        q.rate_id = ""+QuotesObj.Quotes[i].CarrierId;
                        q.display_name = QuotesObj.Quotes[i].CarrierName;
                        q.cost = new BigCommerceAPI.Data.ShippingRate.Cost() { 
                            currency =  result.TotalNetCharge.Unit.ToUpper(),
                            amount = QuotesObj.Quotes[i].NetCharge.Value  };
-                       q.transit_time = new BigCommerceAPI.Data.ShippingRate.Transit_Time() { units = "BUSINESS_DAYS", duration = Convert.ToInt32( QuotesObj.Quotes[i].TransitDays.Value )};
-                       q.dispatch_date = DateTime.Now.AddDays(7).ToString("yyyy-MM-ddTHH:mm:sszzz");
+                       q.transit_time = new BigCommerceAPI.Data.ShippingRate.Transit_Time() { units = "BUSINESS_DAYS", duration = Convert.ToInt32( QuotesObj.Quotes[i].TransitDays.Value+WebSettings.DispatchDays )};
+                       q.dispatch_date = DateTime.Now.AddDays(WebSettings.DispatchDays).ToString("yyyy-MM-ddTHH:mm:sszzz");
 
                         //sh.carrier_quotes[0].quotes[i] = q;
                         listQ.Add(q);   

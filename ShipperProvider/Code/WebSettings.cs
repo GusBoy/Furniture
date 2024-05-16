@@ -15,6 +15,88 @@ namespace ShipperProvider
 {
     public static  class WebSettings
     {
+         private static int? dispatchDays;
+        public static int DispatchDays
+        {
+            get
+            {
+                if (dispatchDays == null)
+                {
+                    dispatchDays =Int32.Parse(ConfigurationManager.AppSettings["DispatchDays"]+"");
+                }
+                return dispatchDays.Value;
+            }
+
+        }
+         private static  string [] ignoreDeliveryService;
+        public static string [] IgnoreDeliveryService
+        {
+            get
+            {
+                if (ignoreDeliveryService == null)
+                {
+                    string sAcc=ConfigurationManager.AppSettings["IgnoreDeliveryService"] + ""; 
+
+                    ignoreDeliveryService = sAcc.Split(',');
+                }
+                return ignoreDeliveryService;
+            }
+
+        }
+        private static  string [] accessorials;
+        public static string [] Accessorials
+        {
+            get
+            {
+                if (accessorials == null)
+                {
+                    string sAcc=ConfigurationManager.AppSettings["Accessorials"] + ""; 
+
+                    accessorials = sAcc.Split(',');
+                }
+                return accessorials;
+            }
+
+        }private static bool? addLocalPickup;
+        public static bool AddLocalPickup
+        {
+            get
+            {
+                if (addLocalPickup == null)
+                {
+                    addLocalPickup = (ConfigurationManager.AppSettings["AddLocalPickup"] + "")=="1";
+                }
+
+                return addLocalPickup.Value;
+            }
+
+        }
+        private static String serviceLevel;
+        public static String ServiceLevel
+        {
+            get
+            {
+                if (serviceLevel == null)
+                {
+                    serviceLevel = ConfigurationManager.AppSettings["ServiceLevel"] + "";
+                }
+                return serviceLevel;
+            }
+
+        }
+ private static String pickupLocal;
+        public static String PickupLocal
+        {
+            get
+            {
+                if (pickupLocal == null)
+                {
+                    pickupLocal = ConfigurationManager.AppSettings["PickupLocal"] + "";
+                }
+                return pickupLocal;
+            }
+
+        }
         private static String versionApp;
         public static String VersionApp
         {
