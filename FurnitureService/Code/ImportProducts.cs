@@ -621,15 +621,18 @@ namespace FurnitureService
 
         public void FillComplexSku()
         {
+            string log = "FillComplexSku"; 
             try
             {
-                Program.LogIt(Program.LogType.Info, "Try rename complex skus and name", "apiByItem2Direct");
+                Program.LogIt(Program.LogType.Info, "Try rename complex skus and name", log);
 
 
                 var products = db.GetProductFullAll();
                 var api = new AshleyApi.AshleyApiClient(SSettings.AshleyBaseUrl, SSettings.AshleyCustomer,
                 SSettings.AshleyClientId, SSettings.AshleyUserPassword,
                 SSettings.AshleyDirectApiClientId, SSettings.AshleyDirectApiKey, SSettings.AshleyShipToAddress, SSettings.AshleyWarehouse);
+
+                //var prodcol = products.FindAll(cc => cc.sku == "PKG015052");
 
                 Parallel.ForEach(products, new ParallelOptions() { MaxDegreeOfParallelism = 1 }, insert =>
                 {
@@ -665,22 +668,40 @@ namespace FurnitureService
                         }
 
 
-                        db.ProductDirectUpdateComplexSkuName(insert.sku, complex.ComplexSKU, complex.ProductName, dimensions);
+                       
+                    
+                          List<FurnitureCommon.Algo.Box> boxes = new List<FurnitureCommon.Algo.Box>();
 
-                        Program.LogIt(Program.LogType.Info, insert.sku + " to " + complex.ComplexSKU, "apiByItem2Direct");
+                        Algo algo = new Algo();
+                        algo.GetBoxesShipping(insert,products, boxes);
+                        string boxesJson = api.Serialize(boxes).Replace("\r\n","").Replace(" ","");
+
+                        if (boxesJson.Length<5)
+                        {
+                            Program.LogIt(Program.LogType.Error, insert.sku + " to " + complex.ComplexSKU + " boxes=0", log);
+                            insert.standardCartonDepth =insert.standardDepth+1 ;
+                            insert.standardCartonHeight = insert.standardHeight+1;
+                            insert.standardCartonWidth =insert.standardWidth+1;
+                          algo.GetBoxesShipping(insert,products, boxes);
+                          boxesJson = api.Serialize(boxes).Replace("\r\n","").Replace(" ","");
+                        }
+
+                        db.ProductDirectUpdateComplexSkuName(insert.sku, complex.ComplexSKU, complex.ProductName, dimensions, boxesJson );
+
+                        Program.LogIt(Program.LogType.Info, insert.sku + " to " + complex.ComplexSKU, log);
                     }
                     catch (Exception exx)
                     {
-                        Program.LogIt(Program.LogType.Error, exx.ToString(), "apiByItem2Direct");
+                        Program.LogIt(Program.LogType.Error, exx.ToString(), log);
                     }
                 });
 
 
-                Program.LogIt(Program.LogType.Info, "End rename complex skus and name", "apiByItem2Direct");
+                Program.LogIt(Program.LogType.Info, "End rename complex skus and name", log);
             }
             catch (Exception ex)
             {
-                Program.LogIt(Program.LogType.Error, ex.ToString(), "apiByItem2Direct");
+                Program.LogIt(Program.LogType.Error, ex.ToString(), log);
             }
         }
 
@@ -731,8 +752,25 @@ namespace FurnitureService
                             }
                         }
 
+                       
+                          List<FurnitureCommon.Algo.Box> boxes = new List<FurnitureCommon.Algo.Box>();
 
-                        db.ProductDirectUpdateComplexSkuNameCustomer(insert.sku, complex.ComplexSKU, complex.ProductName, dimensions,SSettings.AshleyCustomer);
+                        Algo algo = new Algo();
+                        algo.GetBoxesShipping(insert,products, boxes);
+                        string boxesJson = api.Serialize(boxes).Replace("\r\n","").Replace(" ","");
+
+                        if (boxesJson.Length<5)
+                        {
+                            Program.LogIt(Program.LogType.Error, insert.sku + " to " + complex.ComplexSKU + " boxes=0", log);
+                            insert.standardCartonDepth =insert.standardDepth+1 ;
+                            insert.standardCartonHeight = insert.standardHeight+1;
+                            insert.standardCartonWidth =insert.standardWidth+1;
+                          algo.GetBoxesShipping(insert,products, boxes);
+                          boxesJson = api.Serialize(boxes).Replace("\r\n","").Replace(" ","");
+                        }
+
+
+                        db.ProductDirectUpdateComplexSkuNameCustomer(insert.sku, complex.ComplexSKU, complex.ProductName, dimensions,boxesJson,SSettings.AshleyCustomer);
 
                         Program.LogIt(Program.LogType.Info, insert.sku + " to " + complex.ComplexSKU,log);
                     }
@@ -812,16 +850,25 @@ namespace FurnitureService
                                 dimensions = insert.standardWidth + "W x " + insert.standardDepth + "D x " + insert.standardHeight + "H " + insert.standardShippingWeight.ToString("0.0") + " lbs";
                             }
                         }
+                           List<FurnitureCommon.Algo.Box> boxes = new List<FurnitureCommon.Algo.Box>();
+
+                               Algo algo = new Algo();
+                               algo.GetBoxes(insert,products, boxes);
+                               string boxesJson = api.Serialize(boxes).Replace("\r\n","").Replace(" ","");
 
                         if (!string.IsNullOrEmpty(complex.Error))
                         {
-                            db.ProductUpdateComplexSkuCustomer(insert.sku, null, SSettings.AshleyCustomer, null);
+                            db.ProductUpdateComplexSkuCustomer(insert.sku, null, SSettings.AshleyCustomer, null,boxesJson);
                             Program.LogIt(Program.LogType.Info, insert.sku + " to null ", log);
                         }
 
                         if (insert.sku != complex.ComplexSKU || insert.ComplexSku == null)
                         {
-                            db.ProductUpdateComplexSkuCustomer(insert.sku, complex.ComplexSKU, SSettings.AshleyCustomer, dimensions);
+
+                            
+
+
+                            db.ProductUpdateComplexSkuCustomer(insert.sku, complex.ComplexSKU, SSettings.AshleyCustomer, dimensions,boxesJson);
                             Program.LogIt(Program.LogType.Info, insert.sku + " to " + complex.ComplexSKU, log);
                         }
                         else

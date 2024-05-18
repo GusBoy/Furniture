@@ -2,6 +2,7 @@
 using BigCommerceAPI.Data;
  
 using FreightClubAPI;
+using FurnitureCommon;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -16,6 +17,7 @@ using System.Web;
 using System.Web.Http;
 using System.Web.Mvc;
 using System.Web.Routing;
+using System.Web.UI;
 using static System.Net.Mime.MediaTypeNames;
 
 namespace ShipperProvider.Controllers
@@ -297,7 +299,7 @@ namespace ShipperProvider.Controllers
              
             FreightClubApi.Data.GetRateRequest req = new FreightClubApi.Data.GetRateRequest();
 
-            req.OrderReferenceID = "";
+            req.OrderReferenceID = "c" + request.base_options.customer.customer_id;
             req.PickupDate = DateTime.Now.AddDays(WebSettings.DispatchDays).ToShortDateString();
             req.PickupLocation = new FreightClubApi.Data.Pickuplocation();
             req.PickupLocation.City = request.base_options.origin.city;//"45218";//b&b
@@ -316,58 +318,85 @@ namespace ShipperProvider.Controllers
             req.DropOffLocation.Country = request.base_options.destination.country_iso2;
             req.DropOffLocation.City = request.base_options.destination.city;
                  
-            req.Boxes = new FreightClubApi.Data.Box[request.base_options.items.Length];
+
+            var skus = request.base_options.items.Select(item => item.sku).ToArray();
+
+            ProductSizeRepository productSizeRepository = new ProductSizeRepository();
+            var skuBoxesDto = productSizeRepository.GetAllDTO(skus);
+            var uniqSkuDB = skuBoxesDto.Select(c => c.ComplexSku).Distinct();
+            var difference = skus.Except(uniqSkuDB);
+            if( difference.Count()!=0)
+            {
+              Utils.AddLog("ProviderController.rate","Skus BC:"+String.Join(",",skus)+"  DB:"+String.Join(",",uniqSkuDB),NLog.LogLevel.Error);
+            }
+
+                var  skuBoxes = productSizeRepository.GetAll(skuBoxesDto);
+               
+                List<FreightClubApi.Data.Box> freightBoxList = new List<FreightClubApi.Data.Box>();
                 float sumPrice = 0;
                 string currencyUnit = "";
+
+               // req.Boxes 
                 for (int i = 0; i < request.base_options.items.Length; i++)
                 {
                      var it = request.base_options.items[i];
 
-                   
-                    var box = new FreightClubApi.Data.Box();
 
-                  
-                    box.Description = it.name;
-                    box.Sku = it.sku;
-                    box.Quantity = it.quantity;
-                    box.Category = new FreightClubApi.Data.Category() { ID = "610" }; //???
-
-                    float price = float.Parse(it.declared_value.amount);
-                    sumPrice += price;
-                    currencyUnit = it.declared_value.currency.ToUpper();
-                    box.DeclaredValue = new FreightClubApi.Data.Declaredvalue()
+                    var foundSkusBoxes =  skuBoxes.FindAll(b => b.Sku == it.sku);
+                    if (foundSkusBoxes.Count > 0)
                     {
-                        Unit = currencyUnit, Value = price
-                    };
-
-                   box.Dimension = new FreightClubApi.Data.Dimension()
-                    {
-                        Unit = (it.height.units == "in") ? ("Inch") : (it.height.units),
-                        Height = float.Parse(it.height.value),
-                        Width = float.Parse(it.width.value),
-                        Length = float.Parse(it.length.value)
-                    };
-
-                    box.Weight = new FreightClubApi.Data.Weight() { 
-                        Unit = it.weight.units.ToUpper(), 
-                        Value = float.Parse(it.weight.value)
-                    };
-
-                     if( box.Dimension.Height*box.Dimension.Width*box.Dimension.Length==0 )
-                    {
-                        errors.Add(new BigCommerceAPI.Data.ShippingRate.Message()
+                        for (int j = 0; j < foundSkusBoxes[0].Boxes.Length; j++)
                         {
-                            text = "There isn't dimensions of the product " + it.sku + ". Can't calculate delivery",
-                            type = "ERROR"
-                        });
-                        continue;
-                    } 
+                            var fsbox = foundSkusBoxes[0].Boxes[j];
+                            var box = new FreightClubApi.Data.Box();
+                            box.Description = it.name;
+                            int cnt = j + 1;
+                            box.Sku = it.sku + "[" + cnt + "]";
+                            box.Quantity = it.quantity;
+                            box.Category = new FreightClubApi.Data.Category() { ID = "610" }; //???
 
-                    
-                    req.Boxes[i] = box;
-                   
+                            float price =(float)FurnitureCommon.Utils.RoundDownToNintyNine(fsbox.BasePrice * Utils.GetPriceMultiplier( box.Sku )); ;// float.Parse(it.declared_value.amount);
+                            sumPrice += price;
+                            currencyUnit = it.declared_value.currency.ToUpper();
+                            box.DeclaredValue = new FreightClubApi.Data.Declaredvalue()
+                            {
+                                Unit = currencyUnit,
+                                Value = price
+                            };
+
+                            box.Dimension = new FreightClubApi.Data.Dimension()
+                            {
+                                Unit = (it.height.units == "in") ? ("Inch") : (it.height.units),
+                                Height = fsbox.Height,//it.height.value
+                                Width = fsbox.Width,
+                                Length = fsbox.Depth
+                            };
+
+                            box.Weight = new FreightClubApi.Data.Weight()
+                            {
+                                Unit = it.weight.units.ToUpper(),
+                                Value = fsbox.Weight
+                            };
+
+                            if (box.Dimension.Height * box.Dimension.Width * box.Dimension.Length == 0)
+                            {
+                                errors.Add(new BigCommerceAPI.Data.ShippingRate.Message()
+                                {
+                                    text = "There isn't dimensions of the product " + it.sku + ". Can't calculate delivery",
+                                    type = "ERROR"
+                                });
+                                continue;
+                            }
+
+                            freightBoxList.Add(box);
+                            // req.Boxes[i] = box;
+                        }//foundSkusBoxes
+                    }
                 }
-           req.ServiceLevel = WebSettings.ServiceLevel;//354 Room of choise 
+
+            req.Boxes = freightBoxList.ToArray();
+
+            req.ServiceLevel = WebSettings.ServiceLevel;//354 Room of choise 
 
             req.TotalDeclaredValue = new FreightClubApi.Data.Totaldeclaredvalue();
             req.TotalDeclaredValue.Value = sumPrice;

@@ -71,6 +71,36 @@ namespace ShipperProvider
             }
 
         }
+
+          private static double? exportPriceMultiplier;
+        public static float ExportPriceMultiplier
+        {
+            get
+            {
+                if (exportPriceMultiplier == null)
+                {
+                    exportPriceMultiplier = Convert.ToDouble(ConfigurationManager.AppSettings["ExportPriceMultiplier"] +"");
+                }
+
+                return (float)exportPriceMultiplier.Value;
+            }
+        }
+        
+        private static double? exportCoasterPriceMultiplier;
+        public static float ExportCoasterPriceMultiplier
+        {
+            get
+            {
+                if (exportCoasterPriceMultiplier == null)
+                {
+                    exportCoasterPriceMultiplier = Convert.ToDouble(ConfigurationManager.AppSettings["ExportCoasterPriceMultiplier"] +"");
+                }
+
+                return (float)exportCoasterPriceMultiplier.Value;
+            }
+        }
+
+
         private static String serviceLevel;
         public static String ServiceLevel
         {

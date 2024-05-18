@@ -87,6 +87,17 @@ namespace ShipperProvider
             return input.First().ToString().ToUpper() + String.Join("", input.Skip(1));
         }
 
+        public static float GetPriceMultiplier(string sku)
+        {
+             if (sku.StartsWith("CST-"))
+            {
+                return WebSettings.ExportCoasterPriceMultiplier;
+            }
+
+            return WebSettings.ExportPriceMultiplier;
+        }
+
+
         public static double GenerateTokenExpiration(DateTime clientTimeNow, int seconds)
         {
             DateTime origin = new DateTime(1970, 1, 1, 0, 0, 0);
@@ -277,7 +288,7 @@ namespace ShipperProvider
 
 
  
-
+         
       
 
 

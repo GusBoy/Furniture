@@ -3196,14 +3196,14 @@ namespace FurnitureDatabase
             return res;
         }
 
-        public int ProductUpdateComplexSkuCustomer(string sku, string complexSKU,string customer,string dimensions)
+        public int ProductUpdateComplexSkuCustomer(string sku, string complexSKU,string customer,string dimensions,string boxes)
         {
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
                
-                    res = cn.ExecuteNonQuery("UPDATE ProductImportedCustomer SET ComplexSKU=@ComplexSKU, Dimensions=@Dimensions  where Sku=@Sku and Customer=@Customer;",
-                        new { Sku = sku, ComplexSKU = complexSKU, Customer=customer,Dimensions=dimensions});
+                    res = cn.ExecuteNonQuery("UPDATE ProductImportedCustomer SET ComplexSKU=@ComplexSKU, Dimensions=@Dimensions, Boxes=@Boxes  where Sku=@Sku and Customer=@Customer;",
+                        new { Sku = sku, ComplexSKU = complexSKU, Customer=customer,Dimensions=dimensions,Boxes=boxes});
                 
             }
 
@@ -3222,7 +3222,7 @@ namespace FurnitureDatabase
 
             return res;
         }
-         public int ProductDirectUpdateComplexSkuName(string sku, string complexSKU, string productName,string dimensions)
+         public int ProductDirectUpdateComplexSkuName(string sku, string complexSKU, string productName,string dimensions,string boxes)
         {
             int res = 0;
             try
@@ -3236,11 +3236,12 @@ namespace FurnitureDatabase
                             new QueryField("Sku", sku),
                             new QueryField("ComplexSKU", complexSKU),
                             new QueryField("ProductName", productName),
-                            new QueryField("Dimensions", dimensions)
+                            new QueryField("Dimensions", dimensions),
+                            new QueryField("Boxes", boxes)
                         };
 
                         res = cn.ExecuteNonQuery("UPDATE ProductImported SET  " +
-                         " ComplexSKU=@ComplexSKU,ProductName=@ProductName,Dimensions=@Dimensions where Sku=@Sku;" +
+                         " ComplexSKU=@ComplexSKU,ProductName=@ProductName,Dimensions=@Dimensions, Boxes=@Boxes where Sku=@Sku;" +
                          "UPDATE ProductImportedAPI SET ComplexSKU=@ComplexSKU  where Sku=@Sku;",
                           param );
                     }
@@ -3261,7 +3262,7 @@ namespace FurnitureDatabase
         }
 
 
-        public int ProductDirectUpdateComplexSkuNameCustomer(string sku, string complexSKU, string productName,string dimensions,string customer)
+        public int ProductDirectUpdateComplexSkuNameCustomer(string sku, string complexSKU, string productName,string dimensions,string boxes,string customer)
         {
             int res = 0;
             try
@@ -3276,11 +3277,12 @@ namespace FurnitureDatabase
                             new QueryField("ComplexSKU", complexSKU),
                             new QueryField("ProductName", productName),
                             new QueryField("Dimensions", dimensions),
+                            new QueryField("Boxes", boxes),
                             new QueryField("Customer", customer)
                         };
 
                         res = cn.ExecuteNonQuery("UPDATE ProductImportedCustomer SET  " +
-                         " ComplexSKU=@ComplexSKU,ProductName=@ProductName,Dimensions=@Dimensions where Sku=@Sku and Customer=@Customer;",  
+                         " ComplexSKU=@ComplexSKU,ProductName=@ProductName,Dimensions=@Dimensions,Boxes=@Boxes where Sku=@Sku and Customer=@Customer;",  
                           param );
                     }
                     else
@@ -3753,12 +3755,12 @@ namespace FurnitureDatabase
             }
         }
 
-        public IEnumerable<SkuCategoryBrand> GetProductAllSkusDirect(string where="")
+        public IEnumerable<SkuCategoryBrand> GetProductAllSkusDirect()
         {
             using (var cn = new SqlConnection(ashleysql))
             {
                
-                    var res = cn.ExecuteQuery<SkuCategoryBrand>("Select Sku,Category  from ProductImported "+where+" order by sku desc");
+                    var res = cn.ExecuteQuery<SkuCategoryBrand>("Select Sku,Category  from ProductImported  order by sku desc");
                     return res;
                
             }
@@ -3786,7 +3788,55 @@ namespace FurnitureDatabase
                     " [SeriesId],[Category],[Status],Dimensions,ProductNameCustom from ProductImported order by SeriesId,Sku");
                 return res;
             }
-        } public IEnumerable<ProductImportedDTO> GetProductFullDataAllDirectWithStatusNCCustomer(string customer)
+        } 
+         public IEnumerable<ProductImportedDTO> GetProductFullDataAllDirect(string[] skus)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+
+                var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
+                    "[Sku],[FullData],[LastUpdateFull], " +
+                    " [SeriesId],[Category],[Status],Dimensions,ProductNameCustom,Boxes from ProductImported WHERE  [Sku] IN (@Skus)",
+                        new { Skus = skus }
+                    );
+              
+                return res;
+            }
+        }
+         public IEnumerable<SkuBoxesDTO> GetSkuBoxesDTO(string[] skus)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                //var result = from p in ProductImported 
+                //             where skus.Contains(p.ComplexSku)
+                //             select new SkuBoxesDTO(){ Sku= p.ComplexSku, Boxes= p.Boxes };
+
+                var res = cn.ExecuteQuery<SkuBoxesDTO>("Select " +
+                    "[ComplexSku],Boxes from ProductImported WHERE  [ComplexSku] IN (@Skus)",
+                        new { Skus =  skus  }
+                    );
+
+
+                return res;
+            }
+        }
+
+         public IEnumerable<ProductImportedDTO> GetProductFullDataAllDirectCustomer(string[] skus,string customer)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
+                    "[Sku],[FullData],[LastUpdateFull], " +
+                    " [SeriesId],[Category],[Status],Dimensions,ProductNameCustom,Boxes from ProductImported " +
+                    " Where Customer=@Customer  and [Sku] IN (@Skus) ",
+                        new { Skus = skus,Customer = customer }
+                    );
+              
+                return res;
+            }
+        }
+        
+        public IEnumerable<ProductImportedDTO> GetProductFullDataAllDirectWithStatusNCCustomer(string customer)
         {
             using (var cn = new SqlConnection(ashleysql))
             {

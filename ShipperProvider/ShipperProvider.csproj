@@ -159,6 +159,7 @@
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="App_Start\WebApiConfig.cs" />
+    <Compile Include="Code\ProductSizeRepository.cs" />
     <Compile Include="Code\Utils.cs" />
     <Compile Include="Code\WebSettings.cs" />
     <Compile Include="Controllers\ProviderController.cs" />

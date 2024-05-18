@@ -201,6 +201,7 @@
     <Compile Include="Crypto.cs" />
     <Compile Include="DatabaseService.cs" />
     <Compile Include="Model\BaseDTO.cs" />
+    <Compile Include="Model\SkuBoxesDTO.cs" />
     <Compile Include="Model\BrandDTO.cs" />
     <Compile Include="Model\CoasterProductProcessed.cs" />
     <Compile Include="Model\ColorSwatchURL.cs" />
