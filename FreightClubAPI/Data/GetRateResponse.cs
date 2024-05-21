@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -18,6 +19,10 @@ namespace FreightClubApi.Data
         public string PickupDate { get; set; }
         public Suggestedfreightclasses SuggestedFreightClasses { get; set; }
         public Compositeratequote[] CompositeRateQuote { get; set; }
+
+
+        [JsonIgnore]
+        public string Error { get;set; }
     }
 
     public class Totalnetcharge

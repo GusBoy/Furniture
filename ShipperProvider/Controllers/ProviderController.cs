@@ -286,7 +286,8 @@ namespace ShipperProvider.Controllers
             try { 
             LogRequest(HttpContext);
 
-            
+            // return this.Content(System.IO.File.ReadAllText(App_Data + "\\RateResponse1.json") , "application/json", System.Text.Encoding.UTF8);
+
          
             FreightClubApiClient fcClient = new FreightClubApiClient(WebSettings.FreightClubAppUrl,WebSettings.FreightClubSecretId);
 
@@ -327,8 +328,11 @@ namespace ShipperProvider.Controllers
             var difference = skus.Except(uniqSkuDB);
             if( difference.Count()!=0)
             {
-              Utils.AddLog("ProviderController.rate","Skus BC:"+String.Join(",",skus)+"  DB:"+String.Join(",",uniqSkuDB),NLog.LogLevel.Error);
+              Utils.AddLog("ProviderController.rate","Skus BC:"+String.Join(",",skus)+"  DB:"+String.Join(",",uniqSkuDB)+
+                  " InitDB mlsec:"+productSizeRepository.InitTime.TotalMilliseconds,NLog.LogLevel.Error);
             }
+            
+              
 
                 var  skuBoxes = productSizeRepository.GetAll(skuBoxesDto);
                
@@ -343,6 +347,23 @@ namespace ShipperProvider.Controllers
 
 
                     var foundSkusBoxes =  skuBoxes.FindAll(b => b.Sku == it.sku);
+
+                    if(foundSkusBoxes.Count()==0)
+                    {
+                        foundSkusBoxes.Add(new Algo.SkuBoxes()
+                        {
+                            Sku = it.sku,
+                            Boxes = new Algo.Box[] { new Algo.Box() {
+                            Width= float.Parse( it.width.value),
+                            Height= float.Parse( it.height.value),
+                            Depth= float.Parse( it.length.value),
+                            BasePrice = float.Parse( it.declared_value.amount),
+                            Weight = float.Parse(it.weight.value)
+                            } }
+                        });
+                    }
+
+
                     if (foundSkusBoxes.Count > 0)
                     {
                         for (int j = 0; j < foundSkusBoxes[0].Boxes.Length; j++)
@@ -407,10 +428,27 @@ namespace ShipperProvider.Controllers
 
             Utils.AddLog("Provider.rate","FreightClubApi.Data.GetRateRequest\r\n"+fcClient.Serialize(req), NLog.LogLevel.Info);
 
-            var result = await fcClient.GetRate(req, 15);
-              
-                 
+            FreightClubApi.Data.GetRateResponse result = await fcClient.GetRate(req, 15);
+            
             var sh = new BigCommerceAPI.Data.ShippingRate.ShippingRateResponse();
+            if (result.Error != null)
+            { 
+                    Guid id=Guid.NewGuid();
+                    Utils.AddLog("Provider.rate","ErrorId:"+id+" "+result.Error, NLog.LogLevel.Error);
+                    sh.quote_id = "error"+id;
+                    sh.messages = new BigCommerceAPI.Data.ShippingRate.Message[] {
+                    new BigCommerceAPI.Data.ShippingRate.Message() {
+                       text="Error Retrieving Data, please contact the store administrator ID of the error:" + id,
+                        type="ERROR"
+                    } };
+
+                    sh.carrier_quotes=new BigCommerceAPI.Data.ShippingRate.Carrier_Quotes[0];
+
+                 string jsons = fcClient.Serialize(sh,NullValueHandling.Include,DefaultValueHandling.Include);
+              return this.Content(jsons , "application/json", System.Text.Encoding.UTF8);
+            }
+                 
+          
 
             sh.quote_id =result.Quote;
             sh.messages = errors.ToArray();

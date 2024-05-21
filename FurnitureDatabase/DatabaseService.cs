@@ -24,14 +24,19 @@ namespace FurnitureDatabase
     public class FDatabase
     {
 
-
+        public TimeSpan InitTime { get; set; }
         public string ashleysql = ConfigurationManager.AppSettings.Get("AshleySql");
         private int daysback = -2;
-        public FDatabase()
+        public FDatabase(bool InitDB=true)
         {
-            GlobalConfiguration.Setup().UseSqlServer();
-            // RepoDb.SqlServerBootstrap.Initialize();
- 
+            if (InitDB)
+            {
+                DateTime dtStart = DateTime.Now;
+                GlobalConfiguration.Setup().UseSqlServer();
+                InitTime = DateTime.Now - dtStart;
+                // RepoDb.SqlServerBootstrap.Initialize();
+            }
+
             if(!Int32.TryParse(ConfigurationManager.AppSettings["AshleyDaysBack"] + "",out daysback))
             {
                 daysback = -2;

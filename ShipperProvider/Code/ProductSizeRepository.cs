@@ -14,6 +14,7 @@ namespace ShipperProvider
 
     public class ProductSizeRepository
     {
+        public TimeSpan InitTime { get; set; }
         public ProductSizeRepository() 
         { 
         
@@ -22,7 +23,8 @@ namespace ShipperProvider
 
         public List<SkuBoxesDTO> GetAllDTO(string[] skus)
         {
-            FDatabase db = new FDatabase();
+            FDatabase db = new FDatabase(InitDB:false);
+            InitTime = db.InitTime;
             var  prodsDTO = db.GetSkuBoxesDTO(skus);
             var listDTO =  prodsDTO.ToList();
             return listDTO;
