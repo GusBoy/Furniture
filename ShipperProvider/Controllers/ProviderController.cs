@@ -504,7 +504,12 @@ namespace ShipperProvider.Controllers
                        q.dispatch_date = DateTime.Now.AddDays(WebSettings.DispatchDays).ToString("yyyy-MM-ddTHH:mm:sszzz");
 
                         //sh.carrier_quotes[0].quotes[i] = q;
-                        listQ.Add(q);   
+
+                        if(listQ.FirstOrDefault(pp=>pp.code==q.code)==null)
+                        { 
+                            listQ.Add(q);   
+                        }
+                        
                     }
 
                     sh.carrier_quotes[0].quotes = listQ.ToArray();
