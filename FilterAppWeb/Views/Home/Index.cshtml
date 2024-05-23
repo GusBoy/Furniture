@@ -72,7 +72,7 @@
 
 
 
-    @if (Model.WasInstalled && Model.BigcommerceSetting != null && Model.BigcommerceSetting.CurrentStatus != "sync")
+    @if (Model.WasInstalled && Model.BigcommerceSetting != null && Model.BigcommerceSetting.CurrentStatus != "sync" & Model.FilterSettings.FiltersViewModels != null)
     {
         <div>
             <br />

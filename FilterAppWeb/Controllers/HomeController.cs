@@ -23,7 +23,6 @@ using BigCommerceAPI.Data;
 
 namespace FilterAppWeb.Controllers
 {
-
     public class HomeController : Controller
     {      
         private FilterAppViewModel FilterAppViewModel = new FilterAppViewModel();     
@@ -46,7 +45,6 @@ namespace FilterAppWeb.Controllers
                 FilterAppViewModel.WebDavUser = FilterAppViewModel.BigcommerceSetting.WebDavUser;
                 FilterAppViewModel.WebDavPath = FilterAppViewModel.BigcommerceSetting.WebDavPath;
                 FilterAppViewModel.WebDavToken = FilterAppViewModel.BigcommerceSetting.WebDavToken;
-
 
                 Orange5ServiceAPI api = new Orange5ServiceAPI();
                 FilterAppViewModel.WasStarted = await api.GetStatusFilter(id);
@@ -71,20 +69,21 @@ namespace FilterAppWeb.Controllers
 
                     // FilterAppViewModel.WasInstalled = true;
                     ViewBag.Message = "Synchronized";
+                   
                 }
                 else
                 {
                     Response.Headers.Add("Refresh", "10");
                     ViewBag.Message = "Synchronizing...";
-                }                
+                }
+                return View(FilterAppViewModel);
             }
             catch (Exception ex)
             {
                 System.IO.File.WriteAllText(SSettings.LogError, ex.Message);
                 ViewBag.Message = ex.Message;
-            }
-
-            return View(FilterAppViewModel);
+                return Redirect("/home/index/" + id);
+            }          
         }
 
         [HttpPost]
@@ -114,14 +113,14 @@ namespace FilterAppWeb.Controllers
 
                     System.IO.File.WriteAllText(fileSettings, json);
 
-                    WebDavClient.UploadFile(FilterAppViewModel.BigcommerceSetting.WebDavPath + "/content/OrageFilters/Category/settings.json",
+                    WebDavClient.UploadFile(FilterAppViewModel.BigcommerceSetting.WebDavPath + "/content/OrangeFilters/Category/settings.json",
                               fileSettings,
                               FilterAppViewModel.BigcommerceSetting.WebDavUser,
                               FilterAppViewModel.BigcommerceSetting.WebDavToken);
 
 
 
-                    InstallFolderAndScripts();
+                   // InstallFolderAndScripts();
 
 
                 }
@@ -272,10 +271,13 @@ namespace FilterAppWeb.Controllers
                             s = string.Format("access_token: {0} ,email: {1},store_hash: {2} ", oauthResponse.access_token, oauthResponse.user.email, oauthResponse.context);
 
 
-                 
+
+                    string emailBody = @"FiltersApp was installed on the site https://store-" + bigcommerceSetting.StoreId + ".mybigcommerce.com/ by clinet with email " +
+                        bigcommerceSetting.UserEmail;
+                    
                     System.IO.File.AppendAllText(SSettings.LogUrl, "\\r\\n add to db");
                             await Mailer.SendEmailAsync("FiltersApp was installed on the new site", 
-                                @"FiltersApp was installed on the new site and you need to set up admin parameter for it", SSettings.SendEmailNotificationEmails,
+                                emailBody, SSettings.SendEmailNotificationEmails,
                                     from: SSettings.SmtpSectionMail.From,
                                     port: SSettings.SmtpSectionMail.Network.Port,
                                     enableSSL: SSettings.SmtpSectionMail.Network.EnableSsl,
