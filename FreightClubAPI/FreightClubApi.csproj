@@ -63,6 +63,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Data\CategoryCONST.cs" />
     <Compile Include="Data\GetRateRequest.cs" />
     <Compile Include="Data\GetRateResponse.cs" />
     <Compile Include="FreightClubApiClient.cs" />

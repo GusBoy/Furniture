@@ -11,6 +11,8 @@ namespace FurnitureCommon
        public class SkuBoxes
         {
             public string Sku { get; set; }
+
+            public string Category { get; set; }
             
             public  Box [] Boxes { get; set; }
         }

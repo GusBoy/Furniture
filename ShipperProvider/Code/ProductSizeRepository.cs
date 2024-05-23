@@ -8,6 +8,7 @@ using Newtonsoft.Json;
  
 using FurnitureCommon;
 using static FurnitureCommon.Algo;
+ 
 
 namespace ShipperProvider
 {
@@ -36,15 +37,33 @@ namespace ShipperProvider
             List<SkuBoxes> lboxes=new List<SkuBoxes>(); 
             foreach (var item in list)
             {
+
+
                 lboxes.Add(new SkuBoxes()
                 {
-                    Sku = item.ComplexSku,Boxes = JsonConvert.DeserializeObject<Algo.Box[]>( item.Boxes )
+                    Sku = item.ComplexSku,Category=GetSmartCategory(item.ComplexSku,item.Category),Boxes = JsonConvert.DeserializeObject<Algo.Box[]>( item.Boxes )
                 });
             }
 
             return lboxes; 
         }
 
+        public string GetSmartCategory(string sku="",string category="")
+        {
+            if(category.ToLower().StartsWith("mattresses") )
+            {
+                if (sku.StartsWith("CST-"))
+                {
+                    return FreightClubApi.Data.CategoryCONST.Mattress;
+                }
+
+                   return FreightClubApi.Data.CategoryCONST.BoxedMattress;
+            }
+
+
+            return FreightClubApi.Data.CategoryCONST.CasedGoodsFurniture;
+
+        }
 
 
     }

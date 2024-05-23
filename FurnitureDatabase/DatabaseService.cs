@@ -3817,7 +3817,7 @@ namespace FurnitureDatabase
                 //             select new SkuBoxesDTO(){ Sku= p.ComplexSku, Boxes= p.Boxes };
 
                 var res = cn.ExecuteQuery<SkuBoxesDTO>("Select " +
-                    "[ComplexSku],Boxes from ProductImported WHERE  [ComplexSku] IN (@Skus)",
+                    "[ComplexSku],Boxes,[CategoryWondersign] As Category from ProductImported WHERE  [ComplexSku] IN (@Skus)",
                         new { Skus =  skus  }
                     );
 

@@ -332,8 +332,7 @@ namespace ShipperProvider.Controllers
                   " InitDB mlsec:"+productSizeRepository.InitTime.TotalMilliseconds,NLog.LogLevel.Error);
             }
             
-              
-
+               
                 var  skuBoxes = productSizeRepository.GetAll(skuBoxesDto);
                
                 List<FreightClubApi.Data.Box> freightBoxList = new List<FreightClubApi.Data.Box>();
@@ -353,12 +352,14 @@ namespace ShipperProvider.Controllers
                         foundSkusBoxes.Add(new Algo.SkuBoxes()
                         {
                             Sku = it.sku,
+                            Category = productSizeRepository.GetSmartCategory(it.sku),
                             Boxes = new Algo.Box[] { new Algo.Box() {
                             Width= float.Parse( it.width.value),
                             Height= float.Parse( it.height.value),
                             Depth= float.Parse( it.length.value),
                             BasePrice = float.Parse( it.declared_value.amount),
                             Weight = float.Parse(it.weight.value)
+                           
                             } }
                         });
                     }
@@ -374,7 +375,7 @@ namespace ShipperProvider.Controllers
                             int cnt = j + 1;
                             box.Sku = it.sku + "[" + cnt + "]";
                             box.Quantity = it.quantity;
-                            box.Category = new FreightClubApi.Data.Category() { ID = "610" }; //???
+                            box.Category = new FreightClubApi.Data.Category() { ID = foundSkusBoxes[0].Category }; //new FreightClubApi.Data.Category() { ID = "610" }; //???
 
                             float price =(float)FurnitureCommon.Utils.RoundDownToNintyNine(fsbox.BasePrice * Utils.GetPriceMultiplier( box.Sku )); ;// float.Parse(it.declared_value.amount);
                             sumPrice += price;
@@ -496,7 +497,7 @@ namespace ShipperProvider.Controllers
                         }
 
                        q.rate_id = ""+QuotesObj.Quotes[i].CarrierId;
-                       q.display_name = QuotesObj.Quotes[i].CarrierName;
+                        q.display_name = QuotesObj.Quotes[i].CarrierName.TrimEnd('.'); // +"<br/>"+QuotesObj.Quotes[i].CarrierDescription;
                        q.cost = new BigCommerceAPI.Data.ShippingRate.Cost() { 
                            currency =  result.TotalNetCharge.Unit.ToUpper(),
                            amount = QuotesObj.Quotes[i].NetCharge.Value  };
