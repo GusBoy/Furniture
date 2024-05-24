@@ -85,7 +85,35 @@ namespace ShipperProvider
                 return (float)exportPriceMultiplier.Value;
             }
         }
-        
+        private static string serviceApiUrl;
+        public static string ServiceApiUrl
+        {
+            get
+            {
+                if (serviceApiUrl == null)
+                {
+                    serviceApiUrl = ConfigurationManager.AppSettings["ServiceApiUrl"] + "";
+                }
+
+                return serviceApiUrl;
+            }
+        }
+
+        private static String secretKeyToRunFurnitureService;
+        public static String SecretKeyToRunFurnitureService
+        {
+            get
+            {
+                if (secretKeyToRunFurnitureService == null)
+                {
+                    secretKeyToRunFurnitureService = ConfigurationManager.AppSettings["SecretKeyToRunFurnitureService"] + "";
+                }
+                return secretKeyToRunFurnitureService;
+            }
+
+        }
+
+
         private static double? exportCoasterPriceMultiplier;
         public static float ExportCoasterPriceMultiplier
         {

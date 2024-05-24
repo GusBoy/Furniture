@@ -293,7 +293,32 @@ namespace FurnitureService
             #endregion
 
             #region FillByApi
-  
+            
+            FSTask taskBoxes = new FSTask(TimeSpan.MaxValue);
+            taskBoxes.action = new Action(async () =>
+            {
+                try
+                {
+                    Program.LogIt(Program.LogType.Info, "Start GetSkuBoxesDTOAll", "GetSkuBoxes");
+
+                    if(Controllers.WorkController.skuBoxesDTOs!=null)
+                    {
+                        Controllers.WorkController.skuBoxesDTOs.Clear();
+                    }
+
+                    Controllers.WorkController.skuBoxesDTOs =
+                    new System.Collections.Generic.List<FurnitureDatabase.Model.SkuBoxesDTO>(
+                        new FurnitureDatabase.FDatabase().GetSkuBoxesDTOAll()
+                        );
+                    Program.LogIt(Program.LogType.Info, "End GetSkuBoxesDTOAll=" + Controllers.WorkController.skuBoxesDTOs.Count, "GetSkuBoxes");
+                }
+                catch (Exception exbox) { 
+                    Program.LogIt(Program.LogType.Error, exbox.ToString(), "GetSkuBoxes");
+                }
+                
+            });
+
+
             // search by list api.
             FSTask taskAllProcess = new FSTask(SSettings.AllProcessImportAndExport);
            
@@ -313,6 +338,8 @@ namespace FurnitureService
 
                 new ImportProducts(notifyLog).FillDirectItemFullDataByApisSku();
 
+
+
                 }catch(UnException)
                 {
                       notifyLog.AddNotify(notifyLog.UnauthorizedAshleyApi, "Attention Unauthorized Error");
@@ -324,7 +351,7 @@ namespace FurnitureService
 
                  (new ImportProducts(notifyLog)).FillComplexSku();
 
-
+                 taskBoxes.ExecuteBegin(null,null);
 
                  await new ExportProducts(notifyLog).ExportShopifyCustomer();
 
@@ -474,6 +501,8 @@ namespace FurnitureService
             });
 
             #endregion
+
+           
 
 
             if (!String.IsNullOrEmpty(SSettings.RunActionOnStart))
@@ -831,6 +860,9 @@ namespace FurnitureService
             }
             else
             {
+
+                
+
                 taskAllProcess.StartTimer();
 
                 taskAshleyApi.StartTimer();
@@ -843,6 +875,8 @@ namespace FurnitureService
 
                 taskFillFromAPIAndSaveAllCoasterProducts.StartTimer();
                 taskBigCommerceFilters.StartTimer();
+
+                taskBoxes.ExecuteBegin(null,null);
             }
 
 

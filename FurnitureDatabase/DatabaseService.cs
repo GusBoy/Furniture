@@ -3825,7 +3825,14 @@ namespace FurnitureDatabase
                 return res;
             }
         }
-
+         public IEnumerable<SkuBoxesDTO> GetSkuBoxesDTOAll()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var res = cn.ExecuteQuery<SkuBoxesDTO>("Select [ComplexSku],Boxes,[CategoryWondersign] As Category from ProductImported" );
+                return res;
+            }
+        }
          public IEnumerable<ProductImportedDTO> GetProductFullDataAllDirectCustomer(string[] skus,string customer)
         {
             using (var cn = new SqlConnection(ashleysql))

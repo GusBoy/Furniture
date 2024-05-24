@@ -3,6 +3,7 @@ using BigCommerceAPI.Data;
  
 using FreightClubAPI;
 using FurnitureCommon;
+using FurnitureDatabase.Model;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -84,7 +85,12 @@ namespace ShipperProvider.Controllers
 
         Utils.AddLog("LogRequest", requestContent.ToString(),NLog.LogLevel.Info);
     }
+         public async Task<ActionResult> Alive()
+        {
 
+           
+           return Content("/*!\r\n * alive\r\n */", "text/css");
+        }
 
         public async Task<ActionResult> Index()
         {
@@ -141,10 +147,16 @@ namespace ShipperProvider.Controllers
             return View();
         }
 
-        public ActionResult Contact()
+        public  ActionResult Contact(string id="A4000577,A4000578")
         {
             ViewBag.Message = "Your contact page.";
+         
+            ProductSizeRepository productSizeRepository = new ProductSizeRepository();
+            var skus= id.Split(',');
+            var skuBoxesDto = productSizeRepository.GetCachedAllDTO(skus).Result;
 
+            ViewBag.Message = JsonConvert.SerializeObject(skuBoxesDto);
+            
             return View();
         }
 
@@ -323,7 +335,14 @@ namespace ShipperProvider.Controllers
             var skus = request.base_options.items.Select(item => item.sku).ToArray();
 
             ProductSizeRepository productSizeRepository = new ProductSizeRepository();
-            var skuBoxesDto = productSizeRepository.GetAllDTO(skus);
+
+            var skuBoxesDto = await productSizeRepository.GetCachedAllDTO(skus);
+          
+            if (skuBoxesDto == null || skuBoxesDto.Count==0)
+            {
+                    skuBoxesDto = productSizeRepository.GetAllDTO(skus);
+            }
+
             var uniqSkuDB = skuBoxesDto.Select(c => c.ComplexSku).Distinct();
             var difference = skus.Except(uniqSkuDB);
             if( difference.Count()!=0)
