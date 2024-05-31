@@ -527,7 +527,11 @@ namespace ShipperProvider.Controllers
 
                         if(listQ.FirstOrDefault(pp=>pp.code==q.code)==null)
                         { 
-                            listQ.Add(q);   
+                            listQ.Add(q);
+                            if (listQ.Count() == WebSettings.MaxCarrierProvidersCount)
+                            {
+                                break;
+                            }
                         }
                         
                     }

@@ -14,7 +14,20 @@ using System.Text;
 namespace ShipperProvider
 {
     public static  class WebSettings
-    {
+    { 
+        private static int? maxCarrierProvidersCount;
+        public static int MaxCarrierProvidersCount
+        {
+            get
+            {
+                if (maxCarrierProvidersCount == null)
+                {
+                    maxCarrierProvidersCount =Int32.Parse(ConfigurationManager.AppSettings["MaxCarrierProvidersCount"]+"");
+                }
+                return maxCarrierProvidersCount.Value;
+            }
+        }
+
          private static int? dispatchDays;
         public static int DispatchDays
         {
