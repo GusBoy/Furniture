@@ -27,6 +27,18 @@ namespace ShipperProvider
                 return maxCarrierProvidersCount.Value;
             }
         }
+        private static int? maxTimeForRequestFreightClub;
+        public static int MaxTimeForRequestFreightClub
+        {
+            get
+            {
+                if (maxTimeForRequestFreightClub == null)
+                {
+                    maxTimeForRequestFreightClub =Int32.Parse(ConfigurationManager.AppSettings["MaxTimeForRequestFreightClub"]+"");
+                }
+                return maxTimeForRequestFreightClub.Value;
+            }
+        }
 
          private static int? dispatchDays;
         public static int DispatchDays
