@@ -429,6 +429,21 @@ namespace FurnitureService
                 taskAshleyNewProductToday.StartTimer();
             });
 
+            FSTask taskExportAuditProductsDelete = new FSTask(SSettings.ExportAuditProductsDelete,true);
+
+            taskExportAuditProductsDelete.action = new Action(async () =>
+            {
+                 NotifyLog notifyLog = new NotifyLog();
+                
+                _ = new ExportProducts(notifyLog).ExportAuditProducts(false);
+                
+                await notifyLog.SendLogAsync("taskExportAuditProductsDelete "+DateTime.Now);
+
+                notifyLog.Reset();
+
+                taskExportAuditProductsDelete.StartTimer();
+            });
+
 
            FSTask taskBigCommerceFilters = new FSTask(SSettings.Orange5FilterAPI);
 
