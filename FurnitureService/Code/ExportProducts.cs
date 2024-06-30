@@ -2154,7 +2154,7 @@ namespace FurnitureService
                 if (SSettings.TestMode)
                 {
                     // mains = mains.FindAll(c => c.Entities.Count>0);
-                    mains = mains.Where(cc => cc.Info.sku == "CST-182357").Take(2).ToList();
+                  //  mains = mains.Where(cc => cc.Info.sku == "CST-106377").Take(2).ToList();
 
                     // mains = mains.Where(p => p.Info.ComplexSku.StartsWith("10006/16/46/65/08")).ToList();
                     //bigCategories = bigCategories.FindAll(cc => cc.custom_url.url.Contains("LivingRoom/Sectionals/Stationary")).ToList();
