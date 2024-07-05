@@ -291,16 +291,22 @@ namespace ShipperProvider.Controllers
             return View();
         }
 
-   
+        public async Task<ActionResult> test()
+        {
+            string testreq=  System.IO.File.ReadAllText(App_Data + "\\RateRequestExample1.json");
+
+             
+            var req =  JsonConvert.DeserializeObject<BigCommerceAPI.Data.ShippingRate.ShippingRateRequest>(testreq);
+            
+            return await rate(req);
+        }
  
          public async Task<ActionResult> rate([FromBody] BigCommerceAPI.Data.ShippingRate.ShippingRateRequest request)
         {
             try { 
             LogRequest(HttpContext);
 
-            // return this.Content(System.IO.File.ReadAllText(App_Data + "\\RateResponse1.json") , "application/json", System.Text.Encoding.UTF8);
-
-         
+           
             FreightClubApiClient fcClient = new FreightClubApiClient(WebSettings.FreightClubAppUrl,WebSettings.FreightClubSecretId);
 
 
@@ -331,8 +337,18 @@ namespace ShipperProvider.Controllers
             req.DropOffLocation.Country = request.base_options.destination.country_iso2;
             req.DropOffLocation.City = request.base_options.destination.city;
                  
+            for(int i = 0; i < request.base_options.items.Length; i++)
+            {
+                    int idx = request.base_options.items[i].sku.IndexOf('[');
+                    if(idx>0)
+                    {
+                        request.base_options.items[i].sku= request.base_options.items[i].sku.Substring(0, idx);
+                    }
+            }
 
             var skus = request.base_options.items.Select(item => item.sku).ToArray();
+
+
 
             ProductSizeRepository productSizeRepository = new ProductSizeRepository();
 
@@ -437,7 +453,7 @@ namespace ShipperProvider.Controllers
 
             req.Boxes = freightBoxList.ToArray();
 
-            req.ServiceLevel = WebSettings.ServiceLevel;//354 Room of choise 
+            req.ServiceLevel = WebSettings.RunMethodFCGetRates? "None" :"Threshold";//354 Room of choise 
 
             req.TotalDeclaredValue = new FreightClubApi.Data.Totaldeclaredvalue();
             req.TotalDeclaredValue.Value = sumPrice;
@@ -448,7 +464,10 @@ namespace ShipperProvider.Controllers
 
             Utils.AddLog("Provider.rate","FreightClubApi.Data.GetRateRequest\r\n"+fcClient.Serialize(req), NLog.LogLevel.Info);
 
-            FreightClubApi.Data.GetRateResponse result = await fcClient.GetRate(req, 15);
+            FreightClubApi.Data.GetRateResponse result = WebSettings.RunMethodFCGetRates ? await fcClient.GetRates(req, WebSettings.MaxTimeForRequestFreightClub):
+                        await fcClient.GetRate(req, WebSettings.MaxTimeForRequestFreightClub); 
+                    
+
             
             var sh = new BigCommerceAPI.Data.ShippingRate.ShippingRateResponse();
             if (result.Error != null)
@@ -506,37 +525,68 @@ namespace ShipperProvider.Controllers
 
                     for (int i = 0; i < QuotesObj.Quotes.Length/*sh.carrier_quotes[0].quotes.Length*/; i++)
                     {
-                        var q = new BigCommerceAPI.Data.ShippingRate.Quote();
-
-                        q.code = QuotesObj.Quotes[i].CarrierScacCode;
-
-                        if( WebSettings.IgnoreDeliveryService.Contains(q.code))
+                        
+                        if( WebSettings.IgnoreDeliveryService.Length>0 &&  WebSettings.IgnoreDeliveryService.Contains(QuotesObj.Quotes[i].CarrierScacCode))
                         {
                             continue;
                         }
 
-                       q.rate_id = ""+QuotesObj.Quotes[i].CarrierId;
-                        q.display_name = QuotesObj.Quotes[i].CarrierName.TrimEnd('.'); // +"<br/>"+QuotesObj.Quotes[i].CarrierDescription;
+                        if(! WebSettings.ServiceLevel.Contains(QuotesObj.Quotes[i].ServiceLevel))
+                        {
+                            continue;
+                        }
+
+                        var q = new BigCommerceAPI.Data.ShippingRate.Quote();
+
+                        q.code = QuotesObj.Quotes[i].CarrierScacCode;
+
+                        q.rate_id = ""+QuotesObj.Quotes[i].CarrierId;
+
+                        if(WebSettings.CarrierShowName)
+                        {
+                            q.display_name = QuotesObj.Quotes[i].CarrierName.TrimEnd('.') + " - "+QuotesObj.Quotes[i].ServiceLevelDescription+" ";  
+                        }
+                        else
+                        {
+                            q.display_name = QuotesObj.Quotes[i].ServiceLevelDescription; // +"<br/>"+QuotesObj.Quotes[i].CarrierDescription;
+                        }
+                        
+
                        q.cost = new BigCommerceAPI.Data.ShippingRate.Cost() { 
                            currency =  result.TotalNetCharge.Unit.ToUpper(),
                            amount = QuotesObj.Quotes[i].NetCharge.Value  };
                        q.transit_time = new BigCommerceAPI.Data.ShippingRate.Transit_Time() { units = "BUSINESS_DAYS", duration = Convert.ToInt32( QuotesObj.Quotes[i].TransitDays.Value+WebSettings.DispatchDays )};
                        q.dispatch_date = DateTime.Now.AddDays(WebSettings.DispatchDays).ToString("yyyy-MM-ddTHH:mm:sszzz");
+                       q.ServiceLevel = QuotesObj.Quotes[i].ServiceLevel;
+
 
                         //sh.carrier_quotes[0].quotes[i] = q;
 
-                        if(listQ.FirstOrDefault(pp=>pp.code==q.code)==null)
-                        { 
+                        //if(listQ.FirstOrDefault(pp=>pp.code==q.code)==null)
+                        //{ 
                             listQ.Add(q);
-                            if (listQ.Count() == WebSettings.MaxCarrierProvidersCount)
-                            {
-                                break;
-                            }
-                        }
+                            //if (listQ.Count() == WebSettings.MaxCarrierProvidersCount)
+                            //{
+                            //    break;
+                            //}
+                        //}
                         
                     }
 
-                    sh.carrier_quotes[0].quotes = listQ.ToArray();
+                    listQ = listQ.OrderBy(pp => pp.cost.amount).ToList();
+
+                     List<BigCommerceAPI.Data.ShippingRate.Quote> listQQ = new List<BigCommerceAPI.Data.ShippingRate.Quote>();
+
+                    foreach (var sl in WebSettings.ServiceLevel)
+                    {
+                        var qServiceLevel = listQ.FirstOrDefault(cc => cc.ServiceLevel == sl);
+                        if(qServiceLevel!=null)
+                        {
+                            listQQ.Add(qServiceLevel);
+                        }
+                    }
+
+                    sh.carrier_quotes[0].quotes = listQQ.ToArray();
                 }
 
                 string json = fcClient.Serialize(sh,NullValueHandling.Include,DefaultValueHandling.Include);

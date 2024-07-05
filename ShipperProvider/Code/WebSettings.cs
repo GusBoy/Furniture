@@ -82,7 +82,22 @@ namespace ShipperProvider
                 return accessorials;
             }
 
-        }private static bool? addLocalPickup;
+        }
+         private static bool? carrierShowName;
+        public static bool CarrierShowName
+        {
+            get
+            {
+                if (carrierShowName == null)
+                {
+                    carrierShowName = (ConfigurationManager.AppSettings["CarrierShowName"] + "")=="1";
+                }
+
+                return carrierShowName.Value;
+            }
+
+        }
+        private static bool? addLocalPickup;
         public static bool AddLocalPickup
         {
             get
@@ -108,6 +123,20 @@ namespace ShipperProvider
                 }
 
                 return (float)exportPriceMultiplier.Value;
+            }
+        } 
+        
+        private static bool? runMethodFCGetRates;
+        public static bool RunMethodFCGetRates
+        {
+            get
+            {
+                if (runMethodFCGetRates == null)
+                {
+                    runMethodFCGetRates = (ConfigurationManager.AppSettings["RunMethodFCGetRates"] + ""=="1");
+                }
+
+                return runMethodFCGetRates.Value;
             }
         }
         private static string serviceApiUrl;
@@ -154,15 +183,16 @@ namespace ShipperProvider
         }
 
 
-        private static String serviceLevel;
-        public static String ServiceLevel
+        private static string [] serviceLevel;
+        public static string [] ServiceLevel
         {
             get
             {
                 if (serviceLevel == null)
                 {
-                    serviceLevel = ConfigurationManager.AppSettings["ServiceLevel"] + "";
+                    serviceLevel = (ConfigurationManager.AppSettings["ServiceLevel"] + "").Split(',');
                 }
+
                 return serviceLevel;
             }
 

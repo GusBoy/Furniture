@@ -1,0 +1,72 @@
+﻿{
+  "base_options": {
+    "origin": {
+      "street_1": "50 Eswin Street",
+      "zip": "45218",
+      "city": "Cincinnati",
+      "state_iso2": "OH",
+      "country_iso2": "US",
+      "address_type": "commercial"
+    },
+    "destination": {
+      "street_1": "824 Rte 291 Suite-A, Liberty, MO 64068, United States                   ",
+      "zip": "64068",
+      "city": "Liberty",
+      "state_iso2": "KS",
+      "country_iso2": "US",
+      "address_type": "residential"
+    },
+    "items": [
+      {
+        "sku": "D440/52/224(2)[139463",
+        "variant_id": "239109",
+        "product_id": "139463",
+        "name": "Ashley Torjin Brown Gray Counter Height Dining Table and 2 Barstools",
+        "length": {
+          "units": "in",
+          "value": "26.0000"
+        },
+        "width": {
+          "units": "in",
+          "value": "26.0000"
+        },
+        "height": {
+          "units": "in",
+          "value": "26.0000"
+        },
+        "weight": {
+          "units": "lb",
+          "value": "94.5000"
+        },
+        "discounted_price": {
+          "currency": "USD",
+          "amount": "419.99"
+        },
+        "declared_value": {
+          "currency": "USD",
+          "amount": "419.99"
+        },
+        "quantity": 1
+      }
+    ],
+    "customer": {
+      "customer_id": 0,
+      "customer_groups": [
+        {}
+      ]
+    },
+    "store_id": "v6qnks6i43",
+    "request_context": {
+      "reference_values": [
+        {
+          "name": "cart_id",
+          "value": "8c67df83-ba8d-445d-938a-dc9c463f70bc"
+        },
+        {
+          "name": "channel_id",
+          "value": "1"
+        }
+      ]
+    }
+  }
+}

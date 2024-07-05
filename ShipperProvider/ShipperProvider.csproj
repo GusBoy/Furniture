@@ -358,6 +358,7 @@
     <Content Include="Content\bootstrap-grid.min.css.map" />
     <Content Include="Content\bootstrap-grid.css.map" />
     <Content Include="App_Data\GetRate.json" />
+    <Content Include="App_Data\RateRequestExample1.json" />
     <None Include="NLog.xsd">
       <SubType>Designer</SubType>
     </None>
