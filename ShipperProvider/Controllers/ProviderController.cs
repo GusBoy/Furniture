@@ -486,8 +486,14 @@ namespace ShipperProvider.Controllers
                  string jsons = fcClient.Serialize(sh,NullValueHandling.Include,DefaultValueHandling.Include);
               return this.Content(jsons , "application/json", System.Text.Encoding.UTF8);
             }
-                 
-          
+
+            string[] ServiceLevelsNeedToGo = WebSettings.ServiceLevel;
+
+            if( skuBoxesDto.FirstOrDefault(cc=>cc.IsAssembly==1)==null)
+            {
+              ServiceLevelsNeedToGo = WebSettings.ServiceLevelNotAssembly;
+            }
+            
 
             sh.quote_id =result.Quote;
             sh.messages = errors.ToArray();
@@ -531,7 +537,7 @@ namespace ShipperProvider.Controllers
                             continue;
                         }
 
-                        if(! WebSettings.ServiceLevel.Contains(QuotesObj.Quotes[i].ServiceLevel))
+                        if(! ServiceLevelsNeedToGo.Contains(QuotesObj.Quotes[i].ServiceLevel))
                         {
                             continue;
                         }
@@ -542,13 +548,14 @@ namespace ShipperProvider.Controllers
 
                         q.rate_id = ""+QuotesObj.Quotes[i].CarrierId;
 
+                        string servLevelDescription = WebSettings.ServiceLevelCustomName(QuotesObj.Quotes[i].ServiceLevel, QuotesObj.Quotes[i].ServiceLevelDescription);
                         if(WebSettings.CarrierShowName)
                         {
-                            q.display_name = QuotesObj.Quotes[i].CarrierName.TrimEnd('.') + " - "+QuotesObj.Quotes[i].ServiceLevelDescription+" ";  
+                            q.display_name = QuotesObj.Quotes[i].CarrierName.TrimEnd('.') + " - "+servLevelDescription+" ";  
                         }
                         else
                         {
-                            q.display_name = QuotesObj.Quotes[i].ServiceLevelDescription; // +"<br/>"+QuotesObj.Quotes[i].CarrierDescription;
+                            q.display_name = servLevelDescription; // +"<br/>"+QuotesObj.Quotes[i].CarrierDescription;
                         }
                         
 
@@ -577,7 +584,7 @@ namespace ShipperProvider.Controllers
 
                      List<BigCommerceAPI.Data.ShippingRate.Quote> listQQ = new List<BigCommerceAPI.Data.ShippingRate.Quote>();
 
-                    foreach (var sl in WebSettings.ServiceLevel)
+                    foreach (var sl in ServiceLevelsNeedToGo)  //skuBoxesDto
                     {
                         var qServiceLevel = listQ.FirstOrDefault(cc => cc.ServiceLevel == sl);
                         if(qServiceLevel!=null)

@@ -62,7 +62,8 @@ namespace FurnitureCommon
                         Depth = prod.standardCartonDepth,
                         Weight = prod.standardShippingWeight
                        ,
-                        BasePrice = price
+                        BasePrice = price,
+                       
                     });
                 
             }

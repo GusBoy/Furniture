@@ -39,8 +39,40 @@ namespace ShipperProvider
                 return maxTimeForRequestFreightClub.Value;
             }
         }
+        
+        private static Dictionary<string,string> serviceLevelCustomName;
+        public static string ServiceLevelCustomName(string id,string defaultName)
+        {
 
-         private static int? dispatchDays;
+            if (serviceLevelCustomName == null)
+            {
+                serviceLevelCustomName = new Dictionary<string, string>();
+
+                string data = ConfigurationManager.AppSettings["ServiceLevelCustomName"] + "";
+                string[] datapairs = data.Split(';');
+
+                foreach (var pair in datapairs)
+                {
+                    string[] keyval = pair.Split(':');
+                    if (!serviceLevelCustomName.ContainsKey(keyval[0]))
+                    {
+                        serviceLevelCustomName.Add(keyval[0], keyval[1]);
+                    }
+                }
+            }
+
+            if (serviceLevelCustomName.ContainsKey(id))
+            {
+                return serviceLevelCustomName[id];
+            }
+
+            return defaultName;
+        }
+
+
+
+
+        private static int? dispatchDays;
         public static int DispatchDays
         {
             get
@@ -182,7 +214,20 @@ namespace ShipperProvider
             }
         }
 
+   private static string [] serviceLevelNotAssembly;
+        public static string [] ServiceLevelNotAssembly
+        {
+            get
+            {
+                if (serviceLevelNotAssembly == null)
+                {
+                    serviceLevelNotAssembly = (ConfigurationManager.AppSettings["ServiceLevelNotAssembly"] + "").Split(',');
+                }
 
+                return serviceLevelNotAssembly;
+            }
+
+        }
         private static string [] serviceLevel;
         public static string [] ServiceLevel
         {

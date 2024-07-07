@@ -13,6 +13,6 @@ namespace FurnitureDatabase.Model
         
         public string Boxes { get; set; }
 
-        //public bool NeedAssembly { get; set; }
+        public int IsAssembly { get; set; }
     }
 }

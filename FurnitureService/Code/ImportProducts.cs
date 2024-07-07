@@ -683,7 +683,8 @@ namespace FurnitureService
                             insert.standardCartonHeight = insert.standardHeight+1;
                             insert.standardCartonWidth =insert.standardWidth+1;
                           algo.GetBoxesShipping(insert,products, boxes);
-                          boxesJson = api.Serialize(boxes).Replace("\r\n","").Replace(" ","");
+                          
+                            boxesJson = api.Serialize(boxes).Replace("\r\n","").Replace(" ","");
                         }
 
                         db.ProductDirectUpdateComplexSkuName(insert.sku, complex.ComplexSKU, complex.ProductName, dimensions, boxesJson );
