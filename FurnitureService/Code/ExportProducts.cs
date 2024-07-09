@@ -2154,7 +2154,7 @@ namespace FurnitureService
                 if (SSettings.TestMode)
                 {
                     // mains = mains.FindAll(c => c.Entities.Count>0);
-                    mains = mains.Where(cc => cc.Info.sku == "CST-182357").Take(2).ToList();
+                  //  mains = mains.Where(cc => cc.Info.sku == "CST-106377").Take(2).ToList();
 
                     // mains = mains.Where(p => p.Info.ComplexSku.StartsWith("10006/16/46/65/08")).ToList();
                     //bigCategories = bigCategories.FindAll(cc => cc.custom_url.url.Contains("LivingRoom/Sectionals/Stationary")).ToList();
@@ -3299,6 +3299,7 @@ namespace FurnitureService
         /// <returns></returns>
         public async Task ExportAuditProducts(bool justReport=true)
           {
+            var start = DateTime.Now;
              string sfx = "ExportAuditProducts";
             try
             {
@@ -3338,12 +3339,14 @@ namespace FurnitureService
                 foreach(var pc in coasterList)
                 {
                     Program.LogItRaw(Program.LogType.Info, "\"CST-" + pc.ProductNumber + "\",\"" + pc.IsDiscontinued+"\"\r\n", "LoadedCoasterAudit.csv");
+                    
                 }
 
 
                // bigCategories = bigCategories.FindAll(cc => cc.custom_url.url == "/living-room/sectionals/stationary/");
 
                 int PageN = 0;
+                ConcurrentList<string> discontinuedSkus = new ConcurrentList<string>();
 
                 foreach (var cat in bigCategories)
                 {
@@ -3394,6 +3397,7 @@ namespace FurnitureService
                                             {
                                                 bcapi.ProductDelete(prod.id + "");
                                                 Program.LogIt(Program.LogType.Info, prod.sku + " Not found Delete in " + cat.custom_url.url, sfx);
+                                                discontinuedSkus.Add(prod.sku+":"+prod.id+":db");
                                             }else
                                             Program.LogIt(Program.LogType.Info, prod.sku + " Not found FakeDelete in " + cat.custom_url.url, sfx);
 
@@ -3404,6 +3408,7 @@ namespace FurnitureService
                                             {
                                                 bcapi.ProductDelete(prod.id + "");
                                                 Program.LogIt(Program.LogType.Info,dbProduct.Sku+" csku:"+prod.sku + " Delete in BC:" + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
+                                                discontinuedSkus.Add(prod.sku+":"+prod.id+":bc");
                                             }else
                                             Program.LogIt(Program.LogType.Info,dbProduct.Sku+" csku:"+prod.sku + " FakeDelete in BC:" + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
                                         }
@@ -3448,6 +3453,7 @@ namespace FurnitureService
 
                                                     await db1.ProductDeleteFullDirectAndApi(dbProduct.Sku);
                                                     bcapi.ProductDelete(prod.id + "");
+                                                     discontinuedSkus.Add(dbProduct.Sku+":"+prod.id+":api");
                                                     Program.LogIt(Program.LogType.Info, dbProduct?.Sku+" csku:"+prod.sku + " ashleynotfound1 Delete in " + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
                                                 }else
                                                  Program.LogIt(Program.LogType.Info, dbProduct?.Sku+" csku:"+prod.sku + " ashleynotfound1 fakeDelete in " + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
@@ -3486,6 +3492,8 @@ namespace FurnitureService
                                                     {
                                                         bcapi.VariantsDelete(variant);
                                                         Program.LogIt(Program.LogType.Info, variant.sku + " VariantNotFoundInDB Delete in " + cat.custom_url.url, sfx);
+                                                        discontinuedSkus.Add(variant.sku+":v"+prod.id+":api");
+                                                 
                                                     }else
                                                     Program.LogIt(Program.LogType.Info, variant.sku + " VariantNotFoundInDB FakeDelete in " + cat.custom_url.url, sfx);
 
@@ -3496,6 +3504,7 @@ namespace FurnitureService
                                                     {
                                                         bcapi.VariantsDelete(variant);
                                                           Program.LogIt(Program.LogType.Info, variant.sku + " Variant Delete in " + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
+                                                        discontinuedSkus.Add(variant.sku+":v"+prod.id+":api");
                                                     }else
                                                     Program.LogIt(Program.LogType.Info, variant.sku + " Variant FakeDelete in " + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
                                                 }
@@ -3538,6 +3547,7 @@ namespace FurnitureService
                                                         {
                                                             bcapi.VariantsDelete(variant);
                                                               Program.LogIt(Program.LogType.Info, "Variant "+dbProduct?.Sku + " csku:" + prod.sku + " ashleynotfound2 Delete in " + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
+                                                              discontinuedSkus.Add(prod.sku+":v"+dbProduct?.Sku);
                                                         }else
                                                         Program.LogIt(Program.LogType.Info, "Variant "+dbProduct?.Sku + " csku:" + prod.sku + " ashleynotfound2 FakeDelete in " + cat.custom_url.url + " status:" + dbProduct?.Status, sfx);
                                                     }
@@ -3571,7 +3581,8 @@ namespace FurnitureService
                     } while (prodResult.meta.pagination.current_page != prodResult.meta.pagination.total_pages);
 
                 }
-
+                
+                notifyLog.AddNotify(notifyLog.DiscontinuedProducts,"Time: "+(DateTime.Now-start).ToString("hh\\:mm\\:ss")+"\r\n"+String.Join("\r\n", discontinuedSkus));
                    Program.LogIt(Program.LogType.Info, "ExportAuditProducts finished.", sfx);
             }
             catch(Exception ex)

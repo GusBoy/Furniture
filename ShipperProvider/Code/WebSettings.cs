@@ -14,8 +14,65 @@ using System.Text;
 namespace ShipperProvider
 {
     public static  class WebSettings
-    {
-         private static int? dispatchDays;
+    { 
+        private static int? maxCarrierProvidersCount;
+        public static int MaxCarrierProvidersCount
+        {
+            get
+            {
+                if (maxCarrierProvidersCount == null)
+                {
+                    maxCarrierProvidersCount =Int32.Parse(ConfigurationManager.AppSettings["MaxCarrierProvidersCount"]+"");
+                }
+                return maxCarrierProvidersCount.Value;
+            }
+        }
+        private static int? maxTimeForRequestFreightClub;
+        public static int MaxTimeForRequestFreightClub
+        {
+            get
+            {
+                if (maxTimeForRequestFreightClub == null)
+                {
+                    maxTimeForRequestFreightClub =Int32.Parse(ConfigurationManager.AppSettings["MaxTimeForRequestFreightClub"]+"");
+                }
+                return maxTimeForRequestFreightClub.Value;
+            }
+        }
+        
+        private static Dictionary<string,string> serviceLevelCustomName;
+        public static string ServiceLevelCustomName(string id,string defaultName)
+        {
+
+            if (serviceLevelCustomName == null)
+            {
+                serviceLevelCustomName = new Dictionary<string, string>();
+
+                string data = ConfigurationManager.AppSettings["ServiceLevelCustomName"] + "";
+                string[] datapairs = data.Split(';');
+
+                foreach (var pair in datapairs)
+                {
+                    string[] keyval = pair.Split(':');
+                    if (!serviceLevelCustomName.ContainsKey(keyval[0]))
+                    {
+                        serviceLevelCustomName.Add(keyval[0], keyval[1]);
+                    }
+                }
+            }
+
+            if (serviceLevelCustomName.ContainsKey(id))
+            {
+                return serviceLevelCustomName[id];
+            }
+
+            return defaultName;
+        }
+
+
+
+
+        private static int? dispatchDays;
         public static int DispatchDays
         {
             get
@@ -57,7 +114,22 @@ namespace ShipperProvider
                 return accessorials;
             }
 
-        }private static bool? addLocalPickup;
+        }
+         private static bool? carrierShowName;
+        public static bool CarrierShowName
+        {
+            get
+            {
+                if (carrierShowName == null)
+                {
+                    carrierShowName = (ConfigurationManager.AppSettings["CarrierShowName"] + "")=="1";
+                }
+
+                return carrierShowName.Value;
+            }
+
+        }
+        private static bool? addLocalPickup;
         public static bool AddLocalPickup
         {
             get
@@ -84,8 +156,50 @@ namespace ShipperProvider
 
                 return (float)exportPriceMultiplier.Value;
             }
-        }
+        } 
         
+        private static bool? runMethodFCGetRates;
+        public static bool RunMethodFCGetRates
+        {
+            get
+            {
+                if (runMethodFCGetRates == null)
+                {
+                    runMethodFCGetRates = (ConfigurationManager.AppSettings["RunMethodFCGetRates"] + ""=="1");
+                }
+
+                return runMethodFCGetRates.Value;
+            }
+        }
+        private static string serviceApiUrl;
+        public static string ServiceApiUrl
+        {
+            get
+            {
+                if (serviceApiUrl == null)
+                {
+                    serviceApiUrl = ConfigurationManager.AppSettings["ServiceApiUrl"] + "";
+                }
+
+                return serviceApiUrl;
+            }
+        }
+
+        private static String secretKeyToRunFurnitureService;
+        public static String SecretKeyToRunFurnitureService
+        {
+            get
+            {
+                if (secretKeyToRunFurnitureService == null)
+                {
+                    secretKeyToRunFurnitureService = ConfigurationManager.AppSettings["SecretKeyToRunFurnitureService"] + "";
+                }
+                return secretKeyToRunFurnitureService;
+            }
+
+        }
+
+
         private static double? exportCoasterPriceMultiplier;
         public static float ExportCoasterPriceMultiplier
         {
@@ -100,16 +214,30 @@ namespace ShipperProvider
             }
         }
 
+   private static string [] serviceLevelNotAssembly;
+        public static string [] ServiceLevelNotAssembly
+        {
+            get
+            {
+                if (serviceLevelNotAssembly == null)
+                {
+                    serviceLevelNotAssembly = (ConfigurationManager.AppSettings["ServiceLevelNotAssembly"] + "").Split(',');
+                }
 
-        private static String serviceLevel;
-        public static String ServiceLevel
+                return serviceLevelNotAssembly;
+            }
+
+        }
+        private static string [] serviceLevel;
+        public static string [] ServiceLevel
         {
             get
             {
                 if (serviceLevel == null)
                 {
-                    serviceLevel = ConfigurationManager.AppSettings["ServiceLevel"] + "";
+                    serviceLevel = (ConfigurationManager.AppSettings["ServiceLevel"] + "").Split(',');
                 }
+
                 return serviceLevel;
             }
 

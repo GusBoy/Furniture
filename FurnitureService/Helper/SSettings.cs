@@ -294,7 +294,25 @@ namespace FurnitureService
 
                 return allProcessDirectImportAndExport.Value;
             }
-        }
+        } private static TimeSpan? exportAuditProductsDelete;
+        public static TimeSpan  ExportAuditProductsDelete
+        {
+            get
+            {
+                if (exportAuditProductsDelete == null)
+                {
+                    string s = ConfigurationManager.AppSettings["ExportAuditProductsDelete"] + "";
+                    if (string.IsNullOrEmpty(s))
+                    {
+                        return TimeSpan.MaxValue;
+                    }
+
+                    exportAuditProductsDelete = TimeSpan.Parse(s);
+                }
+
+                return exportAuditProductsDelete.Value;
+            }
+        }  
         private static TimeSpan? exportBigCommerceTime;
         public static TimeSpan  ExportBigCommerceTime
         {

@@ -358,6 +358,7 @@
     <Content Include="Content\bootstrap-grid.min.css.map" />
     <Content Include="Content\bootstrap-grid.css.map" />
     <Content Include="App_Data\GetRate.json" />
+    <Content Include="App_Data\RateRequestExample1.json" />
     <None Include="NLog.xsd">
       <SubType>Designer</SubType>
     </None>
@@ -401,7 +402,7 @@
     <Content Include="Views\Shared\Error.cshtml" />
     <Content Include="Views\Shared\_Layout.cshtml" />
     <Content Include="Views\Home\About.cshtml" />
-    <Content Include="Views\Home\Contact.cshtml" />
+    <Content Include="Views\Provider\Contact.cshtml" />
     <Content Include="Views\Home\Index.cshtml" />
     <Content Include="Views\Provider\rate.cshtml" />
     <Content Include="Views\Provider\Auth.cshtml" />

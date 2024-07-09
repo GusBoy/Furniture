@@ -3817,7 +3817,8 @@ namespace FurnitureDatabase
                 //             select new SkuBoxesDTO(){ Sku= p.ComplexSku, Boxes= p.Boxes };
 
                 var res = cn.ExecuteQuery<SkuBoxesDTO>("Select " +
-                    "[ComplexSku],Boxes,[CategoryWondersign] As Category from ProductImported WHERE  [ComplexSku] IN (@Skus)",
+                    "[ComplexSku],Boxes,[CategoryWondersign] As Category, " +
+                    " CASE WHEN (JSON_VALUE(CAST(FullData AS NVARCHAR(MAX)),'$.itemConsumerAssembly')='Assembly Required') THEN 1 ELSE 0 END AS [IsAssembly]  from ProductImported WHERE  [ComplexSku] IN (@Skus)",
                         new { Skus =  skus  }
                     );
 
@@ -3825,7 +3826,16 @@ namespace FurnitureDatabase
                 return res;
             }
         }
-
+         public IEnumerable<SkuBoxesDTO> GetSkuBoxesDTOAll()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var res = cn.ExecuteQuery<SkuBoxesDTO>("Select [ComplexSku],Boxes,[CategoryWondersign] As Category," +
+                    " CASE WHEN (JSON_VALUE(CAST(FullData AS NVARCHAR(MAX)),'$.itemConsumerAssembly')='Assembly Required') THEN 1 ELSE 0 END AS [IsAssembly] "+
+                    " from ProductImported" );
+                return res;
+            }
+        }
          public IEnumerable<ProductImportedDTO> GetProductFullDataAllDirectCustomer(string[] skus,string customer)
         {
             using (var cn = new SqlConnection(ashleysql))

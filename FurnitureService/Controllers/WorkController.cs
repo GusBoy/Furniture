@@ -18,7 +18,8 @@ namespace FurnitureService.Controllers
     public class WorkController : ApiController
     {
         private static Dictionary<string, FSTask> fstasks = new Dictionary<string, FSTask>();
-        
+
+        public static List<FurnitureDatabase.Model.SkuBoxesDTO> skuBoxesDTOs = null;
 
         private string GetLogin()
         {
@@ -83,6 +84,42 @@ namespace FurnitureService.Controllers
                 Program.LogIt(Program.LogType.Error, "WorkController.Loaded: " + ex.ToString(), log);
 
             }
+        }
+
+         [HttpPost] //http://localhost:8090/api/Work/GetBoxes/{skus}
+        public HttpResponseMessage GetBoxes([FromBody]string [] skus)   //storeID
+        {
+            
+            string log = "WorkController";
+            try
+            {
+                Program.LogIt(Program.LogType.Info, "WorkController.GetBoxes " + String.Join(",",skus), log);
+
+                if (HasAccess() == false)
+                {
+                    Program.LogIt(Program.LogType.Error, "WorkController.GetBoxes  " + skus + " access denied.", log);
+                    return Request.CreateResponse(HttpStatusCode.OK, "Access denied for this domain", Configuration.Formatters.JsonFormatter);
+                }
+                 
+                var boxObjs = skuBoxesDTOs.FindAll(s => skus.Contains(s.ComplexSku));
+
+                if (boxObjs != null && boxObjs.Count>0)
+                {
+                   // string json = Newtonsoft.Json.JsonConvert.SerializeObject(boxObjs);
+
+                    return Request.CreateResponse(HttpStatusCode.OK, boxObjs, Configuration.Formatters.JsonFormatter);
+                }
+
+                return Request.CreateResponse(HttpStatusCode.OK, "Can not find domain", Configuration.Formatters.JsonFormatter);
+
+            }
+            catch (Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, "WorkController.GetBoxes: " + skus + "\r\n" + ex.ToString(), log);
+
+                return Request.CreateResponse(HttpStatusCode.OK, ex.Message, Configuration.Formatters.JsonFormatter);
+            }
+
         }
 
 

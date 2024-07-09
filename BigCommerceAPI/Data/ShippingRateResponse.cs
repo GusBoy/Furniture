@@ -90,6 +90,9 @@ namespace BigCommerceAPI.Data.ShippingRate
         public Cost cost { get; set; }
         public Transit_Time transit_time { get; set; }
         public string dispatch_date { get; set; }
+
+        [Newtonsoft.Json.JsonIgnore]
+        public string ServiceLevel { get; set; }
     }
 
     public class Cost

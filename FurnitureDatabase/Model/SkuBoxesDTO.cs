@@ -9,10 +9,10 @@ namespace FurnitureDatabase.Model
         //ggg
         public string ComplexSku { get; set; }
 
-          public string Category { get; set; }
+        public string Category { get; set; }
         
         public string Boxes { get; set; }
 
-
+        public int IsAssembly { get; set; }
     }
 }
