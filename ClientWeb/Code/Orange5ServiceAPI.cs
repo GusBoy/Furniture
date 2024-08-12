@@ -24,7 +24,7 @@ namespace ClientWeb.Code
                     //client.DefaultRequestHeaders.Add("ContentType", "application/x-www-form-urlencoded");
 
                   // webdavurl = webdavurl.Replace("/dav", "/content/Filter/AllProducts/stats.json");
-                   webdavurl = Regex.Replace(webdavurl,@"\/dav$", "/content/Filter/AllProducts/stats.json");
+                   webdavurl = Regex.Replace(webdavurl,@"\/dav$", "/content/OrangeFilters/AllProducts/stats.json");
 
                     var request = await client.GetAsync(webdavurl);
                     if (request.IsSuccessStatusCode)
