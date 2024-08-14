@@ -75,7 +75,7 @@ namespace FurnitureFilter
                 {
                     try
                     {
-                        if (bigcommerceSetting.Domain == "furnitureexpresshawaii") continue;
+                        //if (bigcommerceSetting.Domain != "eller-owens") continue;
 
                         var isTangoSite = CheckIfTangoSite(bigcommerceSetting.Domain);
 
@@ -99,7 +99,6 @@ namespace FurnitureFilter
                         //GenerateBrandJson(bcapi, sitePath + "\\ProductsViewAll.json", sitePath, webDavPathCat + "/Category", bigcommerceSetting);
                         Program.LogIt(Program.LogType.Info, "Uploaded All products:" + bigcommerceSetting.StoreId, log + "_" + bigcommerceSetting.Name);
                         Program.LogIt(Program.LogType.Info, "End Site:" + bigcommerceSetting.Domain, log + "_" + bigcommerceSetting.Name);
-
 
                         BigcommerceSetting settings = db.GetFilterAppSettingByStoreId(bigcommerceSetting.StoreId).Result;
                         settings.CurrentStatus = "";
@@ -162,7 +161,7 @@ namespace FurnitureFilter
 
                 /*    JsonSerializerSettings settings = new JsonSerializerSettings();
                     settings.NullValueHandling = NullValueHandling.Ignore;*/
-               var json = JsonConvert.SerializeObject(products);
+              var json = JsonConvert.SerializeObject(products);
 
                File.WriteAllText(pathFile, json);
 
@@ -441,7 +440,7 @@ namespace FurnitureFilter
 
                 if (settings.LastSync == null)
                 {
-                    //InstallFolderAndScripts(bigcommerceSettiing);
+                    InstallFolderAndScripts(bigcommerceSettiing);
                     var bigcommerceFiltersSettingsPath = path + "\\settings.json";
                     File.WriteAllText(bigcommerceFiltersSettingsPath, json1);
 
@@ -492,8 +491,8 @@ namespace FurnitureFilter
                      SSettings.ExportBigCommercePause,
                       new Action(() =>
                       {
-                      /*   Program.LogIt(Program.LogType.Info, "Pause Req:" + SSettings.ExportBigCommercePause
-                             + " Threads:" + SSettings.ExportBigCommerceThreadCount, "_" + bigcommerceSettiing.Name);*/
+                         Program.LogIt(Program.LogType.Info, "Pause Req:" + SSettings.ExportBigCommercePause
+                             + " Threads:" + SSettings.ExportBigCommerceThreadCount, "_" + bigcommerceSettiing.Name);
                       }));
 
                 if (!bcapi.ScriptWasAddettoSite())

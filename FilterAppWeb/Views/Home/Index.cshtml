@@ -66,11 +66,11 @@
     {
         <a href="/Home/Start/@Model.StoreId" class="btn btn-primary btn-lg">Synchronize</a>
     }
-        <h4>@ViewBag.Message</h4>
+       
     </div>
     }
 
-
+     <h4>@ViewBag.Message</h4>
 
     @if (Model.WasInstalled && Model.BigcommerceSetting != null && Model.BigcommerceSetting.CurrentStatus != "sync" & Model.FilterSettings.FiltersViewModels != null)
     {

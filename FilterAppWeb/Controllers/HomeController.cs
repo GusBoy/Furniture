@@ -54,9 +54,7 @@ namespace FilterAppWeb.Controllers
 
                 FilterAppViewModel.WebDavUser = FilterAppViewModel.BigcommerceSetting.WebDavUser;
                 FilterAppViewModel.WebDavPath = FilterAppViewModel.BigcommerceSetting.WebDavPath;
-                FilterAppViewModel.WebDavToken = FilterAppViewModel.BigcommerceSetting.WebDavToken;
-
-                HttpContext.Session["user_id"] = "dd";
+                FilterAppViewModel.WebDavToken = FilterAppViewModel.BigcommerceSetting.WebDavToken; 
 
                 Orange5ServiceAPI api = new Orange5ServiceAPI();
                 FilterAppViewModel.WasStarted = await api.GetStatusFilter(id);
@@ -107,6 +105,11 @@ namespace FilterAppWeb.Controllers
                 try
                 {
 
+                    if(!WebDavClient.CreateDirectory(model.WebDavPath, "/content/OrangeFilters", model.WebDavUser, model.WebDavToken))
+                    {
+                        return RedirectToAction("Index");
+                    }
+
                     var url = Request.Url;
                     var db = new FurnitureDatabase.FDatabase();
 
@@ -115,6 +118,8 @@ namespace FilterAppWeb.Controllers
                     FilterAppViewModel.BigcommerceSetting.WebDavPath = model.WebDavPath;
                     FilterAppViewModel.BigcommerceSetting.WebDavUser = model.WebDavUser;
                     FilterAppViewModel.BigcommerceSetting.WebDavToken = model.WebDavToken;
+
+                    
 
                     await db.UpdateFilterAppSettings(FilterAppViewModel.BigcommerceSetting);
 
@@ -142,41 +147,14 @@ namespace FilterAppWeb.Controllers
                 catch (Exception ex)
                 {
                     Utils.AddLog("Auth", ex.ToString(), NLog.LogLevel.Error);
+                    ViewBag.Message = ex.Message.ToString();
+                    return View(FilterAppViewModel);
                 }
 
             }
 
             return RedirectToAction("Index");
-        }
-
-        public void InstallFolderAndScripts()
-        {
-            var scriptForJson = ScriptManager.GetScriptClassForJsonApi(FilterAppViewModel.BigcommerceSetting.WebDavPath.Replace("dav", ""));
-
-            Init.GenerateFolderOnWebDav(SSettings.BigcommerceSettingsTopFolderName, FilterAppViewModel.BigcommerceSetting.WebDavUser,
-                  SSettings.BigcommerceSettingsAppLocalPathFolders,
-                  FilterAppViewModel.BigcommerceSetting.WebDavToken,
-                  FilterAppViewModel.BigcommerceSetting.WebDavToken);
-
-
-            var bcapi = new BcApi(
-                 FilterAppViewModel.BigcommerceSetting.ClientId,
-                 FilterAppViewModel.BigcommerceSetting.StoreId,
-                 FilterAppViewModel.BigcommerceSetting.AccessToken,
-                 SSettings.ExportBigCommercePause,
-                  new Action(() =>
-                  {
-                          /*   Program.LogIt(Program.LogType.Info, "Pause Req:" + SSettings.ExportBigCommercePause
-                                 + " Threads:" + SSettings.ExportBigCommerceThreadCount, "_" + bigcommerceSettiing.Name);*/
-                  }));
-
-
-            if (!bcapi.ScriptWasAddettoSite())
-            {
-                ScriptReturn scriptReturn = bcapi.AddScript(scriptForJson);
-            }
-
-        }
+        }     
 
         private void GenerateSettings(FilterAppViewModel filterAppViewModelLoaded)
         {
