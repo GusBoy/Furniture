@@ -143,6 +143,20 @@ namespace ShipperProvider
             }
 
         }
+        
+        private static double? deliveryAddPercent;
+        public static float DeliveryAddPercent
+        {
+            get
+            {
+                if (deliveryAddPercent == null)
+                {
+                    deliveryAddPercent = Convert.ToDouble(ConfigurationManager.AppSettings["DeliveryAddPercent"] +"");
+                }
+
+                return (float)deliveryAddPercent.Value;
+            }
+        } 
 
           private static double? exportPriceMultiplier;
         public static float ExportPriceMultiplier

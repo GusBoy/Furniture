@@ -640,15 +640,21 @@ namespace FurnitureCommon
                          }
                     }
                 }
-
-                if (p.Info.productAvailabilityInfo != null && !p.Info.ComplexSku.StartsWith("CST-"))
+                try
                 {
-                    var avail = p.Info.productAvailabilityInfo.FirstOrDefault();
-                    if (avail != null && avail.firstDate!=null)
+                    if (p.Info.productAvailabilityInfo != null && !p.Info.ComplexSku.StartsWith("CST-"))
                     {
-                        p.Description = p.Description + "<p>Avalaible to ship by <span class=\"availdate\">" + avail.firstDate.Value.ToString("d MMM, yyyy") + "</span></p>";
+                        var avail = p.Info.productAvailabilityInfo.FirstOrDefault();
+                        if (avail != null && avail.firstDate != null)
+                        {
+                            p.Description = p.Description + "<p>Avalaible to ship by <span class=\"availdate\">" + avail.firstDate.Value.ToString("d MMM, yyyy") + "</span></p>";
+                        }
                     }
+                }catch(Exception exx) { 
+                   //throw new Exception( p.Info.sku+ " "+ exx.ToString() );
+                   Console.WriteLine(p.Info.sku+ " "+ exx.ToString());
                 }
+
                 if (p.Info.itemComponentQuantities != null && p.Info.itemComponentQuantities.Length > 0)
                 {
                     if (!string.IsNullOrEmpty(p.Info.Dimensions))

@@ -562,6 +562,13 @@ namespace ShipperProvider.Controllers
                        q.cost = new BigCommerceAPI.Data.ShippingRate.Cost() { 
                            currency =  result.TotalNetCharge.Unit.ToUpper(),
                            amount = QuotesObj.Quotes[i].NetCharge.Value  };
+
+                        if (WebSettings.DeliveryAddPercent != 0)    //can add % for charge
+                        {
+                            q.cost.amount = q.cost.amount * WebSettings.DeliveryAddPercent;
+                        }
+                         
+                        
                        q.transit_time = new BigCommerceAPI.Data.ShippingRate.Transit_Time() { units = "BUSINESS_DAYS", duration = Convert.ToInt32( QuotesObj.Quotes[i].TransitDays.Value+WebSettings.DispatchDays )};
                        q.dispatch_date = DateTime.Now.AddDays(WebSettings.DispatchDays).ToString("yyyy-MM-ddTHH:mm:sszzz");
                        q.ServiceLevel = QuotesObj.Quotes[i].ServiceLevel;

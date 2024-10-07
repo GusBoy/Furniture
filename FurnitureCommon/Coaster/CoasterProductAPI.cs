@@ -103,6 +103,8 @@ namespace FurnitureCommon
             return null;
         }
 
+
+
         public static BoxSize GetBoxSizeForProduct(CoasterProductAPI product)
         {            
             if (product.Components != null && product.Components.Count > 0)
