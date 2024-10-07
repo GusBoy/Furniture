@@ -60,11 +60,10 @@ namespace FurnitureFilter
         {
             try
             {
-                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-
-                //var scriptForJson = ScriptManager.GetScriptClassForJsonApi("https://orange5.mybigcommerce.com/");
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();              
 
                 var bigcommerceSettings = db.GetAllFilterAppSetting(); // SSettings.BigcommerceSettings;
+               // var bigcommerceSettings = SSettings.BigcommerceSettings;
 
                 if (storeId != "")
                 {
@@ -76,17 +75,16 @@ namespace FurnitureFilter
                 {
                     try
                     {
-                        // if (bigcommerceSetting.CurrentStatus == null)
-                        // {
+                        //if (bigcommerceSetting.Domain != "eller-owens") continue;
 
-                        // }
+                        var isTangoSite = CheckIfTangoSite(bigcommerceSetting.Domain);
 
                         if (bigcommerceSetting.LastSync == null)
                         {
                             InstallFolderAndScripts(bigcommerceSetting);
                         }
 
-                            Program.LogIt(Program.LogType.Info, "Start Site:" + bigcommerceSetting.StoreId, log + "_" + bigcommerceSetting.Name);
+                        Program.LogIt(Program.LogType.Info, "Start Site:" + bigcommerceSetting.StoreId + "-" +bigcommerceSetting.WebDavPath, log + "_" + bigcommerceSetting.Name);
 
                         var sitePath = SSettings.BigcommerceProductJsonPath + bigcommerceSetting.StoreId;
                         Directory.CreateDirectory(sitePath);                         
@@ -94,11 +92,13 @@ namespace FurnitureFilter
                         var webDavPathCat = bigcommerceSetting.WebDavPath + SSettings.BigcommerceSettingsTopFolderName;
 
                         var filterList = GetFilterList(bigcommerceSetting.FilterList);
-                        GenerateJsonFromBitcomerceApi(bigcommerceSetting.StoreId, sitePath, webDavPathCat + "/Category", bigcommerceSetting, filterList);
+                        var isApi = GenerateJsonFromBitcomerceApi(bigcommerceSetting.StoreId, sitePath, webDavPathCat + "/Category", bigcommerceSetting, filterList);
+
+                        if (!isApi) continue;
                         getAllProducts(sitePath, webDavPathCat + "/AllProducts", bigcommerceSetting, filterList);
+                        //GenerateBrandJson(bcapi, sitePath + "\\ProductsViewAll.json", sitePath, webDavPathCat + "/Category", bigcommerceSetting);
                         Program.LogIt(Program.LogType.Info, "Uploaded All products:" + bigcommerceSetting.StoreId, log + "_" + bigcommerceSetting.Name);
                         Program.LogIt(Program.LogType.Info, "End Site:" + bigcommerceSetting.Domain, log + "_" + bigcommerceSetting.Name);
-
 
                         BigcommerceSetting settings = db.GetFilterAppSettingByStoreId(bigcommerceSetting.StoreId).Result;
                         settings.CurrentStatus = "";
@@ -147,7 +147,7 @@ namespace FurnitureFilter
             return new List<string>();
         }
 
-        public void GenerateJsonFromBitcomerceApi(string siteName, string path, string webDavPath, BigcommerceSetting bigcommerceSettiing, List<string> filterList)
+        public bool GenerateJsonFromBitcomerceApi(string siteName, string path, string webDavPath, BigcommerceSetting bigcommerceSettiing, List<string> filterList)
         {
             string log = "filter";
 
@@ -161,7 +161,7 @@ namespace FurnitureFilter
 
                 /*    JsonSerializerSettings settings = new JsonSerializerSettings();
                     settings.NullValueHandling = NullValueHandling.Ignore;*/
-               var json = JsonConvert.SerializeObject(products);
+              var json = JsonConvert.SerializeObject(products);
 
                File.WriteAllText(pathFile, json);
 
@@ -189,9 +189,14 @@ namespace FurnitureFilter
                 {
                     try
                     {
+                        if(categoriesParent.CategoryUrl == "/youth")
+                        {
+
+                        }
+
                         ///?????
-                        bigcommerceSettiing.DontLoadProductsFromSubCats = true;
-                        bigcommerceSettiing.DontAddCatsToFilter = true;
+                        //bigcommerceSettiing.DontLoadProductsFromSubCats = true;
+                        //bigcommerceSettiing.DontAddCatsToFilter = true;
 
                         foreach (var categoriesChield in categoryWithProductAndCustomFields)
                         {
@@ -210,7 +215,7 @@ namespace FurnitureFilter
                             // if (categoriesChield.CategoryUrl != null && categoriesChield.CategoryUrl.IndexOf(categoriesParent.CategoryUrl.Replace("-2", "").Replace("2", "")) >= 0)
                             if (categoriesChield.CategoryUrl != null && categoriesChield.CategoryUrl.StartsWith(categoriesParent.CategoryUrl.Replace("-2", "").Replace("2", "")) == true)
                             {
-                                if (bigcommerceSettiing.DontLoadProductsFromSubCats)
+                                if (!bigcommerceSettiing.DontLoadProductsFromSubCats)
                                 {
                                     foreach (var product in categoriesChield.Products)
                                     {
@@ -239,104 +244,121 @@ namespace FurnitureFilter
                 foreach (var categoryWithProductAndCustomField in categoryWithProductAndCustomFields)
                     {
 
-                        if (categoryWithProductAndCustomField.CategoryUrl == "/furniture" && siteName == "furnitureexpresshawaii") continue;
+                    Program.LogIt(Program.LogType.Info, "Start generatings filters - " + categoryWithProductAndCustomField.CategoryUrl, log + "_" + bigcommerceSettiing.Name);
+
+                    if (categoryWithProductAndCustomField.CategoryUrl == "/furniture" && siteName == "furnitureexpresshawaii") continue;
                         if (categoryWithProductAndCustomField.CategoryUrl == "/home-office/desk-chairs/")
                         {
 
                         }
 
 
-                        try
+                    try
+                    {
+                        categoryWithProductAndCustomField.CustomFilds.Insert(0, new ListCastomFildsBigComerceApi
                         {
-                            categoryWithProductAndCustomField.CustomFilds.Insert(0, new ListCastomFildsBigComerceApi
-                            {
-                                CustomFieldName = "Category"
-                            });
+                            CustomFieldName = "Category"
+                        });
 
-                            categoryWithProductAndCustomField.CustomFilds.Insert(1, new ListCastomFildsBigComerceApi
-                            {
-                                CustomFieldName = "Brand"
-                            });
+                        categoryWithProductAndCustomField.CustomFilds.Insert(1, new ListCastomFildsBigComerceApi
+                        {
+                            CustomFieldName = "Brand"
+                        });
 
 
-                            if (categoryWithProductAndCustomField.Products != null)
+                        if (categoryWithProductAndCustomField.Products != null)
+                        {
+                            for (int i = 0; i < categoryWithProductAndCustomField.Products.Count; i++)
                             {
-                                for (int i = 0; i < categoryWithProductAndCustomField.Products.Count; i++)
+
+                                var product = categoryWithProductAndCustomField.Products[i];
+
+                                if (product.id == 13095)
                                 {
 
-                                    var product = categoryWithProductAndCustomField.Products[i];
+                                }
 
-                                    if (product.id == 13095)
-                                    {
+                                if (product.images.Length == 0) continue;
+                                var viewProduct = fillProduct(product, bigBrands, categoryWithProductAndCustomField.CategoryName, bigcommerceSettiing, filterList);
 
-                                    }
+                                if (viewProduct.Name == null)
+                                {
+                                    continue;
+                                }
 
-                                    if (product.images.Length == 0) continue;
-                                    var viewProduct = fillProduct(product, bigBrands, categoryWithProductAndCustomField.CategoryName, bigcommerceSettiing, filterList);
-
-                                    if (viewProduct.Name == null)
-                                    {
-                                        continue;
-                                    }
-
-                                    foreach (var customFild in viewProduct.CustomField)
-                                    {
-
-                               
-
+                                foreach (var customFild in viewProduct.CustomField)
+                                {
                                     var fild = categoryWithProductAndCustomField.CustomFilds.FirstOrDefault(c => c.CustomFieldName == customFild.Name);
 
-                                        if (fild != null)
+                                    if (fild != null)
+                                    {
+                                        var filter = fild.CastomFields.FirstOrDefault(c => c.Name == customFild.Value);
+
+                                        if (filter == null)
                                         {
-                                            var filter = fild.CastomFields.FirstOrDefault(c => c.Name == customFild.Value);
+                                            /*  if(customFild.Value.ToLower() == "true")
+                                              {
+                                                  customFild.Value = "Product";
+                                              }*/
 
-                                            if (filter == null)
+
+                                            var castomFildBigComerceApi = new CastomFildBigComerceApi()
                                             {
-                                                /*  if(customFild.Value.ToLower() == "true")
-                                                  {
-                                                      customFild.Value = "Product";
-                                                  }*/
+                                                Name = customFild.Value
 
+                                            };
 
-                                                var castomFildBigComerceApi = new CastomFildBigComerceApi()
-                                                {
-                                                    Name = customFild.Value
+                                            castomFildBigComerceApi.ProductIds.Add(i);
 
-                                                };
-
-                                                castomFildBigComerceApi.ProductIds.Add(i);
-
-                                                fild.CastomFields.Add(castomFildBigComerceApi);
-                                            }
-                                            else if (!filter.ProductIds.Contains(i))
-                                            {
-                                                filter.ProductIds.Add(i);
-                                                //filter.ProductInventoryListAll.Add(viewProduct);
-                                            }
+                                            fild.CastomFields.Add(castomFildBigComerceApi);
                                         }
+                                        else if (!filter.ProductIds.Contains(i))
+                                        {
+                                           /* var productNewAll = filter.ProductInventoryListAll.FirstOrDefault(c => c.Sku == viewProduct.Sku);
 
+                                            if (productNewAll == null)
+                                            {*/
+                                                filter.ProductIds.Add(i);
+                                           /*     filter.ProductInventoryListAll.Add(viewProduct);
+                                            }
+                                            else
+                                            {
 
+                                            }*/
+                                        }
                                     }
+                                }
 
-                                    viewProduct.CategoryUrl = categoryWithProductAndCustomField.CategoryUrl;
+                                viewProduct.CategoryUrl = categoryWithProductAndCustomField.CategoryUrl;
+
+                                var producrNew = categoryWithProductAndCustomField.ProductsView.FirstOrDefault(c => c.Sku == viewProduct.Sku);
+
+                                if (producrNew == null)
+                                {
                                     categoryWithProductAndCustomField.ProductsView.Add(viewProduct);
                                 }
-                                categoryWithProductAndCustomField.Products.Clear();
-
-                                foreach (var customFild in categoryWithProductAndCustomField.CustomFilds)
+                                else
                                 {
-                                    customFild.CastomFields =
-                                        (from num in customFild.CastomFields
-                                         orderby num.Name ascending
-                                         select num).ToList();
-                                }
-                            }
 
+                                }
+
+                            }
+                            categoryWithProductAndCustomField.Products.Clear();
+
+                            foreach (var customFild in categoryWithProductAndCustomField.CustomFilds)
+                            {
+                                customFild.CastomFields =
+                                    (from num in customFild.CastomFields
+                                     orderby num.Name ascending
+                                     select num).ToList();
+                            }
                         }
-                        catch (Exception ex)
-                        {
-                            Program.LogIt(Program.LogType.Error, "func GenerateJsonFromBitcomerceApi " + ex.ToString(), log + "_" + bigcommerceSettiing.Name);
-                        }
+
+                    }
+                    catch (Exception ex)
+                    {
+                        Program.LogIt(Program.LogType.Error, "func GenerateJsonFromBitcomerceApi " + ex.ToString(), log + "_" + bigcommerceSettiing.Name);
+                    }
                     }
               
                 int cntCat = 1;
@@ -418,7 +440,7 @@ namespace FurnitureFilter
 
                 if (settings.LastSync == null)
                 {
-                    //InstallFolderAndScripts(bigcommerceSettiing);
+                    InstallFolderAndScripts(bigcommerceSettiing);
                     var bigcommerceFiltersSettingsPath = path + "\\settings.json";
                     File.WriteAllText(bigcommerceFiltersSettingsPath, json1);
 
@@ -433,8 +455,15 @@ namespace FurnitureFilter
             }
             catch (Exception ex)
             {
+                NotifyLog notifyLog = new NotifyLog();
+                notifyLog.SendWithBodyLog(Program.LogType.Error + " Site " + bigcommerceSettiing.Name + "-" + bigcommerceSettiing.StoreId, "func GenerateJsonFromBitcomerceApi " + ex.ToString());
+
                 Program.LogIt(Program.LogType.Error, "func GenerateJsonFromBitcomerceApi " + ex.ToString(), bigcommerceSettiing.Name);
+
+                return false;
             }
+
+            return true;
         }
 
         public void UploadAllProducts(string globalPath, List<CategoryWithProductAndCustomFields> categories, string siteName)
@@ -453,25 +482,24 @@ namespace FurnitureFilter
                   SSettings.BigcommerceSettingsAppLocalPathFolders,
                   bigcommerceSettiing.WebDavUser,
                   bigcommerceSettiing.WebDavToken);
+           
+            if (!CheckIfTangoSite(bigcommerceSettiing.Domain)) {
+                var bcapi = new BcApi(
+                     bigcommerceSettiing.ClientId,
+                     bigcommerceSettiing.StoreId,
+                     bigcommerceSettiing.AccessToken,
+                     SSettings.ExportBigCommercePause,
+                      new Action(() =>
+                      {
+                         Program.LogIt(Program.LogType.Info, "Pause Req:" + SSettings.ExportBigCommercePause
+                             + " Threads:" + SSettings.ExportBigCommerceThreadCount, "_" + bigcommerceSettiing.Name);
+                      }));
 
-
-            var bcapi = new BcApi(
-                 bigcommerceSettiing.ClientId,
-                 bigcommerceSettiing.StoreId,
-                 bigcommerceSettiing.AccessToken,
-                 SSettings.ExportBigCommercePause,
-                  new Action(() =>
-                  {
-                      /*   Program.LogIt(Program.LogType.Info, "Pause Req:" + SSettings.ExportBigCommercePause
-                             + " Threads:" + SSettings.ExportBigCommerceThreadCount, "_" + bigcommerceSettiing.Name);*/
-                  }));
-
-
-            if (!bcapi.ScriptWasAddettoSite())
-            {
-                ScriptReturn scriptReturn = bcapi.AddScript(scriptForJson);
+                if (!bcapi.ScriptWasAddettoSite())
+                {
+                    ScriptReturn scriptReturn = bcapi.AddScript(scriptForJson);
+                } 
             }
-
         }
 
         public List<CategoryWithProductAndCustomFields> GetAllProductWithCategoriesFromBitcomerceApi(BigcommerceSetting bigcommerceSettiing)
@@ -489,10 +517,23 @@ namespace FurnitureFilter
 
             var bigCategories = bcapi.CategoryGetAll().data.Where(b => b.is_visible).ToList();
             int cntCategories = 0;
+           // bigCategories = null;
+            if (bigCategories == null)
+            {
+                throw new ArgumentOutOfRangeException(nameof(bigCategories), "Categories is null.");
+            }
 
-            bigCategories = bigCategories.Where(c=>c.custom_url!=null).OrderBy(cc => cc.custom_url.url).ToList();
-           // bigCategories = bigCategories.FindAll(cc => cc.custom_url.url.StartsWith("/bedroom")).ToList();
-             foreach (var cat in bigCategories)
+            try
+            {               
+                bigCategories = bigCategories.Where(c => c.custom_url != null).OrderBy(cc => cc.custom_url.url).ToList();
+            }
+            catch (Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, "func GetAllProductWithCategoriesFromBitcomerceApi bigCategories - custom_url is null" + ex.ToString(), log + "_" + bigcommerceSettiing.Name);
+            }
+
+            // bigCategories = bigCategories.FindAll(cc => cc.custom_url.url.StartsWith("/bedroom")).ToList();
+            foreach (var cat in bigCategories)
             // int threadsCount = SSettings.ExportBigCommerceThreadCount;
             //Parallel.ForEach(bigCategories, new ParallelOptions() { MaxDegreeOfParallelism = threadsCount }, cat =>
             {
@@ -723,7 +764,7 @@ namespace FurnitureFilter
                 //{
 
                 //}
-                if (bigcommerceSettiing.DontAddCatsToFilter)
+                if (!bigcommerceSettiing.DontAddCatsToFilter)
                 {
                     if (!String.IsNullOrEmpty(product.catName))
                     {
@@ -971,6 +1012,8 @@ namespace FurnitureFilter
 
             try
             {
+                Program.LogIt(Program.LogType.Info, "WebDav Path-" + path, log);
+
                 var webClient = new WebClient();
                 webClient.Credentials = new NetworkCredential(login, password);
                 webClient.UploadFile(path, "PUT", sourceFilePath);
@@ -1026,40 +1069,7 @@ namespace FurnitureFilter
                         }
                     }
                 }
-
-
-                /*    foreach (var product in productsAll)
-                    {
-
-                        var viewProduct = fillProduct(product, bigBrands, "");
-                        viewProduct.Category = product.catName;
-                        viewProduct.CategoryUrl = product.catNameUrl;
-
-                        if (viewProduct.Category.ToLower() != "ARCHIVE - DO NOT DESTROY".ToLower())
-                        {
-
-                        }
-
-                        foreach (var customFild in product.custom_fields)
-                        {
-                            viewProduct.CustomField.Add(new CustomField()
-                            {
-                                Name = customFild.name,
-                                Value = customFild.value
-                            });
-                        }
-
-                        var newProduct = products.FirstOrDefault(v => v.ID == viewProduct.ID);
-                        if (newProduct == null)
-                        {
-                            products.Add(viewProduct);
-                        }
-                        else
-                        {
-                            var f = 0;
-                        }
-                    }
-                */
+               
                 var jsonProductsAll = System.Text.Json.JsonSerializer.Serialize(products);
                 var filePath = globalPath + "\\ProductsViewAll.json";
 
@@ -1084,31 +1094,148 @@ namespace FurnitureFilter
             return products;
         }
 
-        private IList<CheckBoxViewModel> GetFilters()
+
+        private bool CheckIfTangoSite(string Domain)
         {
-            return new List<CheckBoxViewModel>
-            {
-                new CheckBoxViewModel { Id = 1, Text = "Category", IsChecked = true },
-                new CheckBoxViewModel { Id = 3, Text = "Size", IsChecked = true },
-                new CheckBoxViewModel { Id = 2, Text = "Brand", IsChecked = true },
-                new CheckBoxViewModel { Id = 4, Text = "Type", IsChecked = true },
-                new CheckBoxViewModel { Id = 5, Text = "Features", IsChecked = true },
-                new CheckBoxViewModel { Id = 6, Text = "Material", IsChecked = true },
-                new CheckBoxViewModel { Id = 7, Text = "Style", IsChecked = true },
-                new CheckBoxViewModel { Id = 8, Text = "Power Source", IsChecked = true },
-                new CheckBoxViewModel { Id = 9, Text = "Movement", IsChecked = true },
-                new CheckBoxViewModel { Id = 10, Text = "Display Type", IsChecked = true },
-                new CheckBoxViewModel { Id = 11, Text = "Color", IsChecked = true },
-                new CheckBoxViewModel { Id = 12, Text = "Frame Material", IsChecked = true },
-                new CheckBoxViewModel { Id = 13, Text = "Room", IsChecked = true },
-                new CheckBoxViewModel { Id = 14, Text = "Finish", IsChecked = true },
-                new CheckBoxViewModel { Id = 15, Text = "MPN", IsChecked = true },
-                new CheckBoxViewModel { Id = 16, Text = "Model", IsChecked = true },
-                new CheckBoxViewModel { Id = 17, Text = "Direct to your Door", IsChecked = true },
-                new CheckBoxViewModel { Id = 18, Text = "Pattern", IsChecked = true },
-                new CheckBoxViewModel { Id = 19, Text = "Shape", IsChecked = true },
-                new CheckBoxViewModel { Id = 20, Text = "Department", IsChecked = true }
-            };
+            return SSettings.BigcommerceSettingsTangoList.IndexOf(Domain) >= 0;
         }
+
+
+        public void GenerateBrandJson(BcApi bcapi, string searchFileName, string path, string webDavPath, BigcommerceSetting bigcommerceSetting)
+        {
+            var brandsWithProductAndCustomFields = new List<CategoryWithProductAndCustomFields>();
+
+            var bigBrands = bcapi.BrandGetAll().data.ToList();
+
+            var br = bigBrands.FirstOrDefault(b => b.id == 596);
+
+
+            int cntCat = 1;
+
+            var productsAll = new List<ViewProduct>();
+            using (StreamReader r = new StreamReader(searchFileName))
+            {
+                string json4 = r.ReadToEnd();
+                productsAll = JsonConvert.DeserializeObject<List<ViewProduct>>(json4);
+            }
+
+
+            foreach (var brand in bigBrands)
+            {
+
+                if (brand.name == "East Urban Home")
+                {
+
+                }
+
+                var brandWithProductAndCustomFields = getCategoryAsBrands(searchFileName, brand.id, productsAll);
+
+                if (brandWithProductAndCustomFields.ProductsView.Count == 0) continue;
+
+                brandWithProductAndCustomFields.CategoryUrl = brand.custom_url.url;
+                brandWithProductAndCustomFields.CategoryName = brand.name;
+
+                brandWithProductAndCustomFields.Updated = DateTime.Now.ToString();
+
+                var jsonCategory = JsonConvert.SerializeObject(brandWithProductAndCustomFields/*, settings*/);
+                var categoryPuth = path + "\\Brands\\";
+
+
+                Directory.CreateDirectory(categoryPuth);
+                var sourceFilePath = categoryPuth + brandWithProductAndCustomFields.CategoryUrl.Replace("/", "_") + ".json";
+                File.WriteAllText(sourceFilePath, jsonCategory);
+
+
+                UploadFileToWebDavAsync2(webDavPath + "/" + brandWithProductAndCustomFields.CategoryUrl.Replace("-", "").Replace("/", "_").ToLower() + ".json/",
+                   sourceFilePath,
+                   bigcommerceSetting.WebDavUser,
+                   bigcommerceSetting.WebDavToken, cntCat, bigBrands.Count);
+
+                cntCat++;
+
+                // brandsWithProductAndCustomFields.Add(brandWithProductAndCustomFields);
+            }
+        }
+
+        public CategoryWithProductAndCustomFields getCategoryAsBrands(string searchFileName, int id, List<ViewProduct> productsAll)
+        {
+
+            // using (StreamReader r = new StreamReader(Server.MapPath("/filter/" + storeId + ".json")))
+
+
+            // var selectedProducts = productsAll.Where(p => p.BrandName.ToLower() == brandname.ToLower()).ToList();
+
+            var selectedProducts = productsAll.Where(p => p.BrandID == id).ToList();
+
+            var categoryWithProductAndCustomField = new CategoryWithProductAndCustomFields();
+
+            foreach (var item in selectedProducts)
+            {
+                var pruductNew = categoryWithProductAndCustomField.ProductsView.FirstOrDefault(c => c.ID == item.ID);
+
+                if (pruductNew == null)
+                {
+                    categoryWithProductAndCustomField.ProductsView.Add(item);
+                }
+
+                foreach (var customFild in item.CustomField)
+                {
+                    var fild = categoryWithProductAndCustomField.CustomFilds.FirstOrDefault(c => c.CustomFieldName == customFild.Name);
+
+                    if (fild == null)
+                    {
+                        categoryWithProductAndCustomField.CustomFilds.Add(new ListCastomFildsBigComerceApi()
+                        {
+                            CustomFieldName = customFild.Name
+                        });
+                    }
+                }
+            }
+
+            for (int i = 0; i < categoryWithProductAndCustomField.ProductsView.Count; i++)
+            {
+                var product = categoryWithProductAndCustomField.ProductsView[i];
+
+                foreach (var customFild in product.CustomField)
+                {
+                    if (customFild.Name == "Dimensions" | customFild.Name == "Weight" || customFild.Name == "Dimesnions")
+                    {
+                        continue;
+                    }
+
+                    var fild = categoryWithProductAndCustomField.CustomFilds.FirstOrDefault(c => c.CustomFieldName == customFild.Name);
+
+                    if (fild != null)
+                    {
+                        var filter = fild.CastomFields.FirstOrDefault(c => c.Name == customFild.Value);
+
+                        if (filter == null)
+                        {
+                            var castomFildBigComerceApi = new CastomFildBigComerceApi()
+                            {
+                                Name = customFild.Value
+                            };
+
+                            castomFildBigComerceApi.ProductIds.Add(i);
+                            //    castomFildBigComerceApi.ProductInventoryListAll.Add(viewProduct);
+
+                            fild.CastomFields.Add(castomFildBigComerceApi);
+                        }
+                        else if (!filter.ProductIds.Contains(i))
+                        {
+                            filter.ProductIds.Add(i);
+                            //   filter.ProductInventoryListAll.Add(product);
+                        }
+                    }
+                }
+            }
+
+            categoryWithProductAndCustomField.CustomFilds =
+                categoryWithProductAndCustomField.CustomFilds.Where(c => c.CustomFieldName != "Dimensions"
+                && c.CustomFieldName != "Weight" && c.CustomFieldName != "Dimesnions").ToList();
+
+            return categoryWithProductAndCustomField;
+        }
+
     }
 }

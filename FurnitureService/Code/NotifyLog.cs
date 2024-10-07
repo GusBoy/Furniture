@@ -138,6 +138,41 @@ namespace FurnitureService
 
         }
 
+
+        public async Task SendLogWithBodyAsync(string subject, string body)
+        {
+            var section = SSettings.SmtpSectionMail;
+
+            await Utils.SendEmailAsync(subject, body, SSettings.SendEmailNotificationEmails,
+                 from: section.From,
+                port: section.Network.Port,
+                enableSSL: section.Network.EnableSsl,
+                 sendEmailNotification: SSettings.SendEmailNotification,
+                smtpUser: section.Network.UserName,
+                smtpPwd: section.Network.Password,
+                smtpserver: section.Network.Host
+                );
+
+        }
+
+        public bool SendWithBodyLog(string subject, string body)
+        {
+            var section = SSettings.SmtpSectionMail;
+
+            var res = Utils.SendEmail(subject, body, SSettings.SendEmailNotificationEmails,
+                  from: section.From,
+                  port: section.Network.Port,
+                  enableSSL: section.Network.EnableSsl,
+                   sendEmailNotification: SSettings.SendEmailNotification,
+                  smtpUser: section.Network.UserName,
+                  smtpPwd: section.Network.Password,
+                  smtpserver: section.Network.Host
+                  );
+
+            return res;
+
+        }
+
         public bool IfNotExist(string key)
         {
             return !notifies.ContainsKey(key);

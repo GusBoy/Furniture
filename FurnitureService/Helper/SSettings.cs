@@ -892,6 +892,20 @@ namespace FurnitureService
             }
         }
 
+        private static string bigcommerceSettingsTangoList;
+        public static string BigcommerceSettingsTangoList
+        {
+            get
+            {
+                if (bigcommerceSettingsTangoList == null)
+                {
+                    bigcommerceSettingsTangoList = ConfigurationManager.AppSettings["BigcommerceSettingsTangoList"] + "";
+                }
+
+                return bigcommerceSettingsTangoList;
+            }
+        }
+
         private static string bigcommerceSettingsTopFolderName;
         public static string BigcommerceSettingsTopFolderName
         {
