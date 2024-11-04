@@ -308,6 +308,7 @@
   <ItemGroup>
     <Compile Include="Code\ConcurrentList.cs" />
     <Compile Include="Code\ExportProducts.cs" />
+    <Compile Include="Code\HTMLHelper.cs" />
     <Compile Include="Code\ImportProducts.cs" />
     <Compile Include="Code\NotifyLog.cs" />
     <Compile Include="Code\Stock.cs" />

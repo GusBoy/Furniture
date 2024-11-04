@@ -22,6 +22,7 @@ using BigCommerceAPI;
 using BigCommerceAPI.Data;
 using System.Web.Caching;
 
+
 namespace FilterAppWeb.Controllers
 {
     public class HomeController : Controller
@@ -37,12 +38,16 @@ namespace FilterAppWeb.Controllers
            
             try
             {
+                var tempSignedayload = TempData["ParentUrl"];
+
 
                 HttpCookie userCookie = Request.Cookies["UserData"];
                 if (userCookie != null)
                 {
-                    id = userCookie["StoreId"];                                     
-                }
+                    id = userCookie["StoreId"];
+                    FilterAppViewModel.IsInStore = true;
+                }              
+
                 if (id == "") return View(FilterAppViewModel);
 
                 var db = new FurnitureDatabase.FDatabase();
@@ -104,8 +109,15 @@ namespace FilterAppWeb.Controllers
             {
                 try
                 {
+                    HttpCookie userCookie = Request.Cookies["UserData"];
+                    if (userCookie != null)
+                    {                       
+                        FilterAppViewModel.IsInStore = true;
+                    }
 
-                    if(!WebDavClient.CreateDirectory(model.WebDavPath, "/content/OrangeFilters", model.WebDavUser, model.WebDavToken))
+                    var tempSignedayload = TempData["ParentUrl"];
+
+                    if (!WebDavClient.CreateDirectory(model.WebDavPath, "/content/OrangeFilters", model.WebDavUser, model.WebDavToken))
                     {
                         return RedirectToAction("Index");
                     }
@@ -117,44 +129,47 @@ namespace FilterAppWeb.Controllers
 
                     FilterAppViewModel.BigcommerceSetting.WebDavPath = model.WebDavPath;
                     FilterAppViewModel.BigcommerceSetting.WebDavUser = model.WebDavUser;
-                    FilterAppViewModel.BigcommerceSetting.WebDavToken = model.WebDavToken;
-
-                    
+                    FilterAppViewModel.BigcommerceSetting.WebDavToken = model.WebDavToken;                    
 
                     await db.UpdateFilterAppSettings(FilterAppViewModel.BigcommerceSetting);
 
-                    GenerateSettings(model);
-                    FilterAppViewModel.FilterSettings.On = model.FilterSettings.On;
-                    FilterAppViewModel.FilterSettings.SortingValue = model.FilterSettings.SortingValue;
 
-                    var json = JsonConvert.SerializeObject(FilterAppViewModel.FilterSettings);
                     var fileSettings = SSettings.BigcommerceProductJsonPath + FilterAppViewModel.BigcommerceSetting.StoreId + "\\settings.json";
 
+                    if (System.IO.File.Exists(fileSettings))
+                    {
+                        GenerateSettings(model);
+                        FilterAppViewModel.FilterSettings.On = model.FilterSettings.On;
+                        FilterAppViewModel.FilterSettings.SortingValue = model.FilterSettings.SortingValue;
 
-                    System.IO.File.WriteAllText(fileSettings, json);
+                        var json = JsonConvert.SerializeObject(FilterAppViewModel.FilterSettings);
 
-                    WebDavClient.UploadFile(FilterAppViewModel.BigcommerceSetting.WebDavPath + "/content/OrangeFilters/Category/settings.json",
-                              fileSettings,
-                              FilterAppViewModel.BigcommerceSetting.WebDavUser,
-                              FilterAppViewModel.BigcommerceSetting.WebDavToken);
+                        System.IO.File.WriteAllText(fileSettings, json);
 
-
-
-                   // InstallFolderAndScripts();
-
-
+                        try
+                        {
+                            WebDavClient.UploadFile(FilterAppViewModel.BigcommerceSetting.WebDavPath + "/content/OrangeFilters/Category/settings.json",
+                                      fileSettings,
+                                      FilterAppViewModel.BigcommerceSetting.WebDavUser,
+                                      FilterAppViewModel.BigcommerceSetting.WebDavToken);
+                        }
+                        catch (Exception ex)
+                        {
+                            Utils.AddLog("Auth", ex.Message.ToString(), NLog.LogLevel.Error);
+                        }
+                    }
                 }
                 catch (Exception ex)
                 {
                     Utils.AddLog("Auth", ex.ToString(), NLog.LogLevel.Error);
-                    ViewBag.Message = ex.Message.ToString();
+                    ViewBag.Message = ex.Message.ToString().Replace("Invalid URI: The format of the URI could not be determined.", "WebDAV path is incorrect.")
+                        .Replace("The remote server returned an error: (401) Unauthorized.", "WebDav Login or Password is incorrect.");
                     return View(FilterAppViewModel);
                 }
-
             }
 
             return RedirectToAction("Index");
-        }     
+        }      
 
         private void GenerateSettings(FilterAppViewModel filterAppViewModelLoaded)
         {
@@ -201,8 +216,7 @@ namespace FilterAppWeb.Controllers
             {
                 var qry = HttpContext.Request.QueryString;
                 string s = "";
-
-                System.IO.File.WriteAllText(SSettings.LogUrl, "start -" +  DateTime.Now.ToString());
+               
                 HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, "https://login.bigcommerce.com/oauth2/token");
                 Dictionary<string, string> body = new Dictionary<string, string>()
                 {
@@ -223,10 +237,10 @@ namespace FilterAppWeb.Controllers
 
                 System.IO.File.WriteAllText(SSettings.LogUrl, content);
 
-              //  if (response.IsSuccessStatusCode)
-          //      {
-               //     if (response.StatusCode == HttpStatusCode.OK)
-               //     {
+                if (response.IsSuccessStatusCode)
+                {
+                    if (response.StatusCode == HttpStatusCode.OK)
+                    {
                         var bigcommerceSettingsList = SSettings.BigcommerceSettings;
 
                         OauthResponseDto oauthResponse = JsonConvert.DeserializeObject<OauthResponseDto>(content);
@@ -265,48 +279,39 @@ namespace FilterAppWeb.Controllers
 
 
 
-                    string emailBody = @"FiltersApp was installed on the site https://store-" + bigcommerceSetting.StoreId + ".mybigcommerce.com/ by clinet with email " +
-                        bigcommerceSetting.UserEmail;
-                    
-               /*     System.IO.File.AppendAllText(SSettings.LogUrl, "\\r\\n add to db");
-                            await Mailer.SendEmailAsync("FiltersApp was installed on the new site", 
-                                emailBody, SSettings.SendEmailNotificationEmails,
-                                    from: SSettings.SmtpSectionMail.From,
-                                    port: SSettings.SmtpSectionMail.Network.Port,
-                                    enableSSL: SSettings.SmtpSectionMail.Network.EnableSsl,
-                                    sendEmailNotification: SSettings.SendEmailNotification,
-                                    smtpUser: SSettings.SmtpSectionMail.Network.UserName,
-                                    smtpPwd: SSettings.SmtpSectionMail.Network.Password,
-                                    smtpserver: SSettings.SmtpSectionMail.Network.Host
-                                );*/
+                            string emailBody = @"FiltersApp was installed on the site https://store-" + bigcommerceSetting.StoreId + ".mybigcommerce.com/ by clinet with email " +
+                                bigcommerceSetting.UserEmail;
+
+                                 System.IO.File.AppendAllText(SSettings.LogUrl, "\\r\\n add to db");
+                                         await Mailer.SendEmailAsync("FiltersApp was installed on the new site", 
+                                             emailBody, SSettings.SendEmailNotificationEmails,
+                                                 from: SSettings.SmtpSectionMail.From,
+                                                 port: SSettings.SmtpSectionMail.Network.Port,
+                                                 enableSSL: SSettings.SmtpSectionMail.Network.EnableSsl,
+                                                 sendEmailNotification: SSettings.SendEmailNotification,
+                                                 smtpUser: SSettings.SmtpSectionMail.Network.UserName,
+                                                 smtpPwd: SSettings.SmtpSectionMail.Network.Password,
+                                                 smtpserver: SSettings.SmtpSectionMail.Network.Host
+                                             );
 
                             System.IO.File.WriteAllText(SSettings.LogUrl, s);
 
-                    string sessionId = HttpContext.Session.SessionID;
+                            HttpCookie userCookie = new HttpCookie("UserData");
+                            userCookie["StoreId"] = bigcommerceSetting.StoreId;
+                            userCookie.Expires = DateTime.Now.AddHours(2);
+                            Response.Cookies.Add(userCookie);
 
-                    HttpCookie userCookie = new HttpCookie("UserData");
 
-                    userCookie["StoreId"] = bigcommerceSetting.StoreId;
-
-                    userCookie.Expires = DateTime.Now.AddHours(1);
-                    Response.Cookies.Add(userCookie);
-
-                    //HttpContext.Cache.Insert(sessionId, bigcommerceSetting.StoreId, null, DateTime.Now.AddHours(1), Cache.NoSlidingExpiration);
-                    return Redirect("/home/index/");
+                            return Redirect("/home/index/");
                         }
-                //    }
+                    }
                     return Redirect("/");
-           //     }
-
-                if (qry.HasKeys())
-                {
                 }
             }
             catch (Exception ex)
             {
                 System.IO.File.WriteAllText(SSettings.LogError, ex.Message);
                 Utils.AddLog("Auth", ex.ToString(), NLog.LogLevel.Error);
-               
             }
 
             return View();
@@ -331,6 +336,8 @@ namespace FilterAppWeb.Controllers
             string signedPayload = signed_payload;
             string storeId = "";
 
+            TempData["ParentUrl"] = signed_payload;
+
             if (signedPayload.Length > 0)
             {
                 try
@@ -351,7 +358,7 @@ namespace FilterAppWeb.Controllers
                         HttpCookie userCookie = new HttpCookie("UserData");
 
                         userCookie["StoreId"] = storeId;
-                        userCookie.Expires = DateTime.Now.AddHours(1);
+                        userCookie.Expires = DateTime.Now.AddHours(2);
                         Response.Cookies.Add(userCookie);
 
                         //var filters = GetFilters();
@@ -376,7 +383,8 @@ namespace FilterAppWeb.Controllers
 
              return Redirect("/home/index/");
         }
-        public void UnInstall(string signed_payload)
+
+        public async Task UnInstall(string signed_payload)
         {
             string storeId = ""; 
             string signedPayload = signed_payload;
@@ -386,15 +394,35 @@ namespace FilterAppWeb.Controllers
                 VerifiedSignedRequest verifiedSignedRequest = CryptoHelper.VerifySignedRequest(signedPayload, SSettings.BigCommerceAppSecretId);
                 if (verifiedSignedRequest != null)
                 {
-                    System.IO.File.WriteAllText(SSettings.LogUrl, verifiedSignedRequest.user.email);
-                    HttpContext.Session["user_id"] = verifiedSignedRequest.user.id;
-                    HttpContext.Session["user_email"] = verifiedSignedRequest.user.email;
-                    HttpContext.Session["owner_id"] = verifiedSignedRequest.owner.id;
-                    HttpContext.Session["owner_email"] = verifiedSignedRequest.owner.email;
-                    HttpContext.Session["store_hash"] = storeId = Utils.CleanStoreId(verifiedSignedRequest.context);
+
+                    Utils.AddLog("Start UnInstall", storeId, NLog.LogLevel.Info);
                     FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+                   
+                    storeId = Utils.CleanStoreId(verifiedSignedRequest.context);
+
+                    var settings = await db.GetFilterAppSettingByStoreId(Utils.CleanStoreId(storeId));
+                    var bcapi = new BcApi(
+                   settings.ClientId,
+                   storeId,
+                   settings.AccessToken,
+                   30000,
+                    new Action(() =>
+                    {
+                       
+                    }));
+
+                    try
+                    {
+                        _ = bcapi.DeleteScript("OrangeFilter");
+                    }
+                    catch(Exception ex)
+                    {
+                        Utils.AddLog("UnInstall", ex.Message, NLog.LogLevel.Error);
+                    }
+
 
                     _ = db.DeleteFilterAppSettings(storeId);
+                    Utils.AddLog("UnInstall", storeId, NLog.LogLevel.Info);
                 }
             }
             catch(Exception ex)

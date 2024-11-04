@@ -1,4 +1,5 @@
 ﻿using BigCommerceAPI.Data;
+using BigCommerceAPI.Data.Script;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -462,6 +463,8 @@ namespace BigCommerceAPI
 
         }
 
+       
+
 
         public ProductReturn ProductUpdate(Product product)
         {
@@ -482,6 +485,35 @@ namespace BigCommerceAPI
 
             return prod?.data;
         }
+
+
+        public ProductReturn ProductSkuUpdate(int productId)
+        {
+            ProductResponse prod = null;
+
+            var payload = new
+            {
+                sku = "SKU" + productId + "OD" // Set the new SKU for the product
+            };
+
+            var jsonPayload = JsonConvert.SerializeObject(payload);
+            var content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+
+
+            ResultJson data = GetRequest("v3/catalog/products/" + productId, jsonPayload, "PUT");
+            if (data.Status == HttpStatusCode.OK)
+            {
+                prod = JsonConvert.DeserializeObject<ProductResponse>(data.Result);
+
+            }
+            else
+            {
+                ExceptionThrow(data);
+            }
+
+            return prod?.data;
+        }
+
         public ProductResponse ProductCreate(Product product)
         {
             ProductResponse prod = null;
@@ -1241,6 +1273,8 @@ namespace BigCommerceAPI
             
         }
 
+
+
         public ChannelResponse ChannelGetAll()
         {
             ChannelResponse creturn = null;
@@ -1489,7 +1523,7 @@ namespace BigCommerceAPI
             return result;
         }
 
-        public bool ScriptWasAddettoSite()
+        public BigCommerceAPI.Data.Script.Data GetOrangeFiltersScript(string name)
         {
             ScriptReturnList result = null;         
 
@@ -1501,7 +1535,7 @@ namespace BigCommerceAPI
 
                foreach(var script in result.data)
                 {
-                    if (script.name.IndexOf("OrangeFilter") > 0) return true;
+                    if (script.name.ToLower().IndexOf(name.ToLower()) >= 0) return script;
                 }
             }
             else
@@ -1515,8 +1549,20 @@ namespace BigCommerceAPI
                 throw new Exception("HttpStatus:" + (int)data.Status + " " + data.title + " " + s);
             }
 
+            return null;
+        }
+
+        public bool DeleteScript(string name)
+        {
+            
+            var script = GetOrangeFiltersScript(name);
+
+            ResultJson data = GetRequest("v3/content/scripts/" + script.uuid, null, "DELETE");
+
             return false;
         }
+
+
 
         #endregion
 

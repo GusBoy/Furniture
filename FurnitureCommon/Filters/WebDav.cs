@@ -10,6 +10,20 @@ using System.Threading.Tasks;
 
 namespace FurnitureCommon.Filters
 {
+    public class WebClientWithTimeout : WebClient
+    {
+        //10 secs default
+        public int Timeout { get; set; } = 10000;
+
+        //for sync requests
+        protected override WebRequest GetWebRequest(Uri uri)
+        {
+            var w = base.GetWebRequest(uri);
+            w.Timeout = Timeout; //10 seconds timeout
+            return w;
+        }
+    }
+
     public class WebDavClient
     {
 
@@ -27,7 +41,7 @@ namespace FurnitureCommon.Filters
                 httpRequest.PreAuthenticate = true;
 
                 // Set the method to GET
-                httpRequest.Method = "GET";
+                httpRequest.Method = "PUT";
 
                 // Set the timeout (in milliseconds)
                 httpRequest.Timeout = 10000; // 10 seconds
@@ -79,59 +93,69 @@ namespace FurnitureCommon.Filters
         }
 
         public static void UploadFile(string path, string sourceFilePath, string login, string password)
-        {  
+        {
             try
             {
-                var webClient = new WebClient();
-                webClient.Credentials = new NetworkCredential(login, password);
-                webClient.UploadFile(path, "PUT", sourceFilePath);
-                webClient.Dispose();
-
+                using (var webClient = new WebClientWithTimeout())
+                {
+                    webClient.Credentials = new NetworkCredential(login, password);
+                    webClient.UploadFile(path, "PUT", sourceFilePath);
+                    webClient.Dispose();
+                }
                 //  Program.LogIt(Program.LogType.Info, "Uploaded -  " + cnt + " of " + all + " " + path, log);
             }
             catch (Exception ex)
             {
+                throw new Exception(ex.Message);
                 // Program.LogIt(Program.LogType.Error, "func UploadFileToWebDavAsyn " + sourceFilePath + "\r\n" + ex.ToString(), log);
             }
         }
 
         public static bool CreateDirectory(string webDavUrl, string directoryName, string username, string password)
         {
+            string targetUrl = $"{webDavUrl.TrimEnd('/')}/{directoryName}";
+            HttpWebRequest request = (HttpWebRequest)WebRequest.Create(targetUrl);
+            request.Method = "MKCOL"; // MKCOL is the WebDAV method to create a folder
+
+            HttpWebResponse response = null;
+
             try
             {
-                string targetUrl = $"{webDavUrl.TrimEnd('/')}/{directoryName}";
+
                 //Create an HTTP request for the URL.
-                HttpWebRequest httpMkColRequest = (HttpWebRequest)WebRequest.Create(targetUrl);
+
                 // Set up new credentials.
-                httpMkColRequest.Credentials = new NetworkCredential(username, password);
+                request.Credentials = new NetworkCredential(username, password);
                 // Pre-authenticate the request.
-                httpMkColRequest.PreAuthenticate = true;
-                // Define the HTTP method.
-                httpMkColRequest.Method = @"MKCOL";
-                httpMkColRequest.Timeout = 1000;
+                request.PreAuthenticate = true;                // Define the HTTP method.
+             
+                request.Timeout = 1000;
 
                 // Retrieve the response.
-                HttpWebResponse httpMkColResponse = (HttpWebResponse)httpMkColRequest.GetResponse();
+                response = (HttpWebResponse)request.GetResponse();
 
                 //Write the response status to the console.
-             //   Console.WriteLine(@"MKCOL Response: {0}", httpMkColResponse.StatusDescription + ", Folder "  + directoryName + " created");
+               // Console.WriteLine(@"MKCOL Response: {0}", response.StatusDescription + ", Folder "  + directoryName + " created");
             }
             catch(Exception ex)
             {               
                 if (ex.Message.IndexOf("405") > 0)
                 {
                     return true;
-                }
-                if (ex.Message == "The operation has timed out")
-                {
-                    CreateDirectory(webDavUrl, directoryName, username, password);
-                    return false;
-                }                
+                }                           
                 else
                 {
                     throw new Exception(ex.Message);                   
                 }
 
+            }
+            finally
+            {
+                // Ensure that the response object is closed and the connection is released.
+                if (response != null)
+                {
+                    response.Close();
+                }
             }
 
             return true;
