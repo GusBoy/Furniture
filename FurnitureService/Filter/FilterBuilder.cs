@@ -921,6 +921,7 @@ namespace FurnitureFilter
                 }
 
 
+
                 if (string.IsNullOrEmpty(bigcommerceSettiing.Name))
                 {
                     foreach (var option in product.options)
