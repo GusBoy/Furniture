@@ -198,7 +198,16 @@ namespace FurnitureService
                 productDirect.standardHeight = (float)productSize.Height;//need size
                 productDirect.standardWidth = (float)productSize.Width;//need size
             }
-            var boxSize = CoasterProductAPIUtils.GetBoxSizeForProduct(productFromAPI);
+            BoxSize boxSize = null;
+            try
+            {
+                boxSize = CoasterProductAPIUtils.GetBoxSizeForProduct(productFromAPI);
+            }catch(Exception exx)
+            {
+                  string sjson = JsonConvert.SerializeObject(coasterProduct);
+                  Program.LogIt(Program.LogType.Error, exx.ToString()+"\r\n"+sjson, "Coaster");
+            }
+
             if (boxSize == null)
             {
                 boxSize = productSize;

@@ -1150,7 +1150,7 @@ namespace FurnitureService
 
         }
           
-         public void DeleteDiscontinuedShopifyProducts(bool isCustomer=false)
+        public void DeleteDiscontinuedShopifyProducts(bool isCustomer=false)
         {
             string log = "DiscontinuedShopifyProducts";
             
@@ -1159,6 +1159,93 @@ namespace FurnitureService
             {
               
                 Program.LogIt(Program.LogType.Info, "DeleteDiscontinuedShopify Start", log);
+
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+                List<FurnitureDatabase.Model.SkuCategoryBrand> mains = null;
+                if (isCustomer)
+                {
+                    mains=db.GetDiscontinuedProductSkuAllCustomer(SSettings.AshleyCustomer);
+                }
+                else
+                {
+                    mains = db.GetDiscontinuedProductSkuAll();
+                }
+                 
+                ShopifyApi.ShopifyClient shClient = new ShopifyApi.ShopifyClient(SSettings.ShopifyClientId, SSettings.ShopifyAccessToken,30);
+
+
+                var mainsShopify = db.ShopifyGetProductsCustomer(SSettings.AshleyCustomer);//
+
+                int realDeletedDisconProd = 0;
+              
+                object locker = new object();
+                int threads = SSettings.ExportBigCommerceThreadCount;
+                Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism =  threads}, mainSku =>
+                { 
+                        var prodShopDb = mainsShopify.FirstOrDefault(c => c.Sku == mainSku.Sku);
+                        if (prodShopDb != null)
+                        {
+                            TooManyRequests:
+                            try
+                            {
+
+                             var variants  = db.ShopifyGetVariants(prodShopDb.SyncId).Result;
+
+
+                            foreach (var v in variants)
+                            {
+                                var vv = shClient.DeleteVariant(v.SyncProdId, v.SyncVariantId).Result;
+                                
+                            }
+
+                            _= db.ShopifyDeleteVariant(prodShopDb.SyncId).Result;
+
+                            string sResult = shClient.ProductDelete(prodShopDb.SyncId).Result;
+                                Program.LogIt(Program.LogType.Info, "delete discontinued product =" + prodShopDb.Sku + " id=" + prodShopDb.SyncId + " created:" + prodShopDb.SyncDate + " error:" + sResult, log);
+                              
+                                  _ =db.ShopifyProductDelete(mainSku.Sku,SSettings.AshleyCustomer);
+
+                                lock (locker)
+                                {
+                                    realDeletedDisconProd++;
+                                }
+                            }
+                            catch (Exception exx3)
+                        {
+                            Program.LogIt(Program.LogType.Error, "delete discontinued product =" + prodShopDb.Sku + " " + exx3, log);
+                            if (exx3.ToString().Contains("Too Many Requests."))
+                            {
+                                Program.LogIt(Program.LogType.Info, "pause=" + SSettings.ExportBigCommercePause / 1000 + " sec", log);
+                                System.Threading.Thread.Sleep(SSettings.ExportBigCommercePause);
+                                goto TooManyRequests;
+                            }
+                        }
+                    }
+                          
+                });
+                    notifyLog.AddNotify(notifyLog.DiscontinuedShopifyProductsCount,realDeletedDisconProd);
+
+             
+                Program.LogIt(Program.LogType.Info, "DeleteDiscontinuedProducts Finished", log);
+            }
+            catch (Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, "DeleteDiscontinuedProducts " + ex.ToString(), log);
+                    
+                   
+            }
+          
+        }
+
+        public void DeleteShopifyProducts(bool isCustomer=false)
+        {
+            string log = "DeleteShopifyProducts";
+            
+             
+            try
+            {
+              
+                Program.LogIt(Program.LogType.Info, "DeleteShopifyProducts Start", log);
 
                 FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
                 List<FurnitureDatabase.Model.SkuCategoryBrand> mains = null;
