@@ -6,10 +6,13 @@
 
 @using (Html.BeginForm())
 {
+
+
 <div style="@(Model.WasStarted ? "disabled=disabled" : "disabled=''")">
-
-
+    <H1>Orange Filters</H1>
     <br />
+     @if (Model.IsInStore)
+    {
     <table width="700px">
         <tr style="display:none;">
             <td>
@@ -45,12 +48,13 @@
             </td>
         </tr>
         <tr>
-            <td colspan="2"><a href="https://www.youtube.com/watch?v=pmtZZhH_Yqo" target="_blank">How to find WebDav settings?</a></td>
+            <td colspan="2"><a href="https://support.bigcommerce.com/s/article/File-Access-WebDAV?language=en_US#login-info" target="_blank">How to find WebDav settings?</a></td>
         </tr>
     </table>
+    }
     <br />
 
-    @if (!Model.WasStarted)
+    @if (!Model.WasStarted && Model.IsInStore)
     {
     <div>
         <input type="submit" value="Save" class="btn btn-primary btn-lg" />
@@ -75,10 +79,7 @@
     @if (Model.WasInstalled && Model.BigcommerceSetting != null && Model.BigcommerceSetting.CurrentStatus != "sync" & Model.FilterSettings.FiltersViewModels != null)
     {
         <div>
-            <br />
-
-
-            <h2>Orange Filters </h2>
+            <br />         
             <div>
                 @Html.CheckBoxFor(m => m.FilterSettings.On)
                 @Html.LabelFor(m => m.FilterSettings.On, " ON")
@@ -117,9 +118,13 @@
             <br />
             <br />
             <input type="submit" value="Save" class="btn btn-primary btn-lg" />
+            <br />
+            <a href="https://orange5.com/#contact" target="_blank">Contact Us</a> <div class="mail left">Or, email directly at <a class="support-e" href="mailto:info@orange5.com">info@orange5.com</a></div>
+            
 
         </div>
     }
+    
 
 
 </div>

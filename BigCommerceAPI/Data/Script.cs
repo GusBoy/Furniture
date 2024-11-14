@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace BigCommerceAPI.Data
+namespace BigCommerceAPI.Data.Script
 {
 
     public class ScriptReturnList

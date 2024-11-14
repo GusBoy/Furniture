@@ -14,6 +14,7 @@ namespace FilterAppWeb.ViewModel
     {      
         public bool WasInstalled { get; set; } = false;
         public bool WasStarted { get; set; } = false;
+        public bool IsInStore { get; set; } = false;
         public string SortingValue { get; set; }
         public string WebDavUser { get; set; }
         public string WebDavToken { get; set; }
