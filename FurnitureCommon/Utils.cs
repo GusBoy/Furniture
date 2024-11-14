@@ -47,6 +47,8 @@ namespace FurnitureCommon
             {
                 libColors = new Dictionary<string, string>();
 
+                libColors.Add("dusk", "#4e5481");
+                libColors.Add("alloy", "#98979a");
                 libColors.Add("black", "#000000");
                 libColors.Add("jetblack", "#343434");
                 libColors.Add("licorice", "#1b1212");

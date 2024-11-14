@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using BigCommerceAPI;
 using BigCommerceAPI.Data;
 using FurnitureCommon;
+using FurnitureCommon.Filters;
 
 namespace FurnitureService
 {
@@ -2211,9 +2212,14 @@ namespace FurnitureService
                  Program.LogIt(Program.LogType.Info, "End FillSingleProduct", log);  
 
                 Program.LogIt(Program.LogType.Info, "Start GroupByAll2All", log);
-                mains = new GroupProducts().GroupByAll2All(mains);
+                StringBuilder errors = new StringBuilder();
+                mains = new GroupProducts().GroupByAll2All(mains,true,errors);
                 Program.LogIt(Program.LogType.Info, "End GroupByAll2All", log);
 
+                if(errors.Length > 0)
+                {
+                  Program.LogIt(Program.LogType.Error, errors.ToString(), log);
+                }    
 
 
 
@@ -2490,8 +2496,8 @@ namespace FurnitureService
                              if (main.Entities != null && main.Entities.Count > 0)
                              {
                                  var ArrayOptionsOriginal = bcapi.OptionsGetByProduct(ProductReturn1.id);
-                                 var OptionOriginal = ArrayOptionsOriginal.data.FirstOrDefault(nn => nn.display_name == "Color" ||
-                                 nn.display_name == "Right/Left" ||
+                                 var OptionOriginal = ArrayOptionsOriginal.data.FirstOrDefault(nn => nn.display_name == "Colors" ||
+                                 nn.display_name == "Right/Left" || nn.display_name == "Options" ||
                                  nn.display_name == "Left/Right"
                                  );
 
@@ -4896,7 +4902,7 @@ namespace FurnitureService
 
 
                 //var cnts = newOptionsValues.Count(cc => cc.label.Contains(ov.label));
-                var cnts = newOptionsValues.Count(cc => cc.label==ov.label);
+                var cnts = newOptionsValues.Count(cc => Regex.IsMatch(cc.label, @"(^"+ov.label+"$)|(^"+ov.label+@" \d+)") );
                 if (cnts > 0)
                 {
                     ov.label = ov.label + " " + cnts;

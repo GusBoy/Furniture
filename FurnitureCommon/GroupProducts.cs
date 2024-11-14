@@ -287,7 +287,7 @@ namespace FurnitureCommon
             return conditionCheck;
         }
 
-         public List<MainProductDirect> GroupByAll2All(List<MainProductDirect> mainsIntro, bool  addImages=true)
+         public List<MainProductDirect> GroupByAll2All(List<MainProductDirect> mainsIntro, bool  addImages=true,StringBuilder errors=null)
         {
             List<MainProductDirect> mainsGroups = new List<MainProductDirect>();
             FurnitureCommon.MainProductDirect prev = null;
@@ -333,8 +333,19 @@ namespace FurnitureCommon
 
                     continue;
                 }
+                bool? conditionCheck = null;
+                try
+                {
+                    conditionCheck = ConditionCheck(ent.Info, prev.Info);
+                }catch(Exception ex)
+                {
+                    if (errors != null)
+                    {
+                        errors.AppendLine(ent.Info.sku+" "+ex.ToString());
+                    }
 
-                bool? conditionCheck = ConditionCheck( ent.Info, prev.Info);
+                }
+
 
                 if (conditionCheck == null) continue;
                  
