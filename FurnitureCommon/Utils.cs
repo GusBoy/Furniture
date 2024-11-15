@@ -394,9 +394,11 @@ namespace FurnitureCommon
                 libColors.Add("anchor", "#a39e98");
                 libColors.Add("tumbleweed", "#dea681");
                 libColors.Add("oak", "#c6a27e");
-               
+                libColors.Add("carbon", "#232323");
                 libColors.Add("steel", "#71797e");
-
+                libColors.Add("distressedwhite", "#ffffff");
+                libColors.Add("granite", "#746D71");
+                libColors.Add("alloy", "#9C998C");
             }
 
             if ( libColors.ContainsKey(srt))
