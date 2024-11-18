@@ -276,6 +276,21 @@ namespace FurnitureService
 
             });
 
+            FSTask taskDeleteProdsShopifyCustomer = new FSTask(TimeSpan.MaxValue);
+            taskDeleteProdsShopifyCustomer.action = new Action(async () =>
+            {
+                 NotifyLog notifyLog = new NotifyLog();
+
+     
+
+                new ExportProducts(notifyLog).DeleteShopifyProducts();
+
+               
+
+                notifyLog.Reset();
+
+            });
+
 
 
             //Fill products by Direct.
@@ -538,14 +553,16 @@ namespace FurnitureService
                             taskAshleyDirectByCustomer.Execute(null, null);
                             break;
 
-                           case "ExportBigCommerceCustomer":
+                        case "ExportBigCommerceCustomer":
                             taskAshleyDirectCustomer.Execute(null, null);
                             break;
                            
                         case "ExportShopifyCustomer":
                             taskExportShopifyCustomer.Execute(null, null);
                             break;
-
+                        case "DeleteProdsShopifyCustomer":
+                            taskDeleteProdsShopifyCustomer.Execute(null, null);
+                            break;
                         case "FillFromAPIAndSaveAllCoasterProducts":
                             taskFillFromAPIAndSaveAllCoasterProducts.Execute(null, null);
                             break;

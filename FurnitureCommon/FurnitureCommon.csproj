@@ -93,7 +93,9 @@
     <Compile Include="Filters\CheckBoxViewModel.cs" />
     <Compile Include="Filters\FilterSettings.cs" />
     <Compile Include="Filters\ScriptManager.cs" />
-    <Compile Include="Filters\WebDav.cs" />
+    <Compile Include="Filters\WebDav.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Stats.cs" />
     <Compile Include="CategoryDirect.cs" />
     <Compile Include="Coaster\CoasterCategoryAPI.cs" />

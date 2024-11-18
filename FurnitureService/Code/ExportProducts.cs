@@ -1249,15 +1249,7 @@ namespace FurnitureService
                 Program.LogIt(Program.LogType.Info, "DeleteShopifyProducts Start", log);
 
                 FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-                List<FurnitureDatabase.Model.SkuCategoryBrand> mains = null;
-                if (isCustomer)
-                {
-                    mains=db.GetDiscontinuedProductSkuAllCustomer(SSettings.AshleyCustomer);
-                }
-                else
-                {
-                    mains = db.GetDiscontinuedProductSkuAll();
-                }
+                
                  
                 ShopifyApi.ShopifyClient shClient = new ShopifyApi.ShopifyClient(SSettings.ShopifyClientId, SSettings.ShopifyAccessToken,30);
 
@@ -1268,9 +1260,9 @@ namespace FurnitureService
               
                 object locker = new object();
                 int threads = SSettings.ExportBigCommerceThreadCount;
-                Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism =  threads}, mainSku =>
+                Parallel.ForEach(mainsShopify, new ParallelOptions() { MaxDegreeOfParallelism =  threads}, mainSku =>
                 { 
-                        var prodShopDb = mainsShopify.FirstOrDefault(c => c.Sku == mainSku.Sku);
+                        var prodShopDb = mainSku;
                         if (prodShopDb != null)
                         {
                             TooManyRequests:
@@ -1289,7 +1281,7 @@ namespace FurnitureService
                             _= db.ShopifyDeleteVariant(prodShopDb.SyncId).Result;
 
                             string sResult = shClient.ProductDelete(prodShopDb.SyncId).Result;
-                                Program.LogIt(Program.LogType.Info, "delete discontinued product =" + prodShopDb.Sku + " id=" + prodShopDb.SyncId + " created:" + prodShopDb.SyncDate + " error:" + sResult, log);
+                                Program.LogIt(Program.LogType.Info, "delete product =" + prodShopDb.Sku + " id=" + prodShopDb.SyncId + " created:" + prodShopDb.SyncDate + " error:" + sResult, log);
                               
                                   _ =db.ShopifyProductDelete(mainSku.Sku,SSettings.AshleyCustomer);
 
@@ -1300,7 +1292,7 @@ namespace FurnitureService
                             }
                             catch (Exception exx3)
                         {
-                            Program.LogIt(Program.LogType.Error, "delete discontinued product =" + prodShopDb.Sku + " " + exx3, log);
+                            Program.LogIt(Program.LogType.Error, "delete   product =" + prodShopDb.Sku + " " + exx3, log);
                             if (exx3.ToString().Contains("Too Many Requests."))
                             {
                                 Program.LogIt(Program.LogType.Info, "pause=" + SSettings.ExportBigCommercePause / 1000 + " sec", log);
@@ -1314,11 +1306,11 @@ namespace FurnitureService
                     notifyLog.AddNotify(notifyLog.DiscontinuedShopifyProductsCount,realDeletedDisconProd);
 
              
-                Program.LogIt(Program.LogType.Info, "DeleteDiscontinuedProducts Finished", log);
+                Program.LogIt(Program.LogType.Info, "Delete Products Finished", log);
             }
             catch (Exception ex)
             {
-                Program.LogIt(Program.LogType.Error, "DeleteDiscontinuedProducts " + ex.ToString(), log);
+                Program.LogIt(Program.LogType.Error, "Delete Products " + ex.ToString(), log);
                     
                    
             }
@@ -1489,7 +1481,11 @@ namespace FurnitureService
                             if (!existingColls.Exists(cc => cc.Title == uc))
                             {
                                 Program.LogIt(Program.LogType.Info, "Try create collection = " + uc, log);
-
+                                if(uc.Trim()==string.Empty)
+                                {
+                                    Program.LogIt(Program.LogType.Error, "Error create empty collection ", log);
+                                    continue;
+                                }
                                 string sres = await shClient.CreateSmartCollection(uc, tag);
 
                                 if (sres != "")
@@ -1828,6 +1824,10 @@ namespace FurnitureService
             }
 
         }
+
+         
+
+
          public async Task ExportToBigCommerceV3Customer()
           {
              string log = "ExportToBigCommerceV3Customer";

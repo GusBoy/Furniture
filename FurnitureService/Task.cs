@@ -36,6 +36,12 @@ namespace FurnitureService
             this.useLongPeriod = useLongPeriod;
         }
 
+         public FSTask(bool useLongPeriod=false)
+        {
+            EveryTime = TimeSpan.MaxValue;
+            this.useLongPeriod = useLongPeriod;
+        }
+
          ~FSTask()
         {
             StopTimer();
