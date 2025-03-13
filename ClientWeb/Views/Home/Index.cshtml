@@ -1,0 +1,56 @@
+﻿@model List<FurnitureCommon.DomainsInfo>
+@using System.Web.Mvc;
+@{
+//  ViewBag.Title = "Home Page";
+}
+
+<div class="jumbotron">
+
+    @if (ViewBag.HasAshleyPwd != 0 && ViewBag.HasAshleyPwd != null)
+    {
+    <h4 class="">
+        Welcome to your BigCommerce store management portal.<br/>
+        Use the menu on the top to submit or update your Ashley login information.
+    </h4>
+
+    }
+
+    @if (Model.Count > 0)
+    {
+        <text>
+            <h3>Stores with filters</h3>
+
+            <h4 class="danger">@ViewBag.Message</h4>
+
+            <p>
+                @foreach (var item in Model)
+                {
+                    <div class="row">
+                        <div class="col-md-3">
+                            @item.Name
+                        </div>
+                        <div class="col-md-2">
+                            <a href="/Home/Start/@item.StoreID" class="btn btn-primary btn-lg">Start</a>
+                        </div>
+                        <div class="col-md-3">
+                            @item.Status
+                        </div>
+                        <div class="col-md-2">
+                            @item.LastUpdated
+                        </div>
+
+                    </div><br />
+                }
+
+            </p>
+            </text>
+     }
+
+    
+        </div>
+
+<div class="row hidden">
+    @ViewBag.MessageException
+    <br />
+    @ViewBag.ExError
+</div>

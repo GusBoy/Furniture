@@ -1,0 +1,211 @@
+﻿@{
+    ViewBag.Title = "Home Page";
+}
+
+@model FilterAppWeb.ViewModel.FilterAppViewModel
+
+@using (Html.BeginForm())
+{
+
+
+<div style="@(Model.WasStarted ? "disabled=disabled" : "disabled=''")">
+    <H1>Orange Filters</H1>
+    <br />
+     @if (Model.IsInStore)
+    {
+    <table width="700px">
+        <tr style="display:none;">
+            <td>
+                <b>WebDav Path: </b>
+            </td>
+            <td width="400px">
+                @Html.TextBoxFor(m => m.StoreId)<br />
+            </td>
+        </tr>
+        <tr>
+        <tr>
+            <td>
+                <b>WebDav Path: </b>
+            </td>
+            <td width="400px">
+                @Html.TextBoxFor(m => m.WebDavPath, new { @class = "form-control", placeholder = "path", required="required"})<br />
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <b>WebDav User: </b>
+            </td>
+            <td>
+                @Html.TextBoxFor(m => m.WebDavUser, new { @class = "form-control", placeholder = "user", required="required"})<br />
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <b>WebDav Token: </b>
+            </td>
+            <td>
+                @Html.TextBoxFor(m => m.WebDavToken, new { @class = "form-control", placeholder = "token", required="required"})<br />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2"><a href="https://support.bigcommerce.com/s/article/File-Access-WebDAV?language=en_US#login-info" target="_blank">How to find WebDav settings?</a></td>
+        </tr>
+    </table>
+    }
+    <br />
+
+    @if (!Model.WasStarted && Model.IsInStore)
+    {
+    <div>
+        <input type="submit" value="Save" class="btn btn-primary btn-lg" />
+        <label id="labelUpdatingProcess" style="display:none;">Updating...</label>
+    </div>
+    }
+    <br />
+    <br />
+    @if (!String.IsNullOrEmpty(Model.WebDavPath) && !String.IsNullOrEmpty(Model.WebDavUser) && !String.IsNullOrEmpty(Model.WebDavToken))
+    {
+<div>
+    @if (!Model.WasStarted)
+    {
+        <a href="/Home/Start/@Model.StoreId" class="btn btn-primary btn-lg">Synchronize</a>
+    }
+       
+    </div>
+    }
+
+     <h4>@ViewBag.Message</h4>
+
+    @if (Model.WasInstalled && Model.BigcommerceSetting != null && Model.BigcommerceSetting.CurrentStatus != "sync" & Model.FilterSettings.FiltersViewModels != null)
+    {
+        <div>
+            <br />         
+            <div>
+                @Html.CheckBoxFor(m => m.FilterSettings.On)
+                @Html.LabelFor(m => m.FilterSettings.On, " ON")
+            </div>
+
+
+            <h3>Filters </h3>
+            <br />
+            @for (int i = 0; i < Model.FilterSettings.FiltersViewModels.Count; i++)
+            {
+                @Html.HiddenFor(m => m.FilterSettings.FiltersViewModels[i].Id)
+                <div>
+                    @Html.CheckBoxFor(m => m.FilterSettings.FiltersViewModels[i].IsChecked)
+                    @Html.LabelFor(m => m.FilterSettings.FiltersViewModels[i].IsChecked, Model.FilterSettings.FiltersViewModels[i].Text)
+                </div>
+            }
+            <br />
+
+            <h3>Ranges</h3>
+            <br />
+
+            @for (int i = 0; i < Model.FilterSettings.RangesViewModels.Count; i++)
+            {
+                @Html.HiddenFor(m => m.FilterSettings.RangesViewModels[i].Id)
+                <div>
+                    @Html.CheckBoxFor(m => m.FilterSettings.RangesViewModels[i].IsChecked)
+                    @Html.LabelFor(m => m.FilterSettings.RangesViewModels[i].IsChecked, Model.FilterSettings.RangesViewModels[i].Text)
+                </div>
+            }
+
+            <h3>Sorting</h3>
+            <br />
+
+            @Html.DropDownListFor(model => model.FilterSettings.SortingValue, Model.FilterSettings.RatingList)
+
+            <br />
+            <br />
+            <input type="submit" value="Save" class="btn btn-primary btn-lg" />
+            <br />
+            <a href="https://orange5.com/#contact" target="_blank">Contact Us</a> <div class="mail left">Or, email directly at <a class="support-e" href="mailto:info@orange5.com">info@orange5.com</a></div>
+            
+
+        </div>
+    }
+    
+
+
+</div>
+}
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script>
+    $("#btnName").on("click", function () {
+        $("#labelUpdatingProcess").show();
+        $("#labelUpdatingProcess").html("Updating...");
+        $.ajax({
+            url: "/Home/UpdateThrame/orange5",   //url of {controller/action}
+            type: "get",  //type of request (http verb)
+            success: function (response) {
+                // on successful response
+                $("#labelUpdatingProcess").html("Updated!!!");
+            },
+            error: function (xhr) {
+                //on error response
+            }
+        });
+    });
+</script>
+
+<style>
+    .submit-progress-bg {
+        background-color: lightgray;
+        opacity: .5;
+    }
+
+    .submit-progress {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        height: 6em;
+        padding-top: 2.3em;
+        z-index: 1;
+        /* The following properties are the ones most likely to change */
+        width: 20em;
+        /* Set 'margin-left' to a negative number that is 1/2 of 'width' */
+        margin-left: -10em;
+        padding-left: 2.1em;
+        background-color: black;
+        color: white;
+        -webkit-border-radius: 0.4em;
+        -moz-border-radius: 0.4em;
+        border-radius: 0.4em;
+        box-shadow: 0.4em 0.4em rgba(0,0,0,0.6);
+        -webkit-box-shadow: 0.4em 0.4em rgba(0,0,0,0.6);
+        -moz-box-shadow: 0.4em 0.4em rgba(0,0,0,0.6);
+    }
+
+    /* Changing style for spinner */
+    .submit-progress {
+        padding-top: 2em;
+        width: 23em;
+        margin-left: -11.5em; /* Set to a negative number that is 1/2 of the width */
+    }
+
+        .submit-progress i {
+            margin-right: 0.5em;
+        }
+
+    .hidden {
+        display: none;
+    }
+</style>
+<script>
+    var showLoader = function (form) {
+        $("<div />").css({
+            'position': 'fixed',
+            'left': 0,
+            'right': 0,
+            'bottom': 0,
+            'top': 0,
+            'background': '#0020ff36',
+            'z-index': '99',
+            'text-align': 'center'
+        }).appendTo($("body"))
+            .append(
+                $("<img />").attr("src", "https://mir-s3-cdn-cf.behance.net/project_modules/disp/35771931234507.564a1d2403b3a.gif")
+            );
+    }
+</script>

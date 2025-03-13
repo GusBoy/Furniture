@@ -1,0 +1,86 @@
+﻿using System.Collections.Generic;
+using System.Web.Mvc;
+
+namespace FurnitureCommon.Filters
+{
+    public class FilterSettings
+    {
+        public IList<CheckBoxViewModel> FiltersViewModels { get; set; }
+        private IList<CheckBoxViewModel> rangesViewModels { get; set; }
+        private IList<SelectListItem> ratingList { get; set; }
+        public string SortingValue { get; set; }
+        public string StoreId { get; set; }
+        public bool On { get; set; } = false;
+
+        public IList<CheckBoxViewModel> RangesViewModels
+        {
+            get
+            {
+                if(rangesViewModels == null)
+                {
+                    rangesViewModels = new List<CheckBoxViewModel>();
+                }
+
+                return rangesViewModels;
+            }
+            set
+            {
+                rangesViewModels = value;
+            }
+        }
+
+        public IList<SelectListItem> RatingList
+        {
+            get
+            {
+                if (ratingList == null)
+                {
+                    ratingList = new List<SelectListItem>();
+                }
+
+                return ratingList;
+            }
+            set
+            {
+                ratingList = value;
+            }
+        }
+
+        public FilterSettings()
+        {          
+        }
+
+        public void Init()
+        { 
+            RangesViewModels = GetRanges();
+            RatingList = GetRating();
+        }
+
+        private IList<CheckBoxViewModel> GetRanges()
+        {
+          
+            return new List<CheckBoxViewModel>
+            {
+                new CheckBoxViewModel { Id = 1, Text = "Price", IsChecked = true },
+                new CheckBoxViewModel { Id = 2, Text = "Width", IsChecked = true },
+                new CheckBoxViewModel { Id = 2, Text = "Height", IsChecked = true },
+                new CheckBoxViewModel { Id = 2, Text = "Depth ", IsChecked = true },
+                new CheckBoxViewModel { Id = 2, Text = "Weight ", IsChecked = true },
+            };
+        }
+
+        private IList<SelectListItem> GetRating()
+        {         
+
+            return new List<SelectListItem>
+            {
+                new SelectListItem { Text = "Featured Items", Value = "featured" },
+                new SelectListItem { Text = "Best Selling", Value = "bestselling" },
+                new SelectListItem { Text = "A to Z", Value = "alphaasc" },
+                new SelectListItem { Text = "Z to A", Value = "alphadesc" },
+                new SelectListItem { Text = "Price: Ascending", Value = "priceasc" },
+                new SelectListItem { Text = "Price: Descending", Value = "pricedesc" }
+            };
+        }
+    }
+}

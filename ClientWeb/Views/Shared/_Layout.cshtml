@@ -1,0 +1,45 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    @Styles.Render("~/Content/css")  <!-- Ensure this includes Bootstrap 5 CSS -->
+    @Scripts.Render("~/bundles/modernizr")
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <img class="d-inline" height="30" src="/Images/orange5.png" alt="Logo" />Orange5 Service
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNavDropdown">
+                <ul class="navbar-nav ms-auto">
+                    @if (ViewBag.HasAshleyPwd != 0 && ViewBag.HasAshleyPwd != null)
+                    {
+                        <li class="nav-item">@Html.ActionLink("Ashley Login management", "AshleyLogin", "Home", new { @class = "nav-link" })</li>
+                    }
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <li class="nav-item">@Html.ActionLink(User.Identity.Name + " - Logout", "Logout", "Account", routeValues: null, htmlAttributes: new { @class = "nav-link", title = "Logout" })</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <div class="container mt-5 pt-5 body-content">
+        @RenderBody()
+        <hr />
+        <footer>
+            <p>&copy; @DateTime.Now.Year Orange5 app</p>
+        </footer>
+    </div>
+
+    <!-- Remove jQuery and update the bootstrap script -->
+    @Scripts.Render("~/bundles/bootstrap")  <!-- Ensure this script bundle includes Bootstrap 5 JS -->
+    @RenderSection("scripts", required: false)
+</body>
+</html>
