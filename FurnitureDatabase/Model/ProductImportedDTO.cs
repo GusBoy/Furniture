@@ -42,5 +42,7 @@ namespace FurnitureDatabase.Model
         
         public string Dimensions { get; set; }
         public bool Subscribe { get; set; }     
+
+        public string Boxes { get; set; }
     }
 }

@@ -17,18 +17,25 @@ using System.Net;
 using System.Text.RegularExpressions;
 using System.Security.Cryptography;
 using System.IO;
+using Azure.Core;
 
 namespace FurnitureDatabase
 {
     public class FDatabase
     {
 
-
+        public TimeSpan InitTime { get; set; }
         public string ashleysql = ConfigurationManager.AppSettings.Get("AshleySql");
         private int daysback = -2;
-        public FDatabase()
+        public FDatabase(bool InitDB=true)
         {
-             RepoDb.SqlServerBootstrap.Initialize();
+            if (InitDB)
+            {
+                DateTime dtStart = DateTime.Now;
+                GlobalConfiguration.Setup().UseSqlServer();
+                InitTime = DateTime.Now - dtStart;
+                // RepoDb.SqlServerBootstrap.Initialize();
+            }
 
             if(!Int32.TryParse(ConfigurationManager.AppSettings["AshleyDaysBack"] + "",out daysback))
             {
@@ -744,6 +751,22 @@ namespace FurnitureDatabase
                 {
                      m.statusDescription = "Ignore";
                 }
+                
+                if(m.AllPrice==null)
+                {
+                    m.AllPrice = new ExtPriceProductAPI();
+                    if(m.priceInfo.Length>0)
+                    {
+                        m.AllPrice.basePrice = m.priceInfo.First().itemPrice;
+                    }
+
+                }
+
+
+                if( m.AllPrice.basePrice == 0)
+                {
+                     m.statusDescription = "Ignore";
+                }
             }
             #endregion
 
@@ -783,12 +806,12 @@ namespace FurnitureDatabase
             return mains;
         }
 
-        public List<MainProductDirect> GetProductsDirectDateAvailable( List<string> IgnoreSkus=null, List<string> ignoreCategories =null, List<string> ignoreSeries=null,bool checkDateAvail=true)
+          public List<MainProductDirect> GetProductsDirectDateAvailable( List<string> IgnoreSkus=null, List<string> ignoreCategories =null, List<string> ignoreSeries=null,bool checkDateAvail=true)
         { 
-            DateTime now = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day).AddDays(1);
+            DateTime now = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day).AddDays(3);
            
             List<ProductDirect> listSaved = LoadItemsProductDirect();
-           
+            //  listSaved = listSaved.FindAll(c => c.ComplexSku == "5450235" );
             #region filter
             foreach (var m in listSaved)
             {
@@ -914,7 +937,15 @@ namespace FurnitureDatabase
                     }
                 }
 
+                if( m.AllPrice!=null && m.AllPrice.basePrice == 0)
+                {
+                     m.statusDescription = "Ignore";
+                }
+
+                
             }
+
+           
             #endregion
 
              
@@ -930,19 +961,29 @@ namespace FurnitureDatabase
 
                 if (ent.itemComponentQuantities != null && ent.itemComponentQuantities.Length > 0 && ent.standardShippingWeight == 0)
                 {
-                    float sumWeight = 0;
+                   
 
-                    foreach (var it in ent.itemComponentQuantities)
+                    var algo = new Algo();
+                    ent.standardShippingWeight = algo.GetWeightsSumBoxes(ent,listSaved);
+
+                    var box = algo.CalculateOptimalSpace(ent, listSaved);
+
+                    ent.standardCartonHeight = box.Height;
+                    ent.standardCartonWidth = box.Width;
+                    ent.standardCartonDepth = box.Depth;
+
+                    if (  ent.standardShippingWeight==0)
                     {
-                        var found = listSaved.FirstOrDefault(s => s.sku == it.sku);
-                        if (found != null)
-                        {
-                            sumWeight += found.standardShippingWeight;
-                        }
-
+                          continue;
                     }
 
-                    ent.standardShippingWeight = sumWeight;
+
+
+                }
+
+                if (ent.standardShippingWeight == 0 )
+                {
+                    continue;
                 }
 
                  var m = new MainProductDirect();
@@ -1605,6 +1646,103 @@ namespace FurnitureDatabase
 
             
         }
+
+         public int AshleyPwdCustomerUpdate(string ashleyLogin, string ashleyPwd,string customer,string ip)
+        {
+          
+            decimal? result = 0;            
+            using (var cn = new SqlConnection(ashleysql))
+            {
+              result = cn.ExecuteNonQuery("update  AshleyPwdStore SET AshleyLogin=@AshleyLogin,AshleyPwd=@AshleyPwd,Updated=GetDate(),ip=@ip Where LoginUser=@Customer", 
+                  new {  AshleyLogin = ashleyLogin,
+                      AshleyPwd=ashleyPwd,
+                      ip=ip,
+                      Customer=customer });
+            }
+
+            return result==null?0:Convert.ToInt32(result.Value);
+        }
+
+         public int AshleyPwdCustomerGet(string customer)
+        {
+          
+            int? result = 0;            
+            using (var cn = new SqlConnection(ashleysql))
+            {
+              result = cn.ExecuteScalar<int>("SELECT count(*) FROM [AshleyPwdStore]  where LoginUser=@Customer", 
+                  new { Customer=customer });
+            }
+
+            return result==null?0:Convert.ToInt32(result.Value);
+        }
+
+        public List<ShopifyExportProdResult> ShopifyGetProductsCustomer(string customer)
+        {
+            List<ShopifyExportProdResult> prods = new List<ShopifyExportProdResult>();
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                
+                var res  = cn.ExecuteQuery<ShopifyExportProdResult>("SELECT Customer, Sku, SyncId, SyncDate, SyncError,[Url],ComplexSku FROM ShopifyExport WHERE Customer = @Customer", new {Customer=customer });
+                 
+                if(res.Count()>0)
+                {
+                    prods.AddRange(res);
+                }
+
+                
+            }
+
+            return prods;
+        }
+        public int ShopifyProductCustomerDelete(string customer,string sku)
+        {
+            //[Sku]       ,[SyncId]       ,[SyncDate]       ,[Customer]       ,[SyncError]
+
+         
+           int result = 0;            
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                result = cn.ExecuteNonQuery("Delete ShopifyExport Where [Customer] = @Customer and [Sku] = @Sku;", new {Customer=customer, Sku=sku});
+            }
+
+            return result;
+        }
+        public int ShopifyProductCustomerInsert(string customer,string sku,long? syncId, DateTime? syncDate,string url,string complexSku,string syncError=null)
+        {
+            //[Sku]       ,[SyncId]       ,[SyncDate]       ,[Customer]       ,[SyncError]
+
+          
+           int result = 0;            
+            using (var cn = new SqlConnection(ashleysql))
+            { 
+                    result = cn.ExecuteNonQuery("INSERT ShopifyExport(Customer,[Sku],[SyncId],[SyncDate],[SyncError],Url,ComplexSku) " +
+                        "values(@Customer,@Sku, @SyncId,@SyncDate,@SyncError,@Url,@ComplexSku);", new { Customer = customer, 
+                            Sku = sku, SyncId = syncId, SyncDate = syncDate, SyncError = syncError, Url=url,ComplexSku=complexSku });
+               
+            }
+
+            return result;
+        }
+        public int ShopifyProductCustomerUpdateOrInsert(string customer,string sku,decimal syncId, DateTime? syncDate,string url,string complexSku,string syncError=null)
+        {
+            //[Sku]       ,[SyncId]       ,[SyncDate]       ,[Customer]       ,[SyncError]
+
+          
+           int result = 0;            
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                
+                result = cn.ExecuteNonQuery("UPDATE ShopifyExport SET [Customer] = @Customer, [SyncId] = @SyncId, [SyncDate] = @SyncDate, [SyncError] = @SyncError ,Url=@Url, ComplexSku=@ComplexSku " +
+                          "WHERE [Sku] = @Sku;", new {Customer=customer, Sku=sku, SyncId=syncId, SyncDate=syncDate, SyncError=syncError, Url=url,ComplexSku=complexSku });
+                if (result == 0)
+                {
+                    result = cn.ExecuteNonQuery("INSERT ShopifyExport(Customer,[Sku],[SyncId],[SyncDate],[SyncError],Url,ComplexSku) " +
+                        "values(@Customer,@Sku, @SyncId,@SyncDate,@SyncError,@Url,@ComplexSku);", new { Customer = customer, Sku = sku, SyncId = syncId, SyncDate = syncDate, Url=url, SyncError = syncError,ComplexSku=complexSku });
+                }
+            }
+
+            return result;
+        }
          public int MapCategoryInsertCustomer(string ashleyCategory,string newCategory, string rules,string customer)
         {
             List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
@@ -1616,6 +1754,8 @@ namespace FurnitureDatabase
 
             return result==null?0:Convert.ToInt32(result.Value);
         }
+
+
         public int MapCategoryInsert(string ashleyCategory,string newCategory, string rules)
         {
             List<MapCategoryDTO> categoryDTOs = new List<MapCategoryDTO>();
@@ -1692,7 +1832,7 @@ namespace FurnitureDatabase
         public List<CategoryDTO> GetListCategoriesDirect()
         {
             List<CategoryDTO> categoryDTOs = new List<CategoryDTO>();
-            int cnt = 0;
+         //   int cnt = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
                   var categories = cn.ExecuteQuery<CategoryDTO>("Select Distinct [CategoryWondersign] As CategoryName, Category as CategoryAshley  from ProductImported where not CategoryWondersign is null    order by 1");
@@ -2054,10 +2194,7 @@ namespace FurnitureDatabase
 
         public void AutomapCategoriesToWondersignCategories()
         {
-            
-         
-
-
+            throw new Exception("Not implemented");
             //var sql = @"
             //            UPDATE ProductImported  SET 
             //            CategoryWondersign = '';
@@ -2250,6 +2387,13 @@ namespace FurnitureDatabase
                     else
                         includes.Add(new Include() { sku = comp.sku, quantity = comp.quantity, type = comp.type });
                 }
+                
+                foreach (var comp in product.itemComponentQuantities.OrderBy(c => c.type))
+                {
+                      
+
+                }
+
 
                 foreach (var component in includes)
                 {
@@ -2900,6 +3044,103 @@ namespace FurnitureDatabase
 
             }
         }
+        public async Task DeleteFilterAppSettings(string storeId)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                await cn.ExecuteNonQueryAsync("DELETE FROM FilterAppSettingsBigCommerce WHERE StoreId = @StoreId ", new
+                    {
+                     StoreId = storeId
+                });
+            }
+        }
+        public async Task UpdateFilterAppSettings(BigcommerceSetting setting)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                await cn.ExecuteNonQueryAsync("UPDATE FilterAppSettingsBigCommerce SET " +
+                    " Name=@Name, Domain=@Domain, ClientId=@ClientId, StoreId=@StoreId, AccessToken=@AccessToken, WebDavPath=@WebDavPath, WebDavToken=@WebDavToken, " +
+                    "WebDavUser=@WebDavUser, UserId=@UserId, UserEmail=@UserEmail, DontLoadProductsFromSubCats=@DontLoadProductsFromSubCats, DontAddCatsToFilter=@DontAddCatsToFilter, "+
+                    " Logins = @Logins, FilterList=@FilterList, LastSync=@LastSync, CurrentStatus=@CurrentStatus " +
+                    " WHERE SettingsId = @SettingsId ", new
+                    {
+                        SettingsId = setting.SettingsId,
+                        Name = setting.Name,
+                        Domain = setting.Domain,
+                        ClientId = setting.ClientId,
+                        StoreId = setting.StoreId,
+                        AccessToken = setting.AccessToken,
+                        WebDavPath = setting.WebDavPath,
+                        WebDavToken = setting.WebDavToken,
+                        WebDavUser = setting.WebDavUser,
+                        UserId = setting.UserId,
+                        UserEmail = setting.UserEmail,
+                        DontLoadProductsFromSubCats = setting.DontLoadProductsFromSubCats,
+                        DontAddCatsToFilter = setting.DontAddCatsToFilter,
+                        Logins = setting.Logins,
+                        FilterList = setting.FilterList,
+                        LastSync = setting.LastSync,
+                        CurrentStatus = setting.CurrentStatus
+                    });
+            }
+        }
+        public List<BigcommerceSetting> GetAllFilterAppSetting()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                return cn.ExecuteQuery<BigcommerceSetting>("Select * from FilterAppSettingsBigCommerce ").ToList<BigcommerceSetting>();
+            }
+        }
+        public async Task<List<BigcommerceSetting>> GetAllFilterAppSettingAsync()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                return (await cn.ExecuteQueryAsync<BigcommerceSetting>("Select * from FilterAppSettingsBigCommerce ")).ToList<BigcommerceSetting>();
+            }            
+        }
+        public async Task<BigcommerceSetting> GetFilterAppSettingByStoreId(string storeId)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var res = await cn.ExecuteQueryAsync<BigcommerceSetting>("Select top 1 * from FilterAppSettingsBigCommerce where StoreId=@StoreId", new { StoreId = storeId });
+                return res.FirstOrDefault();
+            }
+        }
+
+        public async Task<BigcommerceSetting> GetFilterAppSettingById(Guid settingsId)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var res = await cn.ExecuteQueryAsync<BigcommerceSetting>("Select top 1 * from FilterAppSettingsBigCommerce where SettingsId=@SettingsId", new { SettingsId = settingsId });
+                return res.FirstOrDefault();
+            }
+        }
+        public async Task AddFilterAppSettings(
+            Guid settingsId, string  name, string domain, string clientId, string storeId, string accessToken, string webDavPath,
+            string webDavToken, string webDavUser, string userId, string userEmail, bool dontLoadProductsFromSubCats, bool dontAddCatsToFilter, 
+            string logins, string filterList)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                await cn.ExecuteNonQueryAsync("INSERT INTO FilterAppSettingsBigCommerce (SettingsId, Name, Domain, ClientId, StoreId, AccessToken, WebDavPath, WebDavToken, " +
+                    "WebDavUser, UserId, UserEmail, DontLoadProductsFromSubCats, DontAddCatsToFilter, Logins, FilterList) " +
+                    " VALUES (@SettingsId, @Name, @Domain, @ClientId, @StoreId, @AccessToken, @WebDavPath, @WebDavToken, " +
+                    "@WebDavUser, @UserId, @UserEmail, @DontLoadProductsFromSubCats, @DontAddCatsToFilter, @Logins, @FilterList) ", new {
+                        SettingsId = settingsId,
+                        Name = name,
+                        Domain = domain,
+                        ClientId = clientId,
+                        StoreId = storeId,
+                        AccessToken = accessToken,
+                        WebDavPath = webDavPath,
+                        WebDavToken = webDavToken,
+                        WebDavUser = webDavUser, UserId = userId, 
+                        UserEmail = userEmail, 
+                        DontLoadProductsFromSubCats = dontLoadProductsFromSubCats, 
+                        DontAddCatsToFilter = dontAddCatsToFilter, 
+                        Logins = logins, FilterList = filterList  }); 
+                    }
+        }
 
         public  async Task<int> ProductUpdateOrInsertDirect(ProductAvailableDTO product, string datajson,int page)
         {
@@ -2960,14 +3201,14 @@ namespace FurnitureDatabase
             return res;
         }
 
-        public int ProductUpdateComplexSkuCustomer(string sku, string complexSKU,string customer,string dimensions)
+        public int ProductUpdateComplexSkuCustomer(string sku, string complexSKU,string customer,string dimensions,string boxes)
         {
             int res = 0;
             using (var cn = new SqlConnection(ashleysql))
             {
                
-                    res = cn.ExecuteNonQuery("UPDATE ProductImportedCustomer SET ComplexSKU=@ComplexSKU, Dimensions=@Dimensions  where Sku=@Sku and Customer=@Customer;",
-                        new { Sku = sku, ComplexSKU = complexSKU, Customer=customer,Dimensions=dimensions});
+                    res = cn.ExecuteNonQuery("UPDATE ProductImportedCustomer SET ComplexSKU=@ComplexSKU, Dimensions=@Dimensions, Boxes=@Boxes  where Sku=@Sku and Customer=@Customer;",
+                        new { Sku = sku, ComplexSKU = complexSKU, Customer=customer,Dimensions=dimensions,Boxes=boxes});
                 
             }
 
@@ -2986,9 +3227,7 @@ namespace FurnitureDatabase
 
             return res;
         }
-
-
-        public int ProductDirectUpdateComplexSkuName(string sku, string complexSKU, string productName,string dimensions)
+         public int ProductDirectUpdateComplexSkuName(string sku, string complexSKU, string productName,string dimensions,string boxes)
         {
             int res = 0;
             try
@@ -3002,11 +3241,12 @@ namespace FurnitureDatabase
                             new QueryField("Sku", sku),
                             new QueryField("ComplexSKU", complexSKU),
                             new QueryField("ProductName", productName),
-                            new QueryField("Dimensions", dimensions)
+                            new QueryField("Dimensions", dimensions),
+                            new QueryField("Boxes", boxes)
                         };
 
                         res = cn.ExecuteNonQuery("UPDATE ProductImported SET  " +
-                         " ComplexSKU=@ComplexSKU,ProductName=@ProductName,Dimensions=@Dimensions where Sku=@Sku;" +
+                         " ComplexSKU=@ComplexSKU,ProductName=@ProductName,Dimensions=@Dimensions, Boxes=@Boxes where Sku=@Sku;" +
                          "UPDATE ProductImportedAPI SET ComplexSKU=@ComplexSKU  where Sku=@Sku;",
                           param );
                     }
@@ -3021,6 +3261,45 @@ namespace FurnitureDatabase
             }catch(SqlException ex)
             {
                 throw new Exception($"P:{sku}:{complexSKU}:{productName}:{dimensions}", ex);
+            }
+
+            return res;
+        }
+
+
+        public int ProductDirectUpdateComplexSkuNameCustomer(string sku, string complexSKU, string productName,string dimensions,string boxes,string customer)
+        {
+            int res = 0;
+            try
+            {
+                using (var cn = new SqlConnection(ashleysql))
+                {
+                    if (dimensions != null)
+                    {
+                        var param = new[]
+                        {
+                            new QueryField("Sku", sku),
+                            new QueryField("ComplexSKU", complexSKU),
+                            new QueryField("ProductName", productName),
+                            new QueryField("Dimensions", dimensions),
+                            new QueryField("Boxes", boxes),
+                            new QueryField("Customer", customer)
+                        };
+
+                        res = cn.ExecuteNonQuery("UPDATE ProductImportedCustomer SET  " +
+                         " ComplexSKU=@ComplexSKU,ProductName=@ProductName,Dimensions=@Dimensions,Boxes=@Boxes where Sku=@Sku and Customer=@Customer;",  
+                          param );
+                    }
+                    else
+                    {
+                        res = cn.ExecuteNonQuery("UPDATE ProductImportedCustomer SET  " +
+                            " ComplexSKU=@ComplexSKU,ProductName=@ProductName  where Sku=@Sku and Customer=@Customer;" +
+                            new { Sku = sku, ComplexSKU = complexSKU, ProductName = productName ,Customer=customer});
+                    }
+                }
+            }catch(SqlException ex)
+            {
+                throw new Exception($"P:{sku}:{complexSKU}:{productName}:{dimensions}:{customer}", ex);
             }
 
             return res;
@@ -3055,6 +3334,68 @@ namespace FurnitureDatabase
             }
 
             return res;
+        }
+
+        public int ShippingAppSettingsBigCommerceInsert(ShippingAppSettingsBigCommerce setts)
+        {
+            //[Sku]       ,[SyncId]       ,[SyncDate]       ,[Customer]       ,[SyncError]
+          
+           int result = 0;            
+            using (var cn = new SqlConnection(ashleysql))
+            { 
+                    result = cn.ExecuteNonQuery("INSERT INTO  ShippingAppSettingsBigCommerce(UserId, StoreId, UserEmail, AccessToken) "
+                                +"VALUES  (@UserId, @StoreId, @UserEmail, @AccessToken)", 
+                                new { UserId=setts.UserId, StoreId=setts.StoreId, UserEmail=setts.UserEmail, AccessToken=setts.AccessToken });
+            }
+
+            return result; 
+        }
+
+         public int ShippingAppSettingsBigCommerceUpdate(ShippingAppSettingsBigCommerce setts)
+        {
+            //[Sku]       ,[SyncId]       ,[SyncDate]       ,[Customer]       ,[SyncError]
+          
+           int result = 0;            
+            using (var cn = new SqlConnection(ashleysql))
+            { 
+                    result = cn.ExecuteNonQuery("UPDATE  ShippingAppSettingsBigCommerce "
+                                +"SET UserEmail =@UserEmail, AccessToken =@AccessToken Where UserId =@UserId and StoreId = @StoreId ", 
+                                new { UserId=setts.UserId, StoreId=setts.StoreId, UserEmail=setts.UserEmail, AccessToken=setts.AccessToken });
+            }
+
+            return result;
+        }
+
+          public int ShippingAppSettingsBigCommerceDelete(ShippingAppSettingsBigCommerce setts)
+        {
+            //[Sku]       ,[SyncId]       ,[SyncDate]       ,[Customer]       ,[SyncError]
+          
+           int result = 0;            
+            using (var cn = new SqlConnection(ashleysql))
+            { 
+                    result = cn.ExecuteNonQuery("DELETE FROM ShippingAppSettingsBigCommerce "
+                                +"  Where UserId =@UserId and UserEmail = @UserEmail ", 
+                                new { UserId=setts.UserId, UserEmail=setts.UserEmail });
+            }
+
+            return result;
+        }
+
+        public ShippingAppSettingsBigCommerce ShippingAppSettingsBigCommerceGet(int userId, string storeId)
+        {
+            //[Sku]       ,[SyncId]       ,[SyncDate]       ,[Customer]       ,[SyncError]
+
+            ShippingAppSettingsBigCommerce result = null;
+            using (var cn = new SqlConnection(ashleysql))
+            { 
+                  var  results= cn.ExecuteQuery<ShippingAppSettingsBigCommerce>("SELECT TOP 1 UserId, StoreId, UserEmail, AccessToken FROM  ShippingAppSettingsBigCommerce "
+                                +"Where UserId=@UserId and StoreId=@StoreId", 
+                                new { UserId=userId, StoreId=storeId });
+
+                result = results.FirstOrDefault();
+            }
+
+            return result;
         }
 
 
@@ -3211,6 +3552,66 @@ namespace FurnitureDatabase
             return res;
         }
 
+         public async Task<int> ShopifyProductDelete(string sku,string customer)
+        {
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = await cn.ExecuteNonQueryAsync("DELETE ShopifyExport where sku=@Sku and Customer=@Customer;", new { Sku = sku, Customer=customer});
+            }
+
+            return res;
+        }
+
+        public async Task<int> ShopifyDeleteVariant(long syncId)
+        {
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = await cn.ExecuteNonQueryAsync("DELETE [ShopifyVariant] where SyncId=@SyncId;", new { SyncId = syncId});
+            }
+
+            return res;
+        }
+
+         public async Task<List<ShopifyVariant>> ShopifyGetVariants(long syncId)
+        {
+            List<ShopifyVariant> res = null;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = (List<ShopifyVariant>)await cn.ExecuteQueryAsync<ShopifyVariant>("Select  [Id],[SyncId],[SyncProdId],[SyncVariantId] from [ShopifyVariant] where SyncId=@SyncId;", new { SyncId = syncId});
+            }
+            return res;
+        }
+
+         public async Task<int> ShopifyVariantProductUpdateOrInsert(ShopifyVariant variant)
+        {
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res =await cn.ExecuteNonQueryAsync("UPDATE ShopifyVariant SET SyncId=@SyncId, SyncProdId=@SyncProdId, " +
+                    "SyncVariantId=@SyncVariantId "+
+                        " where SyncId=@SyncId and SyncProdId=@SyncProdId and SyncVariantId=@SyncVariantId;", new { 
+                            Id=variant.Id, 
+                            SyncId = variant.SyncId,
+                            SyncProdId=variant.SyncProdId,
+                            SyncVariantId=variant.SyncVariantId
+                        });
+                if (res == 0)
+                {
+                    res = await cn.ExecuteNonQueryAsync("INSERT INTO ShopifyVariant(Id, SyncId, SyncProdId, SyncVariantId) " +
+                            " VALUES(@Id, @SyncId, @SyncProdId, @SyncVariantId)", new
+                            {
+                                Id = variant.Id,
+                                SyncId = variant.SyncId,
+                                SyncProdId = variant.SyncProdId,
+                                SyncVariantId = variant.SyncVariantId
+                            });
+                }
+            }
+            return res;
+        }
+
         public async Task<int> ProductUpdateFullDirect(string sku, string dataFulljson)
         {
             int res = 0;
@@ -3354,17 +3755,17 @@ namespace FurnitureDatabase
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-                    var res = cn.ExecuteQuery<SkuCategoryBrand>("Select Sku,Category  from [ProductImportedCustomer] "+where+" order by sku desc");
+                    var res = cn.ExecuteQuery<SkuCategoryBrand>("Select Sku,Category,LastUpdateFull  from [ProductImportedCustomer] "+where+" order by sku desc");
                     return res;
             }
         }
 
-        public IEnumerable<SkuCategoryBrand> GetProductAllSkusDirect(string where="")
+        public IEnumerable<SkuCategoryBrand> GetProductAllSkusDirect()
         {
             using (var cn = new SqlConnection(ashleysql))
             {
                
-                    var res = cn.ExecuteQuery<SkuCategoryBrand>("Select Sku,Category  from ProductImported "+where+" order by sku desc");
+                    var res = cn.ExecuteQuery<SkuCategoryBrand>("Select Sku,Category  from ProductImported  order by sku desc");
                     return res;
                
             }
@@ -3389,10 +3790,68 @@ namespace FurnitureDatabase
 
                 var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "[Sku],[FullData],[LastUpdateFull], " +
-                    " [SeriesId],[Category],[Status],Dimensions,ProductNameCustom from ProductImported order by SeriesId");
+                    " [SeriesId],[Category],[Status],Dimensions,ProductNameCustom from ProductImported order by SeriesId,Sku");
                 return res;
             }
-        } public IEnumerable<ProductImportedDTO> GetProductFullDataAllDirectWithStatusNCCustomer(string customer)
+        } 
+         public IEnumerable<ProductImportedDTO> GetProductFullDataAllDirect(string[] skus)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+
+                var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
+                    "[Sku],[FullData],[LastUpdateFull], " +
+                    " [SeriesId],[Category],[Status],Dimensions,ProductNameCustom,Boxes from ProductImported WHERE  [Sku] IN (@Skus)",
+                        new { Skus = skus }
+                    );
+              
+                return res;
+            }
+        }
+         public IEnumerable<SkuBoxesDTO> GetSkuBoxesDTO(string[] skus)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                //var result = from p in ProductImported 
+                //             where skus.Contains(p.ComplexSku)
+                //             select new SkuBoxesDTO(){ Sku= p.ComplexSku, Boxes= p.Boxes };
+
+                var res = cn.ExecuteQuery<SkuBoxesDTO>("Select " +
+                    "[ComplexSku],Boxes,[CategoryWondersign] As Category, " +
+                    " CASE WHEN (JSON_VALUE(CAST(FullData AS NVARCHAR(MAX)),'$.itemConsumerAssembly')='Assembly Required') THEN 1 ELSE 0 END AS [IsAssembly]  from ProductImported WHERE  [ComplexSku] IN (@Skus)",
+                        new { Skus =  skus  }
+                    );
+
+
+                return res;
+            }
+        }
+         public IEnumerable<SkuBoxesDTO> GetSkuBoxesDTOAll()
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var res = cn.ExecuteQuery<SkuBoxesDTO>("Select [ComplexSku],Boxes,[CategoryWondersign] As Category," +
+                    " CASE WHEN (JSON_VALUE(CAST(FullData AS NVARCHAR(MAX)),'$.itemConsumerAssembly')='Assembly Required') THEN 1 ELSE 0 END AS [IsAssembly] "+
+                    " from ProductImported" );
+                return res;
+            }
+        }
+         public IEnumerable<ProductImportedDTO> GetProductFullDataAllDirectCustomer(string[] skus,string customer)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
+                    "[Sku],[FullData],[LastUpdateFull], " +
+                    " [SeriesId],[Category],[Status],Dimensions,ProductNameCustom,Boxes from ProductImported " +
+                    " Where Customer=@Customer  and [Sku] IN (@Skus) ",
+                        new { Skus = skus,Customer = customer }
+                    );
+              
+                return res;
+            }
+        }
+        
+        public IEnumerable<ProductImportedDTO> GetProductFullDataAllDirectWithStatusNCCustomer(string customer)
         {
             using (var cn = new SqlConnection(ashleysql))
             {
@@ -3400,7 +3859,7 @@ namespace FurnitureDatabase
                     var res = cn.ExecuteQuery<ProductImportedDTO>("Select [Sku],[FullData],[LastUpdateFull], " +
                         " [SeriesId],[Category],[Status],[BrandName],ProductName,[ComplexSku],[Sync2BC],[SyncError]," +
                         "[CategoryWondersign],Sync2BCdate,Dimensions,ProductNameCustom from ProductImportedCustomer " +
-                        "Where Status in ('N','C') and Customer=@Customer order by SeriesId", new { Customer = customer });
+                        "Where Status in ('N','C') and Customer=@Customer order by SeriesId,Sku", new { Customer = customer });
 
                     return res;
             }
@@ -3453,9 +3912,9 @@ namespace FurnitureDatabase
                     {
                         product = res.FirstOrDefault();
                     }
-                } 
+                }
 
-                return product.Subscribe == null ? false : (bool)product.Subscribe;
+            return product.Subscribe;// == null ? false : product.Subscribe;
         }
 
 
@@ -3563,7 +4022,7 @@ namespace FurnitureDatabase
             }
         }
 
-                public List<FurnitureCommon.ProductDirect> GetProductFullAllCustomer()
+          public List<FurnitureCommon.ProductDirect> GetProductFullAllCustomer(string customer)
         {
             List<FurnitureCommon.ProductDirect> prodDetailList = new List<FurnitureCommon.ProductDirect>();
 
@@ -3573,8 +4032,8 @@ namespace FurnitureDatabase
             {
                 prodsDTO = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                     "pd.[Sku],pd.[Data],pd.[LastUpdate],pd.[FullData], pd.[ProductName]," +
-                    "pd.[LastUpdateFull],pd.[SeriesId],pd.[Category],pd.[Status], pd.BrandName from ProductImportedCustomer pd ");
-                // + " pd   where pd.status in ('C','N','T') ");
+                    "pd.[LastUpdateFull],pd.[SeriesId],pd.[Category],pd.[Status], pd.BrandName from ProductImportedCustomer pd " +
+                     "  where Customer=@Customer  ",new { Customer=customer});//pd.status in ('C','N','T') ");
 
             }
             int cnt = 0;
@@ -3759,25 +4218,24 @@ namespace FurnitureDatabase
                     return res;
             }
         }
-
-         public IEnumerable<ProductImportedDTO> GetProductAllCustomer(bool includePKG=false)
+         public IEnumerable<ProductImportedDTO> GetProductAllCustomer(string customer,bool includePKG=false)
         {
             string where = "";
             if(!includePKG)
             {
-                where ="  where sku not like 'PKG%' ";
+                where =" and  sku not like 'PKG%' ";
             }
             using (var cn = new SqlConnection(ashleysql))
             {
-               
                     var res = cn.ExecuteQuery<ProductImportedDTO>("Select " +
                         "[Sku],[Data],[LastUpdate],[FullData]," +
-                        "[LastUpdateFull],[SeriesId],[Category],[Status],ComplexSku,ProductName,ProductNameCustom from ProductImportedCustomer "+where  );
+                        "[LastUpdateFull],[SeriesId],[Category],[Status],ComplexSku,ProductName,ProductNameCustom from ProductImportedCustomer where Customer=@Customer "+where,new { Customer = customer } );
                 
                 return res;
 
             }
         }
+       
         public CoasterProductImportedDTO GetCoasterProductByNumber(string productNumber)
         {
             using (var cn = new SqlConnection(ashleysql))
@@ -3834,6 +4292,13 @@ namespace FurnitureDatabase
                 await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET isDiscontinued = @IsDiscontinued, FullData=@FullData where sku=@Sku", new { Sku = sku, IsDiscontinued= isDiscontinued, FullData = fullData });
             }
         }
+        public async Task<int> SetCoasterProductFieldForGrouping(string sku, string fieldForGrouping)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                return await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET fieldForGrouping = @fieldForGrouping where sku=@Sku", new { Sku = sku, fieldForGrouping = fieldForGrouping });
+            }
+        }
         public async Task SetCoasterProductNameWithNoColor(string sku, string productNameNoColor)
         {
             using (var cn = new SqlConnection(ashleysql))
@@ -3842,11 +4307,11 @@ namespace FurnitureDatabase
             }
         }
     
-        public async Task SetCoasterProductFieldForGroupingValue()
+        public async Task<int> SetCoasterProductFieldForGroupingValue()
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-                await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET FieldForGrouping = Collection + '' + GroupNumber; ");
+              return  await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET FieldForGrouping = Collection + '' + GroupNumber; ");
             }
         }
 
@@ -3889,8 +4354,7 @@ namespace FurnitureDatabase
                 var res = await cn.ExecuteScalarAsync<int>(sqlStr, new {ProductName= newName, Sku = sku });
                 if (res == 0)
                 {
-                    await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET ProductName=@ProductName, ProductNameForDuplicate=@ProductName, LastUpdate=GETDATE() where sku=@Sku", new { Sku = sku, ProductName = newName });
-                    await CoasterMarkDuplicatedNames();
+                    await cn.ExecuteNonQueryAsync("UPDATE CoasterProductImported SET ProductName=@ProductName, ProductNameForDuplicate=@ProductName, LastUpdate=GETDATE(), isDuplicatedName = 0 where sku=@Sku", new { Sku = sku, ProductName = newName });
                     return 1;
                 }
                 return 2;

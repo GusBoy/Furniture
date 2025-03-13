@@ -1,4 +1,5 @@
-﻿using FurnitureFilter;
+﻿using FurnitureCommon;
+using FurnitureFilter;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -12,6 +13,19 @@ namespace FurnitureService
 {
     public static class SSettings
     {
+        private static string secretKeyToRunFurnitureService;
+        public static string SecretKeyToRunFurnitureService
+        {
+            get
+            {
+                if (secretKeyToRunFurnitureService == null)
+                {
+                    secretKeyToRunFurnitureService = ConfigurationManager.AppSettings["SecretKeyToRunFurnitureService"] + "";
+                }
+
+                return secretKeyToRunFurnitureService;
+            }
+        }
         private static float? coasterFreight;
         public static float CoasterFreight
         {
@@ -38,6 +52,20 @@ namespace FurnitureService
                 return exportBigCommerceThreadCount.Value;
             }
         }
+        private static bool? testMode;
+        public static bool TestMode
+        {
+            get
+            {
+                if (testMode == null)
+                {
+                    testMode =  (ConfigurationManager.AppSettings["TestMode"] +"")=="1";
+                }
+
+                return testMode.Value;
+            }
+        }
+
         private static int? exportBigCommercePause;
         public static int ExportBigCommercePause
         {
@@ -51,9 +79,76 @@ namespace FurnitureService
                 return exportBigCommercePause.Value;
             }
         }
+
+         private static string imageStorageWebPath;
+        /// <summary>
+        /// </summary>
+        public static string ImageStorageWebPath
+        {
+            get
+            {
+                if (imageStorageWebPath == null)
+                {
+                    imageStorageWebPath = (ConfigurationManager.AppSettings["ImageStorageWebPath"] +"");
+                }
+
+                return imageStorageWebPath;
+            }
+        }
+
+        private static string imageStorageFilePath;
+        /// <summary>
+        /// </summary>
+        public static string ImageStorageFilePath
+        {
+            get
+            {
+                if (imageStorageFilePath == null)
+                {
+                    imageStorageFilePath = (ConfigurationManager.AppSettings["ImageStorageFilePath"] +"");
+                }
+
+                return imageStorageFilePath;
+            }
+        }
+
+
+        private static string shopifyClientId;
+        /// <summary>
+        /// </summary>
+        public static string ShopifyClientId
+        {
+            get
+            {
+                if (shopifyClientId == null)
+                {
+                    shopifyClientId = (ConfigurationManager.AppSettings["ShopifyClientId"] +"");
+                }
+
+                return shopifyClientId;
+            }
+        }
+
+                private static string shopifyAccessToken;
+        /// <summary>
+        /// </summary>
+        public static string ShopifyAccessToken
+        {
+            get
+            {
+                if (shopifyAccessToken == null)
+                {
+                    shopifyAccessToken = (ConfigurationManager.AppSettings["ShopifyAccessToken"] +"");
+                }
+
+                return shopifyAccessToken;
+            }
+        }
+
+
          private static string service;
         /// <summary>
-        /// Direct to your Door
+        ///  
         /// </summary>
         public static string Service
         {
@@ -161,6 +256,27 @@ namespace FurnitureService
                 return allProcessImportAndExport.Value;
             }
         }
+
+         private static TimeSpan? exportShopifyTime;
+        public static TimeSpan ExportShopifyTime
+        {
+            get
+            {
+                if (exportShopifyTime == null)
+                {
+                    string s = ConfigurationManager.AppSettings["ExportShopifyTime"] + "";
+                    if (string.IsNullOrEmpty(s))
+                    {
+                        return TimeSpan.MaxValue;
+                    }
+                    exportShopifyTime = TimeSpan.Parse(s);
+                }
+
+                return exportShopifyTime.Value;
+            }
+        }
+
+
         private static TimeSpan? allProcessDirectImportAndExport;
         public static TimeSpan AllProcessDirectImportAndExport
         {
@@ -178,7 +294,25 @@ namespace FurnitureService
 
                 return allProcessDirectImportAndExport.Value;
             }
-        }
+        } private static TimeSpan? exportAuditProductsDelete;
+        public static TimeSpan  ExportAuditProductsDelete
+        {
+            get
+            {
+                if (exportAuditProductsDelete == null)
+                {
+                    string s = ConfigurationManager.AppSettings["ExportAuditProductsDelete"] + "";
+                    if (string.IsNullOrEmpty(s))
+                    {
+                        return TimeSpan.MaxValue;
+                    }
+
+                    exportAuditProductsDelete = TimeSpan.Parse(s);
+                }
+
+                return exportAuditProductsDelete.Value;
+            }
+        }  
         private static TimeSpan? exportBigCommerceTime;
         public static TimeSpan  ExportBigCommerceTime
         {
@@ -198,7 +332,21 @@ namespace FurnitureService
                 return exportBigCommerceTime.Value;
             }
         }  
-        
+
+         private static double? exportSaleCoasterPriceMultiplier;
+        public static double ExportSaleCoasterPriceMultiplier
+        {
+            get
+            {
+                if (exportSaleCoasterPriceMultiplier == null)
+                {
+                    exportSaleCoasterPriceMultiplier = Convert.ToDouble(ConfigurationManager.AppSettings["ExportSaleCoasterPriceMultiplier"] +"");
+                }
+
+                return exportSaleCoasterPriceMultiplier.Value;
+            }
+        }
+
         private static double? exportCoasterPriceMultiplier;
         public static double ExportCoasterPriceMultiplier
         {
@@ -210,6 +358,33 @@ namespace FurnitureService
                 }
 
                 return exportCoasterPriceMultiplier.Value;
+            }
+        }
+        
+        private static double? exportSalePriceMultiplier;
+        public static double ExportSalePriceMultiplier
+        {
+            get
+            {
+                if (exportSalePriceMultiplier == null)
+                {
+                    exportSalePriceMultiplier = Convert.ToDouble(ConfigurationManager.AppSettings["ExportSalePriceMultiplier"] +"");
+                }
+
+                return exportSalePriceMultiplier.Value;
+            }
+        }
+          private static double? exportShopifyPriceMultiplier;
+        public static double ExportShopifyPriceMultiplier
+        {
+            get
+            {
+                if (exportShopifyPriceMultiplier == null)
+                {
+                    exportShopifyPriceMultiplier = Convert.ToDouble(ConfigurationManager.AppSettings["ExportShopifyPriceMultiplier"] +"");
+                }
+
+                return exportShopifyPriceMultiplier.Value;
             }
         }
 
@@ -632,7 +807,15 @@ namespace FurnitureService
                 return bigCommmerceClientId;
             }
         }
-        
+       
+        public static string ServiceApiUrl
+        {
+            get
+            {
+                return ConfigurationManager.AppSettings["ServiceApiUrl"] + "";
+            }
+        }
+
         private static string ashleyWarehouse;
         public static string AshleyWarehouse
         {
@@ -661,13 +844,13 @@ namespace FurnitureService
             }
         }
 
-        public static List<BigcommerceSetting> BigcommerceSettings
+        public static List<FurnitureCommon.BigcommerceSetting> BigcommerceSettings
         {
             get
             {
-                 var serializer = new XmlSerializer(typeof(List<BigcommerceSetting>));
+                 var serializer = new XmlSerializer(typeof(List<FurnitureCommon.BigcommerceSetting>));
 
-                var bigcommerceSettings = new List<BigcommerceSetting>();
+                var bigcommerceSettings = new List<FurnitureCommon.BigcommerceSetting>();
 
                 var path = SSettings.BigcommerceXmlSettingsPath;
                 
@@ -675,12 +858,82 @@ namespace FurnitureService
                 using (Stream reader = new FileStream(path, FileMode.Open))
                 {
                     // Call the Deserialize method to restore the object's state.
-                    bigcommerceSettings = (List<BigcommerceSetting>)serializer.Deserialize(reader);
+                    bigcommerceSettings = (List<FurnitureCommon.BigcommerceSetting>)serializer.Deserialize(reader);
                 }
                 return bigcommerceSettings;
             }
         }
-        
+
+        private static string bigcommerceSettingsApp;
+        public static string BigcommerceSettingsAppPath
+        {
+            get
+            {
+                if (bigcommerceSettingsApp == null)
+                {
+                    bigcommerceSettingsApp = ConfigurationManager.AppSettings["BigcommerceSettingsApp"] + "";
+                }
+
+                return bigcommerceSettingsApp;
+            }
+        }
+
+        private static string bigcommerceSettingsAppLocalPathFolders;
+        public static string BigcommerceSettingsAppLocalPathFolders
+        {
+            get
+            {
+                if (bigcommerceSettingsAppLocalPathFolders == null)
+                {
+                    bigcommerceSettingsAppLocalPathFolders = ConfigurationManager.AppSettings["BigcommerceSettingsAppLocalPathFolders"] + "";
+                }
+
+                return bigcommerceSettingsAppLocalPathFolders;
+            }
+        }
+
+        private static string bigcommerceSettingsTangoList;
+        public static string BigcommerceSettingsTangoList
+        {
+            get
+            {
+                if (bigcommerceSettingsTangoList == null)
+                {
+                    bigcommerceSettingsTangoList = ConfigurationManager.AppSettings["BigcommerceSettingsTangoList"] + "";
+                }
+
+                return bigcommerceSettingsTangoList;
+            }
+        }
+
+        private static string bigcommerceSettingsTopFolderName;
+        public static string BigcommerceSettingsTopFolderName
+        {
+            get
+            {
+                if (bigcommerceSettingsTopFolderName == null)
+                {
+                    bigcommerceSettingsTopFolderName = ConfigurationManager.AppSettings["BigcommerceSettingsTopFolderName"] + "";
+                }
+
+                return bigcommerceSettingsTopFolderName;
+            }
+        }
+
+        private static string bigcommerceFiltersSettingsPath;
+        public static string BigcommerceFiltersSettingsPath
+        {
+            get
+            {
+                if (bigcommerceFiltersSettingsPath == null)
+                {
+                    bigcommerceFiltersSettingsPath = ConfigurationManager.AppSettings["BigcommerceFiltersSettingsPath"] + "";
+                }
+
+                return bigcommerceFiltersSettingsPath;
+            }
+        }
+
         private static string bigcommerceXmlSettingsPath;
         public static string BigcommerceXmlSettingsPath
         {
@@ -694,6 +947,27 @@ namespace FurnitureService
                 return bigcommerceXmlSettingsPath;
             }
         }
+
+
+     /*   public static List<BigcommerceSetting> FilterList
+        {
+            get
+            {
+                var serializer = new XmlSerializer(typeof(List<BigcommerceSetting>));
+
+                var bigcommerceSettings = new List<BigcommerceSetting>();
+
+                var path = SSettings.BigcommerceXmlSettingsPath;
+
+
+                using (Stream reader = new FileStream(path, FileMode.Open))
+                {
+                    // Call the Deserialize method to restore the object's state.
+                    bigcommerceSettings = (List<BigcommerceSetting>)serializer.Deserialize(reader);
+                }
+                return bigcommerceSettings;
+            }
+        }*/
 
         private static string bigcommerceProductJsonPath;
         public static string BigcommerceProductJsonPath

@@ -45,17 +45,23 @@
         <a href="/HOME/BigCommerceList" class="btn btn-primary btn-lg">BigCommerce List</a>
         <a href="/ManageProduct/Duplicate" class="btn btn-primary btn-lg">Duplicate List</a>
         <a href="/MapCategory/List" class="btn btn-primary btn-lg">Mapping Category List</a>
+        <a href="/HOME/BigCommerceList?express=true" class="btn btn-primary btn-lg">BigCommerce List(Express only)</a>
     </p>
-
+    <h3>BigCommerce Modern Database (Customer)</h3>
+    <p>
+        <a href="/HOME/BigCommerceList" class="btn btn-primary btn-lg">BigCommerce List - not implemented</a>
+        <a href="/ManageProduct/Duplicate" class="btn btn-primary btn-lg">Duplicate List - not implemented</a>
+        <a href="/MapCategoryCustomer/List" class="btn btn-primary btn-lg">Mapping Category List by Customer</a>
+    </p>
     <br />    <br />
     @if (Furniture5.Code.SSettings.UseNewVersion)
     {
-    <h3 class="disabled">BigCommerce Modern Database divided by Customer settings</h3>
-    <p>
-        <a href="/HOME/BigCommerceList" class="btn btn-primary btn-lg disabled">BigCommerce List</a>
-        <a href="/ManageProductCustomer/Duplicate" class="btn btn-primary btn-lg disabled">Duplicate List</a>
-        <a href="/MapCategoryCustomer/List" class="btn btn-primary btn-lg disabled">Mapping Category List</a>
-    </p>
+        <h3 class="disabled">BigCommerce Modern Database divided by Customer settings</h3>
+        <p>
+            <a href="/HOME/BigCommerceList" class="btn btn-primary btn-lg disabled">BigCommerce List</a>
+            <a href="/ManageProductCustomer/Duplicate" class="btn btn-primary btn-lg disabled">Duplicate List</a>
+            <a href="/MapCategoryCustomer/List" class="btn btn-primary btn-lg disabled">Mapping Category List</a>
+        </p>
     }
 
     <hr />   <h3>Inventory </h3>
@@ -77,14 +83,14 @@
 
     <hr />   <h3>Coaster API</h3>
 
-             <p>
-                 <a href="/ManageProduct/CoasterProducts" class="btn btn-primary btn-lg">Products from API</a>
-                 <a href="/ManageProduct/CoasterAdditionalFieldsList" class="btn btn-primary btn-lg">Additional Fields</a>
-                 <a href="/MapCategory/List?mode=coaster" class="btn btn-primary btn-lg">Mapping Category List</a>
-                 <a href="/ManageProduct/CoasterProducts?mode=duplicated" class="btn btn-primary btn-lg">Duplicated Names</a>
-                 
-                 <a href="/HOME/BigCommerceCoasterList" class="btn btn-primary btn-lg">BigCommerce Coaster List</a>
-             </p>
+    <p>
+        <a href="/ManageProduct/CoasterProducts" class="btn btn-primary btn-lg">Products from API</a>
+        <a href="/ManageProduct/CoasterAdditionalFieldsList" class="btn btn-primary btn-lg">Additional Fields</a>
+        <a href="/MapCategory/List?mode=coaster" class="btn btn-primary btn-lg">Mapping Category List</a>
+        <a href="/ManageProduct/CoasterProducts?mode=duplicated" class="btn btn-primary btn-lg">Duplicated Names</a>
+
+        <a href="/HOME/BigCommerceCoasterList" class="btn btn-primary btn-lg">BigCommerce Coaster List</a>
+    </p>
 </div>
 
 <div class="row">

@@ -17,7 +17,7 @@ namespace FurnitureService
         private TimeSpan mEveryTime;
         private System.Timers.Timer timer;
         private DateTime busySince = DateTime.MinValue;
-         
+        private bool useLongPeriod = false; 
         public TimeSpan EveryTime
         {
             get
@@ -30,10 +30,16 @@ namespace FurnitureService
             }
         }
 
-        public FSTask(TimeSpan everyTime)
+        public FSTask(TimeSpan everyTime,bool useLongPeriod=false)
         {
             EveryTime = everyTime;
+            this.useLongPeriod = useLongPeriod;
+        }
 
+         public FSTask(bool useLongPeriod=false)
+        {
+            EveryTime = TimeSpan.MaxValue;
+            this.useLongPeriod = useLongPeriod;
         }
 
          ~FSTask()
@@ -79,12 +85,23 @@ namespace FurnitureService
         {
             if (EveryTime != TimeSpan.MaxValue)
             {
-                DateTime nowTime = DateTime.Now;
-                DateTime oneAmTime = new DateTime(nowTime.Year, nowTime.Month, nowTime.Day, EveryTime.Hours, EveryTime.Minutes, 0, 0);
-                if (nowTime > oneAmTime)
-                    oneAmTime = oneAmTime.AddDays(1);
+                double tickTime = double.MaxValue;
 
-                double tickTime = (oneAmTime - nowTime).TotalMilliseconds;
+                if (useLongPeriod)
+                {
+                    DateTime nowTime = DateTime.Now;// 24 , 6 , 6 , 10, 10
+                    DateTime oneAmTime = DateTime.Now.AddMinutes(EveryTime.Minutes);
+                    tickTime = (oneAmTime - nowTime).TotalMilliseconds;
+                }
+                else
+                {
+                    DateTime nowTime = DateTime.Now;
+                    DateTime oneAmTime = new DateTime(nowTime.Year, nowTime.Month, nowTime.Day, EveryTime.Hours, EveryTime.Minutes, 0, 0);
+                    if (nowTime > oneAmTime)
+                        oneAmTime = oneAmTime.AddDays(1);
+
+                    tickTime = (oneAmTime - nowTime).TotalMilliseconds;
+                }
 
                 if (timer == null)
                 {

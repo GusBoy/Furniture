@@ -36,6 +36,35 @@ namespace Furniture5.Controllers
 
                     manageProduct = new GroupProducts().FillSingleProduct(manageProduct, ready4Export: false, SSettings.IgnoreCategories);
 
+                    Dictionary<string, List<string> > dicProdNames = new Dictionary<string, List<string>>();
+                    
+                    for (int i = 0; i < manageProduct.Count; i++)
+                    {
+                        string prodName = String.IsNullOrEmpty(manageProduct[i].Info.ProductNameCustom) ? FurnitureCommon.Utils.CreateProductName4Export(manageProduct[i]) : manageProduct[i].Info.ProductNameCustom;
+
+                        if (dicProdNames.ContainsKey(prodName))
+                        {
+                           // prodName += (" " + manageProduct[i].Info.ComplexSku);
+                           // manageProduct[i].Info.IsDuplicatedName = true;
+                            dicProdNames[prodName].Add(manageProduct[i].Info.ComplexSku);
+                        }
+                        else
+                        {
+                            dicProdNames.Add(prodName, new List<string>() { manageProduct[i].Info.ComplexSku  }) ;
+                        }
+                        manageProduct[i].Info.ProductName = prodName;
+                    }
+
+                     foreach( var rv in  dicProdNames.Values)
+                    {
+                        if(rv.Count>1)
+                        {
+                            var duplicates = manageProduct.FindAll(pr => rv.Contains(pr.Info.ComplexSku));
+                                duplicates.ForEach(c => c.Info.IsDuplicatedName = true);
+                        }
+                    }
+
+
                     MemoryCache.Default.AddOrGetExisting(keyManage, manageProduct, DateTime.Now.AddHours(1));
                 }
                 else
@@ -63,23 +92,24 @@ namespace Furniture5.Controllers
 
                 var mainsErrors = ManageProducts;
 
-                foreach (var m in mainsErrors)
-                {
-                    // m.Info.statusCode = m.Info.ProductName;
-                    m.Info.ProductName = FurnitureCommon.Utils.CreateProductName4Export(m);
-                }
+                //foreach (var m in mainsErrors)
+                //{
+                //    // m.Info.statusCode = m.Info.ProductName;
+                //    m.Info.ProductName = FurnitureCommon.Utils.CreateProductName4Export(m);
+                //}
 
-                List<MainProductDirect> mainsWithErrors = mainsErrors.FindAll(f => f.Info.SyncError != null && f.Info.SyncError.StartsWith("HttpStatus:409 The product name is a duplicate"));
+                List<MainProductDirect> mainsWithErrors = mainsErrors.FindAll(f => f.Info.IsDuplicatedName);
+                    //mainsErrors.FindAll(f => f.Info.SyncError != null && f.Info.SyncError.StartsWith("HttpStatus:409 The product name is a duplicate"));
 
                 var groupsByName = mainsWithErrors.GroupBy(m => m.Info.ProductName).ToList();
 
-                foreach (var f in groupsByName)
+                foreach (var f in groupsByName.OrderByDescending(c=>c.Count()))
                 {
                     listGroup.Add(new GroupMainProductDirect() { Description = f.Key, Entities = f.ToList() });
                 }
 
 
-                listGroup = listGroup.OrderBy(p => p.Description).ToList();
+              //  listGroup = listGroup.OrderBy(p => p.Description).ToList();
                 MemoryCache.Default.AddOrGetExisting(keyDuplicate, listGroup, DateTime.Now.AddHours(1));
 
 
@@ -123,6 +153,7 @@ namespace Furniture5.Controllers
                     if (p != null)
                     {
                         p.Info.ProductNameCustom = prodname;
+                        p.Info.IsDuplicatedName = false;
                         break;
                     }
 

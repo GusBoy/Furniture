@@ -39,9 +39,18 @@
     <LangVersion>7.3</LangVersion>
     <ErrorReport>prompt</ErrorReport>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Publish|AnyCPU'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\Publish\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DebugType>full</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+    <ErrorReport>prompt</ErrorReport>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+      <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
@@ -54,7 +63,12 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="BcApi.cs" />
+    <Compile Include="Data\BCVerifiedSignedRequest.cs" />
+    <Compile Include="Data\ShippingRateRequest.cs" />
+    <Compile Include="Data\ShippingRateResponse.cs" />
+    <Compile Include="Data\Carrier.cs" />
     <Compile Include="Data\OptionObjectUpdate.cs" />
+    <Compile Include="Data\Script.cs" />
     <Compile Include="Data\VariantMetafield.cs" />
     <Compile Include="Data\Channel.cs" />
     <Compile Include="Data\CustomField.cs" />

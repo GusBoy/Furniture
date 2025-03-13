@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace FurnitureCommon
+﻿namespace FurnitureCommon
 {
     //POST https://apigw3.ashleyfurniture.com/ashley-direct-catalog-experience/Catalog/product-categories-with-image HTTP/1.1
     //request {"customerNumber":"3753000","shipTo":"","allShipTo":true,"environment":"AFI","warehouse":["ECR"],"checkWarehouseOverrides":true,"noShowPricing":false,"securityAccesses":{"customerEdiAuthorization":true,"customerServiceAuthorization":false,"marketingSpecialistAuthorization":false,"homeStoreAuthorization":false,"aTPAuthorization":true,"mSEdiAuthorization":false,"hasPricingAuthorization":true,"isITAdmin":false,"wishListAuthorization":false,"isMasterUser":false}}

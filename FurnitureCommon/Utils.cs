@@ -41,12 +41,14 @@ namespace FurnitureCommon
     public static class Utils
     {
         private static Dictionary<string, string> libColors = null;  
-        private static string Lib(string srt)
+        public static string Lib(string srt)
         {
             if (libColors == null)
             {
                 libColors = new Dictionary<string, string>();
 
+                libColors.Add("dusk", "#4e5481");
+                libColors.Add("alloy", "#98979a");
                 libColors.Add("black", "#000000");
                 libColors.Add("jetblack", "#343434");
                 libColors.Add("licorice", "#1b1212");
@@ -392,9 +394,11 @@ namespace FurnitureCommon
                 libColors.Add("anchor", "#a39e98");
                 libColors.Add("tumbleweed", "#dea681");
                 libColors.Add("oak", "#c6a27e");
-               
+                libColors.Add("carbon", "#232323");
                 libColors.Add("steel", "#71797e");
-
+                libColors.Add("distressedwhite", "#ffffff");
+                libColors.Add("granite", "#746D71");
+                libColors.Add("alloy", "#9C998C");
             }
 
             if ( libColors.ContainsKey(srt))
@@ -453,7 +457,7 @@ namespace FurnitureCommon
 
                 return "#" + new string(chars);
 
-            }catch(Exception ex)
+            }catch(Exception )
             {
                 return null;
             }
@@ -479,7 +483,42 @@ namespace FurnitureCommon
             string colorOrStyle = item.color != null ? item.color.Replace("/", " ") : item.style;
             return (colorOrStyle+" "+(item.alternateDescription3 +"").Replace(item.seriesName, "") + " " +perBox).Replace("  "," ").Trim();
         }
+         public static  double RoundDownToNintyNine(double number)
+        {
+            if (number < 1)
+            {
+                return 0.99;
+            }
 
+            if (number < 100)
+            {
+                double intPart = Math.Truncate(number);
+                double floatPart = number - intPart;
+                if (floatPart < 0.5)
+                {
+                    return (intPart - 1) + 0.99;
+                }
+                else
+                {
+                    return intPart + 0.99;
+                }
+            }
+            else
+            {
+                double tenPart = Math.Truncate(number / 10) * 10;
+                double dozenPart = number - tenPart;
+                if (dozenPart < 5)
+                {
+                    return (tenPart - 10) + 9.99;
+                }
+                else
+                {
+                    return tenPart + 9.99;
+                }
+            }
+        }
+
+      
          public static string  CreateProductName4ExportDirect(ProductDirect item)
         {
             if (item.sku.StartsWith("CST-"))
@@ -587,4 +626,9 @@ namespace FurnitureCommon
             return   res;
         }
     }
+
+   
+
+
+   
 }

@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<ArrayOfBigcommerceSettiing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-  <BigcommerceSettiing>
+<ArrayOfBigcommerceSetting xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <BigcommerceSetting>
     <Name>Orange5</Name>
     <Domain>orange5</Domain>
     <ClientId>s1ajbv68r7jtm2sm8q2xg1ql18fg1je</ClientId>
@@ -11,5 +11,5 @@
 	<WebDavPath>https://orange5.mybigcommerce.com/dav</WebDavPath>
 	 <DontLoadProductsFromSubCats>True</DontLoadProductsFromSubCats>
 	<DontAddCatsToFilter>True</DontAddCatsToFilter> 
-  </BigcommerceSettiing>
-</ArrayOfBigcommerceSettiing>
+  </BigcommerceSetting>
+</ArrayOfBigcommerceSetting>

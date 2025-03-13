@@ -30,9 +30,19 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Publish|AnyCPU'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\Publish\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DebugType>full</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+    <ErrorReport>prompt</ErrorReport>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
@@ -53,6 +63,10 @@
     <ProjectReference Include="..\BigCommerceAPI\BigCommerceAPI.csproj">
       <Project>{d706ec18-0383-41e7-84e2-9063f0ae2c02}</Project>
       <Name>BigCommerceAPI</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\FurnitureCommon\FurnitureCommon.csproj">
+      <Project>{f565ecce-f1b3-4d88-9d76-f02a7c1b8320}</Project>
+      <Name>FurnitureCommon</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

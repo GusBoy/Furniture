@@ -4,11 +4,73 @@ using MimeKit;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.IO;
 
 namespace FurnitureService.Code
 {
     public static class Utils
     {
+        /// <summary>
+        /// not implemented yet
+        /// </summary>
+        /// <param name="imageUrl"></param>
+        /// <returns></returns>
+        // public static async Task<string> GetCachedImageUrl(string imageUrl)
+        //{
+        //    if (string.IsNullOrEmpty(imageUrl)) return string.Empty;
+           
+        //    if (!imageUrl.StartsWith("https:"))
+        //    {
+        //        imageUrl = "https:" + imageUrl;
+        //    }
+
+        //    string fileName = imageUrl.Substring(imageUrl.LastIndexOf('/'));
+
+        //    if( File.Exists(SSettings.ImageStorageFilePath +"\\"+fileName+".webp" )  )
+        //    {
+
+        //    }
+
+
+
+        //    System.Net.Http.HttpClient request = new System.Net.Http.HttpClient();
+           
+        //try
+        //{
+ 
+        //    var response = await request.GetAsync(imageUrl, System.Net.Http.HttpCompletionOption.ResponseHeadersRead);
+      
+        //    // Check the response status
+        //    if (response.StatusCode == HttpStatusCode.OK)
+        //    {
+                  
+        //            // The image exists, you can access the response headers
+        //        var contentLength = response.Content.Headers.ContentLength;// response.Headers["ContentLength"];
+        //        //string contentType = response.ContentType;
+
+              
+        //            return contentLength.Value / 1024;
+        //    }
+        //    else
+        //    {
+        //        // The image does not exist or there was an error
+        //       throw new Exception("Image not found or error occurred. "+imageUrl);
+        //    }
+
+        //   // response.Close();
+      
+        //}
+        //catch (Exception ex)
+        //{
+        //   throw new Exception("Image not found or error occurred."+imageUrl+"\r\n" +ex.ToString());
+  
+        //}
+
+            
+        //}
+
+
+
         public static bool SendEmail(string subject, string body, List<string> to, string from = "",
             string smtpserver = "", bool? enableSSL = false, int port = 25, string smtpUser = "", string smtpPwd = "",
             bool isBodyHtml = false, bool sendEmailNotification = false)

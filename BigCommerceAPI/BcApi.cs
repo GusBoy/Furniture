@@ -1,4 +1,5 @@
 ﻿using BigCommerceAPI.Data;
+using BigCommerceAPI.Data.Script;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -7,7 +8,10 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace BigCommerceAPI
 {
@@ -83,10 +87,15 @@ namespace BigCommerceAPI
 
     public class BcApi
     {
-       
-        private string ClientId = "";
-        private string StoreId = "";
-        private string AccessToken = "";
+        public const string BASE_URL = "https://api.bigcommerce.com/stores/";
+        public string ClientId { get; set; } = "";
+
+        private string storeId;
+        public string StoreId { get { return storeId; } set { 
+                storeId= value;
+             baseUrl = BASE_URL + value + "/";
+            } }
+        public string AccessToken { get; set; } = "";
 
         private string baseUrl = "";
         private int pauseTime = 0;
@@ -95,18 +104,152 @@ namespace BigCommerceAPI
 
         public const int LimitCategoryProduct = 9;
 
-        public BcApi(string clientId, string storeId, string accessToken, int pauseTime, Action pauseMessage = null)
+        public BcApi()
+        {
+
+        }
+
+         private void Init(string clientId, string storeId, string accessToken, int pauseTime, Action pauseMessage = null)
         {
 
             // https://api.bigcommerce.com/stores/v6qnks6i43/v3}
-            baseUrl = "https://api.bigcommerce.com/stores/" + storeId + "/";
+            baseUrl = BASE_URL + storeId + "/";
             ClientId = clientId;
             StoreId = storeId;
             AccessToken = accessToken;
             this.pauseTime = pauseTime;
             this.pauseMessage = pauseMessage;
         }
-       
+
+        public BcApi(string clientId, string storeId, string accessToken, int pauseTime, Action pauseMessage = null)
+        {
+            Init(clientId, storeId, accessToken, pauseTime, pauseMessage);
+        }
+
+        public  BCVerifiedSignedRequest VerifySignedRequest(string signedRequest, string secret)
+    {
+        string[] parts = signedRequest.Split('.');
+        string encodedData = parts[0];
+        string encodedSignature = parts[1];
+
+        // decode the data
+        string signature = Encoding.UTF8.GetString(Convert.FromBase64String(encodedSignature));
+        string jsonStr = Encoding.UTF8.GetString(Convert.FromBase64String(encodedData));
+
+        // confirm the signature
+        string expectedSignature;
+        using (var hmacsha256 = new HMACSHA256(Encoding.UTF8.GetBytes(secret)))
+        {
+            expectedSignature = ByteToString(hmacsha256.ComputeHash(Encoding.UTF8.GetBytes(jsonStr)));
+        }
+        if (!SlowEquals(Encoding.UTF8.GetBytes(expectedSignature), Encoding.UTF8.GetBytes(signature)))
+        {
+            throw new Exception("Bad signed request from BigCommerce!");
+        }        
+
+        return JsonConvert.DeserializeObject<BCVerifiedSignedRequest>(jsonStr);
+    }
+
+    // from: https://bryanavery.co.uk/cryptography-net-avoiding-timing-attack/
+    private  bool SlowEquals(byte[] a, byte[] b)
+    {
+        uint diff = (uint)a.Length ^ (uint)b.Length;
+        for (int i = 0; i < a.Length && i < b.Length; i++)
+            diff |= (uint)(a[i] ^ b[i]);
+        return diff == 0;
+    }
+
+    // from: https://stackoverflow.com/a/12804391/7414734
+    private string ByteToString(byte[] buff)
+    {
+        string sbinary = "";
+        for (int i = 0; i < buff.Length; i++)
+            sbinary += buff[i].ToString("X2"); /* hex format */
+        return sbinary.ToLower();
+    }
+
+
+        public async Task<BCOauthResponse> GetAccessTokenOAuth2(string AppId,string AppSecret,string RedirectUri, string code,string scope, string context)
+        {
+                 HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, "https://login.bigcommerce.com/oauth2/token");
+                Dictionary<string, string> body = new Dictionary<string, string>()
+                {
+                {"client_id", AppId},
+                {"client_secret", AppSecret },
+                {"redirect_uri", RedirectUri},
+                {"grant_type", "authorization_code"},
+                {"code", code},
+                {"scope", scope},
+                {"context",context}
+                };
+                request.Content = new FormUrlEncodedContent(body);
+
+
+            using (HttpClient client = new HttpClient())
+            {
+                HttpResponseMessage response = await client.SendAsync(request);
+                string content = await response.Content.ReadAsStringAsync();
+
+                BCOauthResponse oauthResponse = JsonConvert.DeserializeObject<BCOauthResponse>(content);
+
+                AccessToken = oauthResponse.access_token;
+
+                StoreId = oauthResponse.context;
+
+                ClientId = AppId;
+
+                return oauthResponse;
+
+            }
+
+                
+        }
+
+         public async Task<long> GetSizeOfImage(string imageUrl)
+        {
+            if (string.IsNullOrEmpty(imageUrl)) return 0;
+           
+            if (!imageUrl.StartsWith("https:"))
+            {
+                imageUrl = "https:" + imageUrl;
+            }
+
+            System.Net.Http.HttpClient request = new System.Net.Http.HttpClient();
+           
+        try
+        {
+ 
+            var response = await request.GetAsync(imageUrl, System.Net.Http.HttpCompletionOption.ResponseHeadersRead);
+      
+            // Check the response status
+            if (response.StatusCode == HttpStatusCode.OK)
+            {
+                  
+                    // The image exists, you can access the response headers
+                var contentLength = response.Content.Headers.ContentLength;// response.Headers["ContentLength"];
+                //string contentType = response.ContentType;
+
+              
+                    return contentLength.Value / 1024;
+            }
+            else
+            {
+                // The image does not exist or there was an error
+               throw new Exception("Image not found or error occurred. "+imageUrl);
+            }
+
+           // response.Close();
+      
+        }
+        catch (Exception ex)
+        {
+           throw new Exception("Image not found or error occurred."+imageUrl+"\r\n" +ex.ToString());
+  
+        }
+
+            
+        }
+
         private string Serialize(object obj)
         {
             Newtonsoft.Json.JsonSerializer serializer = new JsonSerializer();
@@ -130,25 +273,20 @@ namespace BigCommerceAPI
 
             return json;
         }
-        public bool CheckImageRequest(string url)
+        public  bool CheckImageRequest(string url)
         {
-            return true;
-            //HttpWebRequest request = (HttpWebRequest)HttpWebRequest.Create(url);
-            //request.Method = "HEAD";
-            //request.Timeout = (int)new TimeSpan(0, 0, 40).TotalMilliseconds;
+           // return true;
+            try
+            {
 
-            //bool exists=false;
-            //try
-            //{
-            //    request.GetResponse();
-            //    exists = true;
-            //}
-            //catch
-            //{
-            //    exists = false;
-            //}
 
-            //return exists;
+                return GetSizeOfImage(url).Result != 0;
+
+            }
+            catch
+            {
+                return false;
+            }
         }
         private ResultJson GetRequest(string url, string jsonData, string method = "GET")
         {
@@ -237,7 +375,11 @@ namespace BigCommerceAPI
 
                             if( ((int)result.Status)==429)
                             {
-                                this.pauseMessage.Invoke();
+                                if (this.pauseMessage != null)
+                                {
+                                    this.pauseMessage.Invoke();
+                                }
+                                
                                 System.Threading.Thread.Sleep(pauseTime);
                                 goto tooManyRequest;
                             }
@@ -284,7 +426,24 @@ namespace BigCommerceAPI
 
             return prod?.data;
         }
+         public bool ProductImageDelete(Image imfile)
+        {
+          
+            string jsonData = Serialize(imfile);
 
+            ResultJson data = GetRequest("v3/catalog/products/" + imfile.product_id + "/images/" + imfile.id, jsonData, "DELETE");
+            if (data.Status == HttpStatusCode.NoContent)
+            {
+                return true;
+
+            }
+            else
+            {
+                ExceptionThrow(data);
+            }
+            return false;
+
+        }
         public bool ProductImageDelete(ProductImageFile imfile)
         {
           
@@ -303,6 +462,8 @@ namespace BigCommerceAPI
             return false;
 
         }
+
+       
 
 
         public ProductReturn ProductUpdate(Product product)
@@ -324,6 +485,35 @@ namespace BigCommerceAPI
 
             return prod?.data;
         }
+
+
+        public ProductReturn ProductSkuUpdate(int productId)
+        {
+            ProductResponse prod = null;
+
+            var payload = new
+            {
+                sku = "SKU" + productId + "OD" // Set the new SKU for the product
+            };
+
+            var jsonPayload = JsonConvert.SerializeObject(payload);
+            var content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+
+
+            ResultJson data = GetRequest("v3/catalog/products/" + productId, jsonPayload, "PUT");
+            if (data.Status == HttpStatusCode.OK)
+            {
+                prod = JsonConvert.DeserializeObject<ProductResponse>(data.Result);
+
+            }
+            else
+            {
+                ExceptionThrow(data);
+            }
+
+            return prod?.data;
+        }
+
         public ProductResponse ProductCreate(Product product)
         {
             ProductResponse prod = null;
@@ -344,6 +534,54 @@ namespace BigCommerceAPI
 
             return prod;
         }
+
+         public string CarrierCreate(string carrier_id)
+        {
+           // ProductResponse prod = null;
+
+           // string jsonData = Serialize(carrier);
+
+           string jsonData = "{  \"carrier_id\" : \"carrier_"+carrier_id+"\",  \"connection\" : {}}";
+
+            ResultJson data = GetRequest("v2/shipping/carrier/connection", jsonData, "POST");
+            if (data.Status == HttpStatusCode.NoContent)
+            {
+                 
+                return data.Result;
+
+            }
+            else
+            {
+
+                ExceptionThrow(data);
+            }
+            return "";
+            //return prod;
+        }
+        public string CarrierDelete (string carrier_id)
+        {
+           // ProductResponse prod = null;
+
+           // string jsonData = Serialize(carrier);
+
+           string jsonData = "{  \"carrier_id\" : \"carrier_"+carrier_id+"\",  \"connection\" : {}}";
+
+            ResultJson data = GetRequest("v2/shipping/carrier/connection", jsonData, "DELETE");
+            if (data.Status == HttpStatusCode.NoContent)
+            {
+                 
+                return data.Result;
+
+            }
+            else
+            {
+
+                ExceptionThrow(data);
+            }
+            return "";
+            //return prod;
+        }
+
         public video VideoCreate(video video)
         {
             video prod = null;
@@ -1035,6 +1273,8 @@ namespace BigCommerceAPI
             
         }
 
+
+
         public ChannelResponse ChannelGetAll()
         {
             ChannelResponse creturn = null;
@@ -1157,10 +1397,12 @@ namespace BigCommerceAPI
                      if(returnObj.data!=null)
                   {
                         cats.AddRange(returnObj.data);
+                        if (returnObj.data.Length == 0) break;
                   }
             }
             else
             {
+                 
                 ExceptionThrow(data);
             }
             
@@ -1252,6 +1494,77 @@ namespace BigCommerceAPI
 
             return wbreturn;
         }
+
+
+        #region Template
+        public ScriptReturn AddScript(Script script)
+        {
+            ScriptReturn result = null;
+
+            string jsonData = Serialize(script);
+
+            ResultJson data = GetRequest("v3/content/scripts", jsonData, "POST");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<ScriptReturn>(data.Result);
+            }
+            else
+            {
+                string s = string.Empty;
+                if (data.errors != null)
+                {
+                    s = String.Join(",", data.errors);
+                };
+
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + data.title + " " + s);
+            }
+
+            return result;
+        }
+
+        public BigCommerceAPI.Data.Script.Data GetOrangeFiltersScript(string name)
+        {
+            ScriptReturnList result = null;         
+
+            ResultJson data = GetRequest("v3/content/scripts", null, "GET");
+
+            if (data.Status == HttpStatusCode.OK)
+            {
+                result = JsonConvert.DeserializeObject<ScriptReturnList>(data.Result);
+
+               foreach(var script in result.data)
+                {
+                    if (script.name.ToLower().IndexOf(name.ToLower()) >= 0) return script;
+                }
+            }
+            else
+            {
+                string s = string.Empty;
+                if (data.errors != null)
+                {
+                    s = String.Join(",", data.errors);
+                };
+
+                throw new Exception("HttpStatus:" + (int)data.Status + " " + data.title + " " + s);
+            }
+
+            return null;
+        }
+
+        public bool DeleteScript(string name)
+        {
+            
+            var script = GetOrangeFiltersScript(name);
+
+            ResultJson data = GetRequest("v3/content/scripts/" + script.uuid, null, "DELETE");
+
+            return false;
+        }
+
+
+
+        #endregion
 
     }
 }

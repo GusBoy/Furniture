@@ -256,6 +256,11 @@ namespace FurnitureCommon
         {
             bool conditionCheck = false;
 
+            //if (ent.ComplexSku.StartsWith("CST-") )
+            //{
+            //    return conditionCheck;
+            //}
+
             //if (ent.ComplexSku.StartsWith("CST-") && ent.ComplexSku.StartsWith("CST-"))
             //{
             //     conditionCheck = shortPrevSeriaId == shorSeriaId && ent.alternateDescription3==prev.alternateDescription3; //&& prev.itemClass == ent.itemClass;
@@ -282,7 +287,7 @@ namespace FurnitureCommon
             return conditionCheck;
         }
 
-         public List<MainProductDirect> GroupByAll2All(List<MainProductDirect> mainsIntro)
+         public List<MainProductDirect> GroupByAll2All(List<MainProductDirect> mainsIntro, bool  addImages=true,StringBuilder errors=null)
         {
             List<MainProductDirect> mainsGroups = new List<MainProductDirect>();
             FurnitureCommon.MainProductDirect prev = null;
@@ -328,8 +333,19 @@ namespace FurnitureCommon
 
                     continue;
                 }
+                bool? conditionCheck = null;
+                try
+                {
+                    conditionCheck = ConditionCheck(ent.Info, prev.Info);
+                }catch(Exception ex)
+                {
+                    if (errors != null)
+                    {
+                        errors.AppendLine(ent.Info.sku+" "+ex.ToString());
+                    }
 
-                bool? conditionCheck = ConditionCheck( ent.Info, prev.Info);
+                }
+
 
                 if (conditionCheck == null) continue;
                  
@@ -370,8 +386,10 @@ namespace FurnitureCommon
                  if (groupWithEqualName.Entities.Select(c => c.color).Distinct().Count() == 1)// один цвет у всех
                             {
 
-                       
-                                FillProductWithPictures(groupWithEqualName.Entities, groupWithEqualName.Info);
+                                    if (addImages)
+                                    {
+                                        FillProductWithPictures(groupWithEqualName.Entities, groupWithEqualName.Info);
+                                    }
                               
                                 
                                // GroupAdd(ref Product2Show,ref MainInfo, ready4Export);
@@ -471,8 +489,12 @@ namespace FurnitureCommon
                               
                                 if (MainInfoColor.Info != null)
                                 {
-                                    FillProductWithPictures(MainInfoColor.Entities, MainInfoColor.Info);
-                                    groupWithEqualName.OptionSelected = MainInfoColor.OptionSelected;
+                                  if (addImages)
+                                     {
+                                       FillProductWithPictures(MainInfoColor.Entities, MainInfoColor.Info);
+                                        }
+                        groupWithEqualName.OptionSelected = MainInfoColor.OptionSelected;
+                        
                                    // GroupAdd(ref Product2Show,ref MainInfoColor, ready4Export);
                                 }
 
@@ -505,8 +527,10 @@ namespace FurnitureCommon
 
                         }
                     }
-
-                     FillProductWithPictures(groupVar.Entities, m.Info);
+                    if (addImages)
+                    {
+                        FillProductWithPictures(groupVar.Entities, m.Info);
+                    }
                 }
 
 
@@ -627,15 +651,21 @@ namespace FurnitureCommon
                          }
                     }
                 }
-
-                if (p.Info.productAvailabilityInfo != null && !p.Info.ComplexSku.StartsWith("CST-"))
+                try
                 {
-                    var avail = p.Info.productAvailabilityInfo.FirstOrDefault();
-                    if (avail != null && avail.firstDate!=null)
+                    if (p.Info.productAvailabilityInfo != null && !p.Info.ComplexSku.StartsWith("CST-"))
                     {
-                        p.Description = p.Description + "<p>Avalaible to ship by <span class=\"availdate\">" + avail.firstDate.Value.ToString("d MMM, yyyy") + "</span></p>";
+                        var avail = p.Info.productAvailabilityInfo.FirstOrDefault();
+                        if (avail != null && avail.firstDate != null)
+                        {
+                            p.Description = p.Description + "<p>Avalaible to ship by <span class=\"availdate\">" + avail.firstDate.Value.ToString("d MMM, yyyy") + "</span></p>";
+                        }
                     }
+                }catch(Exception exx) { 
+                   //throw new Exception( p.Info.sku+ " "+ exx.ToString() );
+                   Console.WriteLine(p.Info.sku+ " "+ exx.ToString());
                 }
+
                 if (p.Info.itemComponentQuantities != null && p.Info.itemComponentQuantities.Length > 0)
                 {
                     if (!string.IsNullOrEmpty(p.Info.Dimensions))
@@ -704,19 +734,25 @@ namespace FurnitureCommon
               
             }
         }
-        private void FillProductWithPictures(List<ProductDirect> groupWithEqualName, ProductDirect prodG)
+        public void FillProductWithPictures(List<ProductDirect> groupWithEqualName, ProductDirect prodG)
         {
             List<string> imList = new List<string>();
-            foreach (var im in prodG.imageSet)
-            {
-                if (im.Length < 13) continue; //fixed for https://pict
-                imList.Add(im);
-            }
-
+            //foreach (var im in prodG.imageSet)
+            //{
+            //    if (im.Length < 13) continue; //fixed for https://pict
+            //    imList.Add(im);
+            //}
+             prodG.ImageByComplexSku = new Dictionary<string, string[]>();
             foreach (var groupProd in groupWithEqualName)
             {
                 if (groupProd.imageSet != null && groupProd.imageSet.Count() > 0)
                 {
+                   
+                    if (!prodG.ImageByComplexSku.ContainsKey(groupProd.ComplexSku))
+                    {
+                        prodG.ImageByComplexSku.Add(groupProd.ComplexSku, groupProd.imageSet);
+                    }
+
                     foreach (var im in groupProd.imageSet)
                     {
                         if (im.Length < 13) continue; //fixed for https://pict
@@ -726,6 +762,8 @@ namespace FurnitureCommon
                             imList.Add(im);
                         }
                     }
+
+                   
                 }
             }
 
