@@ -23,7 +23,10 @@ namespace BigCommerceAPI.Data
 
     public class BCVerifiedSignedRequest
     {
-          public string context { get; set; }
+        /// <summary>
+        /// Store ID
+        /// </summary>
+        public string context { get; set; }
      public BCOauthUser user { get; set; }
      public BCOauthUser owner { get; set; }
 

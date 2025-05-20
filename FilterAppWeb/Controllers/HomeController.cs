@@ -47,7 +47,7 @@ namespace FilterAppWeb.Controllers
                     id = userCookie["StoreId"];
                     FilterAppViewModel.IsInStore = true;
                 }              
-
+                 
                 if (id == "") return View(FilterAppViewModel);
 
                 var db = new FurnitureDatabase.FDatabase();

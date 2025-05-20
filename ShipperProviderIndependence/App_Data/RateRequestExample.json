@@ -1,0 +1,89 @@
+﻿{
+  "base_options": {
+    "origin": {
+      "street_1": "string",
+      "street_2": "string",
+      "zip": "94105",
+      "city": "San Francisco",
+      "state_iso2": "st",
+      "country_iso2": "US",
+      "address_type": "RESIDENTIAL"
+    },
+    "destination": {
+      "street_1": "string",
+      "street_2": "string",
+      "zip": "94105",
+      "city": "San Francisco",
+      "state_iso2": "st",
+      "country_iso2": "US",
+      "address_type": "RESIDENTIAL",
+      "form_fields": {
+        "1": "selected_value",
+        "3": "checkbox_selection_1"
+      }
+    },
+    "items": [
+      {
+        "sku": "string",
+        "variant_id": "string",
+        "product_id": "string",
+        "name": "string",
+        "length": {
+          "units": "cm",
+          "value": 0
+        },
+        "width": {
+          "units": "cm",
+          "value": 0
+        },
+        "height": {
+          "units": "cm",
+          "value": 0
+        },
+        "weight": {
+          "units": "oz",
+          "value": 0
+        },
+        "discounted_price": {
+          "currency": "string",
+          "amount": 0
+        },
+        "declared_value": {
+          "currency": "string",
+          "amount": 0
+        },
+        "quantity": 0,
+        "attributes": [
+          {
+            "key": "string",
+            "value": "string",
+            "namespace": "string",
+            "resource_type": "product",
+            "resource_id": "string",
+            "attribute_type": "metafield"
+          }
+        ]
+      }
+    ],
+    "customer": {
+      "customer_groups": [
+        {
+          "customer_group_id": 0,
+          "customer_group_name": "string"
+        }
+      ],
+      "customer_id": 0
+    },
+    "store_id": "string",
+    "request_context": {
+      "reference_values": [
+        {
+          "name": "string",
+          "value": "string"
+        }
+      ]
+    }
+  },
+  "zone_options": {},
+  "connection_options": {}
+}

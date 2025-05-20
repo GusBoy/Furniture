@@ -1,0 +1,66 @@
+﻿@model LoadSkusViewModel
+ 
+@if (ViewBag.Error != null)
+{
+    <text>Error: @ViewBag.Error
+    <br />
+    </text>
+}
+
+User:@ViewBag.User
+
+
+@using (Html.BeginForm("Load", "Provider", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+<div class="mb-3 col-12 col-md-9">
+    <label for="SkusInput" class="form-label">Enter SKUs (comma-separated):</label>
+    @Html.TextAreaFor(m => m.SkusInput,
+        new
+            {
+                @class = "form-control",
+            placeholder = "SKU1, SKU2, SKU3",
+            id = "SkusInput",
+            cols = "60",
+            rows = "3",
+            style="width:500px;"
+        })
+</div>
+
+    <button type="submit" class="btn btn-primary">Load</button>
+}
+
+<div class="row">
+    <div class="col">
+    @if (ViewBag.ErrorLoaded != null)
+    {
+        <p class="alert-danger"> @Html.Raw(ViewBag.ErrorLoaded) </p>
+    }
+    </div>
+</div>
+<h2>Products</h2>
+<table width="70%"> 
+    <tr>
+        <th>Sku</th>
+        <th>Height</th>
+        <th>Width</th>
+        <th>Depth</th>
+        <th>Weight</th>
+        <th>Price</th>
+        <th>Cost_price</th>
+    </tr>
+    @foreach (var product in Model.Products)
+    {
+       <tr>
+           <td>@product.sku</td>
+           <td>@product.height</td>
+           <td>@product.width</td>
+           <td>@product.depth</td>
+           <td>@product.weight</td>
+           <td>@product.price</td>
+           <td>@product.cost_price</td>
+
+       </tr>
+    }
+</table>
