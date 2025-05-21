@@ -563,14 +563,15 @@ namespace ShipperProviderIndependence.Controllers
 
                 req.Boxes =freightBoxList.ToArray();
 
-                req.ServiceLevel = "None"; 
+                req.ServiceLevel = "CurbsideLiftGate"; //Curbside Delivery
 
-            req.TotalDeclaredValue = new FreightClubApi.Data.Totaldeclaredvalue();
+                req.TotalDeclaredValue = new FreightClubApi.Data.Totaldeclaredvalue();
             req.TotalDeclaredValue.Value = sumPrice;
             req.TotalDeclaredValue.Unit = currencyUnit;
-            
+            req.Accessorials = WebSettings.Accessorials;
 
-            Utils.AddLog("Provider.rate","FreightClubApi.Data.GetRateRequest\r\n"+fcClient.Serialize(req), NLog.LogLevel.Info);
+
+                Utils.AddLog("Provider.rate","FreightClubApi.Data.GetRateRequest\r\n"+fcClient.Serialize(req), NLog.LogLevel.Info);
 
              GetRateResponse result = null;
             if (WebSettings.RunMethodFCGetRates)
@@ -620,7 +621,7 @@ namespace ShipperProviderIndependence.Controllers
                     sh.carrier_quotes[0].carrier_info = new BigCommerceAPI.Data.ShippingRate.Carrier_Info()
                     {
                         code = WebSettings.CarrierName,
-                        display_name = "Boats Shipping"
+                        display_name = "Boats Shipping" 
                     };
 
                    // sh.carrier_quotes[0].quotes = new BigCommerceAPI.Data.ShippingRate.Quote[QuotesObj.Quotes.Length];

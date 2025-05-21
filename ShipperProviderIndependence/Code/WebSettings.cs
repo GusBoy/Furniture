@@ -49,6 +49,10 @@ namespace ShipperProviderIndependence
                 serviceLevelCustomName = new Dictionary<string, string>();
 
                 string data = ConfigurationManager.AppSettings["ServiceLevelCustomName"] + "";
+                if(string.IsNullOrEmpty(data))
+                {
+                    return defaultName;
+                }
                 string[] datapairs = data.Split(';');
 
                 foreach (var pair in datapairs)
