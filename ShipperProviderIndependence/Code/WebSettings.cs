@@ -118,6 +118,19 @@ namespace ShipperProviderIndependence
                 return accessorials;
             }
 
+        } private static string serviceLevelGetRate;
+        public static string ServiceLevelGetRate
+        {
+            get
+            {
+                if (serviceLevelGetRate == null)
+                {
+                    serviceLevelGetRate = (ConfigurationManager.AppSettings["ServiceLevelGetRate"] + "");
+                }
+
+                return serviceLevelGetRate;
+            }
+
         }
          private static bool? carrierShowName;
         public static bool CarrierShowName
@@ -231,7 +244,30 @@ namespace ShipperProviderIndependence
                 return (float)exportCoasterPriceMultiplier.Value;
             }
         }
+        private static List<string> preferDeliveryService;
+        public static List<string> PreferDeliveryService
+        {
+            get
+            {
+                if (preferDeliveryService == null)
+                {
+                    var items= (ConfigurationManager.AppSettings["PreferDeliveryService"] + "").Split(',');
 
+                    preferDeliveryService = new List<string>();
+
+                    foreach (var item in items)
+                    {
+                        if (!string.IsNullOrEmpty(item))
+                        {
+                            preferDeliveryService.Add(item);
+                        }
+                    }
+                }
+
+                return preferDeliveryService;
+            }
+
+        }
    private static string [] serviceLevelNotAssembly;
         public static string [] ServiceLevelNotAssembly
         {

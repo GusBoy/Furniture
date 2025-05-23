@@ -98,7 +98,7 @@ namespace FreightClubAPI
 
          public async Task<GetRateResponse> GetRate(GetRateRequest req,int maxTime)
         {
-            var jsonResult = await ProcessWebRequest("/Rate/GetRates?maxTime="+maxTime, Serialize(req));
+            var jsonResult = await ProcessWebRequest("/Rate/GetRate?maxTime="+maxTime, Serialize(req));
              if(jsonResult != null)
             {
                 if (jsonResult.StartsWith("\"Error Code"))

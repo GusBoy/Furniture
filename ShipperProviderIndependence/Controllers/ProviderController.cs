@@ -563,12 +563,12 @@ namespace ShipperProviderIndependence.Controllers
 
                 req.Boxes =freightBoxList.ToArray();
 
-                req.ServiceLevel = "CurbsideLiftGate"; //Curbside Delivery
+                req.ServiceLevel = WebSettings.ServiceLevelGetRate; // "CurbsideLiftGate"; //Curbside Delivery
 
                 req.TotalDeclaredValue = new FreightClubApi.Data.Totaldeclaredvalue();
-            req.TotalDeclaredValue.Value = sumPrice;
-            req.TotalDeclaredValue.Unit = currencyUnit;
-            req.Accessorials = WebSettings.Accessorials;
+                req.TotalDeclaredValue.Value = sumPrice;
+                req.TotalDeclaredValue.Unit = currencyUnit;
+              //  req.Accessorials = WebSettings.Accessorials;
 
 
                 Utils.AddLog("Provider.rate","FreightClubApi.Data.GetRateRequest\r\n"+fcClient.Serialize(req), NLog.LogLevel.Info);
@@ -583,7 +583,9 @@ namespace ShipperProviderIndependence.Controllers
                  result = await fcClient.GetRate(req, WebSettings.MaxTimeForRequestFreightClub);
             }
 
-            var sh = new BigCommerceAPI.Data.ShippingRate.ShippingRateResponse();
+             Utils.AddLog("Provider.rate", "FreightClubApi.Data.FreightClubResponse "+ (WebSettings.RunMethodFCGetRates==true? "GetRates": "GetRate") + " \r\n" + fcClient.Serialize(result), NLog.LogLevel.Info);
+
+                var sh = new BigCommerceAPI.Data.ShippingRate.ShippingRateResponse();
 
             if (result.Error != null)
             { 
@@ -606,7 +608,7 @@ namespace ShipperProviderIndependence.Controllers
 
             //if( skuBoxesDto.FirstOrDefault(cc=>cc.IsAssembly==1)==null)
             //{
-            ServiceLevelsNeedToGo = WebSettings.ServiceLevelNotAssembly;
+            //ServiceLevelsNeedToGo = WebSettings.ServiceLevelNotAssembly;
             //}
             
 
@@ -644,63 +646,82 @@ namespace ShipperProviderIndependence.Controllers
                         listQ.Add(q1);
                     }
 
-                    for (int i = 0; i < QuotesObj.Quotes.Length/*sh.carrier_quotes[0].quotes.Length*/; i++)
-                    {
-                        
-                        if( WebSettings.IgnoreDeliveryService.Length>0 &&  WebSettings.IgnoreDeliveryService.Contains(QuotesObj.Quotes[i].CarrierScacCode))
+                    bool ignorePreferDeliveryService = WebSettings.PreferDeliveryService.Count==0?true:false;
+                    do {
+                        for (int i = 0; i < QuotesObj.Quotes.Length/*sh.carrier_quotes[0].quotes.Length*/; i++)
                         {
-                            continue;
-                        }
 
-                        if(! ServiceLevelsNeedToGo.Contains(QuotesObj.Quotes[i].ServiceLevel))
-                        {
-                            continue;
-                        }
+                            if (WebSettings.IgnoreDeliveryService.Length > 0 && WebSettings.IgnoreDeliveryService.Contains(QuotesObj.Quotes[i].CarrierScacCode))
+                            {
+                                continue;
+                            }
 
-                        var q = new BigCommerceAPI.Data.ShippingRate.Quote();
+                            if (!ServiceLevelsNeedToGo.Contains(QuotesObj.Quotes[i].ServiceLevel))
+                            {
+                                continue;
+                            }
 
-                        q.code = QuotesObj.Quotes[i].CarrierScacCode;
+                            var q = new BigCommerceAPI.Data.ShippingRate.Quote();
 
-                        q.rate_id = ""+QuotesObj.Quotes[i].CarrierId;
+                            q.code = QuotesObj.Quotes[i].CarrierScacCode;
 
-                        string servLevelDescription = WebSettings.ServiceLevelCustomName(QuotesObj.Quotes[i].ServiceLevel, QuotesObj.Quotes[i].ServiceLevelDescription);
-                        if(WebSettings.CarrierShowName)
-                        {
-                            q.display_name = QuotesObj.Quotes[i].CarrierName.TrimEnd('.') + " - "+servLevelDescription+" ";  
-                        }
-                        else
-                        {
-                            q.display_name = servLevelDescription; // +"<br/>"+QuotesObj.Quotes[i].CarrierDescription;
-                        }
-                        
-
-                       q.cost = new BigCommerceAPI.Data.ShippingRate.Cost() { 
-                           currency =  result.TotalNetCharge.Unit.ToUpper(),
-                           amount = QuotesObj.Quotes[i].NetCharge.Value  };
-
-                        if (WebSettings.DeliveryAddPercent != 0)    //can add % for charge
-                        {
-                            q.cost.amount = q.cost.amount * WebSettings.DeliveryAddPercent;
-                        }
-                         
-                        
-                       q.transit_time = new BigCommerceAPI.Data.ShippingRate.Transit_Time() { units = "BUSINESS_DAYS", duration = Convert.ToInt32( QuotesObj.Quotes[i].TransitDays.Value+WebSettings.DispatchDays )};
-                       q.dispatch_date = DateTime.Now.AddDays(WebSettings.DispatchDays).ToString("yyyy-MM-ddTHH:mm:sszzz");
-                       q.ServiceLevel = QuotesObj.Quotes[i].ServiceLevel;
+                            q.rate_id = "" + QuotesObj.Quotes[i].CarrierId;
 
 
-                        //sh.carrier_quotes[0].quotes[i] = q;
+                            if (!ignorePreferDeliveryService && !WebSettings.PreferDeliveryService.Contains(q.code))
+                            {
+                                continue;
+                            }
 
-                        //if(listQ.FirstOrDefault(pp=>pp.code==q.code)==null)
-                        //{ 
+
+                            string servLevelDescription = WebSettings.ServiceLevelCustomName(QuotesObj.Quotes[i].ServiceLevel, QuotesObj.Quotes[i].ServiceLevelDescription);
+                            if (WebSettings.CarrierShowName)
+                            {
+                                q.display_name = QuotesObj.Quotes[i].CarrierName.TrimEnd('.') + " - " + servLevelDescription + " ";
+                            }
+                            else
+                            {
+                                q.display_name = servLevelDescription; // +"<br/>"+QuotesObj.Quotes[i].CarrierDescription;
+                            }
+
+
+                            q.cost = new BigCommerceAPI.Data.ShippingRate.Cost()
+                            {
+                                currency = result.TotalNetCharge.Unit.ToUpper(),
+                                amount = QuotesObj.Quotes[i].NetCharge.Value
+                            };
+
+                            if (WebSettings.DeliveryAddPercent != 0)    //can add % for charge
+                            {
+                                q.cost.amount = q.cost.amount * WebSettings.DeliveryAddPercent;
+                            }
+
+
+                            q.transit_time = new BigCommerceAPI.Data.ShippingRate.Transit_Time() { units = "BUSINESS_DAYS", duration = Convert.ToInt32(QuotesObj.Quotes[i].TransitDays.Value + WebSettings.DispatchDays) };
+                            q.dispatch_date = DateTime.Now.AddDays(WebSettings.DispatchDays).ToString("yyyy-MM-ddTHH:mm:sszzz");
+                            q.ServiceLevel = QuotesObj.Quotes[i].ServiceLevel;
+
+
+                            //sh.carrier_quotes[0].quotes[i] = q;
+
+                            //if(listQ.FirstOrDefault(pp=>pp.code==q.code)==null)
+                            //{ 
                             listQ.Add(q);
-                            //if (listQ.Count() == WebSettings.MaxCarrierProvidersCount)
-                            //{
-                            //    break;
+                            if (listQ.Count() == WebSettings.MaxCarrierProvidersCount)
+                            {
+                                break;
+                            }
                             //}
-                        //}
-                        
-                    }
+
+                        }
+                        if(listQ.Count>0)
+                        {
+                            break;
+                        }
+
+                        ignorePreferDeliveryService = true;
+
+                    } while (listQ.Count > 0);
 
                     listQ = listQ.OrderBy(pp => pp.cost.amount).ToList();
 
