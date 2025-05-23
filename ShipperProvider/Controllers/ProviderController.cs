@@ -15,21 +15,30 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading.Tasks;
 using System.Web;
+using System.Web.Hosting;
 using System.Web.Http;
 using System.Web.Mvc;
 using System.Web.Routing;
 using System.Web.UI;
 using static System.Net.Mime.MediaTypeNames;
+using static System.Net.WebRequestMethods;
 
 namespace ShipperProvider.Controllers
 {
     public class ProviderController : Controller
     {
-        private string  App_Data
+        FileStorageService _file;
+        public ProviderController()
+        {
+            _file = new FileStorageService(App_Data);
+        }
+
+        private string App_Data
         {
             get
             {
-                return   Path.Combine(HttpContext.Request.PhysicalApplicationPath, "App_Data"); 
+                var _dataPath = HostingEnvironment.MapPath("~/App_Data");
+                return _dataPath;
             }
         }
 
@@ -306,8 +315,21 @@ namespace ShipperProvider.Controllers
             try { 
             LogRequest(HttpContext);
 
-           
-            FreightClubApiClient fcClient = new FreightClubApiClient(WebSettings.FreightClubAppUrl,WebSettings.FreightClubSecretId);
+                if (WebSettings.LocalDeliveryCost >= 0)
+                {
+                    //LocalDelivery(request);
+                    if (request.base_options.items.Length <= 3)
+                    {
+                        (bool flowControl, ActionResult value) = LocalDelivery(request);
+                        if (!flowControl)
+                        {
+                            return value;
+                        }
+
+                    }
+                }
+                 
+                FreightClubApiClient fcClient = new FreightClubApiClient(WebSettings.FreightClubAppUrl,WebSettings.FreightClubSecretId);
 
 
                 var errors = new List<BigCommerceAPI.Data.ShippingRate.Message>();
@@ -618,7 +640,55 @@ namespace ShipperProvider.Controllers
 
          //   return View();
         }
-          public ActionResult check_connection_options()
+
+        private (bool flowControl, ActionResult value) LocalDelivery(BigCommerceAPI.Data.ShippingRate.ShippingRateRequest request)
+        {
+            var listzips = _file.ReadProducts("ziprange.txt");
+
+            if (listzips.Contains(request.base_options.destination.zip))
+            {
+                var shipLocal = new BigCommerceAPI.Data.ShippingRate.ShippingRateResponse();
+                shipLocal.quote_id = "local"+Guid.NewGuid();
+                shipLocal.messages = new BigCommerceAPI.Data.ShippingRate.Message[] {
+                    new BigCommerceAPI.Data.ShippingRate.Message() {
+                       text="Local delivery available",
+                        type="INFO"
+                    } };
+                shipLocal.carrier_quotes = new BigCommerceAPI.Data.ShippingRate.Carrier_Quotes[1];
+                shipLocal.carrier_quotes[0] = new BigCommerceAPI.Data.ShippingRate.Carrier_Quotes();
+                shipLocal.carrier_quotes[0].carrier_info = new BigCommerceAPI.Data.ShippingRate.Carrier_Info()
+                {
+                    code = WebSettings.CarrierName,
+                    display_name = "BB Shipping"
+                };
+                List<BigCommerceAPI.Data.ShippingRate.Quote> listQ = new List<BigCommerceAPI.Data.ShippingRate.Quote>();
+                var q1 = new BigCommerceAPI.Data.ShippingRate.Quote();
+                
+                q1.code = "own";
+                q1.rate_id = "1";
+                q1.display_name = "Local(20 mil)";
+                q1.cost = new BigCommerceAPI.Data.ShippingRate.Cost()
+                {
+                    currency = "USD",
+                    amount = 125.00F
+                };
+                q1.transit_time = new BigCommerceAPI.Data.ShippingRate.Transit_Time() { units = "BUSINESS_DAYS", duration = WebSettings.DispatchDays };
+                q1.dispatch_date = DateTime.Now.AddDays(WebSettings.DispatchDays).ToString("yyyy-MM-ddTHH:mm:sszzz");
+
+                listQ.Add(q1);
+                shipLocal.carrier_quotes[0].quotes = listQ.ToArray();
+
+                string jsonlocal = new FreightClubApiClient("", "").Serialize(shipLocal, NullValueHandling.Include, DefaultValueHandling.Include);
+
+                Utils.AddLog("ProviderController.rate Local", "BigCommerceAPI.Data.ShippingRate.ShippingRateResponse\r\n" + jsonlocal, NLog.LogLevel.Info);
+
+                return (flowControl: false, value: this.Content(jsonlocal, "application/json", System.Text.Encoding.UTF8));
+            }
+
+            return (flowControl: true, value: null);
+        }
+
+        public ActionResult check_connection_options()
         {
             
             LogRequest(HttpContext);

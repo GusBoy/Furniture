@@ -434,8 +434,8 @@ namespace ShipperProviderIndependence.Controllers
                 req.DropOffLocation = new FreightClubApi.Data.Dropofflocation();
                 req.DropOffLocation.LocationType = Utils.FirstCharToUpper(request.base_options.destination.address_type);
                 req.DropOffLocation.ZipCode = request.base_options.destination.zip; //"59002";//Louisiana,Gonzales 70737  Dis=45018
-                req.DropOffLocation.Address1 = request.base_options.destination.street_1;// "5678 Destination Street";
-                req.DropOffLocation.Address2 = request.base_options.destination.street_2; //"Unit 101";
+                req.DropOffLocation.Address1 = request.base_options.destination.street_1?.Trim();// "5678 Destination Street";
+                req.DropOffLocation.Address2 = request.base_options.destination.street_2?.Trim(); //"Unit 101";
                 req.DropOffLocation.Country = request.base_options.destination.country_iso2;
                 req.DropOffLocation.City = request.base_options.destination.city;
 

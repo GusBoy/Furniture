@@ -156,9 +156,23 @@ namespace ShipperProvider
 
                 return (float)deliveryAddPercent.Value;
             }
-        } 
+        }
 
-          private static double? exportPriceMultiplier;
+        private static double? localDeliveryCost;
+        public static float LocalDeliveryCost
+        {
+            get
+            {
+                if (localDeliveryCost == null)
+                {
+                    localDeliveryCost = Convert.ToDouble(ConfigurationManager.AppSettings["LocalDeliveryCost"] + "");
+                }
+
+                return (float)localDeliveryCost.Value;
+            }
+        }
+
+        private static double? exportPriceMultiplier;
         public static float ExportPriceMultiplier
         {
             get
