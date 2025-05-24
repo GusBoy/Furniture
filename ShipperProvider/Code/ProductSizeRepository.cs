@@ -44,7 +44,13 @@ namespace ShipperProvider
                 HttpResponseMessage response =  client.SendAsync(request).Result;
                 content = await response.Content.ReadAsStringAsync();
 
-                  List<SkuBoxesDTO> list = JsonConvert.DeserializeObject<List<SkuBoxesDTO>>(content);
+                 if(content== "Can not find domain")
+                    {
+                        return new List<SkuBoxesDTO>();
+                    }
+
+
+                        List<SkuBoxesDTO> list = JsonConvert.DeserializeObject<List<SkuBoxesDTO>>(content);
 
                 
                 return list;
