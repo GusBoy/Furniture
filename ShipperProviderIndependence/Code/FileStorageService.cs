@@ -103,7 +103,7 @@ namespace ShipperProviderIndependence
         /// <returns><see cref="ShippingAppSettingsBigCommerce"/> instance, or null if not found.</returns>
         public ShippingAppSettingsBigCommerce ReadShippingSettings(BCVerifiedSignedRequest currUser)
         {
-            var sfile= $"Settings-{currUser.user.email}-{currUser.context}.bin";
+            var sfile= $"Settings-{currUser.context}.bin";
 
 
             if (_cache.Contains(sfile))
@@ -134,7 +134,7 @@ namespace ShipperProviderIndependence
         /// <param name="settings">Settings object to serialize.</param>
         public void WriteShippingSettings(ShippingAppSettingsBigCommerce settings)
         {
-            string sfile = $"Settings-{settings.UserEmail}-{settings.StoreId}.bin";
+            string sfile = $"Settings-{settings.StoreId}.bin";
             var path = GetFilePath(sfile);
             WriteToFile(path, settings);
 
@@ -151,7 +151,7 @@ namespace ShipperProviderIndependence
         /// <param name="settings">Settings object whose file should be renamed.</param>
         public void RenameShippingSettings(ShippingAppSettingsBigCommerce settings)
         {
-            string sfile = $"Settings-{settings.UserEmail}-{settings.StoreId}.bin";
+            string sfile = $"Settings-{settings.StoreId}.bin";
 
             if (_cache.Contains(sfile))
             {
@@ -163,7 +163,7 @@ namespace ShipperProviderIndependence
                 return;
 
             var timestamp = DateTime.UtcNow.ToString("yyyy-dd-MM-HH_mm_ss_zzz");
-            var newPath = GetFilePath($"Settings-{settings.UserEmail}-{settings.StoreId}_{timestamp}.bin");
+            var newPath = GetFilePath($"Settings-{settings.StoreId}_{timestamp}.bin");
             File.Move(oldPath, newPath);
         }
 
