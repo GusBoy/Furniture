@@ -19,6 +19,7 @@ using System.Web.Hosting;
 using System.Web.Http;
 using System.Web.Mvc;
 using System.Web.Routing;
+using System.Web.Services;
 using System.Web.UI;
 using static System.Net.Mime.MediaTypeNames;
 using static System.Net.WebRequestMethods;
@@ -315,18 +316,20 @@ namespace ShipperProvider.Controllers
             try { 
             LogRequest(HttpContext);
 
-                if (WebSettings.LocalDeliveryCost >= 0)
+                if (WebSettings.LocalDeliveryCostBasePayment >= 0)
                 {
+                   var qty = request.base_options.items.Sum(it => it.quantity);
+
                     //LocalDelivery(request);
-                    if (request.base_options.items.Length <= 3)
-                    {
-                        (bool flowControl, ActionResult value) = LocalDelivery(request);
+                    //if  (qty<=3) // (request.base_options.items.Length <= 3)
+                    //{
+                        (bool flowControl, ActionResult value) = LocalDelivery(request,qty);
                         if (!flowControl)
                         {
                             return value;
                         }
 
-                    }
+                   // }
                 }
                  
                 FreightClubApiClient fcClient = new FreightClubApiClient(WebSettings.FreightClubAppUrl,WebSettings.FreightClubSecretId);
@@ -640,8 +643,8 @@ namespace ShipperProvider.Controllers
 
          //   return View();
         }
-
-        private (bool flowControl, ActionResult value) LocalDelivery(BigCommerceAPI.Data.ShippingRate.ShippingRateRequest request)
+ 
+        private (bool flowControl, ActionResult value) LocalDelivery(BigCommerceAPI.Data.ShippingRate.ShippingRateRequest request,int qty)
         {
             var listzips = _file.ReadProducts("ziprange.txt");
 
@@ -663,17 +666,26 @@ namespace ShipperProvider.Controllers
                 };
                 List<BigCommerceAPI.Data.ShippingRate.Quote> listQ = new List<BigCommerceAPI.Data.ShippingRate.Quote>();
                 var q1 = new BigCommerceAPI.Data.ShippingRate.Quote();
-                
+
+                var costLocal = WebSettings.LocalDeliveryCostBasePayment;
+                if (qty > WebSettings.LocalDeliveryCostBaseLimit )
+                {
+                    costLocal += (qty - WebSettings.LocalDeliveryCostBaseLimit) * WebSettings.LocalDeliveryCostForExtraProduct;
+                }
+
+
                 q1.code = "own";
                 q1.rate_id = "1";
                 q1.display_name = "Local(20 mil)";
                 q1.cost = new BigCommerceAPI.Data.ShippingRate.Cost()
                 {
                     currency = "USD",
-                    amount = 125.00F
+                    amount = costLocal
                 };
                 q1.transit_time = new BigCommerceAPI.Data.ShippingRate.Transit_Time() { units = "BUSINESS_DAYS", duration = WebSettings.DispatchDays };
                 q1.dispatch_date = DateTime.Now.AddDays(WebSettings.DispatchDays).ToString("yyyy-MM-ddTHH:mm:sszzz");
+
+
 
                 listQ.Add(q1);
                 shipLocal.carrier_quotes[0].quotes = listQ.ToArray();

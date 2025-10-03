@@ -131,7 +131,24 @@ namespace ShipperProviderIndependence
                 return serviceLevelGetRate;
             }
 
+        } 
+        private static bool? ignoreAdditionalProducts;
+
+        public static bool IgnoreAdditionalProducts
+        {
+            get
+            {
+                if (ignoreAdditionalProducts == null)
+                {
+                    ignoreAdditionalProducts = (ConfigurationManager.AppSettings["IgnoreAdditionalProducts"] + "")=="1";
+                }
+
+                return ignoreAdditionalProducts.Value;
+            }
+
         }
+
+
          private static bool? carrierShowName;
         public static bool CarrierShowName
         {

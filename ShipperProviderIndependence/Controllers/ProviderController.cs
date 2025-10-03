@@ -420,7 +420,7 @@ namespace ShipperProviderIndependence.Controllers
                  
                 FreightClubApi.Data.GetRateRequest req = new FreightClubApi.Data.GetRateRequest();
 
-                req.OrderReferenceID =""+ request.base_options.customer.customer_id;
+                req.OrderReferenceID = request.base_options.destination.zip + " " + request.base_options.destination.street_1;
                 req.PickupDate = DateTime.Now.AddDays(WebSettings.DispatchDays).ToShortDateString();
                 req.PickupLocation = new FreightClubApi.Data.Pickuplocation();
                 req.PickupLocation.City = request.base_options.origin.city;//"45218";//b&b
@@ -471,6 +471,8 @@ namespace ShipperProviderIndependence.Controllers
 
                 foreach (var foundProd in foundProds)
                 {
+                   
+
                    var prodCart = request.base_options.items.FirstOrDefault(p => p.sku == foundProd.sku);
                     currencyUnit= prodCart.declared_value.currency.ToUpper();
                     var pallet = new FreightClubApi.Data.Pallet()
@@ -510,58 +512,60 @@ namespace ShipperProviderIndependence.Controllers
 
                 req.Pallets = freightPalleteList.ToArray();
 
-
-                List<FreightClubApi.Data.Box> freightBoxList = new List<FreightClubApi.Data.Box>();
-
-                foreach(var it in request.base_options.items)
+                if (WebSettings.IgnoreAdditionalProducts)
                 {
-                   if(freightPalleteList.FirstOrDefault(p => p.Sku == it.sku) != null)
-                   {
-                      continue;
-                   }
+                    List<FreightClubApi.Data.Box> freightBoxList = new List<FreightClubApi.Data.Box>();
 
-                    Box box = new Box();
-
-                    box.Description = it.name;
-                    box.Sku = it.sku;
-                    box.Quantity = it.quantity;
-                    box.UPCCode = "";
-                    box.Category = new FreightClubApi.Data.Category() { ID = "347" };
-                    box.Dimension = new FreightClubApi.Data.Dimension()
+                    foreach (var it in request.base_options.items)
                     {
-                        Unit = (it.height.units == "in") ? ("Inch") : (it.height.units),
-                        Height = float.Parse(it.height.value), // 35.0F,
-                        Width = float.Parse(it.width.value),// 96F
-                        Length = float.Parse(it.length.value)//125.0F
-                    };
-
-                    box.DeclaredValue =new Declaredvalue() { Unit = it.declared_value.currency.ToUpper(), Value = float.Parse(it.declared_value.amount) };
-                    
-                    box.Weight = new FreightClubApi.Data.Weight()
-                    {
-                        Unit = it.weight.units.ToUpper(),
-                        Value = float.Parse(it.weight.value)
-                    };
-
-                    sumWeight += box.Weight.Value * box.Quantity;
-
-                    sumPrice +=box.DeclaredValue.Value*box.Quantity;
-
-
-                    if (box.Dimension.Height * box.Dimension.Width * box.Dimension.Length == 0)
-                    {
-                        errors.Add(new BigCommerceAPI.Data.ShippingRate.Message()
+                        if (freightPalleteList.FirstOrDefault(p => p.Sku == it.sku) != null)
                         {
-                            text = "There isn't dimensions of the product " + it.sku + ". Can't calculate delivery",
-                            type = "ERROR"
-                        });
-                        continue;
+                            continue;
+                        }
+
+                        Box box = new Box();
+
+                        box.Description = it.name;
+                        box.Sku = it.sku;
+                        box.Quantity = it.quantity;
+                        box.UPCCode = "";
+                        box.Category = new FreightClubApi.Data.Category() { ID = "347" };
+                        box.Dimension = new FreightClubApi.Data.Dimension()
+                        {
+                            Unit = (it.height.units == "in") ? ("Inch") : (it.height.units),
+                            Height = float.Parse(it.height.value), // 35.0F,
+                            Width = float.Parse(it.width.value),// 96F
+                            Length = float.Parse(it.length.value)//125.0F
+                        };
+
+                        box.DeclaredValue = new Declaredvalue() { Unit = it.declared_value.currency.ToUpper(), Value = float.Parse(it.declared_value.amount) };
+
+                        box.Weight = new FreightClubApi.Data.Weight()
+                        {
+                            Unit = it.weight.units.ToUpper(),
+                            Value = float.Parse(it.weight.value)
+                        };
+
+                        sumWeight += box.Weight.Value * box.Quantity;
+
+                        sumPrice += box.DeclaredValue.Value * box.Quantity;
+
+
+                        if (box.Dimension.Height * box.Dimension.Width * box.Dimension.Length == 0)
+                        {
+                            errors.Add(new BigCommerceAPI.Data.ShippingRate.Message()
+                            {
+                                text = "There isn't dimensions of the product " + it.sku + ". Can't calculate delivery",
+                                type = "ERROR"
+                            });
+                            continue;
+                        }
+
+                        freightBoxList.Add(box);
                     }
 
-                    freightBoxList.Add(box);
+                    req.Boxes = freightBoxList.ToArray();
                 }
-
-                req.Boxes =freightBoxList.ToArray();
 
                 req.ServiceLevel = WebSettings.ServiceLevelGetRate; // "CurbsideLiftGate"; //Curbside Delivery
 
@@ -696,6 +700,7 @@ namespace ShipperProviderIndependence.Controllers
                                 q.cost.amount = q.cost.amount * WebSettings.DeliveryAddPercent;
                             }
 
+                            q.cost.amount= (float)Math.Round(q.cost.amount);
 
                             q.transit_time = new BigCommerceAPI.Data.ShippingRate.Transit_Time() { units = "BUSINESS_DAYS", duration = Convert.ToInt32(QuotesObj.Quotes[i].TransitDays.Value + WebSettings.DispatchDays) };
                             q.dispatch_date = DateTime.Now.AddDays(WebSettings.DispatchDays).ToString("yyyy-MM-ddTHH:mm:sszzz");

@@ -157,20 +157,49 @@ namespace ShipperProvider
                 return (float)deliveryAddPercent.Value;
             }
         }
-
-        private static double? localDeliveryCost;
-        public static float LocalDeliveryCost
+        
+        private static int? localDeliveryCostBaseLimit;
+        public static int LocalDeliveryCostBaseLimit
         {
             get
             {
-                if (localDeliveryCost == null)
+                if (localDeliveryCostBaseLimit == null)
                 {
-                    localDeliveryCost = Convert.ToDouble(ConfigurationManager.AppSettings["LocalDeliveryCost"] + "");
+                    localDeliveryCostBaseLimit = Convert.ToInt32(ConfigurationManager.AppSettings["LocalDeliveryCostBaseLimit"] + "");
                 }
 
-                return (float)localDeliveryCost.Value;
+                return  localDeliveryCostBaseLimit.Value;
             }
         }
+
+        private static double? localDeliveryCostBasePayment;
+        public static float LocalDeliveryCostBasePayment
+        {
+            get
+            {
+                if (localDeliveryCostBasePayment == null)
+                {
+                    localDeliveryCostBasePayment = Convert.ToDouble(ConfigurationManager.AppSettings["LocalDeliveryCostBasePayment"] + "");
+                }
+
+                return (float)localDeliveryCostBasePayment.Value;
+            }
+        }
+
+        private static double? localDeliveryCostForExtraProduct;
+        public static float LocalDeliveryCostForExtraProduct
+        {
+            get
+            {
+                if (localDeliveryCostForExtraProduct == null)
+                {
+                    localDeliveryCostForExtraProduct = Convert.ToDouble(ConfigurationManager.AppSettings["LocalDeliveryCostForExtraProduct"] + "");
+                }
+
+                return (float)localDeliveryCostForExtraProduct.Value;
+            }
+        }
+
 
         private static double? exportPriceMultiplier;
         public static float ExportPriceMultiplier
