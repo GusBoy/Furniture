@@ -444,6 +444,24 @@ namespace FurnitureService
                 taskAshleyNewProductToday.StartTimer();
             });
 
+
+
+             FSTask taskDeleteShopifyProductsDoesnotExits = new FSTask(SSettings.ExportAuditProductsDelete,true);
+
+            taskDeleteShopifyProductsDoesnotExits.action = new Action(async () =>
+            {
+                 NotifyLog notifyLog = new NotifyLog();
+                
+                _ = new ExportProducts(notifyLog).DeleteShopifyProductsDoesnotExits();
+                
+                await notifyLog.SendLogAsync("taskDeleteShopifyProducts that does not exists " + DateTime.Now);
+
+                notifyLog.Reset();
+
+                taskDeleteShopifyProductsDoesnotExits.StartTimer();
+            });
+
+
             FSTask taskExportAuditProductsDelete = new FSTask(SSettings.ExportAuditProductsDelete,true);
 
             taskExportAuditProductsDelete.action = new Action(async () =>
@@ -562,7 +580,12 @@ namespace FurnitureService
                             break;
                         case "DeleteProdsShopifyCustomer":
                             taskDeleteProdsShopifyCustomer.Execute(null, null);
+                            break; 
+
+                        case "DeleteShopifyProductsDoesnotExits":
+                            taskDeleteShopifyProductsDoesnotExits.Execute(null, null);
                             break;
+
                         case "FillFromAPIAndSaveAllCoasterProducts":
                             taskFillFromAPIAndSaveAllCoasterProducts.Execute(null, null);
                             break;

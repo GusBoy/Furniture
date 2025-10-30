@@ -3562,6 +3562,16 @@ namespace FurnitureDatabase
 
             return res;
         }
+        public async Task<int> ShopifyProductDelete(long syncId, string customer)
+        {
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = await cn.ExecuteNonQueryAsync("DELETE ShopifyExport where SyncId=@SyncId and Customer=@Customer;", new { SyncId = syncId, Customer = customer });
+            }
+
+            return res;
+        }
 
         public async Task<int> ShopifyDeleteVariant(long syncId)
         {
@@ -3574,7 +3584,47 @@ namespace FurnitureDatabase
             return res;
         }
 
-         public async Task<List<ShopifyVariant>> ShopifyGetVariants(long syncId)
+        public async Task<List<ShopifyExportProdResult>> ShopifyGetProductsThatDoesnotExist()
+        {
+            List<ShopifyExportProdResult> res = null;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = (List<ShopifyExportProdResult>)await cn.ExecuteQueryAsync<ShopifyExportProdResult>("SELECT  s.[SyncId],s.[ComplexSku],s.[Url] FROM [AshleyOriginal].[dbo].[ShopifyExport] AS s WHERE s.[ComplexSku] NOT IN ( SELECT p.[ComplexSku]   FROM [AshleyOriginal].[dbo].[ProductImportedAPI] AS p WHERE p.[ComplexSku] IS NOT NULL);");
+            }
+            return res;
+        }
+        public async Task<int> ShopifyDeleteProductsThatDoesnotExist()
+        {
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res =  await cn.ExecuteNonQueryAsync("DELETE FROM ShopifyExport WHERE  (ComplexSku NOT IN (SELECT ComplexSku  FROM  ProductImportedAPI AS p  WHERE  (ComplexSku IS NOT NULL)))");
+            }
+            return res;
+        }
+        public async Task<int> ShopifyDeleteVariantsThatDoesnotExist()
+        {
+            int res = 0;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res =  await cn.ExecuteNonQueryAsync("DELETE FROM ShopifyVariant FROM  ShopifyVariant INNER JOIN     ShopifyExport AS s ON ShopifyVariant.SyncProdId = s.SyncId LEFT OUTER JOIN  ProductImportedAPI AS p ON s.ComplexSku = p.ComplexSku WHERE (p.ComplexSku IS NULL)");
+            }
+            return res;
+        }
+
+
+         public async Task<List<ShopifyVariant>> ShopifyGetVariantsThatDoesnotExist()
+        {
+            List<ShopifyVariant> res = null;
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                res = (List<ShopifyVariant>)await cn.ExecuteQueryAsync<ShopifyVariant>("SELECT  v.[Id],v.[SyncId],v.[SyncProdId],v.[SyncVariantId] FROM[AshleyOriginal].[dbo].[ShopifyVariant] AS v WHERE v.[SyncProdId] IN( SELECT s.[SyncId]  FROM [AshleyOriginal].[dbo].[ShopifyExport] AS s   WHERE s.[ComplexSku] NOT IN( SELECT p.[ComplexSku]   FROM[AshleyOriginal].[dbo].[ProductImportedAPI] AS p   WHERE p.[ComplexSku] IS NOT NULL ))");
+            }
+
+            return res;
+        }
+
+        public async Task<List<ShopifyVariant>> ShopifyGetVariants(long syncId)
         {
             List<ShopifyVariant> res = null;
             using (var cn = new SqlConnection(ashleysql))

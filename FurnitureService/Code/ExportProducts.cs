@@ -1150,68 +1150,68 @@ namespace FurnitureService
             }
 
         }
-          
-        public void DeleteDiscontinuedShopifyProducts(bool isCustomer=false)
+
+        public void DeleteDiscontinuedShopifyProducts(bool isCustomer = false)
         {
             string log = "DiscontinuedShopifyProducts";
-            
-             
+
+
             try
             {
-              
+
                 Program.LogIt(Program.LogType.Info, "DeleteDiscontinuedShopify Start", log);
 
                 FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
                 List<FurnitureDatabase.Model.SkuCategoryBrand> mains = null;
                 if (isCustomer)
                 {
-                    mains=db.GetDiscontinuedProductSkuAllCustomer(SSettings.AshleyCustomer);
+                    mains = db.GetDiscontinuedProductSkuAllCustomer(SSettings.AshleyCustomer);
                 }
                 else
                 {
                     mains = db.GetDiscontinuedProductSkuAll();
                 }
-                 
-                ShopifyApi.ShopifyClient shClient = new ShopifyApi.ShopifyClient(SSettings.ShopifyClientId, SSettings.ShopifyAccessToken,30);
+
+                ShopifyApi.ShopifyClient shClient = new ShopifyApi.ShopifyClient(SSettings.ShopifyClientId, SSettings.ShopifyAccessToken, 30);
 
 
                 var mainsShopify = db.ShopifyGetProductsCustomer(SSettings.AshleyCustomer);//
 
                 int realDeletedDisconProd = 0;
-              
+
                 object locker = new object();
                 int threads = SSettings.ExportBigCommerceThreadCount;
-                Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism =  threads}, mainSku =>
-                { 
-                        var prodShopDb = mainsShopify.FirstOrDefault(c => c.Sku == mainSku.Sku);
-                        if (prodShopDb != null)
+                Parallel.ForEach(mains, new ParallelOptions() { MaxDegreeOfParallelism = threads }, mainSku =>
+                {
+                    var prodShopDb = mainsShopify.FirstOrDefault(c => c.Sku == mainSku.Sku);
+                    if (prodShopDb != null)
+                    {
+                    TooManyRequests:
+                        try
                         {
-                            TooManyRequests:
-                            try
-                            {
 
-                             var variants  = db.ShopifyGetVariants(prodShopDb.SyncId).Result;
+                            var variants = db.ShopifyGetVariants(prodShopDb.SyncId).Result;
 
 
                             foreach (var v in variants)
                             {
                                 var vv = shClient.DeleteVariant(v.SyncProdId, v.SyncVariantId).Result;
-                                
+
                             }
 
-                            _= db.ShopifyDeleteVariant(prodShopDb.SyncId).Result;
+                            _ = db.ShopifyDeleteVariant(prodShopDb.SyncId).Result;
 
                             string sResult = shClient.ProductDelete(prodShopDb.SyncId).Result;
-                                Program.LogIt(Program.LogType.Info, "delete discontinued product =" + prodShopDb.Sku + " id=" + prodShopDb.SyncId + " created:" + prodShopDb.SyncDate + " error:" + sResult, log);
-                              
-                                  _ =db.ShopifyProductDelete(mainSku.Sku,SSettings.AshleyCustomer);
+                            Program.LogIt(Program.LogType.Info, "delete discontinued product =" + prodShopDb.Sku + " id=" + prodShopDb.SyncId + " created:" + prodShopDb.SyncDate + " error:" + sResult, log);
 
-                                lock (locker)
-                                {
-                                    realDeletedDisconProd++;
-                                }
+                            _ = db.ShopifyProductDelete(mainSku.Sku, SSettings.AshleyCustomer);
+
+                            lock (locker)
+                            {
+                                realDeletedDisconProd++;
                             }
-                            catch (Exception exx3)
+                        }
+                        catch (Exception exx3)
                         {
                             Program.LogIt(Program.LogType.Error, "delete discontinued product =" + prodShopDb.Sku + " " + exx3, log);
                             if (exx3.ToString().Contains("Too Many Requests."))
@@ -1222,20 +1222,130 @@ namespace FurnitureService
                             }
                         }
                     }
-                          
-                });
-                    notifyLog.AddNotify(notifyLog.DiscontinuedShopifyProductsCount,realDeletedDisconProd);
 
-             
+                });
+                notifyLog.AddNotify(notifyLog.DiscontinuedShopifyProductsCount, realDeletedDisconProd);
+
+
                 Program.LogIt(Program.LogType.Info, "DeleteDiscontinuedProducts Finished", log);
             }
             catch (Exception ex)
             {
                 Program.LogIt(Program.LogType.Error, "DeleteDiscontinuedProducts " + ex.ToString(), log);
-                    
-                   
+
+
             }
-          
+
+        }
+
+        public async Task DeleteShopifyProductsDoesnotExits()
+        {
+            string log = "DeleteShopifyProductsDoesnotExits";
+
+            try
+            {
+
+                Program.LogIt(Program.LogType.Info, log+"Start", log);
+
+                FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
+                List<FurnitureDatabase.Model.SkuCategoryBrand> mains = null;
+                
+                 
+                ShopifyApi.ShopifyClient shClient = new ShopifyApi.ShopifyClient(SSettings.ShopifyClientId, SSettings.ShopifyAccessToken, 30);
+ 
+
+                var variantsForDelete = await db.ShopifyGetVariantsThatDoesnotExist();
+                 
+                object locker = new object();
+                int threads = SSettings.ExportBigCommerceThreadCount;
+                Parallel.ForEach(variantsForDelete, new ParallelOptions() { MaxDegreeOfParallelism = threads }, varDelete =>
+                {
+
+                    TooManyRequests:
+                        try
+                        {
+                        string stexDelVar = "(404 Not Found)";
+                            try
+                             {
+                                _ = shClient.DeleteVariant(varDelete.SyncProdId, varDelete.SyncVariantId).Result;
+                             }catch(Exception exDelVar)
+                            {
+                            stexDelVar=exDelVar.ToString();
+                            Program.LogIt(Program.LogType.Error, "shopify exception variant SyncProdId=" + varDelete.SyncProdId + " SyncVariantId=" + varDelete.SyncVariantId + " " + exDelVar, log);
+                             }
+
+                        if(stexDelVar.Contains("(404 Not Found)"))
+                        {
+                            _ = db.ShopifyDeleteVariant(varDelete.SyncId).Result;
+                            Program.LogIt(Program.LogType.Info, "delete does not exists variant SyncProdId=" + varDelete.SyncProdId, log);
+                        }
+                        
+
+                         
+                        }
+                        catch (Exception exx3)
+                        {
+                            Program.LogIt(Program.LogType.Error, "delete  variant SyncId =" + varDelete.SyncId + " " + exx3, log);
+                            if (exx3.ToString().Contains("Too Many Requests."))
+                            {
+                                Program.LogIt(Program.LogType.Info, "pause=" + SSettings.ExportBigCommercePause / 1000 + " sec", log);
+                                System.Threading.Thread.Sleep(SSettings.ExportBigCommercePause);
+                                goto TooManyRequests;
+                            }
+                        }
+                });
+
+
+                var productsForDelete = await db.ShopifyGetProductsThatDoesnotExist();
+
+                Parallel.ForEach(productsForDelete, new ParallelOptions() { MaxDegreeOfParallelism = threads }, prodDelete =>
+                {
+
+                TooManyRequests:
+                    try
+                    {
+
+                        string stexDelVar1 = "(404 Not Found)";
+                        try
+                        {
+                            _ = shClient.ProductDelete(prodDelete.SyncId).Result;
+
+                        }catch(Exception exDelProd)
+                        {
+                            stexDelVar1=exDelProd.ToString();
+                            Program.LogIt(Program.LogType.Error, "shopify exception product SyncProdId=" + prodDelete.SyncId + " " + exDelProd, log);
+                        }
+                        if (stexDelVar1.Contains("(404 Not Found)"))
+                        {
+                              _ = db.ShopifyProductDelete(prodDelete.SyncId, SSettings.AshleyCustomer).Result;
+                            Program.LogIt(Program.LogType.Info, "delete does not exists product SyncProdId=" + prodDelete.SyncId + " ComplexSku=" + prodDelete.ComplexSku + " Url=" + prodDelete.Url, log);
+                        }
+                    }
+                    catch (Exception exx3)
+                    {
+                        Program.LogIt(Program.LogType.Error, "delete product SyncProdId=" + prodDelete.SyncId + " ComplexSku=" + prodDelete.ComplexSku + " Url=" + prodDelete.Url + " " + exx3, log);
+                        if (exx3.ToString().Contains("Too Many Requests."))
+                        {
+                            Program.LogIt(Program.LogType.Info, "pause=" + SSettings.ExportBigCommercePause / 1000 + " sec", log);
+                            System.Threading.Thread.Sleep(SSettings.ExportBigCommercePause);
+                            goto TooManyRequests;
+                        }
+                    }
+
+
+                });
+
+
+                notifyLog.AddNotify(notifyLog.DiscontinuedShopifyProductsCount, 0);
+
+                 
+                Program.LogIt(Program.LogType.Info, log+" Finished", log);
+            }
+            catch (Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, log + " " + ex.ToString(), log);
+            }
+
         }
 
         public void DeleteShopifyProducts(bool isCustomer=false)
@@ -1344,14 +1454,7 @@ namespace FurnitureService
             {
                 ShopifyApi.ShopifyClient shClient = new ShopifyApi.ShopifyClient(SSettings.ShopifyClientId, SSettings.ShopifyAccessToken,30);
 
-                //var prod1 = await shClient.GetProduct(7605208613045,"Id,Variants");
-
-                //var newVar = new List<ShopifySharp.MetaField>();
-                //foreach(var k in prod1.Variants)
-                //{
-                //    newVar.AddRange(await shClient.GetMetafieldsByResourseId(k.Id.Value));
-
-                //}
+                
                 bool pass = true;
                 if (pass)
                 {
@@ -1364,8 +1467,8 @@ namespace FurnitureService
                         new ImportProducts(notifyLog).AutoMapCustomCategory();
                     }
 
-                    DeleteDiscontinuedShopifyProducts(isCustomer);
-
+                    //DeleteDiscontinuedShopifyProducts(isCustomer);
+                   await DeleteShopifyProductsDoesnotExits();
 
 
                 }//false
