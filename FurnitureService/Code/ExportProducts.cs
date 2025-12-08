@@ -3598,7 +3598,7 @@ namespace FurnitureService
                                             Program.LogIt(Program.LogType.Info, prod.sku + " Not found FakeDelete in " + cat.custom_url.url, sfx);
 
                                         }
-                                        else if (dbProduct.Status != "C" && dbProduct.Status != "N")
+                                        else if (dbProduct.Status != "C" /*&& dbProduct.Status != "N"*/)
                                         {
                                             if (!justReport)
                                             {
@@ -3694,7 +3694,7 @@ namespace FurnitureService
                                                     Program.LogIt(Program.LogType.Info, variant.sku + " VariantNotFoundInDB FakeDelete in " + cat.custom_url.url, sfx);
 
                                                 }
-                                                else if (dbProduct.Status != "C" && dbProduct.Status != "N")
+                                                else if (dbProduct.Status != "C"/* && dbProduct.Status != "N"*/)
                                                 {
                                                     if (!justReport)
                                                     {
@@ -4308,20 +4308,24 @@ namespace FurnitureService
                 foreach (var cat in bigCategories)
                 {
                     catsAmount++;
-                    int page = 0;
                     ProductReturnByCategoryResponse prodResult = null;
+                    int iteration = 0;
+                    int page = 0;
                     do
                     {
-
+                        // Если удаляем - запрашиваем страницу 0, т.к. продукты сдвигаются
+                        // Если ничего не удалили (все пропустили) - переходим к следующей странице
                         prodResult = bcapi.ProductGetAllByCategory(page, BcApi.LimitCategoryProduct, cat.id);
-                        page++;
+                        iteration++;
                         var products = prodResult.data;
 
-                        Program.LogIt(Program.LogType.Info,"p:"+ page + " of " +  prodResult.meta.pagination.total_pages+" cat:"+catsAmount+" of "+bigCategories.Count, "deleted");
+                        string v = $"iteration:{iteration} page:{page} products:";
+                        Program.LogIt(Program.LogType.Info, v + products.Count() + " cat:" + catsAmount + " of " + bigCategories.Count, "deleted");
 
                         List<string> list4Delete = new List<string>();
                         List<string> list4DeleteSkus = new List<string>();
                         List<string> list4Skip = new List<string>();
+                        bool deletedSomething = false;
                         try
                         {
                         foreach (var prod in products)
@@ -4351,25 +4355,48 @@ namespace FurnitureService
                             {
                                 bcapi.ProductDelete(deleteIds);
                                 Program.LogIt(Program.LogType.Info,String.Join(",",list4DeleteSkus) + " deleted in " + cat.custom_url.url, "deleted");
+                                deletedSomething = true;
                             }
 
-                          
-                            Program.LogIt(Program.LogType.Info, String.Join(",", list4Skip) + " skip in " + cat.custom_url.url, "deleted");
-                        
-                        
-                        
+
+                            if (list4Skip.Count > 0)
+                            {
+                                Program.LogIt(Program.LogType.Info, String.Join(",", list4Skip) + " skip in " + cat.custom_url.url, "deleted");
+                            }
+
+
+
                         }
                         catch (Exception exx)
                         {
                                 Program.LogIt(Program.LogType.Error,exx.ToString(), "deleted");
                         }
 
+                        // Выходим из цикла, если продуктов больше нет
+                        if (products == null || products.Count() == 0)
+                        {
+                            Program.LogIt(Program.LogType.Info, "No more products in category " + cat.custom_url.url, "deleted");
+                            break;
+                        }
 
+                        // Если удалили хоть что-то - возвращаемся к странице 0 (продукты сдвинулись)
+                        // Если ничего не удалили (все пропустили) - переходим к следующей странице
+                        if (deletedSomething)
+                        {
+                            page = 0;
+                        }
+                        else
+                        {
+                            page++;
+                            // Если достигли конца страниц - выходим
+                            if (prodResult.meta.pagination.total_pages > 0 && page >= prodResult.meta.pagination.total_pages)
+                            {
+                                Program.LogIt(Program.LogType.Info, "All pages processed for category " + cat.custom_url.url, "deleted");
+                                break;
+                            }
+                        }
 
-                       
-                        if (prodResult.meta.pagination.total_pages == 0) break;
-
-                    } while (prodResult.meta.pagination.current_page != prodResult.meta.pagination.total_pages);
+                    } while (true);
 
                 }
 

@@ -196,9 +196,9 @@ namespace FurnitureService
 
               await new ImportProducts(notifyLog).FillAshleyProductsByDivisions();
 
-                 await new ImportProducts(notifyLog).FillAshleyProductsByPage();
+                 await new ImportProducts(notifyLog).FillAshleyProductsByPage(AllUpdate:false);
 
-               await new ImportProducts(notifyLog).FillAshleyPackageApiByPage(saveonlypageinfo: false);
+               await new ImportProducts(notifyLog).FillAshleyPackageApiByPage(saveonlypageinfo: false,false);
 
                 (new ImportProducts(notifyLog)).FillComplexSkuPackageProductsCustomer();
 
@@ -342,10 +342,10 @@ namespace FurnitureService
                   NotifyLog notifyLog = new NotifyLog();
                 try
                 {
-                    await new ImportProducts(notifyLog).FillAshleyProductsByPage();
+                    await new ImportProducts(notifyLog).FillAshleyProductsByPage(AllUpdate:false);
                      
                  
-                await new ImportProducts(notifyLog).FillAshleyPackageApiByPage(saveonlypageinfo: true);
+                await new ImportProducts(notifyLog).FillAshleyPackageApiByPage(saveonlypageinfo: true,false);
 
                  (new ImportProducts(notifyLog)).FillComplexSkuAPIProducts();
 
@@ -391,7 +391,11 @@ namespace FurnitureService
                 try
                 {
                     await new ImportProducts(notifyLog).FillAshleyProductsByPage(true);
-                }catch(UnException)
+
+                    await new ImportProducts(notifyLog).FillAshleyPackageApiByPage(saveonlypageinfo: true, true);
+
+                }
+                catch(UnException)
                 {
                     notifyLog.AddNotify(notifyLog.UnauthorizedAshleyApi, "Auth error");
                 }
@@ -794,7 +798,7 @@ namespace FurnitureService
                             case "FillPackageApiByPage":
                             try
                             {
-                             _= new ImportProducts(notifyLogAll).FillAshleyPackageApiByPage(saveonlypageinfo: false);
+                             _= new ImportProducts(notifyLogAll).FillAshleyPackageApiByPage(saveonlypageinfo: false,true);
                                    notifyLogAll.Reset();
                             }
                             catch (Exception ex)
