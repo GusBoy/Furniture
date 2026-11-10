@@ -1,0 +1,90 @@
+{
+ "source": "https://bcirents.com/content/Filter/AllProducts/ProductsViewAll.json",
+ "note": "SalePrice is a float32 in the generator, so it is compared with Math.fround.",
+ "cases": [
+  {
+   "raw": "$79.99",
+   "SalePrice": 79.9899979,
+   "SalePriceStr": "$79.99",
+   "PriceStr": "$35",
+   "RetailPriceStr": ""
+  },
+  {
+   "raw": "$79.99",
+   "SalePrice": 79.9899979,
+   "SalePriceStr": "$79.99",
+   "PriceStr": "$35",
+   "RetailPriceStr": ""
+  },
+  {
+   "raw": "$89.99",
+   "SalePrice": 89.9899979,
+   "SalePriceStr": "$89.99",
+   "PriceStr": "$35",
+   "RetailPriceStr": ""
+  },
+  {
+   "raw": "$89.99",
+   "SalePrice": 89.9899979,
+   "SalePriceStr": "$89.99",
+   "PriceStr": "$35",
+   "RetailPriceStr": ""
+  },
+  {
+   "raw": "$89.99",
+   "SalePrice": 89.9899979,
+   "SalePriceStr": "$89.99",
+   "PriceStr": "$35",
+   "RetailPriceStr": ""
+  },
+  {
+   "raw": "$59.99",
+   "SalePrice": 59.9900017,
+   "SalePriceStr": "$59.99",
+   "PriceStr": "$35",
+   "RetailPriceStr": ""
+  },
+  {
+   "raw": "$59.99",
+   "SalePrice": 59.9900017,
+   "SalePriceStr": "$59.99",
+   "PriceStr": "$35",
+   "RetailPriceStr": ""
+  },
+  {
+   "raw": "$79.99",
+   "SalePrice": 79.9899979,
+   "SalePriceStr": "$79.99",
+   "PriceStr": "$35",
+   "RetailPriceStr": ""
+  },
+  {
+   "raw": "$79.99",
+   "SalePrice": 79.9899979,
+   "SalePriceStr": "$79.99",
+   "PriceStr": "$35",
+   "RetailPriceStr": ""
+  },
+  {
+   "raw": "$89.99",
+   "SalePrice": 89.9899979,
+   "SalePriceStr": "$89.99",
+   "PriceStr": "$35",
+   "RetailPriceStr": ""
+  },
+  {
+   "raw": "$89.99",
+   "SalePrice": 89.9899979,
+   "SalePriceStr": "$89.99",
+   "PriceStr": "$35",
+   "RetailPriceStr": ""
+  },
+  {
+   "raw": "$89.99",
+   "SalePrice": 89.9899979,
+   "SalePriceStr": "$89.99",
+   "PriceStr": "$35",
+   "RetailPriceStr": ""
+  }
+ ]
+}

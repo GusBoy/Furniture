@@ -1,0 +1,356 @@
+{
+ "source": "https://hiltonfurnitureandmattress.com/content/Filter/AllProducts/ProductsViewAll.json",
+ "note": "Width/Height/Depth are the final feed values: they come from the Dimensions text only when it parses, otherwise from the product fields.",
+ "cases": [
+  {
+   "shape": "9W x 9H x 9D",
+   "raw": "42W x 36.13H x 42D",
+   "Width": 42,
+   "Height": 36.1300011,
+   "Depth": 42
+  },
+  {
+   "shape": "9W x 9H x 9D",
+   "raw": "36W x 39H x 36D",
+   "Width": 36,
+   "Height": 39,
+   "Depth": 36
+  },
+  {
+   "shape": "9W x 9H x 9D",
+   "raw": "54.13W x 35.5H x 17.75D",
+   "Width": 54.1300011,
+   "Height": 35.5,
+   "Depth": 17.75
+  },
+  {
+   "shape": "9W x 9H x 9D",
+   "raw": "30W x 36H x 36D",
+   "Width": 30,
+   "Height": 36,
+   "Depth": 36
+  },
+  {
+   "shape": "9W x 9H x 9D",
+   "raw": "45W x 36.13H x 32D",
+   "Width": 45,
+   "Height": 36.1300011,
+   "Depth": 32
+  },
+  {
+   "shape": "9W x 9H x 9D",
+   "raw": "60W x 36H x 36D",
+   "Width": 60,
+   "Height": 36,
+   "Depth": 36
+  },
+  {
+   "shape": "9W x 9H x 9D",
+   "raw": "82W x 79.25H x 92.5D",
+   "Width": 82,
+   "Height": 79.25,
+   "Depth": 92.5
+  },
+  {
+   "shape": "9W x 9H x 9D",
+   "raw": "79.25W x 60H x 90.25D",
+   "Width": 79.25,
+   "Height": 60,
+   "Depth": 90.25
+  },
+  {
+   "shape": "9W x 9H x 9D.",
+   "raw": "42.13W x 36.13H x 42.5D.",
+   "Width": 42.1300011,
+   "Height": 36.1300011,
+   "Depth": 42.5
+  },
+  {
+   "shape": "9W x 9H x 9D.",
+   "raw": "74W x 36H x 17D.",
+   "Width": 74,
+   "Height": 36,
+   "Depth": 17
+  },
+  {
+   "shape": "9W x 9H x 9D.",
+   "raw": "60W x 30.25H x 36D.",
+   "Width": 60,
+   "Height": 30.25,
+   "Depth": 36
+  },
+  {
+   "shape": "9W x 9H x 9D.",
+   "raw": "74.13W x 36.13H x 17.38D.",
+   "Width": 74.1299973,
+   "Height": 36.1300011,
+   "Depth": 17.3799992
+  },
+  {
+   "shape": "9W x 9H x 9D.",
+   "raw": "81.75W x 44.75H x 89.5D.",
+   "Width": 81.75,
+   "Height": 44.75,
+   "Depth": 89.5
+  },
+  {
+   "shape": "9W x 9H x 9D.",
+   "raw": "65.25W x 48.25H x 89.5D.",
+   "Width": 65.25,
+   "Height": 48.25,
+   "Depth": 89.5
+  },
+  {
+   "shape": "9W x 9H x 9D.",
+   "raw": "62.64W x 15.31H x 83.07D.",
+   "Width": 62.6399994,
+   "Height": 15.3100004,
+   "Depth": 83.0699997
+  },
+  {
+   "shape": "9W x 9H x 9D.",
+   "raw": "63.39W x 50.94H x 2.01D.",
+   "Width": 63.3899994,
+   "Height": 50.9399986,
+   "Depth": 2.00999999
+  },
+  {
+   "shape": "9  X 9  X 9-9 H",
+   "raw": "81.3  X 58.1  X 46.4-50.4 H",
+   "Width": 81.3000031,
+   "Height": 46.4000015,
+   "Depth": 58.0999985
+  },
+  {
+   "shape": "9  X 9  X 9-9 H",
+   "raw": "81.3  X 43.1  X 46.4-50.4 H",
+   "Width": 81.3000031,
+   "Height": 46.4000015,
+   "Depth": 43.0999985
+  },
+  {
+   "shape": "9  X 9  X 9 H",
+   "raw": "92.5  X 76.2  X 50 H",
+   "Width": 92.5,
+   "Height": 50,
+   "Depth": 76.1999969
+  },
+  {
+   "shape": "9  X 9  X 9 H",
+   "raw": "36  X 18.3  X 52 H",
+   "Width": 36,
+   "Height": 52,
+   "Depth": 18.2999992
+  },
+  {
+   "shape": "9  X 9  X 9 H",
+   "raw": "64.4  X 17  X 30 H",
+   "Width": 67.4000015,
+   "Height": 30,
+   "Depth": 17
+  },
+  {
+   "shape": "9  X 9  X 9 H",
+   "raw": "34.8  X 17.7  X 52.5 H",
+   "Width": 34.7999992,
+   "Height": 52.5,
+   "Depth": 17.7000008
+  },
+  {
+   "shape": "9  X 9  X 9 H",
+   "raw": "34.7  X 16.3  X 49.4 H",
+   "Width": 34.7000008,
+   "Height": 49.4000015,
+   "Depth": 16.2999992
+  },
+  {
+   "shape": "9  X 9  X 9 H",
+   "raw": "31.5  X 15.8  X 48.3 H",
+   "Width": 31.5,
+   "Height": 48.2999992,
+   "Depth": 15.8000002
+  },
+  {
+   "shape": "9  X 9  X 9 H",
+   "raw": "35  X 16.4  X 48.4 H",
+   "Width": 35,
+   "Height": 48.4000015,
+   "Depth": 16.3999996
+  },
+  {
+   "shape": "9  X 9  X 9 H",
+   "raw": "31.5  X 16.3  X 48.4 H",
+   "Width": 31.5,
+   "Height": 48.4000015,
+   "Depth": 16.2999992
+  },
+  {
+   "shape": "9  X 9  X 9 -9 H",
+   "raw": "80.5  X 58.1  X 41.7 -45.7 H",
+   "Width": 80.5,
+   "Height": 41.7000008,
+   "Depth": 58.0999985
+  },
+  {
+   "shape": "9  X 9  X 9 -9 H",
+   "raw": "85.6  X 80.1  X 41.7 -45.7 H",
+   "Width": 85.5999985,
+   "Height": 41.7000008,
+   "Depth": 80.0999985
+  },
+  {
+   "shape": "9  X 9  X 9 -9 H",
+   "raw": "85.6  X 64.4  X 41.7 -45.7 H",
+   "Width": 85.5999985,
+   "Height": 41.7000008,
+   "Depth": 64.4000015
+  },
+  {
+   "shape": "9  X 9  X 9 -9 H",
+   "raw": "80.5  X 43.1  X 41.7 -45.7 H",
+   "Width": 80.5,
+   "Height": 41.7000008,
+   "Depth": 43.0999985
+  },
+  {
+   "shape": "HB:9  X 9 H X 9 H",
+   "raw": "HB:56  X 1.9 H X 41 H",
+   "Width": 56,
+   "Height": 41,
+   "Depth": 1.89999998
+  },
+  {
+   "shape": "9W x 9H x D",
+   "raw": "84W x 50.4H x D",
+   "Width": 84,
+   "Height": 50.4000015,
+   "Depth": 78
+  },
+  {
+   "shape": "9W x 9H x D",
+   "raw": "80.1W x 50H x D",
+   "Width": 80.0999985,
+   "Height": 50,
+   "Depth": 80.0999985
+  },
+  {
+   "shape": "9W x 9H x D",
+   "raw": "78.9W x 50.4H x D",
+   "Width": 78.9000015,
+   "Height": 50.4000015,
+   "Depth": 62.2999992
+  },
+  {
+   "shape": "9W x 9H x D",
+   "raw": "64.1W x 50H x D",
+   "Width": 64.0999985,
+   "Height": 50,
+   "Depth": 64.0999985
+  },
+  {
+   "shape": "9W x 9H x D",
+   "raw": "15.8W x 33.1H x D",
+   "Width": 15.8000002,
+   "Height": 33.0999985,
+   "Depth": 15.8000002
+  },
+  {
+   "shape": "9W x 9H x D",
+   "raw": "16.4W x 47.4H x D",
+   "Width": 16.3999996,
+   "Height": 47.4000015,
+   "Depth": 16.3999996
+  },
+  {
+   "shape": "9W x 9H x D",
+   "raw": "15.5W x 47.4H x D",
+   "Width": 15.5,
+   "Height": 47.4000015,
+   "Depth": 15.5
+  },
+  {
+   "shape": "9W x 9H x D",
+   "raw": "16.5W x 47.2H x D",
+   "Width": 16.5,
+   "Height": 47.2000008,
+   "Depth": 16.5
+  },
+  {
+   "shape": "HB:9  X 9  X 9 H",
+   "raw": "HB:78  X 1.9  X 41 H",
+   "Width": 78,
+   "Height": 41,
+   "Depth": 1.89999998
+  },
+  {
+   "shape": "HB:9  X 9  X 9 H",
+   "raw": "HB:62.2  X 1.9  X 41 H",
+   "Width": 62.2000008,
+   "Height": 41,
+   "Depth": 1.89999998
+  },
+  {
+   "shape": "9  X 9  X 9  H",
+   "raw": "31.1  X 16.5  X 47.5  H",
+   "Width": 31.1000004,
+   "Height": 47.5,
+   "Depth": 16.5
+  },
+  {
+   "shape": "9  X 9  X 9  H",
+   "raw": "58  X 16.5  X 38.3  H",
+   "Width": 58,
+   "Height": 38.2999992,
+   "Depth": 16.5
+  },
+  {
+   "shape": "9  X 9  X 9  H",
+   "raw": "23.6  X 16.5  X 24.9  H",
+   "Width": 23.6000004,
+   "Height": 24.8999996,
+   "Depth": 16.5
+  },
+  {
+   "shape": "HB: 9  X 9  X 9 H",
+   "raw": "HB: 41  X 1.9  X 41 H",
+   "Width": 41,
+   "Height": 41,
+   "Depth": 1.89999998
+  },
+  {
+   "shape": "TBL: 9  X 9  X 9 H",
+   "raw": "TBL: 36  X 60  X 30 H",
+   "Width": 36,
+   "Height": 30,
+   "Depth": 60
+  },
+  {
+   "shape": "9  X 9 -9  X 9 H",
+   "raw": "42  X 42 -60  X 36 H",
+   "Width": 42,
+   "Height": 36,
+   "Depth": 42
+  },
+  {
+   "shape": "9W x 9D",
+   "raw": "71.5W x 41.5D",
+   "Width": 71.5,
+   "Height": 0,
+   "Depth": 41.5
+  },
+  {
+   "shape": "9W x H x D.",
+   "raw": "62W x H x D.",
+   "Width": 62,
+   "Height": 36,
+   "Depth": 18.1299992
+  },
+  {
+   "shape": "9W x H x D.",
+   "raw": "70.25W x H x D.",
+   "Width": 70.25,
+   "Height": 25.75,
+   "Depth": 18.1299992
+  }
+ ]
+}
