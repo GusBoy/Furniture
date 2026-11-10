@@ -12,6 +12,13 @@ namespace FurnitureCommon.Filters
         public string StoreId { get; set; }
         public bool On { get; set; } = false;
 
+        // Storefront GraphQL token (read-only, CORS-restricted). Optional: files written
+        // before these fields existed deserialize with nulls, and old clients ignore them.
+        public string StorefrontToken { get; set; }
+        // Unix time (seconds) when StorefrontToken expires.
+        public long? TokenExpires { get; set; }
+        public int? ChannelId { get; set; }
+
         public IList<CheckBoxViewModel> RangesViewModels
         {
             get

@@ -5,6 +5,7 @@ using FurnitureCommon;
 using FurnitureCommon.Filters;
 using FurnitureService;
 using FurnitureService.Code;
+using FurnitureService.Filter;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -79,6 +80,9 @@ namespace FurnitureFilter
                     {
                         Program.LogIt(Program.LogType.Info, "Start Site:" + bigcommerceSetting.StoreId + "-" + bigcommerceSetting.WebDavPath, log + "_" + bigcommerceSetting.Name);
 
+                        // Runs for every store, before the per-store filtering below.
+                        EnsureStorefrontToken(bigcommerceSetting, log);
+
                           if (bigcommerceSetting.StoreId != "35iats0avz") continue;
 
                         var isTangoSite = CheckIfTangoSite(bigcommerceSetting.Domain);
@@ -136,6 +140,35 @@ namespace FurnitureFilter
             ScriptReturn scriptReturn = bcapi.AddScript(script);
 
         }*/
+
+        /// <summary>
+        /// Issues or rotates the Storefront GraphQL token and publishes it in settings.json.
+        /// Never throws, so a failing store does not stop the run for the others.
+        /// </summary>
+        private void EnsureStorefrontToken(BigcommerceSetting setting, string log)
+        {
+            var logName = log + "_" + setting.Name;
+            try
+            {
+                var service = new StorefrontTokenService(message => Program.LogIt(Program.LogType.Info, message, logName));
+                var api = new BcApi(setting.ClientId, setting.StoreId, setting.AccessToken, SSettings.ExportBigCommercePause);
+
+                var localSettings = SSettings.BigcommerceProductJsonPath + setting.StoreId + "\\settings.json";
+                var remoteSettings = setting.WebDavPath + SSettings.BigcommerceSettingsTopFolderName + "/Category/settings.json";
+
+                var outcome = service.PublishToken(api, setting.StoreId, localSettings, remoteSettings,
+                    setting.WebDavUser, setting.WebDavToken, WebDavClient.UploadFile);
+
+                if (outcome == StorefrontTokenOutcome.MissingScope || outcome == StorefrontTokenOutcome.Failed)
+                {
+                    Program.LogIt(Program.LogType.Error, "Storefront token: " + outcome + " for store " + setting.StoreId, logName);
+                }
+            }
+            catch (Exception ex)
+            {
+                Program.LogIt(Program.LogType.Error, "func EnsureStorefrontToken " + ex, logName);
+            }
+        }
 
         public List<string> GetFilterList(string filterListString)
         {         

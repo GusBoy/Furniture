@@ -316,6 +316,8 @@
     <Compile Include="Code\Utils.cs" />
     <Compile Include="Controllers\WorkController.cs" />
     <Compile Include="Filter\FilterBuilder.cs" />
+    <Compile Include="Filter\StorefrontTokenPolicy.cs" />
+    <Compile Include="Filter\StorefrontTokenService.cs" />
     <Compile Include="Filter\Init.cs" />
     <Compile Include="Helper\Extensions.cs" />
     <Compile Include="Helper\SSettings.cs" />

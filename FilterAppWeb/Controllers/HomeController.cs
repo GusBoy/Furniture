@@ -235,7 +235,8 @@ namespace FilterAppWeb.Controllers
                 HttpResponseMessage response = await client.SendAsync(request);
                 string content = await response.Content.ReadAsStringAsync();
 
-                System.IO.File.WriteAllText(SSettings.LogUrl, content);
+                // The success body holds access_token, so only a failure body (error text) is logged.
+                System.IO.File.WriteAllText(SSettings.LogUrl, response.IsSuccessStatusCode ? "oauth token exchange ok" : content);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -275,7 +276,7 @@ namespace FilterAppWeb.Controllers
                                 bigcommerceSetting.WebDavPath, bigcommerceSetting.WebDavToken, bigcommerceSetting.WebDavUser,
                                 bigcommerceSetting.UserId, bigcommerceSetting.UserEmail, false, false, "", "");
 
-                            s = string.Format("access_token: {0} ,email: {1},store_hash: {2} ", oauthResponse.access_token, oauthResponse.user.email, oauthResponse.context);
+                            s = string.Format("installed: email: {0}, store_hash: {1}", oauthResponse.user.email, oauthResponse.context);
 
 
 
@@ -466,7 +467,6 @@ namespace FilterAppWeb.Controllers
             return Content("<h4>An issue has occurred:</h4> <p>" + message + "</p> <a href='https://filterapp.orange5.com/'>Go back to home</a>", "text/html");
         }
 
-        //access_token: 8que0fwi40bz3u6rk1hzbmeq8n94dw ,email: disarea@gmail.com,store_hash: stores/v6qnks6i43          
 
         private void LogRequest(HttpContextBase context)
         {

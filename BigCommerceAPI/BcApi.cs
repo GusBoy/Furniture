@@ -59,6 +59,17 @@ namespace BigCommerceAPI
         }
     }
 
+    /// <summary>Failed BigCommerce API call; keeps the HTTP status so callers can tell 403 (scope) from other errors.</summary>
+    public class BcApiException : Exception
+    {
+        public HttpStatusCode Status { get; private set; }
+
+        public BcApiException(HttpStatusCode status, string message) : base(message)
+        {
+            Status = status;
+        }
+    }
+
     public class ResultJson
     {
         public int status { get; set; }
@@ -85,7 +96,7 @@ namespace BigCommerceAPI
         public int xRateLimitTimeWindowMs { get; set; }
     }
 
-    public class BcApi
+    public class BcApi : IStorefrontTokenApi
     {
         public const string BASE_URL = "https://api.bigcommerce.com/stores/";
         public string ClientId { get; set; } = "";
@@ -1096,11 +1107,11 @@ namespace BigCommerceAPI
         {
             if (data.errors == null)
             {
-                throw new Exception("HttpStatus:" + (int)data.Status+" "+ data?.title + "\r\n"+ data?.Result );
+                throw new BcApiException(data.Status, "HttpStatus:" + (int)data.Status+" "+ data?.title + "\r\n"+ data?.Result );
             }
             else
             {
-                throw new Exception("HttpStatus:" + (int)data.Status + " " + data?.title + " " + String.Join(",", data.errors));
+                throw new BcApiException(data.Status, "HttpStatus:" + (int)data.Status + " " + data?.title + " " + String.Join(",", data.errors));
             }
         }
 
@@ -1274,6 +1285,39 @@ namespace BigCommerceAPI
         }
 
 
+
+        /// <summary>GET /v2/store: domains of the store (domain, secure_url).</summary>
+        public StoreInfo StoreGet()
+        {
+            ResultJson data = GetRequest("v2/store", null, "GET");
+            if (data.Status != HttpStatusCode.OK)
+            {
+                ExceptionThrow(data);
+            }
+
+            return JsonConvert.DeserializeObject<StoreInfo>(data.Result);
+        }
+
+        /// <summary>
+        /// POST /v3/storefront/api-token: read-only token for Storefront GraphQL.
+        /// Throws BcApiException with Status 403 when the app has no Storefront API Tokens scope.
+        /// </summary>
+        public string StorefrontTokenCreate(StorefrontTokenRequest request)
+        {
+            ResultJson data = GetRequest("v3/storefront/api-token", Serialize(request), "POST");
+            if (data.Status != HttpStatusCode.OK && data.Status != HttpStatusCode.Created)
+            {
+                ExceptionThrow(data);
+            }
+
+            var response = JsonConvert.DeserializeObject<StorefrontTokenResponse>(data.Result);
+            if (response == null || response.data == null || string.IsNullOrEmpty(response.data.token))
+            {
+                throw new BcApiException(data.Status, "Storefront token response has no token");
+            }
+
+            return response.data.token;
+        }
 
         public ChannelResponse ChannelGetAll()
         {
