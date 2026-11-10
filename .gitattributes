@@ -61,3 +61,5 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+# Live client source must stay byte-identical to the file published on storefronts
+FurnitureFilter/Scripts/live/filterOrangeAppCat5.js -text
