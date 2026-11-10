@@ -19,7 +19,8 @@ npm run bundle                                   # dist/adapter.bundle.js, one f
 ```
 
 `tools/live-probe.js` runs the unchanged live client on adapter output in the DevTools console of a store page
-(steps are in its header). It has not been run in a browser yet.
+(steps are in its header). Run in Chrome on orange5: the client drew the same filters and results as with the
+published feed.
 
 On Windows with Git Bash run `MSYS_NO_PATHCONV=1 node tools/parity.mjs --category /bedroom ...`, otherwise the
 shell rewrites `/bedroom` into a Windows path.

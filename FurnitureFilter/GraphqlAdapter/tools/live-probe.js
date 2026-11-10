@@ -14,7 +14,9 @@
  * Reload the page afterwards: the first run of the client (on the published feed) already drew its UI once,
  * so the page is in a mixed state after the probe.
  *
- * Not yet run in a browser: it was written against the client source, only the adapter side is tested.
+ * Run in real Chrome on orange5 /bedroom/bedroom-sets/king (2026-11-10): the client drew the same 155 products, the
+ * same 3 filter blocks and checkbox labels as with the published feed, and selecting a Color value gave the same
+ * result (24 products). A headless browser gets Cloudflares "Just a moment" page from the store, use a visible one.
  */
 (async () => {
   const A = window.OrangeFiltersAdapter;
