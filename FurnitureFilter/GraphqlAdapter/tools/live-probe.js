@@ -2,6 +2,9 @@
  * Runs the LIVE client (filterOrangeAppCat5.js, unchanged) on data built by the adapter, in the DevTools
  * console of a store category page. Nothing is written to the store or to the page's files.
  *
+ *   Quick way: npm run console  -> dist/console.js is the bundle plus this probe in one file. Open the page, paste the
+ *   whole file into the console, enter the token when asked. The steps below are the same thing done by hand.
+ *
  *   1. npm run bundle                   -> dist/adapter.bundle.js (about 20 KB)
  *   2. open a category page of the store, e.g. https://orange5.mybigcommerce.com/bedroom/bedroom-sets/king/
  *   3. DevTools console: paste the whole dist/adapter.bundle.js, press Enter
@@ -21,7 +24,8 @@
 (async () => {
   const A = window.OrangeFiltersAdapter;
   if (!A) return console.error('paste dist/adapter.bundle.js first');
-  if (typeof TOKEN === 'undefined') return console.error("set TOKEN = '<storefront token>' first");
+  const token = typeof TOKEN !== 'undefined' ? TOKEN : prompt('Storefront token of this store:');
+  if (!token) return console.error('no token given');
   if (typeof GetProducts !== 'function' || !window.jQuery) return console.error('the filter client is not on this page');
 
   const errors = [];
@@ -29,7 +33,7 @@
   window.addEventListener('error', onError);
 
   const norm = (p) => p.toLowerCase().replace(/\/+$/, '');
-  const client = A.createClient({ endpoint: '/graphql', token: TOKEN });
+  const client = A.createClient({ endpoint: '/graphql', token });
   const tree = await client.loadCategoryTree();
   const category = tree.find((c) => norm(c.path) === norm(location.pathname));
   if (!category) return console.error('no category for', location.pathname);
