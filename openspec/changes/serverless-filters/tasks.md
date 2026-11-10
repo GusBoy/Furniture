@@ -2,8 +2,11 @@
 
 ## 1. Предусловие
 
-- [ ] 1.1 Взять `access_token` OAuth-приложения для orange5 из `FilterAppSettingsBigCommerce` (у владельца) и выпустить им тестовый Storefront-токен; проверка: ответ 200, либо 403 зафиксирован в design.md с решением (добавить scope, переустановка)
-- [ ] 1.2 Тем же токеном проверить доступ к Script Manager (`GET /v3/content/scripts`); проверка: ответ 200, список скриптов orange5 получен
+- [x] 1.1 Взять `access_token` OAuth-приложения для orange5 из `FilterAppSettingsBigCommerce` (у владельца) и выпустить им тестовый Storefront-токен; проверка: ответ 200, либо 403 зафиксирован в design.md с решением (добавить scope, переустановка)
+- [x] 1.2 Тем же токеном проверить доступ к Script Manager (`GET /v3/content/scripts`); проверка: ответ 200, список скриптов orange5 получен
+
+- [ ] 1.3 Владелец включает в Developer Portal приложения права «Storefront API Tokens» и «Information & settings» (чтение), проверяет, что «Content» на изменение, и заново авторизует приложение на orange5; проверка: повторные `GET /v2/store`, `POST /v3/storefront/api-token`, `GET /v3/content/scripts` токеном приложения все отвечают 200
+- [ ] 1.4 Проверить запись в Script Manager токеном приложения на тестовом теге (создать, обновить, удалить) и установить, видит ли приложение теги других клиентов; проверка: результат записан в design.md, тестовый тег удалён
 
 ## 2. BigCommerce API
 
