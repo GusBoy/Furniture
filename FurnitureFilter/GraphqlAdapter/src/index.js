@@ -4,3 +4,4 @@ export { buildCategory, resolveCatName, formatUpdated } from './category.js';
 export { buildProductsViewAll, buildStats } from './all-products.js';
 export { fillProduct } from './fillProduct.js';
 export { applyDimensions } from './dimensions.js';
+export { loadInPriceRanges } from './parallel.js';

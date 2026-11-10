@@ -1,5 +1,6 @@
 import { buildCategory } from './category.js';
 import { bestSellingRanks, featuredRanks } from './ranks.js';
+import { loadInPriceRanges } from './parallel.js';
 import {
   BOUNDED_LISTS,
   CATEGORY_ORDER_QUERY,
@@ -135,12 +136,17 @@ export function createClient({ endpoint = '/graphql', token, fetchImpl = globalT
    * gets `{ tooLarge: true, productCount }` and decides where their data comes from.
    * @returns {Promise<{tooLarge:true,productCount:number}|{feed:object,warnings:object[],nodes:object[]}>}
    */
-  async function loadCategory(category, settings = {}, { maxProducts = DEFAULT_MAX_PRODUCTS, now, ranks = true } = {}) {
+  async function loadCategory(category, settings = {}, { maxProducts = DEFAULT_MAX_PRODUCTS, now, ranks = true, parallel = false } = {}) {
     if ((category.productCount ?? 0) > maxProducts) {
       return { tooLarge: true, productCount: category.productCount };
     }
     // Products come in FEATURED order, which already gives SortOrder; BEST_SELLING needs one more (ids only) pass.
-    const nodes = await loadCategoryProducts(category.id, { sort: 'FEATURED' });
+    // parallel: big categories in price ranges at once (~2 s instead of ~17 s for 800 products). The
+    // FEATURED order is then kept only inside each range, so SortOrder ranks become approximate.
+    // One or two pages are faster as a plain listing than as ten ranges.
+    const nodes = parallel && (category.productCount ?? 0) > PAGE_SIZE * 2
+      ? (await loadInPriceRanges(request, category.id, { fallback: () => loadCategoryProducts(category.id, { sort: 'FEATURED' }) })).nodes
+      : await loadCategoryProducts(category.id, { sort: 'FEATURED' });
     // ranks: true = both, 'featured' = only SortOrder (free), false = none. BEST_SELLING is the slow pass
     // (about 4 s extra for 155 products on orange5, against 0.8 s for the products themselves).
     const rankMaps = {};

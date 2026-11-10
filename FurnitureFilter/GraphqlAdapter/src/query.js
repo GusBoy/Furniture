@@ -30,6 +30,26 @@ export const CATEGORY_PRODUCTS_QUERY = `
     } } }
   }`;
 
+/** Products of a category within a price range, with the range's total: used to load big categories in parallel. */
+export const CATEGORY_PRICE_RANGE_QUERY = `
+  query CategoryPriceRange($categoryId: Int!, $min: Float, $max: Float, $cursor: String) {
+    site { search { searchProducts(filters: { categoryEntityId: $categoryId, price: { minPrice: $min, maxPrice: $max } }, sort: FEATURED) {
+      products(first: ${PAGE_SIZE}, after: $cursor) {
+        pageInfo { hasNextPage endCursor }
+        collectionInfo { totalItems }
+        edges { node { ${PRODUCT_NODE} } }
+      }
+    } } }
+  }`;
+
+/** How many products the platform lists for a category (one tiny request). */
+export const CATEGORY_TOTAL_QUERY = `
+  query CategoryTotal($categoryId: Int!) {
+    site { search { searchProducts(filters: { categoryEntityId: $categoryId }) {
+      products(first: 1) { collectionInfo { totalItems } }
+    } } }
+  }`;
+
 /** Only identity and order of products: used to turn the platform's sort order into ranks. */
 export const CATEGORY_ORDER_QUERY = `
   query CategoryOrder($categoryId: Int!, $cursor: String, $sort: SearchProductsSortInput) {

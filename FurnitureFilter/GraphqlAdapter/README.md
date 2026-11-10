@@ -57,9 +57,13 @@ The storefront token comes from `settings.json` (`StorefrontToken`), which the d
 - **50 items per list**, nested lists included (`first: 100` is rejected). A category is paged with cursors.
 - **Query complexity 10000**: the category tree is fetched three levels per request and deeper branches by
   `rootEntityId`; the full product query fits at 50 per page.
-- **Speed**: about 0.8 s per page, so a category of 17 000 products would take minutes. Categories above
-  500 products (`maxProducts`) are not downloaded: `loadCategory` returns `{ tooLarge: true, productCount }` and the
-  caller decides where their data comes from.
+- **Speed**: one listing is paged strictly one page after another, about 0.9 s per 50 products. With
+  `loadCategory(..., { parallel: true })` a category above two pages is split into price ranges loaded at the same
+  time (ranges holding more than 150 products are split in four; the result is checked against the category total and
+  falls back to the plain listing if anything is missing). On orange5, inside a real page: `/living-room` (829) in
+  1.6 s instead of ~17 s, `/bedroom` (588) in 1.9 s; same products as the plain listing in 13 of 13 big categories.
+  The FEATURED order is then kept only inside each range. Categories above `maxProducts` (default 500) are not
+  downloaded unless the limit is raised: `loadCategory` returns `{ tooLarge: true, productCount }`.
 - The platform has no `sort_order`, `total_sold`, inventory levels or `is_featured`. `SortOrder` and `TotalSold` are
   ranks taken from the platform's FEATURED and BEST_SELLING order (one extra ids-only pass); the others are omitted
   because the client never reads them.

@@ -38,10 +38,12 @@
   const category = tree.find((c) => norm(c.path) === norm(location.pathname));
   if (!category) return console.error('no category for', location.pathname);
 
-  const result = await client.loadCategory(category, { includeOptions: true }, { maxProducts: 2000 });
+  const started = performance.now();
+  const result = await client.loadCategory(category, { includeOptions: true }, { maxProducts: 5000, parallel: true, ranks: 'featured' });
+  const buildMs = Math.round(performance.now() - started);
   if (result.tooLarge) return console.error('category is too large for the adapter');
   const feed = result.feed;
-  console.log(`adapter: ${feed.ProductsView.length} products, facets ${feed.CustomFilds.filter((f) => f.CastomFields.length).map((f) => `${f.CustomFieldName}(${f.CastomFields.length})`).join(' ')}`);
+  console.log(`adapter: ${feed.ProductsView.length} products in ${buildMs} ms, facets ${feed.CustomFilds.filter((f) => f.CastomFields.length).map((f) => `${f.CustomFieldName}(${f.CastomFields.length})`).join(' ')}`);
 
   const realAjax = jQuery.ajax;
   let served = 0;
