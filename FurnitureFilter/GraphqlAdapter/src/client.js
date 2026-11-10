@@ -141,9 +141,11 @@ export function createClient({ endpoint = '/graphql', token, fetchImpl = globalT
     }
     // Products come in FEATURED order, which already gives SortOrder; BEST_SELLING needs one more (ids only) pass.
     const nodes = await loadCategoryProducts(category.id, { sort: 'FEATURED' });
-    const rankMaps = ranks
-      ? { sortOrder: featuredRanks(nodes.map((n) => n.entityId)), totalSold: bestSellingRanks(await loadCategoryOrder(category.id, 'BEST_SELLING')) }
-      : {};
+    // ranks: true = both, 'featured' = only SortOrder (free), false = none. BEST_SELLING is the slow pass
+    // (about 4 s extra for 155 products on orange5, against 0.8 s for the products themselves).
+    const rankMaps = {};
+    if (ranks) rankMaps.sortOrder = featuredRanks(nodes.map((n) => n.entityId));
+    if (ranks === true) rankMaps.totalSold = bestSellingRanks(await loadCategoryOrder(category.id, 'BEST_SELLING'));
     return { feed: buildCategory(category, nodes, settings, now, rankMaps), warnings: truncationWarnings(nodes), nodes };
   }
 

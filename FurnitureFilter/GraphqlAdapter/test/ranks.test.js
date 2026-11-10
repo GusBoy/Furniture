@@ -79,3 +79,11 @@ test('ranks can be switched off: one request, zeros', async () => {
   assert.equal(p.calls.length, 1);
   assert.ok(feed.ProductsView.every((x) => x.SortOrder === 0 && x.TotalSold === 0));
 });
+
+test("ranks: 'featured' gives SortOrder from the products pass and skips the slow best-selling pass", async () => {
+  const p = platform({ FEATURED: [2, 1, 3] });
+  const { feed } = await createClient({ token: 't', fetchImpl: p.fetchImpl }).loadCategory(cat, {}, { ranks: 'featured' });
+  assert.equal(p.calls.length, 1, 'no BEST_SELLING request');
+  assert.deepEqual([...feed.ProductsView].sort((a, b) => a.SortOrder - b.SortOrder).map((x) => x.ID), [2, 1, 3]);
+  assert.ok(feed.ProductsView.every((x) => x.TotalSold === 0));
+});
