@@ -29,18 +29,20 @@ namespace FurnitureService.Filter
     {
         private readonly Action<string> log;
         private readonly Func<DateTimeOffset> clock;
+        private readonly TokenLifetime lifetime;
 
-        public StorefrontTokenService(Action<string> log = null, Func<DateTimeOffset> clock = null)
+        public StorefrontTokenService(Action<string> log = null, Func<DateTimeOffset> clock = null, TokenLifetime lifetime = null)
         {
             this.log = log ?? (_ => { });
             this.clock = clock ?? (() => DateTimeOffset.UtcNow);
+            this.lifetime = lifetime ?? TokenLifetime.Daily;
         }
 
         /// <summary>Issues a token into <paramref name="settings"/> when it is missing or about to expire.</summary>
         public StorefrontTokenOutcome EnsureToken(IStorefrontTokenApi api, FilterSettings settings, string storeId)
         {
             var now = clock();
-            if (!StorefrontTokenPolicy.NeedsRotation(settings.StorefrontToken, settings.TokenExpires, now))
+            if (!lifetime.NeedsRotation(settings.StorefrontToken, settings.TokenExpires, now))
             {
                 return StorefrontTokenOutcome.Unchanged;
             }
@@ -49,7 +51,7 @@ namespace FurnitureService.Filter
             {
                 var store = api.StoreGet();
                 var channelId = settings.ChannelId ?? 1;
-                var expires = StorefrontTokenPolicy.NewExpiry(now);
+                var expires = lifetime.NewExpiry(now);
 
                 var request = new StorefrontTokenRequest { channel_id = channelId, expires_at = expires };
                 request.allowed_cors_origins.AddRange(StorefrontTokenPolicy.AllowedOrigins(store, storeId));
@@ -71,6 +73,52 @@ namespace FurnitureService.Filter
             {
                 log("Store " + storeId + ": issuing Storefront token failed: " + e.Message);
                 return StorefrontTokenOutcome.Failed;
+            }
+        }
+
+        /// <summary>
+        /// Issues the token into the local settings.json when it is missing or about to expire; no WebDAV.
+        /// The file is replaced only after the new content is fully written, so a failure leaves it as it was.
+        /// </summary>
+        public StorefrontTokenOutcome EnsureTokenInFile(IStorefrontTokenApi api, string storeId, string localSettingsPath)
+        {
+            string tempPath = localSettingsPath + ".new";
+            try
+            {
+                if (!File.Exists(localSettingsPath))
+                {
+                    log("Store " + storeId + ": no local settings.json yet, token not issued.");
+                    return StorefrontTokenOutcome.Skipped;
+                }
+
+                var settings = JsonConvert.DeserializeObject<FilterSettings>(File.ReadAllText(localSettingsPath));
+                if (settings == null)
+                {
+                    log("Store " + storeId + ": local settings.json is empty or invalid, token not issued.");
+                    return StorefrontTokenOutcome.Failed;
+                }
+
+                var outcome = EnsureToken(api, settings, storeId);
+                if (outcome != StorefrontTokenOutcome.Issued)
+                {
+                    return outcome;
+                }
+
+                File.WriteAllText(tempPath, JsonConvert.SerializeObject(settings));
+                File.Copy(tempPath, localSettingsPath, true);
+
+                log("Store " + storeId + ": Storefront token issued, expires " +
+                    DateTimeOffset.FromUnixTimeSeconds(settings.TokenExpires.Value).ToString("yyyy-MM-dd") + ".");
+                return StorefrontTokenOutcome.Issued;
+            }
+            catch (Exception e)
+            {
+                log("Store " + storeId + ": issuing Storefront token failed: " + e.Message);
+                return StorefrontTokenOutcome.Failed;
+            }
+            finally
+            {
+                try { if (File.Exists(tempPath)) File.Delete(tempPath); } catch { }
             }
         }
 

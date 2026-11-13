@@ -46,6 +46,22 @@ namespace FurnitureService.Checks
             check("no rotation: 3 days left", !StorefrontTokenPolicy.NeedsRotation("t", At(TimeSpan.FromDays(3)), Now));
             check("expiry is 14 days ahead", StorefrontTokenPolicy.NewExpiry(Now) == At(TimeSpan.FromDays(14)));
 
+            // ---- app lifetime: 12 months, renew when less than 30 days remain ----
+            var app = TokenLifetime.App;
+            check("app rotation: no token", app.NeedsRotation(null, At(TimeSpan.FromDays(100)), Now));
+            check("app rotation: no expiry", app.NeedsRotation("t", null, Now));
+            check("app rotation: 29 days left", app.NeedsRotation("t", At(TimeSpan.FromDays(29)), Now));
+            check("app rotation: 30 days minus 1 second", app.NeedsRotation("t", At(TimeSpan.FromDays(30).Subtract(TimeSpan.FromSeconds(1))), Now));
+            check("app no rotation: exactly 30 days", !app.NeedsRotation("t", At(TimeSpan.FromDays(30)), Now));
+            check("app no rotation: 31 days left", !app.NeedsRotation("t", At(TimeSpan.FromDays(31)), Now));
+            check("app expiry is 12 months ahead", app.NewExpiry(Now) == Now.AddMonths(12).ToUnixTimeSeconds());
+            check("app expiry is one calendar year (2027-11-10)", app.NewExpiry(Now) == new DateTimeOffset(2027, 11, 10, 12, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds());
+            check("daily preset unchanged: 14 days, rotate under 2", TokenLifetime.Daily.NewExpiry(Now) == At(TimeSpan.FromDays(14))
+                && TokenLifetime.Daily.RotateBeforeDays == 2);
+            bool rejected = false;
+            try { new TokenLifetime(0, 0, 1); } catch (ArgumentOutOfRangeException) { rejected = true; }
+            check("lifetime: zero validity rejected", rejected);
+
             // ---- CORS origins ----
             var origins = StorefrontTokenPolicy.AllowedOrigins(
                 new StoreInfo { domain = "shop.example.com", secure_url = "https://Shop.Example.com/" }, "ABC123");
@@ -79,6 +95,18 @@ namespace FurnitureService.Checks
                 && noScope.StorefrontToken == null && noScope.TokenExpires == null
                 && logs.Count == 1 && logs[0].Contains("Storefront API Tokens") && logs[0].Contains("abc123"));
 
+            var appService = new StorefrontTokenService(logs.Add, () => Now, TokenLifetime.App);
+            var appApi = new FakeApi();
+            var tenDays = new FilterSettings { StorefrontToken = "t", TokenExpires = At(TimeSpan.FromDays(10)) };
+            check("app ensure: 10 days left is renewed with 12 months",
+                appService.EnsureToken(appApi, tenDays, "abc123") == StorefrontTokenOutcome.Issued
+                && tenDays.TokenExpires == TokenLifetime.App.NewExpiry(Now) && appApi.LastRequest.expires_at == TokenLifetime.App.NewExpiry(Now));
+            var sixMonths = new FilterSettings { StorefrontToken = "t", TokenExpires = At(TimeSpan.FromDays(180)) };
+            check("app ensure: 6 months left is left alone, no new token",
+                appService.EnsureToken(appApi, sixMonths, "abc123") == StorefrontTokenOutcome.Unchanged && appApi.TokenCalls == 1);
+            check("daily service: 10 days left is left alone (default lifetime unchanged)",
+                service.EnsureToken(new FakeApi(), new FilterSettings { StorefrontToken = "t", TokenExpires = At(TimeSpan.FromDays(10)) }, "abc123") == StorefrontTokenOutcome.Unchanged);
+
             var broken = new FakeApi { Fail = new Exception("boom") };
             check("ensure: other errors are reported, not thrown",
                 service.EnsureToken(broken, new FilterSettings(), "abc123") == StorefrontTokenOutcome.Failed);
@@ -107,6 +135,51 @@ namespace FurnitureService.Checks
             finally
             {
                 try { Directory.Delete(runDir, true); } catch { }
+            }
+
+            // ---- EnsureTokenInFile (app: 12 months, local file only) ----
+            var fdir = Path.Combine(Path.GetTempPath(), "tokenchecks-file-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(fdir);
+            try
+            {
+                var fpath = Path.Combine(fdir, "settings.json");
+                var fsvc = new StorefrontTokenService(logs.Add, () => Now, TokenLifetime.App);
+                var fapi = new FakeApi();
+
+                check("file: no settings.json is skipped, no API call", fsvc.EnsureTokenInFile(fapi, "s", fpath) == StorefrontTokenOutcome.Skipped && fapi.StoreCalls == 0);
+
+                File.WriteAllText(fpath, JsonConvert.SerializeObject(new FilterSettings
+                {
+                    On = true, SortingValue = "featured",
+                    FiltersViewModels = new List<CheckBoxViewModel> { new CheckBoxViewModel { Text = "Size", IsChecked = false } }
+                }));
+                check("file: token issued with 12 months into the file",
+                    fsvc.EnsureTokenInFile(fapi, "s", fpath) == StorefrontTokenOutcome.Issued
+                    && JsonConvert.DeserializeObject<FilterSettings>(File.ReadAllText(fpath)).TokenExpires == TokenLifetime.App.NewExpiry(Now));
+                var afterIssue = JsonConvert.DeserializeObject<FilterSettings>(File.ReadAllText(fpath));
+                check("file: merchant settings kept", afterIssue.On && afterIssue.SortingValue == "featured" && afterIssue.FiltersViewModels.Count == 1 && !afterIssue.FiltersViewModels[0].IsChecked);
+                check("file: reopening does not issue another token", fsvc.EnsureTokenInFile(fapi, "s", fpath) == StorefrontTokenOutcome.Unchanged && fapi.TokenCalls == 1);
+
+                // token with 200 days left (spec) is left alone
+                var long200 = JsonConvert.DeserializeObject<FilterSettings>(File.ReadAllText(fpath));
+                long200.TokenExpires = At(TimeSpan.FromDays(200));
+                File.WriteAllText(fpath, JsonConvert.SerializeObject(long200));
+                check("file: 200 days left is not reissued", fsvc.EnsureTokenInFile(fapi, "s", fpath) == StorefrontTokenOutcome.Unchanged && fapi.TokenCalls == 1);
+
+                // 403: file untouched
+                long200.TokenExpires = At(TimeSpan.FromDays(10));
+                File.WriteAllText(fpath, JsonConvert.SerializeObject(long200));
+                var before403 = File.ReadAllText(fpath);
+                check("file: 403 reports MissingScope and leaves the file as it was",
+                    fsvc.EnsureTokenInFile(new FakeApi { Fail = new BcApiException(HttpStatusCode.Forbidden, "403") }, "s", fpath) == StorefrontTokenOutcome.MissingScope
+                    && File.ReadAllText(fpath) == before403 && !File.Exists(fpath + ".new"));
+
+                File.WriteAllText(fpath, "{ not json");
+                check("file: corrupt settings.json is Failed, not thrown", fsvc.EnsureTokenInFile(fapi, "s", fpath) == StorefrontTokenOutcome.Failed);
+            }
+            finally
+            {
+                try { Directory.Delete(fdir, true); } catch { }
             }
 
             // ---- PublishToken (local file + upload) ----

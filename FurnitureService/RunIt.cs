@@ -486,7 +486,7 @@ namespace FurnitureService
 
             taskBigCommerceFilters.action = new Action(() =>
             {
-                new FilterBuilder().Start();
+                FurnitureService.Filter.FeedRun.Start();
 
                 taskBigCommerceFilters.StartTimer();
             });

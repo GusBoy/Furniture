@@ -96,15 +96,37 @@ namespace BigCommerceAPI
         public int xRateLimitTimeWindowMs { get; set; }
     }
 
-    public class BcApi : IStorefrontTokenApi
+    public class BcApi : IStorefrontTokenApi, IScriptApi
     {
         public const string BASE_URL = "https://api.bigcommerce.com/stores/";
+
+        private static string apiBaseUrl = BASE_URL;
+
+        /// <summary>
+        /// For checks only: points every BcApi created afterwards at a local stub of the BigCommerce API.
+        /// Only loopback addresses are accepted, so an access token can never be sent to another host this way;
+        /// null or empty restores the real API.
+        /// </summary>
+        public static string ApiBaseUrl
+        {
+            get { return apiBaseUrl; }
+            set
+            {
+                if (string.IsNullOrWhiteSpace(value)) { apiBaseUrl = BASE_URL; return; }
+                Uri uri;
+                if (!Uri.TryCreate(value, UriKind.Absolute, out uri) || !uri.IsLoopback)
+                {
+                    throw new ArgumentException("Only a loopback address can replace the BigCommerce API address.", nameof(value));
+                }
+                apiBaseUrl = value.EndsWith("/") ? value : value + "/";
+            }
+        }
         public string ClientId { get; set; } = "";
 
         private string storeId;
         public string StoreId { get { return storeId; } set { 
                 storeId= value;
-             baseUrl = BASE_URL + value + "/";
+             baseUrl = ApiBaseUrl + value + "/";
             } }
         public string AccessToken { get; set; } = "";
 
@@ -115,6 +137,12 @@ namespace BigCommerceAPI
 
         public const int LimitCategoryProduct = 9;
 
+        /// <summary>How many times one request waits out a 429 before the failure is returned to the caller (it used to wait for ever).</summary>
+        public const int MaxRateLimitWaits = 30;
+
+        /// <summary>Longest single wait after a 429, whatever the platform's reset header says.</summary>
+        public const int MaxRateLimitWaitMs = 60000;
+
         public BcApi()
         {
 
@@ -124,7 +152,7 @@ namespace BigCommerceAPI
         {
 
             // https://api.bigcommerce.com/stores/v6qnks6i43/v3}
-            baseUrl = BASE_URL + storeId + "/";
+            baseUrl = ApiBaseUrl + storeId + "/";
             ClientId = clientId;
             StoreId = storeId;
             AccessToken = accessToken;
@@ -301,6 +329,7 @@ namespace BigCommerceAPI
         }
         private ResultJson GetRequest(string url, string jsonData, string method = "GET")
         {
+             int rateLimitWaits = 0;
            tooManyRequest:
              string dataApi="";
             ResultJson result = new ResultJson();
@@ -384,14 +413,22 @@ namespace BigCommerceAPI
                                 result = new ResultJson() { Status = resp.StatusCode, title = e.Message };
                             }
 
-                            if( ((int)result.Status)==429)
+                            if( ((int)result.Status)==429 && rateLimitWaits < MaxRateLimitWaits)
                             {
+                                rateLimitWaits++;
                                 if (this.pauseMessage != null)
                                 {
                                     this.pauseMessage.Invoke();
                                 }
-                                
-                                System.Threading.Thread.Sleep(pauseTime);
+
+                                // wait as long as the platform says its window needs (capped), at least the configured pause
+                                int resetMs;
+                                var waitMs = pauseTime;
+                                if (int.TryParse(response.Headers["x-rate-limit-time-reset-ms"], out resetMs) && resetMs > waitMs)
+                                {
+                                    waitMs = Math.Min(resetMs, MaxRateLimitWaitMs);
+                                }
+                                System.Threading.Thread.Sleep(waitMs);
                                 goto tooManyRequest;
                             }
 
@@ -733,6 +770,47 @@ namespace BigCommerceAPI
 
             return result;
         }
+        /// <summary>
+        /// One page (1-based) of the visible products attached directly to a category, with what the filter files need
+        /// (options, custom fields, images; no variants).
+        /// </summary>
+        public ProductReturnByCategoryResponse ProductGetPageByCategory(int page, int limit, int categoryId)
+        {
+            ResultJson data = GetRequest("v3/catalog/products?include=options,custom_fields,images&is_visible=true&categories:in=" + categoryId + "&page=" + page + "&limit=" + limit, null, "GET");
+            if (data.Status != HttpStatusCode.OK)
+            {
+                ExceptionThrow(data);
+            }
+
+            return JsonConvert.DeserializeObject<ProductReturnByCategoryResponse>(data.Result);
+        }
+
+        /// <summary>
+        /// Ids of the products assigned to at least one sales channel (GET /v3/catalog/products/channel-assignments, every page).
+        /// A product with no channel is on no storefront, so no storefront search or listing returns it.
+        /// </summary>
+        public System.Collections.Generic.HashSet<int> ProductIdsOnAnyChannel()
+        {
+            var ids = new System.Collections.Generic.HashSet<int>();
+            for (var page = 1; ; page++)
+            {
+                ResultJson data = GetRequest("v3/catalog/products/channel-assignments?limit=250&page=" + page, null, "GET");
+                if (data.Status != HttpStatusCode.OK)
+                {
+                    ExceptionThrow(data);
+                }
+
+                var body = Newtonsoft.Json.Linq.JObject.Parse(data.Result);
+                var rows = (Newtonsoft.Json.Linq.JArray)body["data"];
+                if (rows == null || rows.Count == 0) break;
+                foreach (var row in rows) ids.Add((int)row["product_id"]);
+
+                var pagination = body["meta"] == null ? null : body["meta"]["pagination"];
+                if (pagination == null || (int)pagination["current_page"] >= (int)pagination["total_pages"]) break;
+            }
+            return ids;
+        }
+
         public ProductResponse ProductGetAll(int page, int limit)
         {
             ProductResponse result = null;
@@ -1594,6 +1672,54 @@ namespace BigCommerceAPI
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// Finds a script of this app by exact name (with its uuid), or null. Script Manager lists only
+        /// the scripts created by the calling API client, so tags made by another client are not visible here.
+        /// </summary>
+        public BigCommerceAPI.Data.Script.Data FindScript(string name)
+        {
+            ResultJson data = GetRequest("v3/content/scripts?limit=250", null, "GET");
+            if (data.Status != HttpStatusCode.OK)
+            {
+                ExceptionThrow(data);
+            }
+
+            var list = JsonConvert.DeserializeObject<ScriptReturnList>(data.Result);
+            return ScriptLookup.FindByName(list == null ? null : list.data, name);
+        }
+
+        /// <summary>PUT /v3/content/scripts/{uuid}. Fields left null are not sent.</summary>
+        public ScriptReturn UpdateScript(string uuid, Script script)
+        {
+            if (string.IsNullOrWhiteSpace(uuid))
+            {
+                throw new ArgumentException("Script uuid is required.", nameof(uuid));
+            }
+
+            ResultJson data = GetRequest("v3/content/scripts/" + uuid, Serialize(script), "PUT");
+            if (data.Status != HttpStatusCode.OK)
+            {
+                ExceptionThrow(data);
+            }
+
+            return JsonConvert.DeserializeObject<ScriptReturn>(data.Result);
+        }
+
+        /// <summary>DELETE /v3/content/scripts/{uuid}; throws BcApiException unless the platform confirms.</summary>
+        public void DeleteScriptByUuid(string uuid)
+        {
+            if (string.IsNullOrWhiteSpace(uuid))
+            {
+                throw new ArgumentException("Script uuid is required.", nameof(uuid));
+            }
+
+            ResultJson data = GetRequest("v3/content/scripts/" + uuid, null, "DELETE");
+            if (data.Status != HttpStatusCode.NoContent && data.Status != HttpStatusCode.OK)
+            {
+                ExceptionThrow(data);
+            }
         }
 
         public bool DeleteScript(string name)

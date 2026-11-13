@@ -40,4 +40,13 @@ namespace BigCommerceAPI
         BigCommerceAPI.Data.StoreInfo StoreGet();
         string StorefrontTokenCreate(BigCommerceAPI.Data.StorefrontTokenRequest request);
     }
+
+    /// <summary>The Script Manager calls the filter app needs (fakeable in checks).</summary>
+    public interface IScriptApi
+    {
+        BigCommerceAPI.Data.Script.Data FindScript(string name);
+        BigCommerceAPI.Data.Script.ScriptReturn AddScript(BigCommerceAPI.Data.Script.Script script);
+        BigCommerceAPI.Data.Script.ScriptReturn UpdateScript(string uuid, BigCommerceAPI.Data.Script.Script script);
+        void DeleteScriptByUuid(string uuid);
+    }
 }

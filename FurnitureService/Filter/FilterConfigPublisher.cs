@@ -1,0 +1,211 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using BigCommerceAPI;
+using BigCommerceAPI.Data.Script;
+using FurnitureCommon.Filters;
+using Newtonsoft.Json;
+
+namespace FurnitureService.Filter
+{
+    public enum TagAction
+    {
+        /// <summary>The tag already had the wanted content.</summary>
+        Unchanged,
+        Created,
+        Updated,
+        /// <summary>The tag does not exist and creating it was not allowed.</summary>
+        SkippedMissing
+    }
+
+    public class ConfigPublishResult
+    {
+        public TagAction Config { get; set; }
+        public TagAction Main { get; set; }
+    }
+
+    /// <summary>
+    /// Publishes the filter settings and the address of the data files to the store page through two Script Manager tags:
+    /// <c>OrangeFilterConfig</c> (inline, head) sets <c>window.OrangeFiltersConfig</c>, <c>OrangeFilter</c> (footer)
+    /// loads the script. The config reaches the page before the script and without any extra request.
+    /// </summary>
+    public class FilterConfigPublisher
+    {
+        public const string ConfigTagName = "OrangeFilterConfig";
+        public const string MainTagName = "OrangeFilter";
+
+        /// <summary>
+        /// Where the generator publishes the files the client reads (FeedLayout.Folder under the store's filter folder). Relative, so it is the
+        /// store's own address whatever its domain.
+        /// </summary>
+        public const string DefaultFeedsUrl = "/content/OrangeFilters/feeds";
+
+        /// <summary>
+        /// The configuration the storefront script reads: no token, no API address, only the settings and where the data files are.
+        /// Nothing else is written, whatever else the settings hold (an old token in them never reaches the page). <c>hiddenFacets</c> are the facets the merchant unticked:
+        /// the live client hides a facet only when the list names it and it is unticked, and shows every other facet
+        /// (including ones that appeared after the merchant last saved). So an empty list, which is also what a store
+        /// without a facet list gets, means "hide nothing". <c>ranges</c> are only the ticked ones.
+        /// </summary>
+        public static string BuildConfigJson(FilterSettings settings, string version, string feedsUrl = null)
+        {
+            if (settings == null) throw new ArgumentNullException(nameof(settings));
+
+            var config = new ConfigDto
+            {
+                On = settings.On,
+                HiddenFacets = Unticked(settings.FiltersViewModels),
+                Ranges = Ticked(settings.RangesViewModels),
+                Sorting = settings.SortingValue,
+                FeedsUrl = string.IsNullOrWhiteSpace(feedsUrl) ? DefaultFeedsUrl : feedsUrl.Trim(),
+                Version = version,
+            };
+
+            // The JSON goes inside <script>: nothing in it may close the tag or break a JavaScript string.
+            return JsonConvert.SerializeObject(config, Formatting.None)
+                .Replace("<", "\\u003c").Replace(">", "\\u003e").Replace("&", "\\u0026")
+                .Replace("\u2028", "\\u2028").Replace("\u2029", "\\u2029");
+        }
+
+        /// <summary>Marks where the config JSON ends and <see cref="LoadingSnippet"/> begins inside the config tag.</summary>
+        public const string LoadingMarker = ";/*of-loading*/";
+
+        /// <summary>
+        /// Hides the theme's own facets behind "Loading filters…" until the client has drawn its own (the client removes
+        /// the <c>of-loading</c> class); pure CSS brings them back after 6 s if the script never arrives. Not on pages
+        /// with a file extension (cart, account, ...) except the search page, and not when the filters are off.
+        /// </summary>
+        public const string LoadingSnippet = LoadingMarker
+            + "(function(){var d=document,p=location.pathname;"
+            + "if(window.OrangeFiltersConfig.On!==true||(/\\.[a-z]+$/i.test(p)&&p!=='/search.php')||location.search.indexOf('ignore=true')>=0)return;"
+            + "var s=d.createElement('style');s.id='orange-filters-loading';"
+            + "s.textContent='html.of-loading aside.page-sidebar>*{visibility:hidden;animation:of-reveal 0s 6s forwards}"
+            + "html.of-loading aside.page-sidebar::before{content:\"Loading filters\\\\2026\";display:block;padding:12px 0;color:#767676;animation:of-gone 0s 6s forwards}"
+            + "@keyframes of-reveal{to{visibility:visible}}@keyframes of-gone{to{opacity:0;height:0;padding:0;overflow:hidden}}';"
+            + "d.head.appendChild(s);d.documentElement.classList.add('of-loading')})()";
+
+        public static string BuildConfigHtml(FilterSettings settings, string version, string feedsUrl = null)
+        {
+            return "<script>window.OrangeFiltersConfig=" + BuildConfigJson(settings, version, feedsUrl) + LoadingSnippet + ";</script>";
+        }
+
+        /// <summary>Address of the versioned script file served by the app host.</summary>
+        public static string ScriptUrl(string baseUrl, string version)
+        {
+            if (string.IsNullOrWhiteSpace(baseUrl)) throw new ArgumentException("Script base URL is required.", nameof(baseUrl));
+            if (string.IsNullOrWhiteSpace(version)) throw new ArgumentException("Script version is required.", nameof(version));
+            return baseUrl.Trim().TrimEnd('/') + "/orange-filters-" + version.Trim() + ".js";
+        }
+
+        /// <summary>
+        /// Brings both tags to the wanted content, config first (it must exist when the script runs). Only changed
+        /// tags are written. With <paramref name="createIfMissing"/> false a missing tag is left missing: a store still
+        /// on the old script has a tag the app cannot see, and creating a second one would load two clients.
+        /// Platform errors are thrown; the caller decides what a failed publish means.
+        /// </summary>
+        public ConfigPublishResult Publish(IScriptApi api, FilterSettings settings, string version, string scriptUrl, bool createIfMissing, string feedsUrl = null)
+        {
+            var html = BuildConfigHtml(settings, version, feedsUrl);
+            var result = new ConfigPublishResult();
+
+            result.Config = Ensure(api, new Script
+            {
+                name = ConfigTagName,
+                description = ConfigTagName,
+                kind = "script_tag",
+                html = html,
+                location = "head",
+                visibility = "storefront",
+                load_method = "default",
+                consent_category = "essential",
+                auto_uninstall = true,
+            }, existing => existing.html != null && existing.html.Trim() == html, createIfMissing);
+
+            result.Main = Ensure(api, new Script
+            {
+                name = MainTagName,
+                description = MainTagName,
+                kind = "src",
+                src = scriptUrl,
+                location = "footer",
+                visibility = "storefront",
+                load_method = "default",
+                consent_category = "essential",
+                auto_uninstall = true,
+            }, existing => string.Equals(existing.src, scriptUrl, StringComparison.Ordinal), createIfMissing);
+
+            return result;
+        }
+
+        /// <summary>
+        /// Removes both tags the app owns (exact names, so a tag of another client with a similar name is never
+        /// touched). Returns the names removed. A tag that is already gone is not an error; a platform error is thrown
+        /// after the other tag was still tried, so one failure does not leave the second tag behind.
+        /// </summary>
+        public static List<string> RemoveTags(IScriptApi api)
+        {
+            var removed = new List<string>();
+            Exception first = null;
+            foreach (var name in new[] { MainTagName, ConfigTagName })
+            {
+                try
+                {
+                    var tag = api.FindScript(name);
+                    if (tag == null) continue;
+                    api.DeleteScriptByUuid(tag.uuid);
+                    removed.Add(name);
+                }
+                catch (Exception e)
+                {
+                    if (first == null) first = e;
+                }
+            }
+
+            if (first != null) throw first;
+            return removed;
+        }
+
+        private static TagAction Ensure(IScriptApi api, Script wanted, Func<BigCommerceAPI.Data.Script.Data, bool> isCurrent, bool createIfMissing)
+        {
+            var existing = api.FindScript(wanted.name);
+            if (existing == null)
+            {
+                if (!createIfMissing) return TagAction.SkippedMissing;
+                api.AddScript(wanted);
+                return TagAction.Created;
+            }
+
+            if (isCurrent(existing)) return TagAction.Unchanged;
+
+            // Only the content changes; the placement the tag was created with stays.
+            api.UpdateScript(existing.uuid, new Script { name = wanted.name, html = wanted.html, src = wanted.src });
+            return TagAction.Updated;
+        }
+
+        private static List<string> Ticked(IEnumerable<CheckBoxViewModel> items)
+        {
+            return (items ?? Enumerable.Empty<CheckBoxViewModel>())
+                .Where(i => i != null && i.IsChecked && !string.IsNullOrWhiteSpace(i.Text))
+                .Select(i => i.Text.Trim())
+                .ToList();
+        }
+
+        private static List<string> Unticked(IEnumerable<CheckBoxViewModel> items)
+        {
+            return (items ?? Enumerable.Empty<CheckBoxViewModel>())
+                .Where(i => i != null && !i.IsChecked && !string.IsNullOrWhiteSpace(i.Text))
+                .Select(i => i.Text.Trim())
+                .ToList();
+        }
+
+        private class ConfigDto
+        {
+            [JsonProperty("On")] public bool On { get; set; }
+            [JsonProperty("hiddenFacets")] public List<string> HiddenFacets { get; set; }
+            [JsonProperty("ranges")] public List<string> Ranges { get; set; }
+            [JsonProperty("sorting")] public string Sorting { get; set; }
+            [JsonProperty("feedsUrl")] public string FeedsUrl { get; set; }
+            [JsonProperty("version")] public string Version { get; set; }
+        }
+    }
+}

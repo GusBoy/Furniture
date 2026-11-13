@@ -200,6 +200,7 @@
   <ItemGroup>
     <Compile Include="Crypto.cs" />
     <Compile Include="DatabaseService.cs" />
+    <Compile Include="FilterAppSettingsSql.cs" />
     <Compile Include="Model\BaseDTO.cs" />
     <Compile Include="Model\SkuBoxesDTO.cs" />
     <Compile Include="Model\BrandDTO.cs" />

@@ -64,6 +64,17 @@ namespace FurnitureService.Checks
             }
             finally { try { File.Delete(tmp); } catch { } }
 
+            // Script Manager write round-trip. It changes the store (a temporary tag is created and removed),
+            // so it runs only with an explicit FILTER_CHECK_SCRIPTS=1.
+            if (Environment.GetEnvironmentVariable("FILTER_CHECK_SCRIPTS") == "1")
+            {
+                RunScriptRoundTrip(api, check);
+            }
+            else
+            {
+                Console.WriteLine("SKIP live Script Manager write check (FILTER_CHECK_SCRIPTS=1 not set)");
+            }
+
             // A rejected token must surface the HTTP status through BcApiException.
             try
             {
@@ -78,6 +89,46 @@ namespace FurnitureService.Checks
             {
                 check("live: bad token raises BcApiException with status 401", false);
             }
+        }
+
+        private static void RunScriptRoundTrip(BcApi api, Action<string, bool> check)
+        {
+            var name = "OrangeFilterCheckTmp-" + Guid.NewGuid().ToString("N").Substring(0, 8);
+            string uuid = null;
+            try
+            {
+                var created = api.AddScript(new BigCommerceAPI.Data.Script.Script
+                {
+                    name = name,
+                    description = "temporary check, safe to delete",
+                    kind = "script_tag",
+                    html = "<script>/* check v1 */</script>",
+                    location = "footer",
+                    visibility = "all_pages",
+                    load_method = "default",
+                    consent_category = "essential",
+                    auto_uninstall = true,
+                });
+                uuid = created == null || created.data == null ? null : created.data.uuid;
+                check("live: script created with a uuid", !string.IsNullOrEmpty(uuid));
+
+                var found = api.FindScript(name);
+                check("live: FindScript finds it by exact name", found != null && found.uuid == uuid);
+                check("live: FindScript does not match by prefix", api.FindScript(name.Substring(0, name.Length - 3)) == null);
+
+                api.UpdateScript(uuid, new BigCommerceAPI.Data.Script.Script { name = name, html = "<script>/* check v2 */</script>" });
+                var updated = api.FindScript(name);
+                check("live: UpdateScript changed html", updated != null && updated.html != null && updated.html.Contains("check v2"));
+            }
+            finally
+            {
+                if (!string.IsNullOrEmpty(uuid))
+                {
+                    try { api.DeleteScriptByUuid(uuid); } catch (Exception e) { Console.WriteLine("     cleanup failed, delete tag " + name + " by hand: " + e.Message); }
+                }
+            }
+
+            check("live: temporary script is gone", api.FindScript(name) == null);
         }
     }
 }

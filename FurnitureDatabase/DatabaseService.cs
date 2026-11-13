@@ -3084,25 +3084,58 @@ namespace FurnitureDatabase
                     });
             }
         }
+        /// <summary>
+        /// Result of a generator run: status, report and, when <paramref name="setLastSync"/> is true (every file was published), the time of the
+        /// last successful build. Touches no other column of the record.
+        /// </summary>
+        public async Task UpdateFilterAppFeedRun(Guid settingsId, string currentStatus, string lastRunReport, bool setLastSync, DateTime lastSync)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                await cn.ExecuteNonQueryAsync(FilterAppSettingsSql.UpdateFeedRun, new
+                {
+                    SettingsId = settingsId,
+                    CurrentStatus = currentStatus,
+                    LastRunReport = lastRunReport,
+                    SetLastSync = setLastSync,
+                    LastSync = lastSync
+                });
+            }
+        }
+
+        /// <summary>Administrator only: categories to skip and the old-client files switch. Not exposed in the merchant form.</summary>
+        public async Task UpdateFilterAppFeedAdminSettings(Guid settingsId, string skipCategories, bool legacyFiles)
+        {
+            using (var cn = new SqlConnection(ashleysql))
+            {
+                await cn.ExecuteNonQueryAsync(FilterAppSettingsSql.UpdateFeedAdminSettings, new
+                {
+                    SettingsId = settingsId,
+                    SkipCategories = skipCategories,
+                    LegacyFiles = legacyFiles
+                });
+            }
+        }
+
         public List<BigcommerceSetting> GetAllFilterAppSetting()
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-                return cn.ExecuteQuery<BigcommerceSetting>("Select * from FilterAppSettingsBigCommerce ").ToList<BigcommerceSetting>();
+                return cn.ExecuteQuery<BigcommerceSetting>(FilterAppSettingsSql.SelectAllOnePerStore).ToList<BigcommerceSetting>();
             }
         }
         public async Task<List<BigcommerceSetting>> GetAllFilterAppSettingAsync()
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-                return (await cn.ExecuteQueryAsync<BigcommerceSetting>("Select * from FilterAppSettingsBigCommerce ")).ToList<BigcommerceSetting>();
-            }            
+                return (await cn.ExecuteQueryAsync<BigcommerceSetting>(FilterAppSettingsSql.SelectAllOnePerStore)).ToList<BigcommerceSetting>();
+            }
         }
         public async Task<BigcommerceSetting> GetFilterAppSettingByStoreId(string storeId)
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-                var res = await cn.ExecuteQueryAsync<BigcommerceSetting>("Select top 1 * from FilterAppSettingsBigCommerce where StoreId=@StoreId", new { StoreId = storeId });
+                var res = await cn.ExecuteQueryAsync<BigcommerceSetting>(FilterAppSettingsSql.SelectByStoreId, new { StoreId = storeId });
                 return res.FirstOrDefault();
             }
         }
@@ -3115,17 +3148,18 @@ namespace FurnitureDatabase
                 return res.FirstOrDefault();
             }
         }
-        public async Task AddFilterAppSettings(
+        /// <summary>
+        /// Adds the store record, or refreshes the existing one (one record per StoreId); see
+        /// <see cref="FilterAppSettingsSql.Upsert"/> for which columns an existing record keeps.
+        /// </summary>
+        public async Task<FilterAppUpsertResult> AddFilterAppSettings(
             Guid settingsId, string  name, string domain, string clientId, string storeId, string accessToken, string webDavPath,
-            string webDavToken, string webDavUser, string userId, string userEmail, bool dontLoadProductsFromSubCats, bool dontAddCatsToFilter, 
+            string webDavToken, string webDavUser, string userId, string userEmail, bool dontLoadProductsFromSubCats, bool dontAddCatsToFilter,
             string logins, string filterList)
         {
             using (var cn = new SqlConnection(ashleysql))
             {
-                await cn.ExecuteNonQueryAsync("INSERT INTO FilterAppSettingsBigCommerce (SettingsId, Name, Domain, ClientId, StoreId, AccessToken, WebDavPath, WebDavToken, " +
-                    "WebDavUser, UserId, UserEmail, DontLoadProductsFromSubCats, DontAddCatsToFilter, Logins, FilterList) " +
-                    " VALUES (@SettingsId, @Name, @Domain, @ClientId, @StoreId, @AccessToken, @WebDavPath, @WebDavToken, " +
-                    "@WebDavUser, @UserId, @UserEmail, @DontLoadProductsFromSubCats, @DontAddCatsToFilter, @Logins, @FilterList) ", new {
+                var result = await cn.ExecuteScalarAsync<int>(FilterAppSettingsSql.Upsert, new {
                         SettingsId = settingsId,
                         Name = name,
                         Domain = domain,
@@ -3138,8 +3172,9 @@ namespace FurnitureDatabase
                         UserEmail = userEmail, 
                         DontLoadProductsFromSubCats = dontLoadProductsFromSubCats, 
                         DontAddCatsToFilter = dontAddCatsToFilter, 
-                        Logins = logins, FilterList = filterList  }); 
-                    }
+                        Logins = logins, FilterList = filterList  });
+                return (FilterAppUpsertResult)result;
+            }
         }
 
         public  async Task<int> ProductUpdateOrInsertDirect(ProductAvailableDTO product, string datajson,int page)

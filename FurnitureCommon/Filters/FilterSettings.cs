@@ -57,8 +57,25 @@ namespace FurnitureCommon.Filters
         {          
         }
 
+        /// <summary>
+        /// Settings of a store that has just installed the app, without the generator: default ranges and sorting
+        /// choices, filters off until the merchant saves, and an empty (not missing) facet list. The form lists
+        /// facets only once there is a list, and the storefront shows every facet while nothing is unticked.
+        /// </summary>
+        public static FilterSettings ForNewStore(string storeId)
+        {
+            var settings = new FilterSettings
+            {
+                StoreId = storeId,
+                SortingValue = "featured",
+                FiltersViewModels = new List<CheckBoxViewModel>(),
+            };
+            settings.Init();
+            return settings;
+        }
+
         public void Init()
-        { 
+        {
             RangesViewModels = GetRanges();
             RatingList = GetRating();
         }

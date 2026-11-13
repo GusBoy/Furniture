@@ -5,14 +5,39 @@ using BigCommerceAPI.Data;
 
 namespace FurnitureService.Filter
 {
-    /// <summary>Pure rules for the Storefront token lifecycle (no network, no files).</summary>
-    public static class StorefrontTokenPolicy
+    /// <summary>How long a Storefront token lives and how early it is renewed.</summary>
+    public sealed class TokenLifetime
     {
-        public const int ValidityDays = 14;
-        public const int RotateBeforeDays = 2;
+        /// <summary>Daily generator run: 14 days, renewed when less than 2 days remain.</summary>
+        public static readonly TokenLifetime Daily = new TokenLifetime(0, 14, 2);
+
+        /// <summary>Filter app (no daily run): 12 months, renewed when less than 30 days remain.</summary>
+        public static readonly TokenLifetime App = new TokenLifetime(12, 0, 30);
+
+        private readonly int validityMonths;
+        private readonly int validityDays;
+
+        public int RotateBeforeDays { get; private set; }
+
+        public TokenLifetime(int validityMonths, int validityDays, int rotateBeforeDays)
+        {
+            if (validityMonths < 0 || validityDays < 0 || (validityMonths == 0 && validityDays == 0))
+            {
+                throw new ArgumentOutOfRangeException(nameof(validityDays), "Token validity must be positive.");
+            }
+
+            if (rotateBeforeDays < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(rotateBeforeDays));
+            }
+
+            this.validityMonths = validityMonths;
+            this.validityDays = validityDays;
+            RotateBeforeDays = rotateBeforeDays;
+        }
 
         /// <summary>True when there is no token, or it expires in less than RotateBeforeDays days.</summary>
-        public static bool NeedsRotation(string token, long? expiresUnix, DateTimeOffset now)
+        public bool NeedsRotation(string token, long? expiresUnix, DateTimeOffset now)
         {
             if (string.IsNullOrEmpty(token) || expiresUnix == null)
             {
@@ -22,9 +47,27 @@ namespace FurnitureService.Filter
             return expiresUnix.Value - now.ToUnixTimeSeconds() < RotateBeforeDays * 86400L;
         }
 
+        public long NewExpiry(DateTimeOffset now)
+        {
+            return now.AddMonths(validityMonths).AddDays(validityDays).ToUnixTimeSeconds();
+        }
+    }
+
+    /// <summary>Pure rules for the Storefront token lifecycle (no network, no files).</summary>
+    public static class StorefrontTokenPolicy
+    {
+        public const int ValidityDays = 14;
+        public const int RotateBeforeDays = 2;
+
+        /// <summary>Daily-run rules (14 days, rotate under 2 days). Use <see cref="TokenLifetime"/> for other lifetimes.</summary>
+        public static bool NeedsRotation(string token, long? expiresUnix, DateTimeOffset now)
+        {
+            return TokenLifetime.Daily.NeedsRotation(token, expiresUnix, now);
+        }
+
         public static long NewExpiry(DateTimeOffset now)
         {
-            return now.AddDays(ValidityDays).ToUnixTimeSeconds();
+            return TokenLifetime.Daily.NewExpiry(now);
         }
 
         /// <summary>

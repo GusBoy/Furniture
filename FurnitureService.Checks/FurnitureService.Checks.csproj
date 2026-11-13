@@ -12,10 +12,33 @@
     <Compile Include="Program.cs" />
     <Compile Include="LiveChecks.cs" />
     <Compile Include="TokenChecks.cs" />
+    <Compile Include="ScriptChecks.cs" />
+    <Compile Include="DatabaseChecks.cs" />
+    <Compile Include="InstallNotifierChecks.cs" />
+    <Compile Include="..\FilterAppWeb\Helper\InstallNotifier.cs" Link="Linked\InstallNotifier.cs" />
+    <Compile Include="..\FurnitureDatabase\FilterAppSettingsSql.cs" Link="Linked\FilterAppSettingsSql.cs" />
     <Compile Include="..\FurnitureCommon\Filters\FilterSettings.cs" Link="Linked\FilterSettings.cs" />
+    <Compile Include="..\FurnitureCommon\BigcommerceSetting.cs" Link="Linked\BigcommerceSetting.cs" />
+    <Compile Include="..\FurnitureCommon\Stats.cs" Link="Linked\Stats.cs" />
     <Compile Include="..\FurnitureCommon\Filters\CheckBoxViewModel.cs" Link="Linked\CheckBoxViewModel.cs" />
     <Compile Include="..\FurnitureService\Filter\StorefrontTokenPolicy.cs" Link="Linked\StorefrontTokenPolicy.cs" />
     <Compile Include="..\FurnitureService\Filter\StorefrontTokenService.cs" Link="Linked\StorefrontTokenService.cs" />
+    <Compile Include="..\FurnitureService\Filter\FilterConfigPublisher.cs" Link="Linked\FilterConfigPublisher.cs" />
+    <Compile Include="..\FurnitureService\Filter\RestCatalogSource.cs" Link="Linked\RestCatalogSource.cs" />
+    <Compile Include="..\FurnitureService\Filter\WebDavFeedStore.cs" Link="Linked\WebDavFeedStore.cs" />
+    <Compile Include="..\FurnitureService\Filter\LegacyFeedFiles.cs" Link="Linked\LegacyFeedFiles.cs" />
+    <Compile Include="..\FurnitureService\Filter\FeedJob.cs" Link="Linked\FeedJob.cs" />
+    <Compile Include="..\FurnitureService\Filter\FeedRunner.cs" Link="Linked\FeedRunner.cs" />
+    <Compile Include="FeedPublisherChecks.cs" />
+    <Compile Include="FeedJobChecks.cs" />
+    <Compile Include="DavStub.cs" />
+    <Compile Include="RestCatalogChecks.cs" />
+    <Compile Include="RestStub.cs" />
+    <Compile Include="LivePublish.cs" />
+    <Compile Include="OrangeRestChecks.cs" />
+    <Compile Include="ConfigPublisherChecks.cs" />
+    <Compile Include="MockStoreChecks.cs" />
+    <Compile Include="FeedMapperChecks.cs" />
     <Compile Include="..\BigCommerceAPI\BcApi.cs" Link="Linked\BcApi.cs" />
     <Compile Include="..\BigCommerceAPI\Data\*.cs" Link="Linked\Data\%(Filename)%(Extension)" />
   </ItemGroup>
@@ -23,6 +46,10 @@
     <Reference Include="System.Net.Http" />
     <Reference Include="System.IO.Compression" />
     <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Web" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FurnitureFeed\FurnitureFeed.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />

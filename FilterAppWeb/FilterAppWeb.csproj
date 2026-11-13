@@ -203,6 +203,10 @@
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Helper\CryptoHelper.cs" />
+    <Compile Include="Helper\InstallNotifier.cs" />
+    <Compile Include="..\FurnitureService\Filter\StorefrontTokenPolicy.cs"><Link>Helper\Linked\StorefrontTokenPolicy.cs</Link></Compile>
+    <Compile Include="..\FurnitureService\Filter\StorefrontTokenService.cs"><Link>Helper\Linked\StorefrontTokenService.cs</Link></Compile>
+    <Compile Include="..\FurnitureService\Filter\FilterConfigPublisher.cs"><Link>Helper\Linked\FilterConfigPublisher.cs</Link></Compile>
     <Compile Include="Helper\SSettings.cs" />
     <Compile Include="Models\CheckBoxModel.cs" />
     <Compile Include="Models\OauthResponseDto.cs" />

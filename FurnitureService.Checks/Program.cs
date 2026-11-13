@@ -19,7 +19,18 @@ namespace FurnitureService.Checks
         {
             SettingsChecks.Run(Check);
             TokenChecks.Run(Check);
+            ScriptChecks.Run(Check);
+            DatabaseChecks.Run(Check);
+            InstallNotifierChecks.Run(Check);
+            ConfigPublisherChecks.Run(Check);
+            MockStoreChecks.Run(Check);
+            FeedMapperChecks.Run(Check);
+            RestCatalogChecks.Run(Check);
+            OrangeRestChecks.Run(Check);
+            FeedPublisherChecks.Run(Check);
+            FeedJobChecks.Run(Check);
             LiveChecks.Run(Check);
+            LivePublish.Run(Check);
             Console.WriteLine(failed == 0 ? "ALL PASSED" : failed + " FAILED");
             return failed == 0 ? 0 : 1;
         }

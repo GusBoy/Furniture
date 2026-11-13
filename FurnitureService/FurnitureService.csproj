@@ -319,6 +319,12 @@
     <Compile Include="Filter\StorefrontTokenPolicy.cs" />
     <Compile Include="Filter\StorefrontTokenService.cs" />
     <Compile Include="Filter\Init.cs" />
+    <Compile Include="Filter\RestCatalogSource.cs" />
+    <Compile Include="Filter\WebDavFeedStore.cs" />
+    <Compile Include="Filter\LegacyFeedFiles.cs" />
+    <Compile Include="Filter\FeedJob.cs" />
+    <Compile Include="Filter\FeedRunner.cs" />
+    <Compile Include="Filter\FeedRun.cs" />
     <Compile Include="Helper\Extensions.cs" />
     <Compile Include="Helper\SSettings.cs" />
     <Compile Include="Program.cs" />
@@ -447,6 +453,9 @@
     <ProjectReference Include="..\FurnitureDatabase\FurnitureDatabase.csproj">
       <Project>{cbbe16b8-f10a-43e0-bd4a-dc082aa2ca03}</Project>
       <Name>FurnitureDatabase</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\FurnitureFeed\FurnitureFeed.csproj">
+      <Name>FurnitureFeed</Name>
     </ProjectReference>
     <ProjectReference Include="..\FurnitureFilter\FurnitureFilter.csproj">
       <Project>{9a6a52f5-7601-41df-b7d9-1cecbe9f5a9c}</Project>

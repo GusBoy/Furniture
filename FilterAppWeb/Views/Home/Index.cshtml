@@ -8,53 +8,18 @@
 {
 
 
-<div style="@(Model.WasStarted ? "disabled=disabled" : "disabled=''")">
+<div>
     <H1>Orange Filters</H1>
     <br />
      @if (Model.IsInStore)
     {
-    <table width="700px">
-        <tr style="display:none;">
-            <td>
-                <b>WebDav Path: </b>
-            </td>
-            <td width="400px">
-                @Html.TextBoxFor(m => m.StoreId)<br />
-            </td>
-        </tr>
-        <tr>
-        <tr>
-            <td>
-                <b>WebDav Path: </b>
-            </td>
-            <td width="400px">
-                @Html.TextBoxFor(m => m.WebDavPath, new { @class = "form-control", placeholder = "path", required="required"})<br />
-            </td>
-        </tr>
-        <tr>
-            <td>
-                <b>WebDav User: </b>
-            </td>
-            <td>
-                @Html.TextBoxFor(m => m.WebDavUser, new { @class = "form-control", placeholder = "user", required="required"})<br />
-            </td>
-        </tr>
-        <tr>
-            <td>
-                <b>WebDav Token: </b>
-            </td>
-            <td>
-                @Html.TextBoxFor(m => m.WebDavToken, new { @class = "form-control", placeholder = "token", required="required"})<br />
-            </td>
-        </tr>
-        <tr>
-            <td colspan="2"><a href="https://support.bigcommerce.com/s/article/File-Access-WebDAV?language=en_US#login-info" target="_blank">How to find WebDav settings?</a></td>
-        </tr>
-    </table>
+    <div style="display:none;">
+        @Html.TextBoxFor(m => m.StoreId)
+    </div>
     }
     <br />
 
-    @if (!Model.WasStarted && Model.IsInStore)
+    @if (Model.IsInStore)
     {
     <div>
         <input type="submit" value="Save" class="btn btn-primary btn-lg" />
@@ -63,20 +28,10 @@
     }
     <br />
     <br />
-    @if (!String.IsNullOrEmpty(Model.WebDavPath) && !String.IsNullOrEmpty(Model.WebDavUser) && !String.IsNullOrEmpty(Model.WebDavToken))
-    {
-<div>
-    @if (!Model.WasStarted)
-    {
-        <a href="/Home/Start/@Model.StoreId" class="btn btn-primary btn-lg">Synchronize</a>
-    }
-       
-    </div>
-    }
 
      <h4>@ViewBag.Message</h4>
 
-    @if (Model.WasInstalled && Model.BigcommerceSetting != null && Model.BigcommerceSetting.CurrentStatus != "sync" & Model.FilterSettings.FiltersViewModels != null)
+    @if (Model.WasInstalled && Model.BigcommerceSetting != null && Model.FilterSettings.FiltersViewModels != null)
     {
         <div>
             <br />         

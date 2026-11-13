@@ -32,6 +32,103 @@ namespace FilterAppWeb.Controllers
         long interval = 30000; //30 секунд
         static object synclock = new object();
 
+        private static readonly InstallNotifier InstallNotifier =
+            new InstallNotifier(log: m => Utils.AddLog("Auth", m, NLog.LogLevel.Warn));
+
+        // The app has no daily run: tokens live 12 months and are renewed when less than 30 days remain.
+        private static readonly FurnitureService.Filter.StorefrontTokenService TokenService =
+            new FurnitureService.Filter.StorefrontTokenService(
+                m => { try { Utils.AddLog("Token", m, NLog.LogLevel.Warn); } catch { } },
+                lifetime: FurnitureService.Filter.TokenLifetime.App);
+
+        private static readonly FurnitureService.Filter.FilterConfigPublisher ConfigPublisher =
+            new FurnitureService.Filter.FilterConfigPublisher();
+
+        /// <summary>
+        /// Writes the store's settings and token to its page (Script Manager tags). Does nothing until a script
+        /// version is configured. Tags are created only when <paramref name="createIfMissing"/> is set (install or the
+        /// explicit migration): on a store still using the old script a plain save must not add a second client.
+        /// Never throws; a failed publish is logged and the next save or token renewal tries again.
+        /// </summary>
+        private static void PublishConfig(BigcommerceSetting setting, bool createIfMissing)
+        {
+            try
+            {
+                if (setting == null || string.IsNullOrEmpty(setting.StoreId) || string.IsNullOrEmpty(setting.AccessToken)) return;
+                var baseUrl = SSettings.FilterScriptBaseUrl;
+                var version = SSettings.FilterScriptVersion;
+                if (baseUrl == "" || version == "") return;
+
+                var path = SSettings.BigcommerceProductJsonPath + setting.StoreId + "\\settings.json";
+                if (!System.IO.File.Exists(path)) return;
+                var filterSettings = JsonConvert.DeserializeObject<FilterSettings>(System.IO.File.ReadAllText(path));
+                if (filterSettings == null) return;
+
+                var api = new BcApi(setting.ClientId, setting.StoreId, setting.AccessToken, 30000);
+                ConfigPublisher.Publish(api, filterSettings, version,
+                    FurnitureService.Filter.FilterConfigPublisher.ScriptUrl(baseUrl, version), createIfMissing);
+            }
+            catch (Exception ex)
+            {
+                LogError("PublishConfig", ex);
+            }
+        }
+
+        /// <summary>
+        /// Gives a newly installed store its first settings file (defaults, filters off). An existing file is never
+        /// touched, so a reinstall keeps the merchant's choices. Never throws.
+        /// </summary>
+        private static void EnsureInitialSettings(string storeId)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(storeId)) return;
+                var path = SSettings.BigcommerceProductJsonPath + storeId + "\\settings.json";
+                if (System.IO.File.Exists(path)) return;
+
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
+                System.IO.File.WriteAllText(path, JsonConvert.SerializeObject(FilterSettings.ForNewStore(storeId)));
+            }
+            catch (Exception ex)
+            {
+                LogError("EnsureInitialSettings", ex);
+            }
+        }
+
+        private const string MissingScopeMessage =
+            "The filters need additional permissions in your store. Please remove the app and install it again " +
+            "from your BigCommerce control panel, then approve the requested permissions.";
+
+        /// <summary>
+        /// Makes sure the store has a valid Storefront token in its settings file. Returns a message for the
+        /// merchant when the app lacks the permission to issue one, otherwise null. Never throws.
+        /// </summary>
+        private static string EnsureStorefrontToken(BigcommerceSetting setting)
+        {
+            try
+            {
+                if (setting == null || string.IsNullOrEmpty(setting.StoreId) || string.IsNullOrEmpty(setting.AccessToken))
+                {
+                    return null;
+                }
+
+                var api = new BcApi(setting.ClientId, setting.StoreId, setting.AccessToken, 30000);
+                var path = SSettings.BigcommerceProductJsonPath + setting.StoreId + "\\settings.json";
+                var outcome = TokenService.EnsureTokenInFile(api, setting.StoreId, path);
+                if (outcome == FurnitureService.Filter.StorefrontTokenOutcome.Issued)
+                {
+                    // The page must carry the new token; existing tags are updated, none are created here.
+                    PublishConfig(setting, createIfMissing: false);
+                }
+                return outcome == FurnitureService.Filter.StorefrontTokenOutcome.MissingScope ? MissingScopeMessage : null;
+            }
+            catch (Exception ex)
+            {
+                LogError("EnsureStorefrontToken", ex);
+                return null;
+            }
+        }
+
         public async Task<ActionResult> Index()
         {
             string id = "";
@@ -55,51 +152,51 @@ namespace FilterAppWeb.Controllers
                 FilterAppViewModel.StoreId = id;
                 FilterAppViewModel.BigcommerceSetting = await db.GetFilterAppSettingByStoreId(Utils.CleanStoreId(id));
 
-                FilterAppViewModel.WasInstalled = FilterAppViewModel.BigcommerceSetting.LastSync != null;
-
-                FilterAppViewModel.WebDavUser = FilterAppViewModel.BigcommerceSetting.WebDavUser;
-                FilterAppViewModel.WebDavPath = FilterAppViewModel.BigcommerceSetting.WebDavPath;
-                FilterAppViewModel.WebDavToken = FilterAppViewModel.BigcommerceSetting.WebDavToken; 
-
-                Orange5ServiceAPI api = new Orange5ServiceAPI();
-                FilterAppViewModel.WasStarted = await api.GetStatusFilter(id);
-
-                if (FilterAppViewModel.BigcommerceSetting.CurrentStatus == null) { 
-                    ViewBag.Message = ""; 
-                    return View(FilterAppViewModel);  
+                if (FilterAppViewModel.BigcommerceSetting == null)
+                {
+                    return ErrorPage("The app is not installed on this store. Please install it again from your BigCommerce control panel.",
+                        HttpStatusCode.NotFound);
                 }
 
-                if (!FilterAppViewModel.WasStarted && FilterAppViewModel.WasInstalled)
+
+                // The page depends only on the database and the settings file, never on the update service:
+                // whether settings can be shown is decided by the file, not by a status the service writes.
+                var settingsPath = SSettings.BigcommerceProductJsonPath + FilterAppViewModel.StoreId + "\\settings.json";
+
+                // Opening the app issues or renews the Storefront token when needed.
+                var tokenMessage = EnsureStorefrontToken(FilterAppViewModel.BigcommerceSetting) ?? TempData["TokenMessage"] as string;
+
+                FilterAppViewModel.WasInstalled = System.IO.File.Exists(settingsPath);
+
+                if (FilterAppViewModel.WasInstalled)
                 {
-                    FilterAppViewModel filterAppViewModelLoaded = new FilterAppViewModel();
-                    using (StreamReader r = new StreamReader(SSettings.BigcommerceProductJsonPath + FilterAppViewModel.StoreId + "\\settings.json"))
+                    using (StreamReader r = new StreamReader(settingsPath))
                     {
                         string json2 = r.ReadToEnd();
                         FilterSettings filterSettings = JsonConvert.DeserializeObject<FilterSettings>(json2);
                         FilterAppViewModel.FilterSettings = filterSettings;
 
-                        //  FilterAppViewModel.WasInstalled = true;
                         GenerateSettings(FilterAppViewModel);
                     }
-
-                    // FilterAppViewModel.WasInstalled = true;
-                    ViewBag.Message = "Synchronized";
-                   
                 }
                 else
                 {
-                    Response.Headers.Add("Refresh", "10");
-                    ViewBag.Message = "Synchronizing...";
+                    ViewBag.Message = "The filter settings are not ready yet.";
                 }
+
+                if (!string.IsNullOrEmpty(tokenMessage))
+                {
+                    ViewBag.Message = tokenMessage;
+                }
+
                 return View(FilterAppViewModel);
             }
             catch (Exception ex)
             {
-                System.IO.File.WriteAllText(SSettings.LogError, ex.Message);
-                ViewBag.Message = ex.Message;
-                Utils.AddLog("Auth", ex.ToString(), NLog.LogLevel.Error);
-                return Redirect("/home/index/");
-            }          
+                // Show the error instead of redirecting to this same page, which looped the browser.
+                LogError("Index", ex);
+                return ErrorPage("The app could not be opened. Please try again later or contact support.", HttpStatusCode.InternalServerError);
+            }
         }
 
         [HttpPost]
@@ -117,21 +214,10 @@ namespace FilterAppWeb.Controllers
 
                     var tempSignedayload = TempData["ParentUrl"];
 
-                    if (!WebDavClient.CreateDirectory(model.WebDavPath, "/content/OrangeFilters", model.WebDavUser, model.WebDavToken))
-                    {
-                        return RedirectToAction("Index");
-                    }
-
                     var url = Request.Url;
                     var db = new FurnitureDatabase.FDatabase();
 
                     FilterAppViewModel.BigcommerceSetting = await db.GetFilterAppSettingByStoreId(model.StoreId);
-
-                    FilterAppViewModel.BigcommerceSetting.WebDavPath = model.WebDavPath;
-                    FilterAppViewModel.BigcommerceSetting.WebDavUser = model.WebDavUser;
-                    FilterAppViewModel.BigcommerceSetting.WebDavToken = model.WebDavToken;                    
-
-                    await db.UpdateFilterAppSettings(FilterAppViewModel.BigcommerceSetting);
 
 
                     var fileSettings = SSettings.BigcommerceProductJsonPath + FilterAppViewModel.BigcommerceSetting.StoreId + "\\settings.json";
@@ -146,24 +232,14 @@ namespace FilterAppWeb.Controllers
 
                         System.IO.File.WriteAllText(fileSettings, json);
 
-                        try
-                        {
-                            WebDavClient.UploadFile(FilterAppViewModel.BigcommerceSetting.WebDavPath + "/content/OrangeFilters/Category/settings.json",
-                                      fileSettings,
-                                      FilterAppViewModel.BigcommerceSetting.WebDavUser,
-                                      FilterAppViewModel.BigcommerceSetting.WebDavToken);
-                        }
-                        catch (Exception ex)
-                        {
-                            Utils.AddLog("Auth", ex.Message.ToString(), NLog.LogLevel.Error);
-                        }
+                        // The page gets the new settings and the token the file already holds.
+                        PublishConfig(FilterAppViewModel.BigcommerceSetting, createIfMissing: false);
                     }
                 }
                 catch (Exception ex)
                 {
                     Utils.AddLog("Auth", ex.ToString(), NLog.LogLevel.Error);
-                    ViewBag.Message = ex.Message.ToString().Replace("Invalid URI: The format of the URI could not be determined.", "WebDAV path is incorrect.")
-                        .Replace("The remote server returned an error: (401) Unauthorized.", "WebDav Login or Password is incorrect.");
+                    ViewBag.Message = "The settings could not be saved. Please try again later.";
                     return View(FilterAppViewModel);
                 }
             }
@@ -173,9 +249,6 @@ namespace FilterAppWeb.Controllers
 
         private void GenerateSettings(FilterAppViewModel filterAppViewModelLoaded)
         {
-            FilterAppViewModel.WebDavPath = filterAppViewModelLoaded.WebDavPath;
-            FilterAppViewModel.WebDavUser = filterAppViewModelLoaded.WebDavUser;
-            FilterAppViewModel.WebDavToken = filterAppViewModelLoaded.WebDavToken;
 
             if (filterAppViewModelLoaded.StoreId != null)
             {
@@ -261,9 +334,6 @@ namespace FilterAppWeb.Controllers
                             bigcommerceSetting.UserEmail = oauthResponse.user.email;
                             bigcommerceSetting.AccessToken = oauthResponse.access_token;
                             bigcommerceSetting.StoreId = Utils.CleanStoreId(oauthResponse.context);
-                            bigcommerceSetting.WebDavPath = FilterAppViewModel.WebDavPath;
-                            bigcommerceSetting.WebDavToken = FilterAppViewModel.WebDavToken;
-                            bigcommerceSetting.WebDavUser = FilterAppViewModel.WebDavUser;
                             bigcommerceSettingsList.Clear();
 
                             bigcommerceSettingsList.Add(bigcommerceSetting);
@@ -271,10 +341,19 @@ namespace FilterAppWeb.Controllers
 
                             // adding setting to the database
                             FurnitureDatabase.FDatabase db = new FurnitureDatabase.FDatabase();
-                            await db.AddFilterAppSettings(
+                            var upsert = await db.AddFilterAppSettings(
                                 Guid.NewGuid(), "", "", bigcommerceSetting.ClientId, bigcommerceSetting.StoreId, bigcommerceSetting.AccessToken,
-                                bigcommerceSetting.WebDavPath, bigcommerceSetting.WebDavToken, bigcommerceSetting.WebDavUser,
+                                "", "", "",
                                 bigcommerceSetting.UserId, bigcommerceSetting.UserEmail, false, false, "", "");
+
+                            // A new store has no settings file yet (the generator used to write it): create the defaults.
+                            EnsureInitialSettings(bigcommerceSetting.StoreId);
+
+                            // Issue the Storefront token right at install; a missing scope is shown to the merchant on the next page.
+                            TempData["TokenMessage"] = EnsureStorefrontToken(bigcommerceSetting);
+
+                            // Install is the one place that creates the page tags (when a script version is configured).
+                            PublishConfig(bigcommerceSetting, createIfMissing: true);
 
                             s = string.Format("installed: email: {0}, store_hash: {1}", oauthResponse.user.email, oauthResponse.context);
 
@@ -284,16 +363,18 @@ namespace FilterAppWeb.Controllers
                                 bigcommerceSetting.UserEmail;
 
                                  System.IO.File.AppendAllText(SSettings.LogUrl, "\\r\\n add to db");
-                                         await Mailer.SendEmailAsync("FiltersApp was installed on the new site", 
-                                             emailBody, SSettings.SendEmailNotificationEmails,
-                                                 from: SSettings.SmtpSectionMail.From,
-                                                 port: SSettings.SmtpSectionMail.Network.Port,
-                                                 enableSSL: SSettings.SmtpSectionMail.Network.EnableSsl,
-                                                 sendEmailNotification: SSettings.SendEmailNotification,
-                                                 smtpUser: SSettings.SmtpSectionMail.Network.UserName,
-                                                 smtpPwd: SSettings.SmtpSectionMail.Network.Password,
-                                                 smtpserver: SSettings.SmtpSectionMail.Network.Host
-                                             );
+                            // One email per install: not for a repeated callback with the same token, not twice within 10 minutes.
+                            await InstallNotifier.NotifyAsync(bigcommerceSetting.StoreId, upsert, () =>
+                                Mailer.SendEmailAsync("FiltersApp was installed on the new site",
+                                    emailBody, SSettings.SendEmailNotificationEmails,
+                                    from: SSettings.SmtpSectionMail.From,
+                                    port: SSettings.SmtpSectionMail.Network.Port,
+                                    enableSSL: SSettings.SmtpSectionMail.Network.EnableSsl,
+                                    sendEmailNotification: SSettings.SendEmailNotification,
+                                    smtpUser: SSettings.SmtpSectionMail.Network.UserName,
+                                    smtpPwd: SSettings.SmtpSectionMail.Network.Password,
+                                    smtpserver: SSettings.SmtpSectionMail.Network.Host
+                                ));
 
                             System.IO.File.WriteAllText(SSettings.LogUrl, s);
 
@@ -401,28 +482,25 @@ namespace FilterAppWeb.Controllers
                    
                     storeId = Utils.CleanStoreId(verifiedSignedRequest.context);
 
-                    var settings = await db.GetFilterAppSettingByStoreId(Utils.CleanStoreId(storeId));
-                    var bcapi = new BcApi(
-                   settings.ClientId,
-                   storeId,
-                   settings.AccessToken,
-                   30000,
-                    new Action(() =>
-                    {
-                       
-                    }));
+                    var settings = await db.GetFilterAppSettingByStoreId(storeId);
 
-                    try
+                    // Remove the page tags first (the settings and token live there), then the store record.
+                    // A failing tag removal is logged and must not keep the record: the app is gone either way.
+                    if (settings != null && !string.IsNullOrEmpty(settings.AccessToken))
                     {
-                        _ = bcapi.DeleteScript("OrangeFilter");
-                    }
-                    catch(Exception ex)
-                    {
-                        Utils.AddLog("UnInstall", ex.Message, NLog.LogLevel.Error);
+                        try
+                        {
+                            var bcapi = new BcApi(settings.ClientId, storeId, settings.AccessToken, 30000);
+                            var removed = FurnitureService.Filter.FilterConfigPublisher.RemoveTags(bcapi);
+                            Utils.AddLog("UnInstall", "tags removed: " + string.Join(",", removed), NLog.LogLevel.Info);
+                        }
+                        catch (Exception ex)
+                        {
+                            Utils.AddLog("UnInstall", ex.Message, NLog.LogLevel.Error);
+                        }
                     }
 
-
-                    _ = db.DeleteFilterAppSettings(storeId);
+                    await db.DeleteFilterAppSettings(storeId);
                     Utils.AddLog("UnInstall", storeId, NLog.LogLevel.Info);
                 }
             }
@@ -433,38 +511,23 @@ namespace FilterAppWeb.Controllers
             }
         }
 
-        public async Task<ActionResult> Start(string id)
-        {
-            var db = new FurnitureDatabase.FDatabase();
-            var settings = await db.GetFilterAppSettingByStoreId(Utils.CleanStoreId(id));
-            settings.CurrentStatus = "sync";
-            await db.UpdateFilterAppSettings(settings);
-
-            // WebDavClient.CreateDirectory("https://orange5.mybigcommerce.com/dav/content", "OrangeFilters", "usicov@gmail.com", "c5a01edb539d572c0610a879a4fbd7394bf70525");
-
-            try
-            {  
-                Orange5ServiceAPI api = new Orange5ServiceAPI();
-                string result = await api.RunFilter(id, SSettings.SecretKeyToRunFurnitureService);             
-
-                System.IO.File.AppendAllText(SSettings.LogError, "Synchronizing...");
-                System.IO.File.AppendAllText(SSettings.LogError, result);
-              //  System.IO.File.AppendAllText(SSettings.LogError, HttpContext.Session["WasStarted"].ToString());
-            }
-            catch (Exception ex)
-            {
-                System.IO.File.AppendAllText(SSettings.LogError, ex.Message);
-                ViewBag.Message = "There is an error.";
-                return View();
-            }
-
-            return Redirect("/home/index/");
-        }  
-
         private ActionResult Error(string message = "Internal Application Error")
         {
-            Response.StatusCode = (int)HttpStatusCode.BadRequest;
-            return Content("<h4>An issue has occurred:</h4> <p>" + message + "</p> <a href='https://filterapp.orange5.com/'>Go back to home</a>", "text/html");
+            return ErrorPage(message, HttpStatusCode.BadRequest);
+        }
+
+        /// <summary>Shows a message page. Never redirects, so an error cannot send the browser into a loop.</summary>
+        private ActionResult ErrorPage(string message, HttpStatusCode status)
+        {
+            Response.StatusCode = (int)status;
+            return Content("<h4>An issue has occurred:</h4> <p>" + HttpUtility.HtmlEncode(message) + "</p> <a href='https://filterapp.orange5.com/'>Go back to home</a>", "text/html");
+        }
+
+        /// <summary>Logging must never be the thing that fails inside a catch block.</summary>
+        private static void LogError(string source, Exception ex)
+        {
+            try { Utils.AddLog(source, ex.ToString(), NLog.LogLevel.Error); } catch { }
+            try { System.IO.File.WriteAllText(SSettings.LogError, ex.Message); } catch { }
         }
 
 

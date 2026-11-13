@@ -72,7 +72,7 @@ namespace FurnitureService.Controllers
                         FSTask BigCommerceFilters = new FSTask(TimeSpan.MaxValue);
                         BigCommerceFilters.action = new Action(() =>
                         {
-                            new FilterBuilder().Start(bigc.StoreId, log);
+                            FurnitureService.Filter.FeedRun.Start(bigc.StoreId, log);
                             Program.LogIt(Program.LogType.Info, "WorkController.Loaded: " + bigc.StoreId, log);
                         });
                         fstasks.Add(bigc.StoreId, BigCommerceFilters);

@@ -28,6 +28,18 @@ namespace FurnitureService
                 return secretKeyToRunFurnitureService;
             }
         }
+        /// <summary>Public base address of the versioned storefront script files; empty = tags are not published.</summary>
+        public static string FilterScriptBaseUrl
+        {
+            get { return (ConfigurationManager.AppSettings["FilterScriptBaseUrl"] + "").Trim(); }
+        }
+
+        /// <summary>Version of the storefront script the tags point at; empty = tags are not published.</summary>
+        public static string FilterScriptVersion
+        {
+            get { return (ConfigurationManager.AppSettings["FilterScriptVersion"] + "").Trim(); }
+        }
+
         private static string redirectUri;
         public static string RedirectUri
         {

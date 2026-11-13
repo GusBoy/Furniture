@@ -39,10 +39,31 @@ namespace BigCommerceAPI.Data.Script
         public int channel_id { get; set; }
     }
 
+    /// <summary>Pure lookup helpers over a Script Manager listing (no network).</summary>
+    public static class ScriptLookup
+    {
+        /// <summary>
+        /// Exact, case-insensitive name match. The older substring match would return
+        /// "OrangeFilterConfig" when asked for "OrangeFilter".
+        /// </summary>
+        public static Data FindByName(IEnumerable<Data> scripts, string name)
+        {
+            if (scripts == null || string.IsNullOrWhiteSpace(name))
+            {
+                return null;
+            }
+
+            return scripts.FirstOrDefault(s => s != null && s.name != null
+                && string.Equals(s.name.Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
     public class Script
     {
         public string name { get; set; }
         public string description { get; set; }
+        /// <summary>Inline markup for kind "script_tag"; omitted from the request when null.</summary>
+        public string html { get; set; }
         public string src { get; set; }
         public bool auto_uninstall { get; set; }
         public string load_method { get; set; }
