@@ -1,0 +1,37 @@
+# queries for tools/search-compare.mjs (one per line, # starts a comment)
+# categories
+sofa
+sectional
+recliner
+nightstand
+dresser
+mattress
+loveseat
+ottoman
+mirror
+headboard
+# brands
+benchcraft
+coaster
+sierra sleep
+# SKUs (whole and beginning)
+B742-46
+A1000420
+2740314
+P802-702
+B1145
+# typos
+sofs
+reclinr
+nightstnad
+matress
+sectinal
+# two words
+gray sofa
+queen bed
+white dresser
+leather recliner
+counter height
+# other
+contemporary
+king bed

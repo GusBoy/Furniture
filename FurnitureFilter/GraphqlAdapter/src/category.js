@@ -47,7 +47,8 @@ export function formatUpdated(date) {
  *
  * @param {{id:number,name:string,path:string}} category
  * @param {object[]} nodes GraphQL product nodes of the category (descendants included, as the platform returns them)
- * @param {object} [settings] filterList, dontAddCatsToFilter, dontLoadProductsFromSubCats, includeOptions, includePriceRange
+ * @param {object} [settings] filterList, dontAddCatsToFilter, dontLoadProductsFromSubCats, includeOptions, includePriceRange,
+ *   categoryOf(node) -> {name, url} to give every product its own category instead of the one being built
  * @param {Date} [now]
  * @param {{sortOrder?:Map<number,number>,totalSold?:Map<number,number>}} [ranks] product id -> rank, see ranks.js
  */
@@ -71,9 +72,12 @@ export function buildCategory(category, nodes, settings = {}, now = new Date(), 
       if (!direct) continue;
     }
 
+    // A listing without one category (search) names each product's category itself.
+    const own = settings.categoryOf?.(node);
+
     const product = fillProduct(node, {
-      categoryName: category.name,
-      catName: resolveCatName(node, category),
+      categoryName: own ? own.name : category.name,
+      catName: own ? own.name : resolveCatName(node, category),
       filterList: settings.filterList ?? [],
       dontAddCatsToFilter: settings.dontAddCatsToFilter,
       includeOptions: settings.includeOptions,
@@ -91,7 +95,7 @@ export function buildCategory(category, nodes, settings = {}, now = new Date(), 
     }
 
     const position = view.length;
-    product.CategoryUrl = url;
+    product.CategoryUrl = own ? own.url : url;
     view.push(product);
 
     for (const field of product.CustomField) {
@@ -119,4 +123,22 @@ export function buildCategory(category, nodes, settings = {}, now = new Date(), 
     ProductsView: view,
     Filters: [],
   };
+}
+
+/** First category of a product: its name and lower-case address, or empty values when it has none. */
+export function firstCategoryOf(node) {
+  const first = (node.categories?.edges ?? []).map((e) => e.node).find((c) => c && c.name);
+  return first ? { name: first.name, url: String(first.path ?? '').toLowerCase() } : { name: '', url: '' };
+}
+
+/**
+ * The feed for a search phrase, same shape as a category feed (and `ProductsView` is the flat product list the
+ * search page reads). There is no single category, so each product carries its first category: that is also the
+ * value of the `Category` facet.
+ */
+export function buildSearch(term, nodes, settings = {}, now = new Date(), ranks = {}) {
+  const pseudo = { id: 0, name: String(term), path: '/search.php' };
+  const feed = buildCategory(pseudo, nodes, { ...settings, categoryOf: firstCategoryOf, dontLoadProductsFromSubCats: false }, now, ranks);
+  feed.CategoryUrl = '';
+  return feed;
 }

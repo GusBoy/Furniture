@@ -1,0 +1,73 @@
+// Entry point of orange-filters-<version>.js: the storefront client, fed only by the files the server publishes.
+//  - settings come from window.OrangeFiltersConfig (a Script Manager tag): On, hiddenFacets, ranges, sorting, and feedsUrl (the folder of
+//    the files; /content/OrangeFilters/feeds when an older config has none). A token in an older config is ignored. No API, no settings.json request;
+//  - the products of a category page come from its file, those of the search page from the file of all products (feeds.js), picked and
+//    ordered by the search (src/search: words, typos, synonyms; the old whole-phrase search if that fails);
+//  - nothing on the page is touched before the data is there, and nothing at all when the filters are off, the page is not a
+//    category, there is no file for it, or loading fails or is slow: the theme's page stays as it is;
+//  - only the ranges ticked in the settings are shown; a facet is hidden only when the merchant unticked it.
+import { mountFilters } from './app.js';
+import { DEFAULT_FEEDS_URL, EXCLUDED_URLS, settingsFromConfig } from './config.js';
+import { loadFeeds } from './feeds.js';
+import { installErrorReporting, reportError } from './report.js';
+import { runSearch } from './search/page.js';
+import { createFeedCache } from '../../../GraphqlAdapter/src/cache.js';
+
+function searchTermOf(location) {
+  if (!location.href.includes('search_query')) return null;
+  const params = new URLSearchParams(location.search);
+  return params.get('search_query') || params.get('search_query_adv') || '';
+}
+
+async function start(config, settings) {
+  const searchTerm = searchTermOf(window.location);
+  // one cache for the files and the search index
+  const cache = createFeedCache();
+  const result = await loadFeeds({ feedsUrl: config.feedsUrl || DEFAULT_FEEDS_URL, pathname: window.location.pathname, searchTerm: searchTerm ?? '' }, { cache });
+
+  // the search page gets every product of the file; src/search picks and orders them
+  const search = result.kind === 'search'
+    ? await runSearch({ products: result.feed.ProductsView, searchTerm: result.searchTerm, build: result.build, synonyms: settings.synonyms },
+      { cache, report: reportError })
+    : null;
+  const products = search ? search.products : result.feed?.ProductsView;
+
+  window.OrangeFiltersResult = {
+    kind: result.kind,
+    reason: result.reason || null,
+    fromCache: Boolean(result.fromCache),
+    elapsedMs: result.elapsedMs,
+    products: products ? products.length : 0,
+    build: result.build || null,
+    ageHours: Number.isFinite(result.ageMs) ? Math.round(result.ageMs / 360000) / 10 : null, // how old the data is; it is used whatever its age
+    ...(search && {
+      searchMs: search.searchMs, // index (built or from the cache) and query
+      searchPartial: search.partial, // no product had every word: products with any word are shown
+      searchFallback: search.fallback, // the new search failed and the old one picked the products
+      searchIndexFromCache: search.indexFromCache,
+    }),
+  };
+  // no file, too slow, not a category: the theme stays as it is
+  if (result.kind !== 'category' && result.kind !== 'search') return;
+  mountFilters({ products, settings, searchTerm, searchPartial: Boolean(search?.partial) });
+}
+
+// The config tag hides the theme's own facets behind "Loading filters…" (class of-loading on <html>) while the data
+// loads; whatever happens next, the page must get its sidebar back.
+const endLoading = () => document.documentElement.classList.remove('of-loading');
+
+function main() {
+  const config = window.OrangeFiltersConfig;
+  if (!config) { endLoading(); return; }
+  const settings = settingsFromConfig(config);
+  if (!settings.on) { endLoading(); return; }
+  if (window.location.href.includes('ignore=true') || EXCLUDED_URLS.includes(window.location.href)) { endLoading(); return; }
+
+  installErrorReporting();
+  const run = () => start(config, settings)
+    .catch((error) => reportError(error, { stage: 'start' }))
+    .finally(endLoading);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+}
+
+main();

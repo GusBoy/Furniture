@@ -1,0 +1,144 @@
+# Поиск на orange5: сравнение, замер, проверки
+
+Данные: опубликованный файл orange5 `feeds/20261112174637/all-products.json` (2022 товара), скачан 2026-11-13. Запросы: `search-queries-orange5.txt`. Отчёт ниже сделан командой
+
+```
+node tools/search-compare.mjs <all-products.json> ../../openspec/changes/storefront-fuzzy-search/search-queries-orange5.txt
+```
+
+
+File: `orange5/all-products.json`. Index built in 81 ms (2022 documents).
+
+| Query | Old | New | Partial | New: first 5 | Only old | Only new |
+|---|---:|---:|:-:|---|---:|---:|
+| `sofa` | 198 | 202 |  | Ashley Stonemeade Taupe Queen Sofa Sleeper; Ashley Stonemeade Nutmeg Queen Sofa Sleeper; Ashley Valerano Parchment Queen Sofa Sleeper; Ashley Shawnalore Whitewash Sofa/Console Table; Ashley Warnerton Chocolate Sofa and Recliner | 0 | 4 |
+| `sectional` | 91 | 94 |  | Ashley Stupendous Alloy 4-Piece Sectional; Ashley Stupendous Alloy 3-Piece Sectional; Ashley Sophie Gray 5-Piece Sectional; Ashley Sophie Gray 3-Piece Sectional; Ashley Sophie Gray 2-Piece Sectional | 0 | 3 |
+| `recliner` | 85 | 87 |  | Ashley Warnerton Chocolate Sofa and Recliner; Ashley Scranto Brindle Recliner; Ashley Scranto Oak Recliner; Ashley Stonemeade Taupe Recliner; Ashley Stonemeade Nutmeg Recliner | 0 | 2 |
+| `nightstand` | 234 | 235 |  | Ashley Rowanbeck Black Nightstand; Ashley Stelsie White Nightstand; Benchcraft Sturlayne Brown Nightstand; Ashley Shallifer Brown Nightstand; Ashley Surancha Gray Nightstand | 0 | 1 |
+| `dresser` | 409 | 409 |  | Ashley Rowanbeck Black Dresser; Ashley Socalle Black Dresser; Ashley Stelsie White Dresser; Benchcraft Sturlayne Brown Dresser; Ashley Shallifer Brown Dresser | 0 | 0 |
+| `mattress` | 51 | 56 |  | Ashley Wynnlow Gray Queen Panel Bed with Mattress; Ashley Willowton Whitewash Queen Panel Bed with Mattress; Ashley Ultra Luxury PT with Latex White King Mattress; Ashley Ultra Luxury ET with Memory Foam White King Mattress; Ashley Ultra Luxury ET with Memory Foam White Queen Mattress | 0 | 5 |
+| `loveseat` | 163 | 166 |  | Benchcraft Rilynn Linen Loveseat; Ashley Soletren Ash Loveseat; Ashley Soletren Stone Loveseat; Ashley Stonemeade Taupe Loveseat; Ashley Stairatt Gravel Loveseat | 0 | 3 |
+| `ottoman` | 103 | 103 |  | Coaster OTTOMAN Black; Coaster OTTOMAN White; Ashley Stairatt Gravel Ottoman; Ashley Stairatt Anchor Ottoman; Benchcraft Shewsbury Pewter Ottoman | 0 | 0 |
+| `mirror` | 309 | 340 |  | Ashley Stelsie White Dresser and Mirror; Benchcraft Sturlayne Brown Dresser and Mirror; Ashley Schoenberg White Dresser and Mirror; Ashley Surancha Gray Dresser and Mirror; Ashley Russelyn Gray Dresser and Mirror | 0 | 31 |
+| `headboard` | 97 | 97 |  | Ashley Surancha Gray Queen/Full Panel Headboard; Coaster Zyla Woven Rattan Eastern King Panel Headboard Kubu Grey; Coaster Zyla Woven Rattan California King Panel Headboard Kubu Grey; Ashley Socalle Black Queen Panel Headboard; Ashley Trinell Brown Queen Panel Headboard | 0 | 0 |
+| `benchcraft` | 58 | 58 |  | Benchcraft Sturlayne Brown Dresser; Benchcraft Sturlayne Brown Nightstand; Benchcraft Shewsbury Pewter Chair; Benchcraft Venaldi Gunmetal Chair; Benchcraft Traemore River Chair | 0 | 0 |
+| `coaster` | 5 | 5 |  | Coaster OTTOMAN Black; Coaster OTTOMAN White; Coaster COFFEE TABLE  Brown; Coaster Zyla Woven Rattan Eastern King Panel Headboard Kubu Grey; Coaster Zyla Woven Rattan California King Panel Headboard Kubu Grey | 0 | 0 |
+| `sierra sleep` | 8 | 8 |  | Ashley Ultra Luxury Firm Tight Top with Memory Foam White Mattress with Adjustable Base M571/41/M8X1/42; Ashley Ultra Luxury ET with Memory Foam White Mattress with Adjustable Base; Ashley Ultra Luxury ET with Memory Foam White Mattress with Adjustable Base M572/41/M8X1/42; Ashley Ultra Luxury PT with Latex White Mattress with Adjustable Base; Ashley Ultra Luxury PT with Latex White Mattress with Adjustable Base M573/41/M8X1/42 | 0 | 0 |
+| `B742-46` | 1 | 1 |  | Ashley Robbinsdale Antique White 5 Drawer Chest | 0 | 0 |
+| `A1000420` | 1 | 1 |  | Ashley Sweed Valley Natural/White Pouf | 0 | 0 |
+| `2740314` | 1 | 1 |  | Benchcraft Traemore Linen Ottoman | 0 | 0 |
+| `P802-702` | 1 | 1 |  | Ashley Visola Gray Outdoor End Table | 0 | 0 |
+| `B1145` | 39 | 39 |  | Ashley Surancha Gray Queen/Full Panel Headboard; Ashley Surancha Gray Nightstand; Ashley Surancha Gray Chest of Drawers; Ashley Surancha Gray Dresser; Ashley Surancha Gray Dresser and Mirror | 0 | 0 |
+| `sofs` | 0 | 198 |  | Ashley Soletren Ash Sofa; Ashley Soletren Stone Sofa; Benchcraft Rilynn Linen Sofa; Ashley Stonemeade Taupe Sofa; Ashley Stonemeade Nutmeg Sofa | 0 | 198 |
+| `reclinr` | 0 | 85 |  | Ashley Scranto Brindle Recliner; Ashley Scranto Oak Recliner; Ashley Stonemeade Taupe Recliner; Ashley Stonemeade Nutmeg Recliner; Ashley Soundwave Chocolate Recliner | 0 | 85 |
+| `nightstnad` | 0 | 118 |  | Ashley Trinell Brown King/California King Panel Headboard with Dresser, Chest and Nightsand; Ashley Rowanbeck Black Nightstand; Ashley Stelsie White Nightstand; Benchcraft Sturlayne Brown Nightstand; Ashley Shallifer Brown Nightstand | 0 | 118 |
+| `matress` | 0 | 51 |  | Ashley Trinell Brown Twin Panel Bed with Mattress; Ashley Shawburn Whitewash Full Platform Bed with Mattress; Ashley Shawburn Whitewash Queen Platform Bed with Mattress; Ashley Trinell Brown Full Panel Bed with Mattress; Ashley Wynnlow Gray Queen Panel Bed with Mattress | 0 | 51 |
+| `sectinal` | 0 | 91 |  | Ashley Stupendous Alloy 4-Piece Sectional; Ashley Stupendous Alloy 3-Piece Sectional; Ashley Sophie Gray 5-Piece Sectional; Ashley Sophie Gray 3-Piece Sectional; Ashley Sophie Gray 2-Piece Sectional | 0 | 91 |
+| `gray sofa` | 4 | 21 |  | Ashley Sethlen Gray Black Console Sofa Table; Ashley Shybourne Gray Aged Bronze Sofa Table; Ashley Tulen Gray Reclining Sofa; Ashley Tulen Gray Sofa and Loveseat; Ashley Tulen Gray Sofa, Loveseat and Recliner | 0 | 17 |
+| `queen bed` | 0 | 209 |  | Ashley Shawburn Whitewash Queen Platform Bed; Ashley Stelsie White Queen Panel Bed; Ashley Shallifer Brown Queen Canopy Bed; Ashley Schoenberg White Queen Panel Bed; Ashley Russelyn Gray Queen Storage Bed | 0 | 209 |
+| `white dresser` | 8 | 96 |  | Ashley Stelsie White Dresser; Ashley Schoenberg White Dresser; Ashley Robbinsdale Antique White Dresser; Ashley Stelsie White Dresser and Mirror; Ashley Schoenberg White Dresser and Mirror | 0 | 88 |
+| `leather recliner` | 0 | 87 | yes | Ashley Warnerton Chocolate Sofa and Recliner; Ashley Scranto Brindle Recliner; Ashley Scranto Oak Recliner; Ashley Stonemeade Taupe Recliner; Ashley Stonemeade Nutmeg Recliner | 0 | 87 |
+| `counter height` | 77 | 77 |  | Ashley Rokane Brown Counter Height Dining Table; Ashley Wilinruck Brown Black Counter Height Dining Table; Ashley Valebeck White Brown Counter Height Dining Table; Ashley Torjin Brown Gray Counter Height Dining Table; Ashley Robbinsdale Antique White Counter Height Dining Extension Table | 0 | 0 |
+| `contemporary` | 0 | 572 |  | Ashley Surancha Gray Queen Poster Bed; Ashley Surancha Gray Queen Panel Bed; Ashley Telora Caramel Chair; Ashley Silo Point Brown 6-Piece Outdoor Set; Ashley Silo Point Brown 5-Piece Outdoor Set | 0 | 572 |
+| `king bed` | 0 | 200 |  | Trinell Brown King/California King Panel Headboard Bed with Dresser; Ashley Willowton Whitewash King/California King Panel Headboard Bed with Dresser; Ashley Zelen Warm Gray King/California King Panel Headboard Bed with Dresser; Ashley Willowton Whitewash King/California King Panel Headboard Bed with Mirrored Dresser; Ashley Stelsie White King Panel Bed | 0 | 200 |
+
+Slowest query: 8.4 ms.
+
+### Found only by the new search (not partial): why
+
+The matched word of the product, as MiniSearch reports it, and up to three names.
+
+`sofa` (+4):
+- sofa (category): 4 (e.g. Ashley Sommerford Brown 62" TV Stand with Electric Infrared Fireplace; Ashley Trinell Brown 63" TV Stand with Electric Fireplace; Ashley Traleena Silver Finish Coffee Table with 2 End Tables)
+
+`sectional` (+3):
+- sectionals (category): 3 (e.g. Benchcraft Venaldi Gunmetal Sofa Chaise, Chair, and Ottoman; Ashley Tibbee Slate Sofa, Loveseat and Chaise; Ashley Tibbee Slate Sofa and Chaise)
+
+`recliner` (+2):
+- recliners (category): 2 (e.g. Ashley The Man-Den Gray 3-Piece Home Theater Seating; Ashley Warnerton Chocolate 3-Piece Home Theater Seating)
+
+`nightstand` (+1):
+- nightsand (name): 1 (e.g. Ashley Trinell Brown King/California King Panel Headboard with Dresser, Chest and Nightsand)
+
+`mattress` (+5):
+- mattresses (category): 5 (e.g. Ashley Zephyr 2.0 Dark Gray Graphene Curve Pillow; Ashley Zephyr 2.0 White Pillow (Set of 2)(9/Case) (Set of 9); Ashley Zephyr 2.0 White Huggable Comfort Pillow)
+
+`loveseat` (+3):
+- loveseats (category): 3 (e.g. Ashley Silo Point Brown 6-Piece Outdoor Set; Ashley Silo Point Brown 5-Piece Outdoor Set; Ashley Silo Point Brown 4-Piece Outdoor Sectional)
+
+`mirror` (+31):
+- mirrors (category): 31 (e.g. Ashley Rowanbeck Black Dresser; Ashley Robbinsdale Antique White Dresser; Ashley Robbinsdale Antique White 7 Drawer Dresser)
+
+`sofs` (+198):
+- sofa (name): 198 (e.g. Ashley Soletren Ash Sofa; Ashley Soletren Stone Sofa; Benchcraft Rilynn Linen Sofa)
+
+`reclinr` (+85):
+- recliner (name): 85 (e.g. Ashley Scranto Brindle Recliner; Ashley Scranto Oak Recliner; Ashley Stonemeade Taupe Recliner)
+
+`nightstnad` (+118):
+- nightstand (name): 117 (e.g. Ashley Rowanbeck Black Nightstand; Ashley Stelsie White Nightstand; Benchcraft Sturlayne Brown Nightstand)
+- nightsand (name): 1 (e.g. Ashley Trinell Brown King/California King Panel Headboard with Dresser, Chest and Nightsand)
+
+`matress` (+51):
+- mattress (name): 51 (e.g. Ashley Trinell Brown Twin Panel Bed with Mattress; Ashley Shawburn Whitewash Full Platform Bed with Mattress; Ashley Shawburn Whitewash Queen Platform Bed with Mattress)
+
+`sectinal` (+91):
+- sectional (name): 91 (e.g. Ashley Stupendous Alloy 4-Piece Sectional; Ashley Stupendous Alloy 3-Piece Sectional; Ashley Sophie Gray 5-Piece Sectional)
+
+`gray sofa` (+17):
+- gray (facets), sofa (name): 14 (e.g. Ashley Tulen Gray Reclining Sofa; Ashley Visola Gray Outdoor Sofa and Loveseat; Ashley Visola Gray Outdoor Sofa with Cushion)
+- gray (facets), sofa (category): 3 (e.g. Ashley Sethlen Gray Black Console Sofa Table; Ashley Shybourne Gray Aged Bronze Sofa Table; Ashley Todoe Gray 65" TV Stand with Electric Fireplace)
+
+`queen bed` (+209):
+- queen (category), bed (name), bedroom (category): 158 (e.g. Ashley Shawburn Whitewash Queen Platform Bed; Ashley Stelsie White Queen Panel Bed; Ashley Shallifer Brown Queen Canopy Bed)
+- queen (name), bed (name): 22 (e.g. Ashley Robbinsdale Antique White Queen Sleigh Bed; Ashley Robbinsdale Antique White Queen Panel Storage Bed; Ashley Shawburn Whitewash Queen Platform Bed with Mattress)
+- queen (category), bedroom (category): 16 (e.g. Ashley Socalle Black Queen Panel Headboard; Ashley Trinell Brown Queen Panel Headboard; Ashley Willowton Whitewash Queen Panel Headboard)
+- queen (name), bedroom (category): 7 (e.g. Ashley Surancha Gray Queen/Full Panel Headboard; Ashley Surancha Gray Queen/Full Panel Headboard with Mirrored Dresser; Ashley Surancha Gray Queen/Full Panel Headboard with Mirrored Dresser and Nightstand)
+- queen (category), bed (name): 4 (e.g. Ashley Wynnlow Gray Queen Panel Bed with Mattress; Ashley Willowton Whitewash Queen Panel Bed with Mattress; Ashley Wynnlow Gray Queen Panel Bed with Chime 10 Inch Hybrid Mattress)
+- queen (name), bed (name), bedroom (category): 2 (e.g. Ashley Surancha Gray Queen Poster Bed; Ashley Surancha Gray Queen Panel Bed)
+
+`white dresser` (+88):
+- white (facets), dresser (name): 85 (e.g. Ashley Schoenberg White King Panel Bed with Dresser; Ashley Schoenberg White Queen Panel Bed with Dresser; Ashley Stelsie White Twin Panel Bed with Dresser)
+- white (facets), dresser (name), dressers (category): 3 (e.g. Benchcraft Shaybrock Antique White Brown Dresser; Ashley Robbinsdale Antique White 7 Drawer Dresser; Ashley Robbinsdale Antique White 6 Drawer Dresser and Mirror)
+
+`contemporary` (+572):
+- contemporary (facets): 572 (e.g. Ashley Surancha Gray Queen Poster Bed; Ashley Surancha Gray Queen Panel Bed; Ashley Telora Caramel Chair)
+
+`king bed` (+200):
+- king (category), bed (name), bedroom (category): 175 (e.g. Trinell Brown King/California King Panel Headboard Bed with Dresser; Ashley Willowton Whitewash King/California King Panel Headboard Bed with Dresser; Ashley Zelen Warm Gray King/California King Panel Headboard Bed with Dresser)
+- king (name), bed (name): 12 (e.g. Ashley Robbinsdale Antique White King Sleigh Bed; Ashley Zyniden Silver King Upholstered Panel Bed; Ashley Robbinsdale Antique White King Panel Storage Bed)
+- king (category), bedroom (category): 11 (e.g. Ashley Willowton Whitewash King/California King Panel Headboard; Ashley Trinell Brown King/California King Panel Headboard; Ashley Trinell Brown King/California King Panel Headboard with Dresser, Chest and Nightsand)
+- king (name), bedroom (category): 2 (e.g. Coaster Zyla Woven Rattan Eastern King Panel Headboard Kubu Grey; Coaster Zyla Woven Rattan California King Panel Headboard Kubu Grey)
+
+## Выводы (задача 2.4)
+
+- **Ни один товар не находит только старый поиск** (колонка «Only old» — везде 0). Совпадение с серединой слова, которое теряется в теории (design, «Risks»), на этих 30 запросах не встретилось: каждое слово запроса здесь стоит в начале слова товара.
+- **Опечатки:** `sofs`, `reclinr`, `matress`, `sectinal` — было 0, стало столько же, сколько у правильного слова (198/85/51/91). У `nightstnad` (перестановка `an`→`na` в слове из 10 букв, 2 правки) найдено 118 из 235: исправлены `Nightstand`, но не `Nightstands` (3 правки).
+- **Два слова в любом порядке:** `queen bed` 0 → 209, `king bed` 0 → 200, `gray sofa` 4 → 21, `white dresser` 8 → 96. Первые пять — именно кровати, диваны и комоды нужного цвета.
+- **Характеристики:** `contemporary` 0 → 572 (значение Style), `gray`/`white` находятся по Color.
+- **Лишнее у нового поиска** — товары, у которых слово есть только в категории (`mirror` +31: комоды из категории Mirrors; `sofa` +4: ТВ-тумбы и столики из категорий со словом Sofa). Так и задумано в design (категория весит 1): они стоят ниже товаров, где слово есть в названии, и на первую страницу не попадают.
+- **`leather recliner`** — единственный запрос с частичными совпадениями: ни у одного кресла в orange5 нет слова Leather ни в названии, ни в характеристиках, поэтому показаны все кресла.
+- **Колонка «why»:** MiniSearch для каждого слова показывает одно (последнее) совпавшее поле, хотя очки складываются по всем полям. Поэтому `queen (category)` у кровати с Queen в названии — особенность отчёта, а не отбора.
+
+Кандидаты на подстройку после месяца событий `search` (спеку не меняют, пороги и веса в `config.js`):
+1. Перестановка двух соседних букв как одна правка (сейчас по Левенштейну это две). Для слов 4–7 букв (`dinnig` → `dining`) это самая частая опечатка, и сейчас она не прощается.
+2. Начало слова последнего слова по категории даёт `bed` → `bedroom`: в `queen bed` попадают изголовья и комоды из спальни (ниже кроватей). Можно искать начало слова только в названии.
+
+## Замер на большом каталоге (задача 2.5)
+
+20 000 товаров, размноженных из 2022 товаров orange5 (новые `ID` и SKU, к названию копии добавлено `EditionN`), Node 20 на машине разработчика, медиана из 5 прогонов (`scratchpad/bench.mjs`, не в репозитории):
+
+| | 2022 товара (orange5) | 20 000 товаров |
+|---|---:|---:|
+| Файл всех товаров | 2,0 МБ | 19,7 МБ |
+| Сборка индекса | 81 мс | 557 мс |
+| `JSON.stringify` индекса (для кэша) | — | 311 мс |
+| `loadJSON` (из кэша) | — | 199 мс |
+| Индекс в IndexedDB | — | 4,7 МБ |
+| Запрос из слов (`sofa`, `gray sofa`, `queen bed`, `white dresser with mirror` ...) | ≤ 9 мс | 10–30 мс |
+| Запрос из одной буквы (`a`) | 15 мс | 100 мс |
+
+- Сборка индекса укладывается в 1 с, запросы из слов — в 50 мс.
+- **Однобуквенный запрос** на 20 000 товаров — 100 мс: одна буква как начало слова совпадает почти со всем словарём. Что делаем: пока ничего. Таких каталогов у нас сейчас нет (orange5 — 2022 товара, 15 мс), а запрос из одной буквы на странице результатов редок. Если появится магазин на 10 000+ товаров, предложим начало слова только с 2 букв. Это меняет требование «The last word matches word beginnings», поэтому решение за владельцем.
+- **Найдено замером и исправлено:** сохранение индекса в кэш (`JSON.stringify`, 311 мс на 20 000 товаров) задерживало показ результатов. Теперь `loadSearchIndex` отдаёт индекс сразу, а сохраняет его после (`setTimeout`), тест «a built index is stored only after the answer».
+- Кэш индекса окупается: `loadJSON` в 2,8 раза быстрее сборки (199 мс против 557 мс).

@@ -10,6 +10,10 @@
   "scripts": {
     "test": "node --test \"test/**/*.test.js\"",
     "bundle": "npx --yes esbuild@0.25.0 src/index.js --bundle --format=iife --global-name=OrangeFiltersAdapter --target=es2020 --outfile=dist/adapter.bundle.js",
-    "console": "npm run bundle && node tools/make-console.mjs"
+    "console": "npm run bundle && node tools/make-console.mjs",
+    "storefront": "node tools/build-storefront.mjs"
+  },
+  "dependencies": {
+    "minisearch": "7.2.0"
   }
 }

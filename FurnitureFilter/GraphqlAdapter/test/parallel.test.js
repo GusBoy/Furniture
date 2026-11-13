@@ -123,3 +123,26 @@ test('splitInFour: quarters of a bounded range, doublings for the open one', () 
   assert.deepEqual(splitInFour({ min: 6400, max: null }), [{ min: 6400, max: 9600 }, { min: 9600, max: 12800 }, { min: 12800, max: 25600 }, { min: 25600, max: null }]);
   assert.equal(splitInFour({ min: 5, max: 5.01 }), null);
 });
+
+test('the order of the result does not depend on which response arrives first', async () => {
+  const prices = Array.from({ length: 400 }, (_, i) => Math.round((5 + ((i * 7919) % 5000)) * 100) / 100);
+  const orders = [];
+  for (const delay of [1, 7, 3]) {
+    // each run answers with different, jittery latencies
+    const p = platform(prices, { delay });
+    const inner = p.request;
+    let n = 0;
+    const jittery = (q, v) => new Promise((resolve, reject) => setTimeout(() => inner(q, v).then(resolve, reject), (n++ * 13 * delay) % 17));
+    const result = await loadInPriceRanges(jittery, 1, { fallback: p.sequential });
+    orders.push(result.nodes.map((nd) => nd.entityId).join(','));
+  }
+  assert.equal(new Set(orders).size, 1, 'three runs with different timing gave the same order');
+});
+
+test('result is ordered by price range, lowest first, FEATURED order kept inside a range', async () => {
+  const p = platform([900, 30, 450, 60, 10, 2000]);
+  const result = await loadInPriceRanges(p.request, 1, { fallback: p.sequential });
+  const priceOf = new Map(p.products.map((x) => [x.entityId, x.price]));
+  const bands = result.nodes.map((nd) => priceOf.get(nd.entityId));
+  assert.deepEqual(bands, [...bands].sort((a, b) => a - b), 'one product per band here, so band order is price order');
+});

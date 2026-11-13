@@ -1,4 +1,4 @@
-import { buildCategory } from './category.js';
+import { buildCategory, buildSearch } from './category.js';
 import { bestSellingRanks, featuredRanks } from './ranks.js';
 import { loadInPriceRanges } from './parallel.js';
 import {
@@ -9,6 +9,9 @@ import {
   CATEGORY_SUBTREE_QUERY,
   CATEGORY_TREE_QUERY,
   PAGE_SIZE,
+  SEARCH_PRICE_RANGE_QUERY,
+  SEARCH_PRODUCTS_QUERY,
+  SEARCH_TOTAL_QUERY,
 } from './query.js';
 
 /** The platform refused or failed a request. Never swallowed: a partial category is not returned as complete. */
@@ -23,6 +26,9 @@ export class GraphqlError extends Error {
 
 /** Products over this count stay on the feeds: at 50 per request and ~0.8 s each they take too long. */
 export const DEFAULT_MAX_PRODUCTS = 500;
+
+/** A search with more matches than this gets no filters: it is a vague phrase, and loading it would take too long. */
+export const DEFAULT_MAX_SEARCH_PRODUCTS = 2000;
 
 /**
  * Thin Storefront GraphQL client plus the category loaders.
@@ -93,12 +99,12 @@ export function createClient({ endpoint = '/graphql', token, fetchImpl = globalT
     return flat;
   }
 
-  /** All products of a category, page by page, in the platform's order for `sort`. */
-  async function loadCategoryProducts(categoryId, { sort = 'FEATURED', maxPages = 1000 } = {}) {
+  /** Every page of a listing, following the cursor; a page that fails or does not advance is an error, never a short result. */
+  async function pageThrough(query, variables, { label, maxPages = 1000 }) {
     const nodes = [];
     let cursor = null;
     for (let page = 0; page < maxPages; page++) {
-      const data = await request(CATEGORY_PRODUCTS_QUERY, { categoryId, cursor, sort });
+      const data = await request(query, { ...variables, cursor });
       const products = data.site?.search?.searchProducts?.products;
       if (!products) throw new GraphqlError('graphql response has no products');
 
@@ -109,7 +115,12 @@ export function createClient({ endpoint = '/graphql', token, fetchImpl = globalT
       if (!next || next === cursor) throw new GraphqlError('graphql paging did not advance');
       cursor = next;
     }
-    throw new GraphqlError(`category ${categoryId} has more than ${maxPages} pages`);
+    throw new GraphqlError(`${label} has more than ${maxPages} pages`);
+  }
+
+  /** All products of a category, page by page, in the platform's order for `sort`. */
+  function loadCategoryProducts(categoryId, { sort = 'FEATURED', maxPages = 1000 } = {}) {
+    return pageThrough(CATEGORY_PRODUCTS_QUERY, { categoryId, sort }, { label: `category ${categoryId}`, maxPages });
   }
 
   /** Product ids of a category in the platform's order for `sort` (ids only: a cheap request). */
@@ -155,7 +166,34 @@ export function createClient({ endpoint = '/graphql', token, fetchImpl = globalT
     return { feed: buildCategory(category, nodes, settings, now, rankMaps), warnings: truncationWarnings(nodes), nodes };
   }
 
-  return { request, loadCategoryTree, loadCategoryProducts, loadCategoryOrder, loadCategory };
+  /**
+   * Products matching a search phrase as a feed (see buildSearch). A phrase with more than `maxProducts` matches is
+   * not downloaded: the caller gets `{ tooLarge: true, productCount }` and leaves the platform's own search page alone.
+   * Results over two pages load in parallel price ranges; the order is the platform's relevance inside each range.
+   * @returns {Promise<{tooLarge:true,productCount:number}|{feed:object,warnings:object[],nodes:object[],productCount:number}>}
+   */
+  async function loadSearch(term, settings = {}, { maxProducts = DEFAULT_MAX_SEARCH_PRODUCTS, now } = {}) {
+    const phrase = String(term ?? '').trim();
+    if (phrase === '') return { feed: buildSearch(phrase, [], settings, now), warnings: [], nodes: [], productCount: 0 };
+
+    const totalData = await request(SEARCH_TOTAL_QUERY, { term: phrase });
+    const productCount = totalData.site?.search?.searchProducts?.products?.collectionInfo?.totalItems;
+    if (!Number.isInteger(productCount)) throw new GraphqlError('graphql response has no search total');
+    if (productCount > maxProducts) return { tooLarge: true, productCount };
+
+    const sequential = () => pageThrough(SEARCH_PRODUCTS_QUERY, { term: phrase, sort: 'RELEVANCE' }, { label: `search "${phrase}"` });
+    const nodes = productCount > PAGE_SIZE * 2
+      ? (await loadInPriceRanges(request, null, {
+        scope: { rangeQuery: SEARCH_PRICE_RANGE_QUERY, totalQuery: SEARCH_TOTAL_QUERY, variables: { term: phrase } },
+        fallback: sequential,
+      })).nodes
+      : await sequential();
+
+    const ranks = { sortOrder: featuredRanks(nodes.map((n) => n.entityId)) };
+    return { feed: buildSearch(phrase, nodes, settings, now, ranks), warnings: truncationWarnings(nodes), nodes, productCount };
+  }
+
+  return { request, loadCategoryTree, loadCategoryProducts, loadCategoryOrder, loadCategory, loadSearch };
 }
 
 /** Products where a list hit the 50-item limit, so some of its values never reached the adapter. */

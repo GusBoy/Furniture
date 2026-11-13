@@ -23,6 +23,7 @@ export const DEFAULT_PRICE_EDGES = [0, 25, 50, 100, 200, 400, 800, 1600, 3200, 6
  * @param {number} [options.splitAbove]   a range with more products than this is split in four
  * @param {number} [options.concurrency]  ranges loaded at the same time
  * @param {number} [options.maxRanges]    upper bound on ranges, against runaway splitting
+ * @param {{rangeQuery:string,totalQuery:string,variables:object}} [options.scope] another listing than a category
  * @returns {Promise<{nodes:object[], total:number, ranges:number, requests:number, fallback:boolean}>}
  */
 export async function loadInPriceRanges(request, categoryId, {
@@ -31,22 +32,30 @@ export async function loadInPriceRanges(request, categoryId, {
   splitAbove = 150,
   concurrency = 10,
   maxRanges = 64,
+  scope = null,
 } = {}) {
+  // What is being loaded: a category (default) or any other listing with the same price-range shape, e.g. a search.
+  const { rangeQuery, totalQuery, variables: scopeVariables } = scope
+    ?? { rangeQuery: CATEGORY_PRICE_RANGE_QUERY, totalQuery: CATEGORY_TOTAL_QUERY, variables: { categoryId } };
   let requests = 0;
   const ask = (query, variables) => { requests++; return request(query, variables); };
 
-  const byId = new Map();
+  // Products are kept per range and put together in price order at the end: the order of the result must not
+  // depend on which response arrived first (it decides the order of facets and the SortOrder ranks).
+  const buckets = [];
   const queue = edges.map((lo, i) => ({ min: lo, max: i + 1 < edges.length ? edges[i + 1] : null }));
   let ranges = queue.length;
 
   async function loadRange(range) {
+    const bucket = { min: range.min, max: range.max ?? Infinity, nodes: [] };
+    buckets.push(bucket);
     let cursor = null;
     let first = true;
     for (;;) {
-      const data = await ask(CATEGORY_PRICE_RANGE_QUERY, { categoryId, min: range.min, max: range.max, cursor });
+      const data = await ask(rangeQuery, { ...scopeVariables, min: range.min, max: range.max, cursor });
       const products = data.site?.search?.searchProducts?.products;
       if (!products) throw new Error('graphql response has no products');
-      for (const edge of products.edges) byId.set(edge.node.entityId, edge.node);
+      for (const edge of products.edges) bucket.nodes.push(edge.node);
 
       if (first) {
         first = false;
@@ -65,7 +74,7 @@ export async function loadInPriceRanges(request, categoryId, {
     }
   }
 
-  const totalPromise = ask(CATEGORY_TOTAL_QUERY, { categoryId })
+  const totalPromise = ask(totalQuery, scopeVariables)
     .then((d) => d.site?.search?.searchProducts?.products?.collectionInfo?.totalItems ?? null);
 
   // A small worker pool: each worker takes the next range until none are left. Splitting adds ranges
@@ -86,6 +95,12 @@ export async function loadInPriceRanges(request, categoryId, {
   });
 
   const total = await totalPromise;
+  // Lowest price first; a range comes before the parts it was split into (same start, wider end).
+  buckets.sort((a, b) => a.min - b.min || b.max - a.max);
+  const byId = new Map();
+  for (const bucket of buckets) {
+    for (const node of bucket.nodes) if (!byId.has(node.entityId)) byId.set(node.entityId, node);
+  }
   const nodes = [...byId.values()];
   if (total != null && nodes.length < total && fallback) {
     return { nodes: await fallback(), total, ranges, requests, fallback: true };

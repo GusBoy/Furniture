@@ -42,6 +42,37 @@ export const CATEGORY_PRICE_RANGE_QUERY = `
     } } }
   }`;
 
+/** Products matching a search phrase, in the platform's order for `sort` (RELEVANCE is the platform default for search). */
+export const SEARCH_PRODUCTS_QUERY = `
+  query SearchProducts($term: String!, $cursor: String, $sort: SearchProductsSortInput) {
+    site { search { searchProducts(filters: { searchTerm: $term }, sort: $sort) {
+      products(first: ${PAGE_SIZE}, after: $cursor) {
+        pageInfo { hasNextPage endCursor }
+        edges { node { ${PRODUCT_NODE} } }
+      }
+    } } }
+  }`;
+
+/** Products matching a search phrase within a price range, with the range's total (parallel loading of big results). */
+export const SEARCH_PRICE_RANGE_QUERY = `
+  query SearchPriceRange($term: String!, $min: Float, $max: Float, $cursor: String) {
+    site { search { searchProducts(filters: { searchTerm: $term, price: { minPrice: $min, maxPrice: $max } }) {
+      products(first: ${PAGE_SIZE}, after: $cursor) {
+        pageInfo { hasNextPage endCursor }
+        collectionInfo { totalItems }
+        edges { node { ${PRODUCT_NODE} } }
+      }
+    } } }
+  }`;
+
+/** How many products match a search phrase (one tiny request). */
+export const SEARCH_TOTAL_QUERY = `
+  query SearchTotal($term: String!) {
+    site { search { searchProducts(filters: { searchTerm: $term }) {
+      products(first: 1) { collectionInfo { totalItems } }
+    } } }
+  }`;
+
 /** How many products the platform lists for a category (one tiny request). */
 export const CATEGORY_TOTAL_QUERY = `
   query CategoryTotal($categoryId: Int!) {

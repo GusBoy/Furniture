@@ -1,0 +1,15 @@
+{
+ "note": "Category address -> file name of a category file. The same list is checked against the server generator (FurnitureFeed.FeedLayout.FileName, in FurnitureService.Checks) and against the client (feedFileName), so both sides name the file alike.",
+ "cases": [
+  { "address": "/Bedroom/Bedroom-Sets/", "file": "bedroom__bedroom-sets.json" },
+  { "address": "/living-room", "file": "living-room.json" },
+  { "address": "/Bedroom/Beds?x=1#top", "file": "bedroom__beds.json" },
+  { "address": "/dining-room/dining-tables/counter-height/", "file": "dining-room__dining-tables__counter-height.json" },
+  { "address": "/direct-express/living-room/sofa--console-tables", "file": "direct-express__living-room__sofa--console-tables.json" },
+  { "address": "/Sofas & Chairs/(new)!", "file": "sofas%20%26%20chairs__(new)!.json" },
+  { "address": "/café", "file": "caf%C3%A9.json" },
+  { "address": "/a'b/c*d", "file": "a'b__c*d.json" },
+  { "address": "/", "file": null },
+  { "address": "", "file": null }
+ ]
+}
