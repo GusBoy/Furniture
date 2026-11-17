@@ -18,6 +18,7 @@
     <Compile Include="..\FilterAppWeb\Helper\InstallNotifier.cs" Link="Linked\InstallNotifier.cs" />
     <Compile Include="..\FurnitureDatabase\FilterAppSettingsSql.cs" Link="Linked\FilterAppSettingsSql.cs" />
     <Compile Include="..\FurnitureCommon\Filters\FilterSettings.cs" Link="Linked\FilterSettings.cs" />
+    <Compile Include="..\FurnitureCommon\Filters\SearchSynonymParser.cs" Link="Linked\SearchSynonymParser.cs" />
     <Compile Include="..\FurnitureCommon\BigcommerceSetting.cs" Link="Linked\BigcommerceSetting.cs" />
     <Compile Include="..\FurnitureCommon\Stats.cs" Link="Linked\Stats.cs" />
     <Compile Include="..\FurnitureCommon\Filters\CheckBoxViewModel.cs" Link="Linked\CheckBoxViewModel.cs" />
@@ -37,6 +38,7 @@
     <Compile Include="LivePublish.cs" />
     <Compile Include="OrangeRestChecks.cs" />
     <Compile Include="ConfigPublisherChecks.cs" />
+    <Compile Include="SynonymChecks.cs" />
     <Compile Include="MockStoreChecks.cs" />
     <Compile Include="FeedMapperChecks.cs" />
     <Compile Include="..\BigCommerceAPI\BcApi.cs" Link="Linked\BcApi.cs" />

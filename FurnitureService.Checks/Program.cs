@@ -22,6 +22,7 @@ namespace FurnitureService.Checks
             ScriptChecks.Run(Check);
             DatabaseChecks.Run(Check);
             InstallNotifierChecks.Run(Check);
+            SynonymChecks.Run(Check);
             ConfigPublisherChecks.Run(Check);
             MockStoreChecks.Run(Check);
             FeedMapperChecks.Run(Check);

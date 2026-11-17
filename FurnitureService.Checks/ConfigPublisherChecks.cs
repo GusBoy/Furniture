@@ -87,8 +87,8 @@ namespace FurnitureService.Checks
 
             // ---- config content ----
             var json = JObject.Parse(FilterConfigPublisher.BuildConfigJson(Settings(), "1.4.0"));
-            check("config: exactly On, hiddenFacets, ranges, sorting, feedsUrl and version (the settings carry a token, none reaches the page)",
-                string.Join(",", ((JObject)json).Properties().Select(p => p.Name)) == "On,hiddenFacets,ranges,sorting,feedsUrl,version"
+            check("config: exactly On, hiddenFacets, ranges, sorting, synonyms, feedsUrl and version (the settings carry a token, none reaches the page)",
+                string.Join(",", ((JObject)json).Properties().Select(p => p.Name)) == "On,hiddenFacets,ranges,sorting,synonyms,feedsUrl,version"
                 && (bool)json["On"] && (string)json["sorting"] == "featured" && (string)json["version"] == "1.4.0");
             check("config: no token, expiry or channel, under any name",
                 json["token"] == null && json["tokenExpires"] == null && json["channelId"] == null && !FilterConfigPublisher.BuildConfigHtml(Settings(), "1.4.0").Contains("tok.en"));
@@ -112,6 +112,41 @@ namespace FurnitureService.Checks
             foreach (var f in noneTicked.FiltersViewModels) f.IsChecked = false;
             check("config: a facet list with nothing ticked hides all of its facets",
                 JObject.Parse(FilterConfigPublisher.BuildConfigJson(noneTicked, "1"))["hiddenFacets"].Select(x => (string)x).SequenceEqual(new[] { "Category", "Size", "Color" }));
+
+            // ---- search synonyms (storefront-fuzzy-search) ----
+            const string legacySettings = "{\"FiltersViewModels\":[{\"Id\":0,\"Text\":\"Size\",\"IsChecked\":false}],\"SortingValue\":\"featured\",\"StoreId\":\"v6qnks6i43\",\"On\":true,"
+                + "\"RangesViewModels\":[{\"Id\":1,\"Text\":\"Price\",\"IsChecked\":true}],\"StorefrontToken\":null,\"TokenExpires\":null,\"ChannelId\":null}";
+            var legacy = Newtonsoft.Json.JsonConvert.DeserializeObject<FilterSettings>(legacySettings);
+            var legacyJson = JObject.Parse(FilterConfigPublisher.BuildConfigJson(legacy, "1"));
+            check("synonyms: a settings file from before the field loads with null, its config has an empty synonyms array",
+                legacy.SearchSynonyms == null && legacy.On && legacy.FiltersViewModels.Count == 1
+                && legacyJson["synonyms"].Type == JTokenType.Array && ((JArray)legacyJson["synonyms"]).Count == 0);
+            var withSynonyms = Settings();
+            withSynonyms.SearchSynonyms = "Couch, sofa, loveseat\nnightstand, bedside table\nalone";
+            var synonymsRoundTrip = Newtonsoft.Json.JsonConvert.DeserializeObject<FilterSettings>(Newtonsoft.Json.JsonConvert.SerializeObject(withSynonyms));
+            check("synonyms: the merchant's text survives the settings file as typed", synonymsRoundTrip.SearchSynonyms == withSynonyms.SearchSynonyms);
+            var synonymsJson = JObject.Parse(FilterConfigPublisher.BuildConfigJson(withSynonyms, "1"));
+            check("synonyms: the groups reach the config as an array of arrays of lower-case words",
+                synonymsJson["synonyms"].ToString(Newtonsoft.Json.Formatting.None) == "[[\"couch\",\"sofa\",\"loveseat\"],[\"nightstand\",\"bedside table\"]]");
+            var hostileSynonyms = Settings();
+            hostileSynonyms.SearchSynonyms = "sofa, </script><script>alert(1)</script>, a&b";
+            var hostileHtml = FilterConfigPublisher.BuildConfigHtml(hostileSynonyms, "1");
+            check("synonyms: a word with </script> cannot close the tag and survives parsing",
+                hostileHtml.IndexOf("</script>", StringComparison.OrdinalIgnoreCase) == hostileHtml.Length - "</script>".Length
+                && (string)ParseConfig(hostileHtml)["synonyms"][0][1] == "</script><script>alert(1)</script>" && (string)ParseConfig(hostileHtml)["synonyms"][0][2] == "a&b");
+            var tooMany = Settings();
+            tooMany.SearchSynonyms = string.Join("\n", Enumerable.Range(1, 250).Select(i => "a" + i + ", b" + i));
+            check("synonyms: a hand-edited file over the limit publishes at most 200 groups",
+                ((JArray)JObject.Parse(FilterConfigPublisher.BuildConfigJson(tooMany, "1"))["synonyms"]).Count == 200);
+            var synonymsApi = new FakeScripts();
+            var synonymsPublisher = new FilterConfigPublisher();
+            synonymsPublisher.Publish(synonymsApi, Settings(), "1.6.0", url, createIfMissing: true);
+            var changedSynonyms = Settings(); changedSynonyms.SearchSynonyms = "couch, sofa";
+            var synonymsSave = synonymsPublisher.Publish(synonymsApi, changedSynonyms, "1.6.0", url, createIfMissing: false);
+            var synonymsAgain = synonymsPublisher.Publish(synonymsApi, changedSynonyms, "1.6.0", url, createIfMissing: false);
+            check("synonyms: changing them rewrites the config tag (Updated), the same synonyms again write nothing",
+                synonymsSave.Config == TagAction.Updated && synonymsSave.Main == TagAction.Unchanged && synonymsAgain.Config == TagAction.Unchanged
+                && ParseConfig(synonymsApi.Tags[0].html)["synonyms"].ToString(Newtonsoft.Json.Formatting.None) == "[[\"couch\",\"sofa\"]]");
 
             var off = Settings(); off.On = false; off.StorefrontToken = null; off.TokenExpires = null;
             var offJson = JObject.Parse(FilterConfigPublisher.BuildConfigJson(off, "1"));

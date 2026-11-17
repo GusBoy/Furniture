@@ -45,7 +45,8 @@ namespace FurnitureService.Filter
         /// Nothing else is written, whatever else the settings hold (an old token in them never reaches the page). <c>hiddenFacets</c> are the facets the merchant unticked:
         /// the live client hides a facet only when the list names it and it is unticked, and shows every other facet
         /// (including ones that appeared after the merchant last saved). So an empty list, which is also what a store
-        /// without a facet list gets, means "hide nothing". <c>ranges</c> are only the ticked ones.
+        /// without a facet list gets, means "hide nothing". <c>ranges</c> are only the ticked ones. <c>synonyms</c> are the merchant's
+        /// search synonym groups (an array of arrays of lower-case words, empty without any); clients before 1.6.0 ignore them.
         /// </summary>
         public static string BuildConfigJson(FilterSettings settings, string version, string feedsUrl = null)
         {
@@ -57,6 +58,7 @@ namespace FurnitureService.Filter
                 HiddenFacets = Unticked(settings.FiltersViewModels),
                 Ranges = Ticked(settings.RangesViewModels),
                 Sorting = settings.SortingValue,
+                Synonyms = Synonyms(settings.SearchSynonyms),
                 FeedsUrl = string.IsNullOrWhiteSpace(feedsUrl) ? DefaultFeedsUrl : feedsUrl.Trim(),
                 Version = version,
             };
@@ -182,6 +184,15 @@ namespace FurnitureService.Filter
             return TagAction.Updated;
         }
 
+        /// <summary>
+        /// The merchant's synonym groups for the search page; an empty list without any. The form refuses a text over the limits, so the cut
+        /// to <see cref="SearchSynonymParser.MaxGroups"/> only guards the tag size against a settings file edited by hand.
+        /// </summary>
+        private static List<List<string>> Synonyms(string text)
+        {
+            return SearchSynonymParser.Parse(text).Take(SearchSynonymParser.MaxGroups).ToList();
+        }
+
         private static List<string> Ticked(IEnumerable<CheckBoxViewModel> items)
         {
             return (items ?? Enumerable.Empty<CheckBoxViewModel>())
@@ -204,6 +215,7 @@ namespace FurnitureService.Filter
             [JsonProperty("hiddenFacets")] public List<string> HiddenFacets { get; set; }
             [JsonProperty("ranges")] public List<string> Ranges { get; set; }
             [JsonProperty("sorting")] public string Sorting { get; set; }
+            [JsonProperty("synonyms")] public List<List<string>> Synonyms { get; set; }
             [JsonProperty("feedsUrl")] public string FeedsUrl { get; set; }
             [JsonProperty("version")] public string Version { get; set; }
         }

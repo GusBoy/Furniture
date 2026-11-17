@@ -19,6 +19,10 @@ namespace FurnitureCommon.Filters
         public long? TokenExpires { get; set; }
         public int? ChannelId { get; set; }
 
+        // The "Search synonyms" field as the merchant typed it: one group per line, words separated by commas
+        // (SearchSynonymParser). Files written before the field existed deserialize with null: no synonyms.
+        public string SearchSynonyms { get; set; }
+
         public IList<CheckBoxViewModel> RangesViewModels
         {
             get

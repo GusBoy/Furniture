@@ -70,6 +70,15 @@
 
             @Html.DropDownListFor(model => model.FilterSettings.SortingValue, Model.FilterSettings.RatingList)
 
+            <h3>Search synonyms</h3>
+            <p>One group per line, words separated by commas. A search for any word of a group finds products with any other word of it, for example:<br /><code>couch, sofa, loveseat</code></p>
+            @Html.TextAreaFor(m => m.FilterSettings.SearchSynonyms, new { rows = 8, cols = 80, maxlength = FurnitureCommon.Filters.SearchSynonymParser.MaxTextLength, placeholder = "couch, sofa, loveseat" })
+            @if (ViewBag.SynonymsError != null)
+            {
+                <div style="color: #b00020;">@ViewBag.SynonymsError</div>
+            }
+            <div><small>At most @FurnitureCommon.Filters.SearchSynonymParser.MaxGroups groups and @FurnitureCommon.Filters.SearchSynonymParser.MaxWordLength characters per word or phrase.</small></div>
+
             <br />
             <br />
             <input type="submit" value="Save" class="btn btn-primary btn-lg" />

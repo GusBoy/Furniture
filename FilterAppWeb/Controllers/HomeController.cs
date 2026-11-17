@@ -227,6 +227,19 @@ namespace FilterAppWeb.Controllers
                         GenerateSettings(model);
                         FilterAppViewModel.FilterSettings.On = model.FilterSettings.On;
                         FilterAppViewModel.FilterSettings.SortingValue = model.FilterSettings.SortingValue;
+                        FilterAppViewModel.FilterSettings.SearchSynonyms = model.FilterSettings.SearchSynonyms;
+
+                        // Synonyms over the limits: the form comes back with what the merchant typed and the reason; nothing is saved or published.
+                        List<List<string>> synonymGroups;
+                        string synonymsError;
+                        if (!SearchSynonymParser.TryParse(model.FilterSettings.SearchSynonyms, out synonymGroups, out synonymsError))
+                        {
+                            FilterAppViewModel.StoreId = model.StoreId;
+                            FilterAppViewModel.WasInstalled = true;
+                            ViewBag.Message = "The settings were not saved.";
+                            ViewBag.SynonymsError = synonymsError;
+                            return View(FilterAppViewModel);
+                        }
 
                         var json = JsonConvert.SerializeObject(FilterAppViewModel.FilterSettings);
 
