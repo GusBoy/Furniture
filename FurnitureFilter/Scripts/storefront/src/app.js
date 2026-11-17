@@ -7,7 +7,8 @@ import { clampPage, pageCount, pageSlice } from './engine/paginate.js';
 import { hasRanges, rangeBounds, rangeFromInputs } from './engine/ranges.js';
 import { defaultSortFor, pickSort, sortProducts } from './engine/sort.js';
 import { readUrlState, writeUrlState } from './urlstate.js';
-import { delegate, esc, qs } from './view/dom.js';
+import { delegate, qs } from './view/dom.js';
+import { searchHeadingHtml } from './view/heading.js';
 import { ensureChipsContainer, renderChips } from './view/chips.js';
 import { renderFacets, setFacetSearch } from './view/facets.js';
 import { loadCards } from './view/grid.js';
@@ -20,11 +21,11 @@ import { addPanelStyle } from './view/style.js';
 import { ensureProductGrid, isMobileDevice, loadStylesheet, revealTheme, setSubcategoriesVisible, startLoader, stopLoader } from './view/theme.js';
 
 /**
- * @param {{ products: object[], settings: object, searchTerm: string|null }} options
- *   searchTerm is null on a category page, the phrase on a search page.
+ * @param {{ products: object[], settings: object, searchTerm: string|null, searchPartial?: boolean }} options
+ *   searchTerm is null on a category page, the phrase on a search page; searchPartial: no product had every word.
  * @returns {boolean} false when the page was left untouched
  */
-export function mountFilters({ products, settings, searchTerm }) {
+export function mountFilters({ products, settings, searchTerm, searchPartial = false }) {
   if (!ensureProductGrid()) return false;
   const mobile = isMobileDevice();
   const search = searchTerm !== null;
@@ -78,7 +79,7 @@ export function mountFilters({ products, settings, searchTerm }) {
     renderPagination(state.page, pageCount(sorted.length));
     if (searchTerm !== null) {
       const heading = qs('#search-results-heading');
-      if (heading) heading.innerHTML = `<h1 class="page-heading" style="display: block;">${sorted.length} results for '${esc(searchTerm)}'</h1>`;
+      if (heading) heading.innerHTML = searchHeadingHtml(sorted.length, searchTerm, searchPartial);
     }
     writeUrlState(state, { facetNames: known.keys(), defaultSort });
     void loadCards(pageSlice(sorted, state.page), { sort: state.sort, onLoaded: afterCardsLoaded });

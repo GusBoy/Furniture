@@ -343,15 +343,38 @@ async function searchScenario(phrase) {
     verdict(label, `the client used the new search (partial matches: ${partial ? 'yes' : 'no'})`, result?.searchFallback === false && result?.searchPartial === partial, JSON.stringify(result));
     verdict(label, `the client found ${found.length} products in the file of all products`, result?.kind === 'search' && result.products === found.length, JSON.stringify(result));
     sharedChecks(label, tab, result);
-    verdict(label, 'the client asked for the index and all-products only', tab.log.feedRequests.join(',') === `index.json,${index.build}/all-products.json`, tab.log.feedRequests.join(', '));
+    // a later search in the same build (same browser profile) reads the file and the search index from IndexedDB: only index.json goes out
+    if (result?.fromCache) {
+      verdict(label, 'a repeated search in the build: only the index was asked for, the file and the search index came from the browser store',
+        tab.log.feedRequests.join(',') === 'index.json' && result.searchIndexFromCache === true, `${tab.log.feedRequests.join(', ')}; ${JSON.stringify(result)}`);
+    } else {
+      verdict(label, 'the client asked for the index and all-products only', tab.log.feedRequests.join(',') === `index.json,${index.build}/all-products.json`, tab.log.feedRequests.join(', '));
+    }
     if (result?.kind !== 'search') return;
     const heading = await (async () => { await tab.until("Boolean(document.querySelector('#search-results-heading h1'))", 15000); return tab.eval("document.querySelector('#search-results-heading h1') && document.querySelector('#search-results-heading h1').textContent"); })();
     verdict(label, 'the heading says how many results', typeof heading === 'string' && heading.includes(`${found.length} results for '${phrase}'`), String(heading));
+    const note = await tab.eval("(document.querySelector('#search-results-heading .of-partial') || {}).textContent || null");
+    verdict(label, `the note "Showing partial matches" is ${partial ? 'shown' : 'not shown'}`, partial ? note === 'Showing partial matches' : note === null, String(note));
+    // the store analytics: one GA4 `search` event for the page
+    const searchEvents = "JSON.stringify((window.dataLayer || []).filter((e) => e && e.event === 'search'))";
+    const events = JSON.parse(await tab.eval(searchEvents));
+    const term = phrase.replace(/\s+/g, ' ').trim().slice(0, 100);
+    verdict(label, `one search event in dataLayer (search_term ${JSON.stringify(term)}, results_count ${found.length})`,
+      events.length === 1 && events[0].search_term === term && events[0].results_count === found.length, JSON.stringify(events));
     await tab.until("Boolean(document.querySelector('#sort1'))", 20000);
     const sortKey = await tab.eval("document.querySelector('#sort1') && document.querySelector('#sort1').value");
+    verdict(label, 'the sort is "Relevance", offered first', sortKey === 'relevance' && (await tab.eval("document.querySelector('#sort1 option').value")) === 'relevance', String(sortKey));
     const expected = pageSlice(sortProducts(found, sortKey), 1).map((p) => p.ID);
     const got = await waitIds(tab, all.map((p) => p.ID), expected);
     await gridVerdict(label, "first page of results is the engine's first page", got, expected, all, sortKey);
+    await shot(tab, `search-${phrase}`);
+    if (found.length > 1) {
+      await tab.eval("(() => { const s = document.querySelector('#sort1'); s.value = 'priceasc'; s.dispatchEvent(new Event('change', { bubbles: true })); })()");
+      const byPrice = pageSlice(sortProducts(found, 'priceasc'), 1).map((p) => p.ID);
+      await gridVerdict(label, 'after "Price: Ascending" the first page is ordered by price', await waitIds(tab, all.map((p) => p.ID), byPrice), byPrice, all, 'priceasc');
+      verdict(label, 'the address keeps the chosen sort', (await tab.eval('location.search')).includes('arg=priceasc'), await tab.eval('location.search'));
+      verdict(label, 'changing the sort sends no new search event', JSON.parse(await tab.eval(searchEvents)).length === 1);
+    }
   } finally { await closeTab(tab); }
 }
 

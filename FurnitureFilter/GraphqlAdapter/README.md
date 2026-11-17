@@ -57,7 +57,8 @@ for the server generator, which does the same from the REST Admin API and upload
 | `AllProducts/ProductsViewAll.json` | `buildProductsViewAll` |
 | `AllProducts/stats.json` | `buildStats` |
 
-No dependencies, plain ES modules, runs in Node 20+ and in a browser. The storefront client does not use the GraphQL part.
+Plain ES modules, runs in Node 20+ and in a browser. The storefront client does not use the GraphQL part. One dependency, `minisearch`
+(exact version, MIT), and only for the storefront client's search page: run `npm ci` before `npm run storefront`.
 
 ```
 npm test                                         # unit tests, real data as fixtures
@@ -75,10 +76,10 @@ node tools/browser-check-feeds.mjs --store <url> --feeds <folder> --client dist/
 `npm run storefront` builds the one file a store loads through its `OrangeFilter` tag: esbuild bundles the storefront
 client `FurnitureFilter/Scripts/storefront/src/main.js` (no GraphQL, no token: `test/storefront-bundle.test.js` checks it). It prints the file
 name, version and size and fails when the result does not parse. The version comes from `package.json` unless one is
-given (`1.4.0` is the first version without GraphQL, `1.5.0` is the first with the refreshed panel).
+given (`1.4.0` is the first version without GraphQL, `1.5.0` is the first with the refreshed panel, `1.6.0` the first with the word search).
 
 The panel (change `filters-ui-refresh`, client `1.5.0`) is drawn and styled by the client alone; the store's `filterApp2.css` needs no change
-(`view/style.js` ships the rules, all scoped under `#filterDiv` / `#activeFilters`):
+(`view/style.js` ships the rules, all scoped under `#filterDiv` / `#activeFilters` / `#search-results-heading`):
 
 - compact facets: upper-case heading with a collapse arrow, the count of a value as a badge;
 - a facet with more than ten values gets a "Refine Search..." box and a scrolling list instead of the "Show More" window (that window remains only
@@ -90,6 +91,24 @@ The panel (change `filters-ui-refresh`, client `1.5.0`) is drawn and styled by t
   digit prefix. Sets of products and counts are unchanged (checked on 122 orange5 files, 4736 selections).
 
 Tests: `test/storefront-panel.test.js` (order, colours, chips), `test/storefront-facet-markup.test.js` (the markup as a string, scoped CSS).
+
+The search page (change `storefront-fuzzy-search`, client `1.6.0`) picks and orders products itself, in `Scripts/storefront/src/search/`:
+
+- words in any order; the last word also matches word beginnings (`gray nightst`), earlier words only whole words (`red` does not find
+  `Redwood`); typos forgiven in product names, one from 4 letters (`sofs`), two from 8, none below 4; the SKU only whole or by its beginning;
+- indexed: name and SKU (weight 3), brand (2), category and the facet values (1), so `gray sofa` finds a sofa that is Gray only in Color;
+- all words first; when no product has every word, products with any word and the note "Showing partial matches" under the heading;
+- the sort "Relevance" (best match first) is offered only there and is its default; the other sorts and every filter work on the results;
+- merchant synonyms (`window.OrangeFiltersConfig.synonyms`, the "Search synonyms" field of the app settings, one group per line) widen a word
+  to its group; a config without them is a search without synonyms;
+- one GA4 `search` event per page (`search_term`, `results_count` before filters) in `window.dataLayer`, and through `gtag` when the page has it;
+- the index is built in the browser from `all-products.json` with MiniSearch (bundled, about +32 KB) and kept in IndexedDB per build;
+- if the new search fails, the old whole-phrase search picks the products (`OrangeFiltersResult.searchFallback`) and the error is logged.
+  `OrangeFiltersResult` also has `searchMs`, `searchPartial` and `searchIndexFromCache`.
+
+Weights and typo thresholds are constants in `config.js`. `node tools/search-compare.mjs <all-products.json> <queries.txt>` compares the old and the
+new search on a real file (report for orange5: `openspec/changes/storefront-fuzzy-search/search-compare-orange5.md`).
+Tests: `test/storefront-search.test.js`.
 
 The client is split by job: `engine/` is pure logic (facet counts, ranges, sort, paging; tested in
 `test/storefront-engine.test.js`), `view/` only touches the DOM, `urlstate.js` keeps the filter state in the address

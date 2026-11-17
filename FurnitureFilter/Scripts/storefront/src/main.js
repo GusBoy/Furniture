@@ -2,7 +2,8 @@
 //  - settings come from window.OrangeFiltersConfig (a Script Manager tag): On, hiddenFacets, ranges, sorting, and feedsUrl (the folder of
 //    the files; /content/OrangeFilters/feeds when an older config has none). A token in an older config is ignored. No API, no settings.json request;
 //  - the products of a category page come from its file, those of the search page from the file of all products (feeds.js), picked and
-//    ordered by the search (src/search: words, typos, synonyms; the old whole-phrase search if that fails);
+//    ordered by the search (src/search: words, typos, synonyms; the old whole-phrase search if that fails), and the search is
+//    reported once to the store analytics (a `search` event in dataLayer, and through gtag when the page has it);
 //  - nothing on the page is touched before the data is there, and nothing at all when the filters are off, the page is not a
 //    category, there is no file for it, or loading fails or is slow: the theme's page stays as it is;
 //  - only the ranges ticked in the settings are shown; a facet is hidden only when the merchant unticked it.
@@ -10,6 +11,7 @@ import { mountFilters } from './app.js';
 import { DEFAULT_FEEDS_URL, EXCLUDED_URLS, settingsFromConfig } from './config.js';
 import { loadFeeds } from './feeds.js';
 import { installErrorReporting, reportError } from './report.js';
+import { reportSearch } from './search/analytics.js';
 import { runSearch } from './search/page.js';
 import { createFeedCache } from '../../../GraphqlAdapter/src/cache.js';
 
@@ -31,6 +33,8 @@ async function start(config, settings) {
       { cache, report: reportError })
     : null;
   const products = search ? search.products : result.feed?.ProductsView;
+  // once per page, with the count before any filter
+  if (search) reportSearch({ searchTerm: result.searchTerm, resultsCount: search.products.length });
 
   window.OrangeFiltersResult = {
     kind: result.kind,

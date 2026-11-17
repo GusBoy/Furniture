@@ -9,6 +9,7 @@ import { productsWithout } from '../../Scripts/storefront/src/engine/facets.js';
 import { RANGES } from '../../Scripts/storefront/src/config.js';
 import { sortHtml } from '../../Scripts/storefront/src/view/sidebar.js';
 import { writeUrlState } from '../../Scripts/storefront/src/urlstate.js';
+import { PARTIAL_NOTE, searchHeadingHtml } from '../../Scripts/storefront/src/view/heading.js';
 
 const sorted = (facet, values) => [...values].sort((a, b) => compareValues(facet, a, b));
 const CSS_COLORS = new Set(['white', 'gray', 'brown', 'blue', 'red', 'antiquewhite', 'black']);
@@ -118,4 +119,17 @@ test('address: Relevance as the default of the search page is not written, anoth
   } finally {
     globalThis.window = saved;
   }
+});
+
+test('search heading: the partial-matches note only when the search fell back to any word', () => {
+  const partial = searchHeadingHtml(12, 'gray hammock', true);
+  assert.match(partial, /12 results for 'gray hammock'/);
+  assert.ok(partial.includes(`<p class="of-partial">${PARTIAL_NOTE}</p>`));
+  assert.equal(PARTIAL_NOTE, 'Showing partial matches');
+
+  const full = searchHeadingHtml(3, 'gray sofa', false);
+  assert.match(full, /3 results for 'gray sofa'/);
+  assert.ok(!full.includes(PARTIAL_NOTE));
+  assert.ok(!searchHeadingHtml(3, 'sofa').includes(PARTIAL_NOTE));
+  assert.ok(searchHeadingHtml(0, `<b>"x"</b>`).includes('&lt;b&gt;&quot;x&quot;&lt;/b&gt;'));
 });

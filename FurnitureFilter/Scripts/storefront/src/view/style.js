@@ -1,5 +1,5 @@
 // The look of the filter panel, shipped with the client so the store's filterApp2.css needs no change.
-// Every rule sits under #filterDiv, #activeFilters or an .of- class, so the rest of the theme is left alone.
+// Every rule sits under #filterDiv, #activeFilters, #search-results-heading or an .of- class, so the rest of the theme is left alone.
 import { addStyle } from './dom.js';
 
 export const PANEL_CSS = `
@@ -32,6 +32,7 @@ export const PANEL_CSS = `
 #activeFilters .of-chip-x { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #555; font-size: 16px; line-height: 20px; cursor: pointer; }
 #activeFilters .of-chip-x:hover { background: #e2e2e2; }
 #activeFilters .of-clear-all { padding: 4px 8px; border: 0; background: none; color: #6293d6; font-size: 13px; text-decoration: underline; cursor: pointer; }
+#search-results-heading .of-partial { margin: -6px 0 14px; color: #777; font-size: 14px; font-style: italic; }
 .of-range { padding: 14px 0 6px; border-bottom: 1px solid #e7e7e7; margin: 0; }
 .of-range .of-r-title { margin-bottom: 8px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .of-range .of-r-fields { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }

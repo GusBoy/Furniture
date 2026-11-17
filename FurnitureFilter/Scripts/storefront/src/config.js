@@ -52,7 +52,10 @@ export const SEARCH_FUZZY_ONE = 4;
 export const SEARCH_FUZZY_TWO = 8;
 /** The search phrase sent to the store analytics is cut to this length. */
 export const SEARCH_TERM_MAX = 100;
-/** Also send the search through `gtag` when the page has it (off if the store already reports searches itself). */
+/**
+ * Also send the search through `gtag` when the page has it (off if the store already reports searches itself).
+ * Checked on orange5 (search-compare-orange5.md, task 4.2): no GA there at all, nobody sends `search`, so on.
+ */
 export const SEND_GTAG = true;
 
 /**

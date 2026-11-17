@@ -1,6 +1,6 @@
 {
   "name": "orange-filters-graphql-adapter",
-  "version": "0.1.0",
+  "version": "1.6.0",
   "private": true,
   "description": "Converts Storefront GraphQL responses into the category feed format read by the live filter client",
   "type": "module",

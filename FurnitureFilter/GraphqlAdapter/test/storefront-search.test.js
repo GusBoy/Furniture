@@ -8,6 +8,7 @@ import { queryWords, searchCatalog, typosFor } from '../../Scripts/storefront/sr
 import { runSearch } from '../../Scripts/storefront/src/search/page.js';
 import { searchProducts } from '../../Scripts/storefront/src/feeds.js';
 import { settingsFromConfig, synonymsFromConfig } from '../../Scripts/storefront/src/config.js';
+import { reportSearch, searchTermForAnalytics } from '../../Scripts/storefront/src/search/analytics.js';
 
 const product = (ID, Name, extra = {}, fields = {}) => ({
   ID, Name, Sku: `SKU-${ID}`, BrandName: 'Acme', Category: 'Living Room', CategoryUrl: '/living-room/',
@@ -278,4 +279,56 @@ test('orange5 products: SKU, words in any order, typo, unfinished last word', ()
   assert.ok(find('table dining').some((p) => p.ID === table.ID));
   assert.ok(find('dinin table lync').some((p) => p.ID === table.ID), 'dinin is one edit from dining; lync is the unfinished last word');
   assert.ok(find('sofa').length > 0 && find('sofa').every((p) => /sofa/i.test(`${p.Name} ${p.Category} ${p.CategoryUrl}`) || p.CustomField.some((f) => /sofa/i.test(f.Value))));
+});
+
+// ---- analytics: spec "Each search is reported to the store analytics", "Search is also sent through gtag when the page has it"
+
+test('analytics: one search event in a new dataLayer, phrase tidied and cut to 100 characters', () => {
+  const win = {};
+  assert.equal(reportSearch({ searchTerm: 'hammock', resultsCount: 0 }, win), true);
+  assert.deepEqual(win.dataLayer, [{ event: 'search', search_term: 'hammock', results_count: 0 }]);
+  assert.equal(searchTermForAnalytics('  gray \n  sofa '), 'gray sofa');
+  assert.equal(searchTermForAnalytics('x'.repeat(150)).length, 100);
+});
+
+test('analytics: an existing dataLayer keeps its entries; a second report on the same page adds nothing', () => {
+  const win = { dataLayer: [{ event: 'gtm.js' }] };
+  reportSearch({ searchTerm: 'sofa', resultsCount: 12 }, win);
+  assert.equal(reportSearch({ searchTerm: 'sofa', resultsCount: 3 }, win), false);
+  assert.deepEqual(win.dataLayer, [{ event: 'gtm.js' }, { event: 'search', search_term: 'sofa', results_count: 12 }]);
+});
+
+test('analytics: facets, sorts and pages send no event (the controller never reports)', () => {
+  const app = readFileSync(new URL('../../Scripts/storefront/src/app.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(app, /analytics|reportSearch|dataLayer|gtag/);
+  const main = readFileSync(new URL('../../Scripts/storefront/src/main.js', import.meta.url), 'utf8');
+  assert.equal(main.match(/reportSearch\(/g).length, 1);
+});
+
+test('analytics: gtag gets the same values; without gtag or with it switched off only dataLayer', () => {
+  const calls = [];
+  const win = { gtag: (...args) => calls.push(args) };
+  reportSearch({ searchTerm: ' sofa ', resultsCount: 7 }, win);
+  assert.deepEqual(calls, [['event', 'search', { search_term: 'sofa', results_count: 7 }]]);
+
+  const off = { gtag: (...args) => calls.push(args) };
+  reportSearch({ searchTerm: 'sofa', resultsCount: 7 }, off, { sendGtag: false });
+  assert.equal(calls.length, 1);
+  assert.equal(off.dataLayer.length, 1);
+
+  const none = { gtag: 'not a function' };
+  assert.doesNotThrow(() => reportSearch({ searchTerm: 'sofa', resultsCount: 7 }, none));
+  assert.equal(none.dataLayer.length, 1);
+});
+
+test('analytics: a gtag or dataLayer that throws does not throw out of the report', () => {
+  const win = { gtag: () => { throw new Error('gtag broke'); } };
+  assert.doesNotThrow(() => reportSearch({ searchTerm: 'sofa', resultsCount: 1 }, win));
+  assert.equal(win.dataLayer.length, 1);
+
+  const calls = [];
+  const frozen = { dataLayer: Object.freeze([]), gtag: (...args) => calls.push(args) };
+  assert.doesNotThrow(() => reportSearch({ searchTerm: 'sofa', resultsCount: 1 }, frozen));
+  assert.equal(calls.length, 1);
+  assert.doesNotThrow(() => reportSearch({ searchTerm: 'sofa', resultsCount: 1 }, undefined));
 });

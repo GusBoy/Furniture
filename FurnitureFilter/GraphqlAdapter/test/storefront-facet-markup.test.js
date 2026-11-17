@@ -67,7 +67,7 @@ test('styles: every rule is scoped to the panel', () => {
   // rules inside @media are found too: a selector is whatever stands before a "{" that holds no other "{"
   const selectors = [...PANEL_CSS.matchAll(/([^{}]+)\{[^{}]*\}/g)].flatMap((m) => m[1].split(','));
   assert.ok(selectors.length > 40);
-  for (const sel of selectors) assert.match(sel.trim(), /^(#filterDiv|#activeFilters|\.of-range)\b/, sel);
+  for (const sel of selectors) assert.match(sel.trim(), /^(#filterDiv|#activeFilters|#search-results-heading|\.of-range)\b/, sel);
 });
 
 test('slider markup: number fields keep their ids, two handles, bounds labels, no Go button', () => {
