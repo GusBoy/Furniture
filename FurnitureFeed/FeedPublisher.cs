@@ -28,6 +28,8 @@ namespace FurnitureFeed
         public string Build { get; set; }
         public int CategoryFiles { get; set; }
         public long AllProductsBytes { get; set; }
+        /// <summary>Size of the suggestions' light file (gzip) as stored.</summary>
+        public long SuggestBytes { get; set; }
         public List<string> KeptPrevious { get; set; } = new List<string>();
         public List<string> Warnings { get; set; } = new List<string>();
     }
@@ -96,6 +98,11 @@ namespace FurnitureFeed
             var allText = all.ToString(Formatting.None);
             store.Write(FeedLayout.BuildPath(build, FeedLayout.AllProductsFile), allText);
             result.AllProductsBytes = System.Text.Encoding.UTF8.GetByteCount(allText);
+
+            // the suggestions' light file: the same products in the same order, the suggestions' fields only (SuggestFile)
+            var suggest = SuggestFile.Compress(SuggestFile.Build(set.AllProducts, generatedAt));
+            store.WriteBytes(FeedLayout.BuildPath(build, FeedLayout.SuggestFile), suggest, SuggestFile.ContentType);
+            result.SuggestBytes = suggest.Length;
 
             var index = new JObject
             {

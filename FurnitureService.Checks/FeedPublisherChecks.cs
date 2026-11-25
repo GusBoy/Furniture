@@ -18,13 +18,21 @@ namespace FurnitureService.Checks
             private readonly IFeedStore inner;
             public readonly List<string> Writes = new List<string>();
             public int BreakAfterWrites = int.MaxValue;
+            /// <summary>Paths whose upload breaks.</summary>
+            public Func<string, bool> BreakOn = path => false;
 
             public FlakyStore(IFeedStore inner) { this.inner = inner; }
 
             public void Write(string path, string content)
             {
-                if (Writes.Count >= BreakAfterWrites) throw new IOException("the upload broke");
+                if (Writes.Count >= BreakAfterWrites || BreakOn(path)) throw new IOException("the upload broke");
                 inner.Write(path, content);
+                Writes.Add(path);
+            }
+            public void WriteBytes(string path, byte[] content, string contentType)
+            {
+                if (Writes.Count >= BreakAfterWrites || BreakOn(path)) throw new IOException("the upload broke");
+                inner.WriteBytes(path, content, contentType);
                 Writes.Add(path);
             }
             public string Read(string path) { return inner.Read(path); }
@@ -55,6 +63,7 @@ namespace FurnitureService.Checks
         {
             Names(check);
             Layout(check);
+            Bytes(check);
             Legacy(check);
             Dav(check);
         }
@@ -103,6 +112,25 @@ namespace FurnitureService.Checks
                     && (string)file["category"]["path"] == "/bedroom/beds" && (int)file["category"]["id"] == 2 && file["feed"]["ProductsView"].Count() == 3);
                 var all = JObject.Parse(local.Read("feeds/20261112010000/all-products.json"));
                 check("layout: all-products is {format, generatedAt, signature, products}", all["products"].Count() == 3 && (string)all["signature"] == FeedLayout.Signature);
+
+                var suggestBytes = local.ReadBytes("feeds/20261112010000/suggest.json.gz");
+                var suggest = suggestBytes == null ? null : JObject.Parse(SuggestFile.Decompress(suggestBytes));
+                check("layout: the build has the suggestions' light file (gzip), the same products in the same order as all-products",
+                    suggest != null && suggestBytes[0] == 0x1f && suggestBytes[1] == 0x8b && first.SuggestBytes == suggestBytes.Length
+                    && suggest["products"].Select(r => (int)r[0]).SequenceEqual(all["products"].Select(p => (int)p["ID"]))
+                    && (int)suggest["format"] == 1 && (string)suggest["signature"] == FeedLayout.Signature && (long)suggest["generatedAt"] == (long)all["generatedAt"]);
+                check("layout: the light file is written before the index",
+                    store.Writes.IndexOf("feeds/20261112010000/suggest.json.gz") >= 0 && store.Writes.IndexOf("feeds/20261112010000/suggest.json.gz") < store.Writes.IndexOf("feeds/index.json"));
+                check("layout: the index keeps its format and signature and lists no new file", (int)index["format"] == FeedLayout.Format && (string)index["signature"] == "rest-1"
+                    && index["categories"].All(c => (string)c["file"] != FeedLayout.SuggestFile));
+
+                // the light file's upload fails
+                var beforeSuggest = local.Read("feeds/index.json");
+                var suggestBreaks = new FlakyStore(local) { BreakOn = path => path.EndsWith("/" + FeedLayout.SuggestFile) };
+                Exception suggestBroke = null;
+                try { FeedPublisher.Publish(suggestBreaks, Sample(new DateTime(2026, 11, 12, 2, 0, 0))); } catch (Exception e) { suggestBroke = e; }
+                check("layout: a failed upload of the light file throws and leaves the old index",
+                    suggestBroke != null && local.Read("feeds/index.json") == beforeSuggest && !suggestBreaks.Writes.Contains("feeds/index.json"));
 
                 // a run that breaks halfway
                 var before = local.Read("feeds/index.json");
@@ -157,6 +185,44 @@ namespace FurnitureService.Checks
             finally
             {
                 try { Directory.Delete(folder, true); } catch { }
+            }
+        }
+
+        // ---- files from bytes (the gzip suggestion file) ----
+        private static readonly byte[] GzipLike = { 0x1f, 0x8b, 0x08, 0x00, 0xef, 0xbb, 0xbf, 0xff, 0xfe, 0x00, 0x0d, 0x0a, 0x80, 0xc3, 0x28 };
+
+        private static void Bytes(Action<string, bool> check)
+        {
+            var folder = TempFolder();
+            try
+            {
+                var local = new LocalFeedStore(folder);
+                local.WriteBytes("feeds/b/suggest.json.gz", GzipLike, "application/octet-stream");
+                var back = local.ReadBytes("feeds/b/suggest.json.gz");
+                check("bytes: a local file from bytes reads back the same bytes (starts 1f 8b, no BOM added, invalid UTF-8 kept)",
+                    back != null && back.SequenceEqual(GzipLike) && back[0] == 0x1f && back[1] == 0x8b);
+                local.Write("feeds/b/text.json", "{\"a\":\"é\"}");
+                var text = local.ReadBytes("feeds/b/text.json");
+                check("bytes: a text file is still UTF-8 without a BOM", text[0] == (byte)'{' && local.Read("feeds/b/text.json") == "{\"a\":\"é\"}");
+                var flaky = new FlakyStore(local) { BreakAfterWrites = 0 };
+                check("bytes: a failed byte write throws", !Try(() => flaky.WriteBytes("feeds/b/other.gz", GzipLike, "application/octet-stream")) && local.ReadBytes("feeds/b/other.gz") == null);
+            }
+            finally
+            {
+                try { Directory.Delete(folder, true); } catch { }
+            }
+
+            using (var dav = new DavStub())
+            {
+                var store = new WebDavFeedStore(dav.BaseUrl, DavStub.User, DavStub.Password, retries: 1, pauseMs: 0);
+                store.WriteBytes("feeds/b/suggest.json.gz", GzipLike, "application/octet-stream");
+                check("bytes: over WebDAV the body arrives unchanged, typed application/octet-stream",
+                    dav.Bytes("feeds/b/suggest.json.gz") != null && dav.Bytes("feeds/b/suggest.json.gz").SequenceEqual(GzipLike) && dav.ContentType("feeds/b/suggest.json.gz") == "application/octet-stream");
+                store.Write("feeds/b/text.json", "{}");
+                check("bytes: a text file over WebDAV is still typed JSON", dav.ContentType("feeds/b/text.json") == "application/json; charset=utf-8");
+                dav.Fail = r => r.StartsWith("PUT feeds/b/broken.gz") ? 500 : 0;
+                check("bytes: a failed byte upload over WebDAV throws", !Try(() => store.WriteBytes("feeds/b/broken.gz", GzipLike, "application/octet-stream")) && dav.Bytes("feeds/b/broken.gz") == null);
+                dav.Fail = r => 0;
             }
         }
 
@@ -264,6 +330,11 @@ namespace FurnitureService.Checks
                 var result = FeedPublisher.Publish(store, set);
                 check("webdav: the publisher lays a build out over WebDAV and the index points at it",
                     dav.File("feeds/index.json") != null && (string)JObject.Parse(dav.File("feeds/index.json"))["build"] == result.Build && dav.File("feeds/" + result.Build + "/all-products.json") != null);
+                var davSuggest = dav.Bytes("feeds/" + result.Build + "/suggest.json.gz");
+                check("webdav: the light file lands byte for byte as application/octet-stream",
+                    davSuggest != null && davSuggest.Length == result.SuggestBytes && davSuggest[0] == 0x1f && davSuggest[1] == 0x8b
+                    && dav.ContentType("feeds/" + result.Build + "/suggest.json.gz") == "application/octet-stream"
+                    && JObject.Parse(SuggestFile.Decompress(davSuggest))["products"].Count() == set.AllProducts.Count);
                 check("webdav: and removed the old builds (kept: the previous build and this one)",
                     store.ListFolders("feeds").SequenceEqual(new[] { result.Build }));
             }

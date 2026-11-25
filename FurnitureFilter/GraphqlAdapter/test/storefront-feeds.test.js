@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ALL_PRODUCTS_FILE, loadAllProducts, loadFeeds, searchProducts } from '../../Scripts/storefront/src/feeds.js';
+import { gzipSync } from 'node:zlib';
+import { ALL_PRODUCTS_FILE, SUGGEST_FILE, loadAllProducts, loadFeeds, loadSuggestProducts, searchProducts } from '../../Scripts/storefront/src/feeds.js';
 import { feedFileName } from '../src/feedfile.js';
 
 const names = JSON.parse(readFileSync(new URL('./fixtures/feed-file-names.json', import.meta.url), 'utf8'));
@@ -22,7 +23,9 @@ function server({ build = '20261112010000', categories = ['bedroom__beds.json'],
   state.fetch = async (url, init = {}) => {
     state.requests.push({ url, init });
     const rest = url.slice(BASE.length + 1);
-    const reply = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
+    // a file given as bytes (the light file) is answered as bytes; arrayBuffer of any other file is its JSON text
+    const bytes = (body) => (body instanceof Uint8Array ? body : new TextEncoder().encode(JSON.stringify(body)));
+    const reply = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body, arrayBuffer: async () => bytes(body).slice().buffer });
     if (rest === 'index.json') {
       if (state.indexStatus !== 200) return reply(state.indexStatus, null);
       return reply(200, { format: 1, generatedAt: NOW, build: state.build, signature: SIGNATURE, categories: state.categories.map((file) => ({ path: `/${file}`, file, products: 1 })) });
@@ -248,4 +251,123 @@ test('the client reads no API: no request goes anywhere but the folder of the fi
   const s = server({ files: { 'bedroom__beds.json': categoryFile([product(1, 'Bed A')]) } });
   await loadFeeds(page(), deps(s));
   assert.ok(s.requests.every((r) => r.url.startsWith(`${BASE}/`) && !/graphql/i.test(r.url)));
+});
+
+// ---- the suggestions' light file (spec storefront-search-suggestions, "Suggestions read a light file of the catalog") ----
+const LIGHT_FIELDS = ['id', 'name', 'sku', 'brand', 'category', 'categoryUrl', 'categories', 'facets', 'image', 'salePrice', 'price', 'url'];
+const lightJson = (products, extra = {}) => ({
+  format: 1, generatedAt: NOW - 3600_000, signature: SIGNATURE, fields: LIGHT_FIELDS,
+  products: products.map((p) => [p.ID, p.Name, p.Sku, p.BrandName, null, p.CategoryUrl, [], [], null, null, null, `/p/${p.ID}/`]), ...extra,
+});
+const gz = (json) => new Uint8Array(gzipSync(Buffer.from(JSON.stringify(json))));
+const BUILD = '20261112010000';
+const suggestServer = (files) => server({ categories: [], files });
+const indexRequests = (s) => s.requests.filter((r) => r.url.endsWith('/index.json')).length;
+
+test('suggest: cold start reads the light file and never asks for the file of all products', async () => {
+  const s = suggestServer({ [SUGGEST_FILE]: gz(lightJson([product(1, 'Gray Sofa'), product(2, 'Bed')])), [ALL_PRODUCTS_FILE]: allFile([product(1, 'Gray Sofa')]) });
+  const cache = memoryCache();
+  const result = await loadSuggestProducts({ feedsUrl: BASE }, deps(s, cache));
+  assert.equal(result.kind, 'products');
+  assert.equal(result.source, 'light');
+  assert.equal(result.fromCache, false);
+  assert.equal(result.build, BUILD);
+  assert.deepEqual(result.products.map((p) => [p.ID, p.Name, p.DetailsUrl]), [[1, 'Gray Sofa', '/p/1/'], [2, 'Bed', '/p/2/']]);
+  assert.deepEqual(s.fileRequests(), [`${BUILD}/${SUGGEST_FILE}`]);
+  assert.ok(s.requests.every((r) => r.init.credentials === 'omit'));
+  assert.equal(s.requests.find((r) => r.url.endsWith('/index.json')).init.cache, 'no-store');
+  assert.deepEqual(cache.map.get(`feed:${BUILD}:${SUGGEST_FILE}`).products.map((p) => p.ID), [1, 2], 'stored restored, under its own key');
+  assert.equal(cache.map.has(`feed:${BUILD}:${ALL_PRODUCTS_FILE}`), false);
+});
+
+test('suggest: the second call is from the cache, nothing but the index is asked', async () => {
+  const s = suggestServer({ [SUGGEST_FILE]: gz(lightJson([product(1, 'Sofa')])) });
+  const cache = memoryCache();
+  await loadSuggestProducts({ feedsUrl: BASE }, deps(s, cache));
+  s.requests.length = 0;
+  const again = await loadSuggestProducts({ feedsUrl: BASE }, deps(s, cache));
+  assert.equal(again.source, 'light');
+  assert.equal(again.fromCache, true);
+  assert.deepEqual(again.products.map((p) => p.ID), [1]);
+  assert.deepEqual(s.fileRequests(), []);
+});
+
+test('suggest: a build without the light file gives the file of all products, the index asked once', async () => {
+  const s = suggestServer({ [ALL_PRODUCTS_FILE]: allFile([product(1, 'Sofa'), product(2, 'Bed')]) });
+  const result = await loadSuggestProducts({ feedsUrl: BASE }, deps(s));
+  assert.equal(result.kind, 'products');
+  assert.equal(result.source, 'all');
+  assert.deepEqual(result.products.map((p) => p.ID), [1, 2]);
+  assert.deepEqual(s.fileRequests(), [`${BUILD}/${SUGGEST_FILE}`, `${BUILD}/${ALL_PRODUCTS_FILE}`]);
+  assert.equal(indexRequests(s), 1);
+});
+
+test('suggest: a browser that cannot unpack gzip takes the file of all products without asking for the light one', async () => {
+  const s = suggestServer({ [SUGGEST_FILE]: gz(lightJson([product(1, 'Sofa')])), [ALL_PRODUCTS_FILE]: allFile([product(1, 'Sofa')]) });
+  const result = await loadSuggestProducts({ feedsUrl: BASE }, deps(s, memoryCache(), { DecompressionStream: undefined }));
+  assert.equal(result.source, 'all');
+  assert.deepEqual(s.fileRequests(), [`${BUILD}/${ALL_PRODUCTS_FILE}`]);
+});
+
+test('suggest: the file of all products already in the cache is used, the light file is not asked', async () => {
+  const s = suggestServer({ [SUGGEST_FILE]: gz(lightJson([product(1, 'Sofa')])), [ALL_PRODUCTS_FILE]: allFile([product(1, 'Sofa'), product(2, 'Bed')]) });
+  const cache = memoryCache();
+  await loadFeeds(page({ searchTerm: 'sofa' }), deps(s, cache)); // the shopper was on the search page
+  s.requests.length = 0;
+  const result = await loadSuggestProducts({ feedsUrl: BASE }, deps(s, cache));
+  assert.equal(result.source, 'all');
+  assert.equal(result.fromCache, true);
+  assert.deepEqual(result.products.map((p) => p.ID), [1, 2]);
+  assert.deepEqual(s.fileRequests(), []);
+});
+
+test('suggest: an answer the host already unpacked is read as it is', async () => {
+  const plain = new TextEncoder().encode(JSON.stringify(lightJson([product(4, 'Chair')])));
+  const s = suggestServer({ [SUGGEST_FILE]: plain, [ALL_PRODUCTS_FILE]: allFile([product(4, 'Chair')]) });
+  const result = await loadSuggestProducts({ feedsUrl: BASE }, deps(s));
+  assert.equal(result.source, 'light');
+  assert.deepEqual(result.products.map((p) => p.Name), ['Chair']);
+  assert.deepEqual(s.fileRequests(), [`${BUILD}/${SUGGEST_FILE}`]);
+});
+
+test('suggest: a light file that does not read, or of another build, gives the file of all products', async () => {
+  const broken = [new Uint8Array([0x1f, 0x8b, 1, 2, 3]), new TextEncoder().encode('{not json'), gz(lightJson([product(1, 'Sofa')], { signature: 'other' })),
+    gz(lightJson([product(1, 'Sofa')], { fields: ['name'] })), gz({ format: 1, signature: SIGNATURE })];
+  for (const body of broken) {
+    const s = suggestServer({ [SUGGEST_FILE]: body, [ALL_PRODUCTS_FILE]: allFile([product(9, 'Full')]) });
+    const cache = memoryCache();
+    const result = await loadSuggestProducts({ feedsUrl: BASE }, deps(s, cache));
+    assert.equal(result.source, 'all');
+    assert.deepEqual(result.products.map((p) => p.ID), [9]);
+    assert.equal(cache.map.has(`feed:${BUILD}:${SUGGEST_FILE}`), false, 'nothing unreadable is stored');
+  }
+});
+
+test('suggest: the search page after the suggestions still loads the full products, not the light ones', async () => {
+  const s = suggestServer({ [SUGGEST_FILE]: gz(lightJson([product(1, 'Sofa')])), [ALL_PRODUCTS_FILE]: allFile([product(1, 'Sofa', { Weight: 5 })]) });
+  const cache = memoryCache();
+  await loadSuggestProducts({ feedsUrl: BASE }, deps(s, cache));
+  const search = await loadFeeds(page({ searchTerm: 'sofa' }), deps(s, cache));
+  assert.equal(search.fromCache, false);
+  assert.equal(search.feed.ProductsView[0].Weight, 5);
+});
+
+test('suggest: without an index, without a url, or with a cache that fails, nothing throws', async () => {
+  const noIndex = suggestServer({});
+  noIndex.indexStatus = 404;
+  assert.deepEqual((await loadSuggestProducts({ feedsUrl: BASE }, deps(noIndex))).reason, 'no-index');
+  assert.equal((await loadSuggestProducts({ feedsUrl: '' }, deps(noIndex))).reason, 'no-url');
+  const s = suggestServer({ [SUGGEST_FILE]: gz(lightJson([product(1, 'Sofa')])) });
+  const failing = { get: async () => { throw new Error('blocked'); }, set: async () => { throw new Error('blocked'); } };
+  const result = await loadSuggestProducts({ feedsUrl: BASE }, deps(s, failing));
+  assert.equal(result.source, 'light');
+});
+
+test('suggest: no answer in time is a skip, and the request is aborted', async () => {
+  const signals = [];
+  const fetchImpl = (url, init) => { signals.push(init.signal); return new Promise(() => {}); };
+  const result = await loadSuggestProducts({ feedsUrl: BASE }, { fetchImpl, cache: memoryCache(), timeoutMs: 20 });
+  assert.equal(result.kind, 'skip');
+  assert.equal(result.reason, 'timeout');
+  assert.ok(signals[0].aborted);
 });

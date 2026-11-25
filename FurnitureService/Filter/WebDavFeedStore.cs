@@ -41,6 +41,12 @@ namespace FurnitureService.Filter
             Send("PUT", path, bytes, response => { }, "application/json; charset=utf-8");
         }
 
+        public void WriteBytes(string path, byte[] content, string contentType)
+        {
+            EnsureFolders(path);
+            Send("PUT", path, content, response => { }, contentType ?? "application/octet-stream");
+        }
+
         public string Read(string path)
         {
             string text = null;

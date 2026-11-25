@@ -38,6 +38,12 @@ namespace FurnitureFeed
         /// <summary>Creates or replaces a file (and its folders). Throws when the file was not stored.</summary>
         void Write(string path, string content);
 
+        /// <summary>
+        /// Creates or replaces a file with exactly these bytes (no re-encoding, no BOM), sent with this content type. Throws when the file
+        /// was not stored.
+        /// </summary>
+        void WriteBytes(string path, byte[] content, string contentType);
+
         /// <summary>The file's text, or null when there is no such file.</summary>
         string Read(string path);
 

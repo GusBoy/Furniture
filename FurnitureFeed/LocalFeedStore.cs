@@ -28,13 +28,26 @@ namespace FurnitureFeed
 
         public void Write(string path, string content)
         {
+            WriteBytes(path, new UTF8Encoding(false).GetBytes(content), null);
+        }
+
+        /// <summary>The content type has no meaning on disk.</summary>
+        public void WriteBytes(string path, byte[] content, string contentType)
+        {
             var full = Full(path);
             Directory.CreateDirectory(Path.GetDirectoryName(full));
             // write beside, then replace: a reader never sees half a file
             var temp = full + ".tmp";
-            File.WriteAllText(temp, content, new UTF8Encoding(false));
+            File.WriteAllBytes(temp, content);
             if (File.Exists(full)) File.Delete(full);
             File.Move(temp, full);
+        }
+
+        /// <summary>The file's bytes as stored, or null when there is no such file (checks).</summary>
+        public byte[] ReadBytes(string path)
+        {
+            var full = Full(path);
+            return File.Exists(full) ? File.ReadAllBytes(full) : null;
         }
 
         public string Read(string path)

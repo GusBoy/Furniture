@@ -24,7 +24,10 @@ namespace FurnitureService.Checks
 
         private readonly HttpListener listener = new HttpListener();
         private readonly object sync = new object();
-        public readonly Dictionary<string, string> Files = new Dictionary<string, string>(StringComparer.Ordinal);
+        /// <summary>Bodies exactly as received.</summary>
+        public readonly Dictionary<string, byte[]> Files = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        /// <summary>Content type each file was PUT with.</summary>
+        public readonly Dictionary<string, string> ContentTypes = new Dictionary<string, string>(StringComparer.Ordinal);
         public readonly HashSet<string> Folders = new HashSet<string>(StringComparer.Ordinal) { Root };
         public readonly List<string> Requests = new List<string>();
 
@@ -48,7 +51,18 @@ namespace FurnitureService.Checks
         /// <summary>Path relative to the filter folder, as the store sees it: "feeds/index.json".</summary>
         public string File(string relative)
         {
-            lock (sync) { string text; return Files.TryGetValue(Root + "/" + relative, out text) ? text : null; }
+            var bytes = Bytes(relative);
+            return bytes == null ? null : Encoding.UTF8.GetString(bytes);
+        }
+
+        public byte[] Bytes(string relative)
+        {
+            lock (sync) { byte[] body; return Files.TryGetValue(Root + "/" + relative, out body) ? body : null; }
+        }
+
+        public string ContentType(string relative)
+        {
+            lock (sync) { string type; return ContentTypes.TryGetValue(Root + "/" + relative, out type) ? type : null; }
         }
 
         public void Put(string relative, string text)
@@ -58,7 +72,7 @@ namespace FurnitureService.Checks
                 var parts = relative.Split('/');
                 var folder = Root;
                 for (var i = 0; i < parts.Length - 1; i++) { folder += "/" + parts[i]; Folders.Add(folder); }
-                Files[Root + "/" + relative] = text;
+                Files[Root + "/" + relative] = Encoding.UTF8.GetBytes(text);
             }
         }
 
@@ -85,8 +99,8 @@ namespace FurnitureService.Checks
         private void Handle(HttpListenerContext context)
         {
             var request = context.Request;
-            string body;
-            using (var reader = new StreamReader(request.InputStream, Encoding.UTF8)) body = reader.ReadToEnd();
+            byte[] body;
+            using (var buffer = new MemoryStream()) { request.InputStream.CopyTo(buffer); body = buffer.ToArray(); }
 
             if (!Authorized(request))
             {
@@ -111,10 +125,11 @@ namespace FurnitureService.Checks
                         if (!Folders.Contains(Parent(key))) { Reply(context, 409, null); return; }
                         var existed = Files.ContainsKey(key);
                         Files[key] = body;
+                        ContentTypes[key] = request.ContentType;
                         Reply(context, existed ? 204 : 201, null);
                         return;
                     case "GET":
-                        if (Files.ContainsKey(key)) Reply(context, 200, Files[key]); else Reply(context, 404, null);
+                        if (Files.ContainsKey(key)) ReplyBytes(context, 200, Files[key]); else Reply(context, 404, null);
                         return;
                     case "MKCOL":
                         if (Folders.Contains(key)) { Reply(context, 405, null); return; }
@@ -156,10 +171,14 @@ namespace FurnitureService.Checks
 
         private static void Reply(HttpListenerContext context, int status, string body)
         {
+            ReplyBytes(context, status, body == null ? null : Encoding.UTF8.GetBytes(body));
+        }
+
+        private static void ReplyBytes(HttpListenerContext context, int status, byte[] bytes)
+        {
             context.Response.StatusCode = status;
-            if (body != null)
+            if (bytes != null)
             {
-                var bytes = Encoding.UTF8.GetBytes(body);
                 context.Response.ContentType = status == 207 ? "application/xml" : "application/json";
                 context.Response.OutputStream.Write(bytes, 0, bytes.Length);
             }

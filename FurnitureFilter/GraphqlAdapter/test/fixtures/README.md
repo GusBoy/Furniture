@@ -8,6 +8,7 @@ Real published data, collected 2026-11-10. Rebuild with `node tools/make-fixture
 | `monthly-price.json` | `bcirents.com/content/Filter/AllProducts/ProductsViewAll.json` (144 products, all with `MonthlyPrice`) | 12 `monthly price` texts with the resulting `SalePrice` / `SalePriceStr` |
 | `orange5-products.graphql.json` | Storefront GraphQL on orange5, category `/living-room`, 80 products spread over the category | adapter input |
 | `orange5-products.feed.json` | `orange5.mybigcommerce.com/content/OrangeFilters/Category/_living-room.json` (feed `Updated: 10/28/2026`) | what the generator published for the same 80 products |
+| `orange5-suggest.sample.json` | built by the C# checks from `orange5-products.feed.json` (`SuggestFileChecks`, `FILTER_WRITE_SUGGEST_SAMPLE=yes` rewrites it): the unpacked light file of the suggestions (`suggest.json.gz`), one product per line | the same file and facet rule on both sides: C# compares its build with it, `storefront-light.test.js` compares the suggestions from it with those from the full products |
 | `orange5-living-room.feed.json` | `orange5.mybigcommerce.com/content/OrangeFilters/feeds/20261112174637/living-room.json` (all 829 products of the category, collected 2026-11-24), cut to the fields the search and the sort read (`ID, Name, Sku, BrandName, Category, CategoryUrl, CustomField, SortOrder, SalePrice, TotalSold`) | category keyword search on a real, large category |
 
 Not covered by real data, so written by hand in the tests:

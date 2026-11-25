@@ -29,6 +29,7 @@ namespace FurnitureService.Checks
             RestCatalogChecks.Run(Check);
             OrangeRestChecks.Run(Check);
             FeedPublisherChecks.Run(Check);
+            SuggestFileChecks.Run(Check);
             FeedJobChecks.Run(Check);
             LiveChecks.Run(Check);
             LivePublish.Run(Check);

@@ -31,6 +31,7 @@
     <Compile Include="..\FurnitureService\Filter\FeedJob.cs" Link="Linked\FeedJob.cs" />
     <Compile Include="..\FurnitureService\Filter\FeedRunner.cs" Link="Linked\FeedRunner.cs" />
     <Compile Include="FeedPublisherChecks.cs" />
+    <Compile Include="SuggestFileChecks.cs" />
     <Compile Include="FeedJobChecks.cs" />
     <Compile Include="DavStub.cs" />
     <Compile Include="RestCatalogChecks.cs" />

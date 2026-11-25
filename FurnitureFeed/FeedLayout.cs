@@ -11,6 +11,8 @@ namespace FurnitureFeed
         public const string Folder = "feeds";
         public const string IndexFile = "index.json";
         public const string AllProductsFile = "all-products.json";
+        /// <summary>The light file of the suggestions (SuggestFile): the products of all-products with the suggestions' fields only, gzip.</summary>
+        public const string SuggestFile = "suggest.json.gz";
         public const int Format = 1;
 
         /// <summary>Same in every file of a build; the client uses a file only when it carries the signature of the index it read.</summary>

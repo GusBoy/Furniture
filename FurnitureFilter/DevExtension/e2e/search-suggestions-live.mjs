@@ -2,10 +2,11 @@
 // Nothing is uploaded or changed on the store. In the browser (Playwright request interception) three things are put in place:
 //   - the page's own HTML gets a config with `searchSuggestions: true` (and a synonym group `couch, sofa`),
 //   - orange-filters-1.2.1.js is the built client dist/orange-filters-<version>.js,
-//   - feeds/index.json is the live one with `name` added to every entry (made from the address: the live generator does not write names yet).
-// Everything else (theme, all-products.json, cards) is the store's own.
+//   - feeds/index.json is the live one; an entry without `name` (a generator before the names) gets one made from its address.
+// Everything else (theme, all-products.json, suggest.json.gz, cards) is the store's own. From 1.10.0 the suggestions read the light
+// file suggest.json.gz (suggestions-light-file), so a cold start must not ask for all-products.json.
 //
-//   cd FurnitureFilter/GraphqlAdapter && npm run storefront -- 1.9.0
+//   cd FurnitureFilter/GraphqlAdapter && npm run storefront -- 1.10.0
 //   PLAYWRIGHT_DIR=<dir with `npm i playwright`> node FurnitureFilter/DevExtension/e2e/search-suggestions-live.mjs [version] [--shots <folder>]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,7 +14,8 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const REPO = fileURLToPath(new URL('../..', import.meta.url));
-const VERSION = process.argv[2]?.startsWith('--') ? '1.9.0' : (process.argv[2] ?? '1.9.0');
+const VERSION = process.argv[2]?.startsWith('--') ? '1.10.0' : (process.argv[2] ?? '1.10.0');
+const LIGHT = VERSION.split(/[.-]/).slice(0, 2).map(Number).reduce((major, minor) => major * 1000 + minor) >= 1010;
 const shotsAt = process.argv.indexOf('--shots');
 const SHOTS = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
 const STORE = 'https://orange5.mybigcommerce.com';
@@ -39,7 +41,7 @@ async function context(options = {}) {
     if (url.pathname === '/content/OrangeFilters/feeds/index.json') {
       const response = await route.fetch();
       const index = await response.json();
-      index.categories = index.categories.map((c) => ({ ...c, name: titleCase(c.path.split('/').filter(Boolean).pop()) }));
+      index.categories = index.categories.map((c) => (c.name ? c : { ...c, name: titleCase(c.path.split('/').filter(Boolean).pop()) }));
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(index), headers: { 'cache-control': 'no-store' } });
     }
     if (route.request().resourceType() === 'document' && /^\/($|search\.php|living-room)/.test(url.pathname)) {
@@ -54,10 +56,11 @@ async function context(options = {}) {
 }
 async function open(ctx, urlPath, { reveal = true } = {}) {
   const tab = await ctx.newPage();
-  tab.log = { allProducts: [], searchPhp: [], errors: [] };
+  tab.log = { allProducts: [], suggest: [], searchPhp: [], errors: [] };
   tab.on('request', (r) => {
     const u = new URL(r.url());
     if (u.pathname.endsWith('/all-products.json')) tab.log.allProducts.push(Date.now());
+    if (u.pathname.endsWith('/suggest.json.gz')) tab.log.suggest.push(Date.now());
     if (u.pathname === '/search.php' && u.origin === STORE && r.resourceType() !== 'document') tab.log.searchPhp.push(u.search);
   });
   tab.on('pageerror', (e) => tab.log.errors.push(e.message));
@@ -68,6 +71,12 @@ async function open(ctx, urlPath, { reveal = true } = {}) {
   return tab;
 }
 const FIELD = 'input[data-search-quick]';
+// requests of the file the suggestions read: the light one from 1.10.0, the file of all products before
+const suggestionFile = (tab) => (LIGHT ? tab.log.suggest : tab.log.allProducts).length;
+// how the browser got the files: resource timing (ms from navigation start, bytes over the wire)
+const fileTiming = (tab) => tab.evaluate(() => performance.getEntriesByType('resource')
+  .filter((e) => /\/feeds\/(index\.json|[^/]+\/(all-products\.json|suggest\.json\.gz))/.test(e.name))
+  .map((e) => `${e.name.split('/feeds/')[1]}: start ${Math.round(e.startTime)}, first byte +${Math.round(e.responseStart - e.startTime)}, done +${Math.round(e.responseEnd - e.startTime)}, ${e.transferSize} B`).join('; '));
 const panelText = (tab) => tab.evaluate(() => document.querySelector('.of-suggest')?.innerText ?? '');
 const waitPanel = (tab, text, ms = 12000) => tab.waitForFunction((t) => (document.querySelector('.of-suggest')?.innerText ?? '').includes(t), text, { timeout: ms }).then(() => true, () => false);
 const visible = (tab) => tab.evaluate(() => { const p = document.querySelector('.of-suggest'); return Boolean(p && !p.hidden && p.getBoundingClientRect().height > 0); });
@@ -89,7 +98,7 @@ try {
   let tab = await open(desktop, '/', { reveal: false });
   check('page: the live home page opened (no bot check)', tab.status === 200, String(tab.status));
   await sleep(1500);
-  check('lazy: the file of all products is not requested before the first focus', tab.log.allProducts.length === 0, `requests ${tab.log.allProducts.length}`);
+  check('lazy: no file is requested before the first focus', tab.log.allProducts.length === 0 && tab.log.suggest.length === 0, `all-products ${tab.log.allProducts.length}, light ${tab.log.suggest.length}`);
   check('theme: the field is the theme\'s, now a combobox', (await tab.getAttribute(FIELD, 'role')) === 'combobox');
 
   // the theme focuses the field when it opens the dropdown: that is when the file starts loading, so the timing starts at the icon
@@ -103,7 +112,9 @@ try {
   const sofText = await panelText(tab);
   check('sof: categories block from the (substituted) names, products with price', (await tab.$$('.of-suggest-category')).length > 0 && (await tab.$$('.of-suggest-product')).length > 0 && /\$\d/.test(sofText), sofText.slice(0, 200));
   check('typing: the theme\'s quick results do not open, no search.php request during typing', !(await overlayOpen(tab)) && tab.log.searchPhp.length === 0, `overlay ${await overlayOpen(tab)}, requests ${JSON.stringify(tab.log.searchPhp)}`);
-  check('typing: the file was requested once', tab.log.allProducts.length === 1, `requests ${tab.log.allProducts.length}`);
+  check('typing: the file was requested once', suggestionFile(tab) === 1, `all-products ${tab.log.allProducts.length}, light ${tab.log.suggest.length}`);
+  if (LIGHT) check('light: a cold start reads suggest.json.gz and never asks for all-products.json', tab.log.suggest.length === 1 && tab.log.allProducts.length === 0, `all-products ${tab.log.allProducts.length}, light ${tab.log.suggest.length}`);
+  console.log(`FILES   cold desktop: ${await fileTiming(tab)}`);
   check('typing: nothing of the theme covers the panel (its top and bottom points belong to it)', await tab.evaluate(() => {
     const r = document.querySelector('.of-suggest').getBoundingClientRect();
     const at = (y) => document.elementFromPoint(r.left + r.width / 2, y)?.closest('.of-suggest') !== null;
@@ -167,7 +178,7 @@ try {
   await tab.keyboard.type('sof', { delay: 40 });
   await waitPanel(tab, 'All results');
   const warmMs = Date.now() - w0;
-  check('cache: the next page of the visit does not download the file', tab.log.allProducts.length === 0, `requests ${tab.log.allProducts.length}`);
+  check('cache: the next page of the visit does not download the file', tab.log.allProducts.length === 0 && tab.log.suggest.length === 0, `all-products ${tab.log.allProducts.length}, light ${tab.log.suggest.length}`);
   console.log(`TIMING  desktop, focus to first suggestions (3 keystrokes of 40 ms included): cold ${coldMs} ms, warm ${warmMs} ms`);
 
   // no switch: the theme's own behaviour
@@ -177,7 +188,7 @@ try {
   await type(tab, 'sofa');
   await sleep(2500);
   check('no switch: no combobox, no panel, no file; the theme asks the store for its quick results',
-    !(await tab.getAttribute(FIELD, 'role')) && !(await visible(tab)) && tab.log.allProducts.length === 0 && tab.log.searchPhp.length > 0, `requests ${JSON.stringify(tab.log.searchPhp)}`);
+    !(await tab.getAttribute(FIELD, 'role')) && !(await visible(tab)) && tab.log.allProducts.length === 0 && tab.log.suggest.length === 0 && tab.log.searchPhp.length > 0, `requests ${JSON.stringify(tab.log.searchPhp)}`);
   await shot(tab, 'live-noswitch-desktop.png');
   switchOn = true;
 
@@ -195,7 +206,8 @@ try {
   const phoneMs = Date.now() - p0;
   const pbox = await tab.evaluate(() => { const r = document.querySelector('.of-suggest')?.getBoundingClientRect(); return r ? { left: r.left, right: r.right, width: innerWidth, scrollWidth: document.documentElement.scrollWidth } : null; });
   check('phone: suggestions appear, the panel fits the window and the page does not scroll sideways', phoneShown && pbox && pbox.left >= 0 && pbox.right <= pbox.width + 1 && pbox.scrollWidth <= pbox.width + 1, JSON.stringify(pbox));
-  console.log(`TIMING  phone (Pixel 7 emulation, desktop network), first suggestions after the file was cached? ${phoneMs} ms`);
+  console.log(`TIMING  phone (Pixel 7 emulation, desktop network, cold: a new context), focus to first suggestions: ${phoneMs} ms`);
+  console.log(`FILES   cold phone: ${await fileTiming(tab)}`);
   await shot(tab, 'live-sof-phone.png');
 } finally {
   await browser.close();

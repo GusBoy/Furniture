@@ -5,7 +5,7 @@
 // neither open nor ask the store anything. If anything fails (the files do not load, the search throws) everything is taken down again:
 // the handlers go, the class on <html> goes, the error goes to the client's log, and the field works as the theme made it.
 import { DEFAULT_FEEDS_URL, KEYWORD_DELAY_MS } from './config.js';
-import { loadAllProducts } from './feeds.js';
+import { loadSuggestProducts } from './feeds.js';
 import { loadSearchIndex } from './search/index.js';
 import { findProducts } from './search/page.js';
 import { buildVocabulary } from './search/suggest.js';
@@ -30,14 +30,15 @@ export function findSearchInput(doc) {
  * @param {Window} options.win
  * @param {string} [options.feedsUrl]
  * @param {string[][]} [options.synonyms]
- * @param {object} [deps]   injectable for tests: loadAll, loadIndex, report(error, context), cache, delayMs, addStyle
+ * @param {object} [deps]   injectable for tests: loadProducts (default loadSuggestProducts: the light file, else the file of all
+ *   products), loadIndex, report(error, context), cache, delayMs, addStyle
  * @returns {{ detach(): void, input: object } | null}  null when the page has no search field (nothing was touched)
  */
 export function attachSuggestions({ doc, win, feedsUrl = DEFAULT_FEEDS_URL, synonyms = [] }, deps = {}) {
   const input = findSearchInput(doc);
   if (!input) return null;
 
-  const loadAll = deps.loadAll ?? loadAllProducts;
+  const loadProducts = deps.loadProducts ?? loadSuggestProducts;
   const loadIndex = deps.loadIndex ?? loadSearchIndex;
   const delayMs = deps.delayMs ?? KEYWORD_DELAY_MS;
   const root = doc.documentElement;
@@ -96,8 +97,9 @@ export function attachSuggestions({ doc, win, feedsUrl = DEFAULT_FEEDS_URL, syno
   function ensureLoading() {
     if (loading) return loading;
     loading = (async () => {
-      const loaded = await loadAll({ feedsUrl }, { timeoutMs: SUGGEST_LOAD_TIMEOUT_MS, cache: deps.cache });
+      const loaded = await loadProducts({ feedsUrl }, { timeoutMs: SUGGEST_LOAD_TIMEOUT_MS, cache: deps.cache });
       if (loaded.kind !== 'products') throw new Error(`suggestions: the products did not load (${loaded.reason})`);
+      // the same index key as the search page (search:<build>:v1): light products give the index the same words as the full ones
       const { index } = await loadIndex(loaded.products, loaded.build, deps.cache);
       data = { products: loaded.products, categories: loaded.categories, index, vocabulary: buildVocabulary(loaded.products) };
       return data;

@@ -35,5 +35,6 @@ test('bundle: the client has no GraphQL code and no token', { skip }, () => {
 
 test('bundle: what it does read are the published files', { skip }, () => {
   assert.ok(bundle.includes('index.json') && bundle.includes('all-products.json'), 'index and all-products files');
+  assert.ok(bundle.includes('suggest.json.gz') && bundle.includes('DecompressionStream'), 'the suggestions\' light file, unpacked in the browser');
   assert.ok(bundle.includes('feedsUrl'), 'the folder comes from the page config');
 });

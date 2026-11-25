@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import {
   highlight, MAX_CATEGORIES, MAX_PRODUCTS, priceText, SEARCHING_TEXT, searchUrl, suggestCategories, suggestionsHtml,
 } from '../../Scripts/storefront/src/view/suggestions.js';
-import { attachSuggestions, findSearchInput, ON_CLASS, startSuggestions } from '../../Scripts/storefront/src/suggestions.js';
+import { gzipSync } from 'node:zlib';
+import { attachSuggestions, findSearchInput, ON_CLASS, startSuggestions, SUGGEST_LOAD_TIMEOUT_MS } from '../../Scripts/storefront/src/suggestions.js';
 
 const product = (ID, Name, extra = {}) => ({
   ID, Name, Image: `https://cdn.example.com/${ID}.jpg`, SalePriceStr: '879.99', PriceStr: '$999.99', DetailsUrl: `/p${ID}/`, ...extra,
@@ -185,7 +186,7 @@ function fakePage({ withField = true } = {}) {
 }
 
 const wait = (ms = 30) => new Promise((resolve) => setTimeout(resolve, ms));
-const deps = (more = {}) => ({ delayMs: 5, addStyle: () => {}, loadAll: async () => loaded(), ...more });
+const deps = (more = {}) => ({ delayMs: 5, addStyle: () => {}, loadProducts: async () => loaded(), ...more });
 const type = (page, value) => { page.input.value = value; return page.input.fire('input'); };
 
 test('field: the quick-search field is found, else the field of a form that goes to search.php, else none', () => {
@@ -224,7 +225,7 @@ test('switch: while the page is still being read the suggestions wait for it', (
 test('files load at the first focus, once, and not before', async () => {
   let loads = 0;
   const page = fakePage();
-  attachSuggestions({ doc: page.doc, win: page.win }, deps({ loadAll: async () => { loads += 1; return loaded(); } }));
+  attachSuggestions({ doc: page.doc, win: page.win }, deps({ loadProducts: async () => { loads += 1; return loaded(); } }));
   await wait();
   assert.equal(loads, 0, 'page opened, search not touched');
   page.input.fire('focus');
@@ -267,7 +268,7 @@ test('typing: while the files load the panel says Searching…, then shows the p
   const page = fakePage();
   let release;
   const gate = new Promise((resolve) => { release = resolve; });
-  attachSuggestions({ doc: page.doc, win: page.win }, deps({ loadAll: async () => { await gate; return loaded(); } }));
+  attachSuggestions({ doc: page.doc, win: page.win }, deps({ loadProducts: async () => { await gate; return loaded(); } }));
   page.input.fire('focus');
   type(page, 'sof');
   await wait();
@@ -344,7 +345,7 @@ function assertTakenDown(page) {
 test('failure: files that do not load take the handlers down, the theme works as before, the error is logged once', async () => {
   const page = fakePage();
   const reported = [];
-  attachSuggestions({ doc: page.doc, win: page.win }, deps({ loadAll: async () => ({ kind: 'skip', reason: 'no-index' }), report: (e, c) => reported.push([e.message, c.stage]) }));
+  attachSuggestions({ doc: page.doc, win: page.win }, deps({ loadProducts: async () => ({ kind: 'skip', reason: 'no-index' }), report: (e, c) => reported.push([e.message, c.stage]) }));
   page.input.fire('focus');
   type(page, 'sof');
   await wait();
@@ -368,7 +369,7 @@ test('detach: everything of ours goes, and a late answer draws nothing', async (
   const page = fakePage();
   let release;
   const gate = new Promise((resolve) => { release = resolve; });
-  const handle = attachSuggestions({ doc: page.doc, win: page.win }, deps({ loadAll: async () => { await gate; return loaded(); } }));
+  const handle = attachSuggestions({ doc: page.doc, win: page.win }, deps({ loadProducts: async () => { await gate; return loaded(); } }));
   page.input.fire('focus');
   type(page, 'sof');
   await wait();
@@ -410,4 +411,61 @@ test('arrows and Enter while the panel is stale are the field\'s: no jump to a p
   await wait(150);
   const after = page.input.fire('keydown', { key: 'ArrowDown' });
   assert.equal(after.prevented, true, 'fresh again after the answer is drawn');
+});
+
+// ---- where the products come from: the light file (spec storefront-search-suggestions, "Suggestions read a light file of the catalog")
+
+test('source: the loader gets the files folder, the suggestions\' timeout and the cache', async () => {
+  const page = fakePage();
+  const calls = [];
+  const cache = { get: async () => null, set: async () => true };
+  attachSuggestions({ doc: page.doc, win: page.win, feedsUrl: 'https://shop.example.com/feeds' }, deps({ cache, loadProducts: async (p, d) => { calls.push([p, d]); return loaded(); } }));
+  page.input.fire('focus');
+  await wait();
+  assert.deepEqual(calls.map(([p, d]) => [p.feedsUrl, d.timeoutMs, d.cache === cache]), [['https://shop.example.com/feeds', SUGGEST_LOAD_TIMEOUT_MS, true]]);
+});
+
+test('source: a loader that throws takes the handlers down like files that do not load', async () => {
+  const page = fakePage();
+  const reported = [];
+  attachSuggestions({ doc: page.doc, win: page.win }, deps({ loadProducts: async () => { throw new Error('unpack failed'); }, report: (e) => reported.push(e.message) }));
+  page.input.fire('focus');
+  type(page, 'sof');
+  await wait();
+  assertTakenDown(page);
+  assert.deepEqual(reported, ['unpack failed']);
+});
+
+test('source: by default the light file is read, the file of all products is not, and the index is stored under the search page\'s key', async () => {
+  const BASE = 'https://shop.example.com/content/OrangeFilters/feeds';
+  const build = '20261125010000';
+  const fields = ['id', 'name', 'sku', 'brand', 'category', 'categoryUrl', 'categories', 'facets', 'image', 'salePrice', 'price', 'url'];
+  const light = { format: 1, generatedAt: 1, signature: 'rest-1', fields,
+    products: catalog.map((p) => [p.ID, p.Name, p.Sku, p.BrandName, p.Category, p.CategoryUrl, [], [], p.Image, p.SalePriceStr, p.PriceStr, p.DetailsUrl]) };
+  const gzipped = new Uint8Array(gzipSync(Buffer.from(JSON.stringify(light))));
+  const asked = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    asked.push(url.slice(BASE.length + 1));
+    if (url.endsWith('/index.json')) return { ok: true, status: 200, json: async () => ({ format: 1, build, signature: 'rest-1', categories: feedIndex }) };
+    if (url.endsWith(`/${build}/suggest.json.gz`)) return { ok: true, status: 200, arrayBuffer: async () => gzipped.slice().buffer };
+    return { ok: false, status: 404, json: async () => null };
+  };
+  try {
+    const map = new Map();
+    const cache = { get: async (k) => map.get(k) ?? null, set: async (k, v) => { map.set(k, v); return true; } };
+    const page = fakePage();
+    const { loadProducts, ...rest } = deps({ cache });
+    attachSuggestions({ doc: page.doc, win: page.win, feedsUrl: BASE }, rest);
+    page.input.fire('focus');
+    type(page, 'sof');
+    await wait(80);
+    assert.deepEqual(asked, ['index.json', `${build}/suggest.json.gz`]);
+    const html = page.panels[0].innerHTML;
+    assert.ok(html.includes('<mark>Sof</mark>a') && html.includes('All results (2)') && html.includes('href="/p1/"') && html.includes('1.jpg'));
+    assert.ok(map.has(`feed:${build}:suggest.json.gz`));
+    assert.equal(typeof map.get(`search:${build}:v1`), 'string', 'one index for the suggestions and the search page');
+  } finally {
+    globalThis.fetch = realFetch;
+  }
 });

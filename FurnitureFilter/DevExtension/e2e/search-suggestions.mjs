@@ -3,17 +3,24 @@
 // No live store, nothing leaves the machine. The stand-in's header has the theme's field (`input[data-search-quick]` in a form to
 // /search.php) and a theme handler on `document` that asks the store for quick results, as Cornerstone does: that is what the client must silence.
 //
-//   cd FurnitureFilter/GraphqlAdapter && npm run storefront -- 1.9.0
+// From 1.10.0 the suggestions read the light file (feeds/<build>/suggest.json.gz, spec "Suggestions read a light file of the catalog"):
+// the stand-in serves the C# sample of it (GraphqlAdapter/test/fixtures/orange5-suggest.sample.json, gzipped), and can answer it 404 or
+// already unpacked, as a host that decodes it itself would.
+//
+//   cd FurnitureFilter/GraphqlAdapter && npm run storefront -- 1.10.0
 //   PLAYWRIGHT_DIR=<dir with `npm i playwright`> node FurnitureFilter/DevExtension/e2e/search-suggestions.mjs [version]
 // Uses the installed Chrome (channel "chrome"); set PLAYWRIGHT_CHANNEL=chromium to use Playwright's own.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { gzipSync } from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const REPO = fileURLToPath(new URL('../..', import.meta.url)); // FurnitureFilter
-const VERSION = process.argv[2] ?? '1.9.0';
+const VERSION = process.argv[2] ?? '1.10.0';
+// the client reads the light file from 1.10.0 on
+const LIGHT = VERSION.split(/[.-]/).slice(0, 2).map(Number).reduce((major, minor) => major * 1000 + minor) >= 1010;
 const CLIENT = path.join(REPO, 'GraphqlAdapter', 'dist', `orange-filters-${VERSION}.js`);
 if (!process.env.PLAYWRIGHT_DIR) { console.error('set PLAYWRIGHT_DIR to a folder with `npm i playwright`'); process.exit(2); }
 if (!fs.existsSync(CLIENT)) { console.error(`${CLIENT} not found: npm run storefront -- ${VERSION}`); process.exit(2); }
@@ -42,10 +49,14 @@ for (const p of products) if (p.CategoryUrl && p.Category) byCategory.set(p.Cate
 const entries = [...byCategory.values()].map((c, i) => ({ ...c, file: `c${i}.json` }));
 const feedIndex = (withNames) => ({ format: 1, build: 'b1', signature: 's1', generatedAt: Date.now(), categories: entries.map(({ name, ...rest }) => (withNames ? { ...rest, name } : rest)) });
 const allFile = { format: 1, generatedAt: Date.now(), signature: 's1', products };
+const sample = JSON.parse(fs.readFileSync(path.join(REPO, 'GraphqlAdapter', 'test', 'fixtures', 'orange5-suggest.sample.json'), 'utf8'));
+const lightText = JSON.stringify({ ...sample, signature: 's1', generatedAt: Date.now() });
+const lightGz = gzipSync(Buffer.from(lightText));
 const bySku = new Map(products.map((p) => [p.Sku, p]));
 const byName = new Map(products.map((p) => [p.Name, p]));
-const stats = { allProducts: 0, theme: 0, quick: 0 };
+const stats = { allProducts: 0, suggest: 0, theme: 0, quick: 0 };
 let allProductsStatus = 200;
+let suggestMode = 'gzip'; // 'gzip' | 'plain' (the host unpacked it) | 404
 // the theme: a field in the header, and a handler on document that asks the store for quick results on every `input`
 const themeScript = `document.addEventListener('input', function (e) { if (e.target && e.target.matches('[data-search-quick]')) { window.__themeHeard = (window.__themeHeard || 0) + 1; fetch('/search.php?search_query=' + encodeURIComponent(e.target.value) + '&section=quick'); } });`;
 const page = (title, config, body) => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><script>window.OrangeFiltersConfig=${JSON.stringify(config)};</script></head><body>
@@ -77,6 +88,11 @@ const server = http.createServer((req, res) => {
     stats.allProducts += 1;
     return allProductsStatus === 200 ? send(200, 'application/json', JSON.stringify(allFile)) : send(allProductsStatus, 'text/plain', 'down');
   }
+  if (url.pathname === '/content/OrangeFilters/feeds/b1/suggest.json.gz') {
+    stats.suggest += 1;
+    if (suggestMode === 404) return send(404, 'text/plain', 'not found');
+    return send(200, suggestMode === 'plain' ? 'application/json' : 'application/octet-stream', suggestMode === 'plain' ? lightText : lightGz);
+  }
   if (url.pathname.endsWith('.css')) return send(200, 'text/css', '');
   if (url.pathname.startsWith('/p/')) return send(200, 'text/html', '<title>product</title>');
   send(404, 'text/plain', 'not found');
@@ -98,7 +114,9 @@ const panelText = (tab) => tab.evaluate(() => document.querySelector('.of-sugges
 const panelVisible = (tab) => tab.evaluate(() => { const p = document.querySelector('.of-suggest'); return Boolean(p && !p.hidden && p.offsetParent !== null); });
 const waitPanel = (tab, text) => tab.waitForFunction((t) => (document.querySelector('.of-suggest')?.innerText ?? '').includes(t), text, { timeout: 8000 }).then(() => true, () => false);
 const type = async (tab, text) => { await tab.click('#search_query'); await tab.fill('#search_query', ''); await tab.type('#search_query', text, { delay: 30 }); };
-const reset = () => { stats.allProducts = 0; stats.quick = 0; allProductsStatus = 200; withNames = true; };
+const reset = () => { stats.allProducts = 0; stats.suggest = 0; stats.quick = 0; allProductsStatus = 200; suggestMode = 'gzip'; withNames = true; };
+// requests of the file the suggestions read: the light one from 1.10.0, the file of all products before
+const suggestionFileRequests = () => (LIGHT ? stats.suggest : stats.allProducts);
 
 try {
   const desktop = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
@@ -107,7 +125,7 @@ try {
   reset();
   let tab = await open(desktop, '/');
   await sleep(800);
-  check('lazy: the file of all products is not requested before the first focus', stats.allProducts === 0, `requests: ${stats.allProducts}`);
+  check('lazy: no file is requested before the first focus', stats.allProducts === 0 && stats.suggest === 0, `all-products ${stats.allProducts}, light ${stats.suggest}`);
   check('lazy: the field is a combobox once the suggestions are on', (await tab.getAttribute('#search_query', 'role')) === 'combobox');
   check('lazy: the theme\'s quick results are hidden by the class on <html>', await tab.evaluate(() => document.documentElement.classList.contains('of-suggest-on') && getComputedStyle(document.querySelector('.quickSearchResults')).display === 'none' && document.querySelector('#search_query').getBoundingClientRect().height > 0));
 
@@ -126,7 +144,8 @@ try {
   await type(cat, 'liv');
   await waitPanel(cat, 'All results');
   check('typing: a category comes from the index names, with its address', await cat.evaluate(() => { const c = document.querySelector('.of-suggest-category'); return Boolean(c && c.textContent === 'Living Room' && c.getAttribute('href') === '/living-room/'); }));
-  check('typing: the file was requested once, at the focus', stats.allProducts === 1, `requests: ${stats.allProducts}`);
+  check('typing: the file was requested once, at the focus', suggestionFileRequests() === 1, `all-products ${stats.allProducts}, light ${stats.suggest}`);
+  if (LIGHT) check('light: a cold start reads the light file and never asks for all-products.json', stats.suggest === 1 && stats.allProducts === 0, `all-products ${stats.allProducts}, light ${stats.suggest}`);
   check('typing: the theme did not hear the keystrokes and asked the store for nothing', (await tab.evaluate(() => window.__themeHeard || 0)) === 0 && stats.quick === 0, `heard ${await tab.evaluate(() => window.__themeHeard || 0)}, quick requests ${stats.quick}`);
   const box = await tab.evaluate(() => { const r = document.querySelector('.of-suggest').getBoundingClientRect(); const f = document.querySelector('#search_query').getBoundingClientRect(); return { top: r.top, bottom: f.bottom, left: r.left, right: r.right, width: innerWidth }; });
   check('typing: the panel sits under the field and inside the window', Math.abs(box.top - box.bottom) < 4 && box.left >= 0 && box.right <= box.width, JSON.stringify(box));
@@ -185,14 +204,14 @@ try {
   tab = await open(warmContext, '/');
   await type(tab, 'sof');
   await waitPanel(tab, 'All results');
-  const requestsAfterFirst = stats.allProducts;
+  const requestsAfterFirst = suggestionFileRequests();
   tab = await open(warmContext, '/');
   const w0 = Date.now();
   await tab.click('#search_query');
   await tab.keyboard.type('sof', { delay: 30 });
   await waitPanel(tab, 'All results');
   const warmMs = Date.now() - w0;
-  check('cache: another page of the visit does not download the file again', stats.allProducts === requestsAfterFirst, `requests: ${stats.allProducts}`);
+  check('cache: another page of the visit does not download the file again', suggestionFileRequests() === requestsAfterFirst && stats.allProducts === (LIGHT ? 0 : requestsAfterFirst), `all-products ${stats.allProducts}, light ${stats.suggest}`);
   console.log(`TIMING  focus to first suggestions (3 keystrokes of 30 ms included): cold ${coldMs} ms, warm ${warmMs} ms  (local server, ${products.length} products)`);
 
   // 7. an old index without names: only products
@@ -207,6 +226,7 @@ try {
   // 8. the file does not load: the theme works as before
   reset();
   allProductsStatus = 404;
+  suggestMode = 404;
   const broken = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
   tab = await open(broken, '/');
   await type(tab, 'sofa');
@@ -224,7 +244,37 @@ try {
   await type(tab, 'sofa');
   await sleep(600);
   check('no switch: no panel, no combobox, the theme hears the typing, the file is never requested',
-    !(await panelVisible(tab)) && !(await tab.getAttribute('#search_query', 'role')) && (await tab.evaluate(() => window.__themeHeard || 0)) > 0 && stats.allProducts === 0);
+    !(await panelVisible(tab)) && !(await tab.getAttribute('#search_query', 'role')) && (await tab.evaluate(() => window.__themeHeard || 0)) > 0 && stats.allProducts === 0 && stats.suggest === 0);
+
+  if (LIGHT) {
+    // 9a. a build without the light file: the suggestions take the file of all products
+    reset();
+    suggestMode = 404;
+    const noLight = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
+    tab = await open(noLight, '/');
+    await type(tab, SHORT);
+    const viaFull = await waitPanel(tab, 'All results');
+    check('light: without the light file (404) the suggestions work from all-products.json, the same number',
+      viaFull && (await panelText(tab)).includes(`All results (${count(SHORT)})`) && stats.suggest === 1 && stats.allProducts === 1, `shown ${viaFull}, all-products ${stats.allProducts}, light ${stats.suggest}`);
+    check('light: and nothing went wrong on the page', tab.errors.length === 0, tab.errors.join(' | '));
+
+    // 9b. the host unpacked the file itself
+    reset();
+    suggestMode = 'plain';
+    const unpacked = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
+    tab = await open(unpacked, '/');
+    await type(tab, SHORT);
+    const viaPlain = await waitPanel(tab, 'All results');
+    check('light: an answer already unpacked by the host works, all-products.json is not asked',
+      viaPlain && (await panelText(tab)).includes(`All results (${count(SHORT)})`) && stats.suggest === 1 && stats.allProducts === 0, `shown ${viaPlain}, all-products ${stats.allProducts}, light ${stats.suggest}`);
+    await type(tab, typo);
+    check(`light: '${typo}' still offers '${real}'`, (await waitPanel(tab, 'Did you mean')) && (await panelText(tab)).toLowerCase().includes(`did you mean ${real}`));
+
+    // 9c. after the suggestions the search page still loads the full file (its filters need every field)
+    tab = await open(unpacked, '/search.php?search_query=sofa&plain=1');
+    await tab.waitForFunction(() => window.OrangeFiltersResult !== undefined, null, { timeout: 15000 });
+    check('light: the search page after the suggestions loads all-products.json', stats.allProducts === 1, `all-products ${stats.allProducts}`);
+  }
 
   // 10. phone
   reset();
