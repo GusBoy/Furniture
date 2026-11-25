@@ -1,6 +1,7 @@
 // The filter panel: sort select, Clear link, facet list and range blocks. On a phone the panel sits in a drawer.
 import { ASSETS_PATH, sortsFor } from '../config.js';
 import { esc, hide, qs, show } from './dom.js';
+import { keywordBoxHtml } from './keyword.js';
 import { removeThemeFacets } from './theme.js';
 
 function findOrCreateSidebar() {
@@ -19,7 +20,8 @@ function findOrCreateSidebar() {
 export const sortHtml = (sort, search = false) => `<div class="sortDiv1"><label class="form-label" for="sort1">Sort By:</label>
   <select name="sort1" id="sort1" role="listbox">${sortsFor(search).map((s) => `<option value="${s.value}"${s.value === sort ? ' selected' : ''}>${s.title}</option>`).join('')}</select></div>`;
 
-const panelHtml = `<div style="height:20px;"><div id="clearDiv" style="display:none;"><br><a style="color: #6293d6; font-size:20px;" data-action="clear" name="">Clear</a></div></div>
+/** `keywordBox` (see keyword.js) goes first, above the Clear link and the facets; empty on the search page. */
+export const panelHtml = (keywordBox = '') => `${keywordBox}<div style="height:20px;"><div id="clearDiv" style="display:none;"><br><a style="color: #6293d6; font-size:20px;" data-action="clear" name="">Clear</a></div></div>
   <div id="filterDiv" style="margin-top:-15px;"></div>
   <div><br></div>
   <div class="range" style="margin-bottom:45px;"></div>`;
@@ -33,9 +35,10 @@ const drawerButton = `<button type="button" data-action="drawer-toggle" style="w
 
 /**
  * Replaces the theme's sidebar with the filter panel.
+ * @param {string | null} [keyword]  null: no keyword box (search page, or switched off); a string: the box, holding it
  * @returns {{ panel: HTMLElement } | null} null (page untouched) when there is no place for a sidebar
  */
-export function buildSidebar({ sort, mobile, search = false }) {
+export function buildSidebar({ sort, mobile, search = false, keyword = null }) {
   const aside = findOrCreateSidebar();
   if (!aside) return null;
   removeThemeFacets();
@@ -48,7 +51,7 @@ export function buildSidebar({ sort, mobile, search = false }) {
   } else {
     aside.style.setProperty('width', '25%', 'important');
   }
-  panel.insertAdjacentHTML('beforeend', panelHtml);
+  panel.insertAdjacentHTML('beforeend', panelHtml(keyword === null ? '' : keywordBoxHtml(keyword)));
   return { panel };
 }
 

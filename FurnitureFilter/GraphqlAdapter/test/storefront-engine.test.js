@@ -100,6 +100,20 @@ test('settings: sorting falls back, ranges and hidden facets', () => {
   assert.equal(settingsFromConfig({}).on, false);
 });
 
+test('settings: the keyword box of a category is on unless the config says false', () => {
+  assert.equal(settingsFromConfig({ On: true }).categorySearch, true, 'no field: on');
+  assert.equal(settingsFromConfig({ On: true, categorySearch: true }).categorySearch, true);
+  assert.equal(settingsFromConfig({ On: true, categorySearch: false }).categorySearch, false);
+  for (const stray of ['false', 0, null, '', 'no']) assert.equal(settingsFromConfig({ On: true, categorySearch: stray }).categorySearch, true, `only a real false turns it off: ${JSON.stringify(stray)}`);
+});
+
+test('settings: suggestions under the search box are off unless the config says true', () => {
+  assert.equal(settingsFromConfig({ On: true }).searchSuggestions, false, 'no field: off');
+  assert.equal(settingsFromConfig({ On: true, searchSuggestions: false }).searchSuggestions, false);
+  assert.equal(settingsFromConfig({ On: true, searchSuggestions: true }).searchSuggestions, true);
+  for (const stray of ['true', 1, null, '', 'yes']) assert.equal(settingsFromConfig({ On: true, searchSuggestions: stray }).searchSuggestions, false, `only a real true turns it on: ${JSON.stringify(stray)}`);
+});
+
 test('Category values lose their sort digit, other facets keep theirs', () => {
   assert.equal(displayName('Category', '1Sofas'), 'Sofas');
   assert.equal(displayName('Size', '10 Piece'), '10 Piece');

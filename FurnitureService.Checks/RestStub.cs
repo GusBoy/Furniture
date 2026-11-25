@@ -145,11 +145,11 @@ namespace FurnitureService.Checks
 
         // ---- builders for REST-shaped data ----
 
-        public static JObject Category(int id, int? parent, string name, string url, bool visible = true)
+        public static JObject Category(int id, int? parent, string name, string url, bool visible = true, int sortOrder = 0)
         {
             return new JObject
             {
-                ["id"] = id, ["parent_id"] = parent ?? 0, ["name"] = name, ["is_visible"] = visible,
+                ["id"] = id, ["parent_id"] = parent ?? 0, ["name"] = name, ["is_visible"] = visible, ["sort_order"] = sortOrder,
                 ["custom_url"] = url == null ? null : new JObject { ["url"] = url, ["is_customized"] = false },
             };
         }

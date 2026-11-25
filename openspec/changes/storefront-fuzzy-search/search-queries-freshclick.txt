@@ -1,0 +1,31 @@
+# Запросы orange5 для сравнения с Freshclick (partyfc.co.uk), по сценариям 1-14.
+# node tools/search-compare.mjs <all-products.json> ../../openspec/changes/storefront-fuzzy-search/search-queries-freshclick.txt --synonyms <couch-sofa.json>
+# 1 простое слово
+sofa
+# 2 множественное число
+sofas
+# 3 опечатка: одна буква
+sofs
+# 4 опечатка: перестановка
+nightsatnd
+# 5 недописанное слово
+gray sof
+# 6 два слова, порядок
+king bed
+bed king
+# 7 синоним (группа couch, sofa, loveseat)
+couch
+# 8 частичное совпадение
+sofa dresser
+# 9 стоп-слова
+chair for bedroom
+# 10 число в запросе
+3 seat sofa
+# 11 SKU
+B742-46
+# 12 одна буква
+s
+# 13 бессмыслица
+zzqx
+# 14 цвет/характеристика
+gray recliner

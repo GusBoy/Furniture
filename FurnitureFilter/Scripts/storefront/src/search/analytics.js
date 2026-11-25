@@ -9,15 +9,17 @@ const SENT = '__orangeFiltersSearchSent';
 export const searchTermForAnalytics = (phrase) => String(phrase ?? '').replace(/\s+/g, ' ').trim().slice(0, SEARCH_TERM_MAX);
 
 /**
- * @param {{ searchTerm: string, resultsCount: number }} search   resultsCount: products found, before any filter
+ * @param {{ searchTerm: string, resultsCount: number, correctedTerm?: string|null }} search   resultsCount: products found, before any filter;
+ *   correctedTerm: the phrase shown instead when the typed one found nothing (resultsCount is then 0, the shopper typed a miss)
  * @param {object} [win]   the page's window (a stub in tests)
  * @param {{ sendGtag?: boolean }} [options]
  * @returns {boolean} false when the page already reported its search
  */
-export function reportSearch({ searchTerm, resultsCount }, win = globalThis.window, { sendGtag = SEND_GTAG } = {}) {
+export function reportSearch({ searchTerm, resultsCount, correctedTerm = null }, win = globalThis.window, { sendGtag = SEND_GTAG } = {}) {
   if (!win || win[SENT]) return false;
   win[SENT] = true;
   const params = { search_term: searchTermForAnalytics(searchTerm), results_count: resultsCount };
+  if (correctedTerm) params.corrected_term = searchTermForAnalytics(correctedTerm);
   try {
     win.dataLayer = win.dataLayer || [];
     win.dataLayer.push({ event: 'search', ...params });

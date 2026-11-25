@@ -1,17 +1,20 @@
 // The controller: one state object, one render(), and event handlers that only change the state.
-import { RANGES } from './config.js';
+import { KEYWORD_DELAY_MS, RANGES } from './config.js';
 import { afterCardsLoaded } from './integrations.js';
 import { activeChips } from './engine/chips.js';
-import { computeView, knownValues, productsWithout } from './engine/facets.js';
+import { computeView, displayName, knownValues, productsWithout } from './engine/facets.js';
+import { buildTree, hasTree, nodeName, nodesForUrl, normalizeSelection, toggleNode, urlKeyOf } from './engine/tree.js';
 import { clampPage, pageCount, pageSlice } from './engine/paginate.js';
 import { hasRanges, rangeBounds, rangeFromInputs } from './engine/ranges.js';
 import { defaultSortFor, pickSort, sortProducts } from './engine/sort.js';
+import { createKeywordFilter } from './search/category.js';
 import { readUrlState, writeUrlState } from './urlstate.js';
 import { delegate, qs } from './view/dom.js';
 import { searchHeadingHtml } from './view/heading.js';
 import { ensureChipsContainer, renderChips } from './view/chips.js';
 import { renderFacets, setFacetSearch } from './view/facets.js';
 import { loadCards } from './view/grid.js';
+import { keywordEmptyHtml } from './view/keyword.js';
 import { buildModal, closeModal, openModal, renderModalList } from './view/modal.js';
 import { renderPagination, scrollToGrid } from './view/pagination.js';
 import { clearRangeInput, clearRangeInputs, readRangeInputs, renderRangeBlocks, updateRangeBounds } from './view/ranges.js';
@@ -21,11 +24,13 @@ import { addPanelStyle } from './view/style.js';
 import { ensureProductGrid, isMobileDevice, loadStylesheet, revealTheme, setSubcategoriesVisible, startLoader, stopLoader } from './view/theme.js';
 
 /**
- * @param {{ products: object[], settings: object, searchTerm: string|null, searchPartial?: boolean }} options
- *   searchTerm is null on a category page, the phrase on a search page; searchPartial: no product had every word.
+ * @param {{ products: object[], settings: object, searchTerm: string|null, searchPartial?: boolean, searchCorrected?: string|null, categoryTree?: object|null }} options
+ *   searchTerm is null on a category page, the phrase on a search page; searchPartial: no product had every word;
+ *   searchCorrected: the corrected phrase the products were found by, when the typed one found none;
+ *   categoryTree: { rootId, rootName, subcategories } of a category file (the Category facet is a tree when it lists subcategories).
  * @returns {boolean} false when the page was left untouched
  */
-export function mountFilters({ products, settings, searchTerm, searchPartial = false }) {
+export function mountFilters({ products, settings, searchTerm, searchPartial = false, searchCorrected = null, categoryTree = null }) {
   if (!ensureProductGrid()) return false;
   const mobile = isMobileDevice();
   const search = searchTerm !== null;
@@ -33,7 +38,9 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
   const defaultSort = defaultSortFor(search, settings.sort);
   const saved = readUrlState();
   const sort = pickSort(saved.sort, { search, merchantSort: settings.sort });
-  const sidebar = buildSidebar({ sort, mobile, search });
+  // the keyword box: category pages only, unless the merchant's config turned it off
+  const keywordBox = !search && settings.categorySearch;
+  const sidebar = buildSidebar({ sort, mobile, search, keyword: keywordBox ? saved.keyword : null });
   if (!sidebar) return false;
 
   loadStylesheet();
@@ -42,11 +49,16 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
   startLoader();
   buildModal();
 
+  // the Category facet as a tree when the file lists subcategories (never on the search page: its file has no tree)
+  const tree = !search && categoryTree && hasTree(categoryTree.subcategories) && !settings.hiddenFacets.has('Category') ? buildTree(categoryTree, products) : null;
+
   // ---- state: everything the page shows follows from this
-  const known = knownValues(products, settings.hiddenFacets);
+  const known = knownValues(products, settings.hiddenFacets, tree);
   const selection = new Map();
   for (const [facet, values] of saved.facetParams) {
-    const valid = [...values].filter((v) => known.get(facet)?.has(v));
+    // the address carries node names (or addresses); the tree's values are node ids
+    const wanted = tree && facet === 'Category' ? [...normalizeSelection(tree, [...values].flatMap((v) => nodesForUrl(tree, v)))] : [...values];
+    const valid = wanted.filter((v) => known.get(facet)?.has(v));
     if (valid.length) selection.set(facet, new Set(valid));
   }
   const state = {
@@ -54,35 +66,47 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
     ranges: saved.ranges,
     sort,
     page: saved.page,
+    keyword: keywordBox ? saved.keyword : '',
     collapsed: new Set(),
+    expanded: new Set(), // tree branches the shopper opened
+    closed: new Set(), // and shut (a branch with a picked node opens by itself until it is shut)
   };
+  const treeView = () => (tree ? { tree, picked: state.selection.get('Category') || new Set(), expanded: state.expanded, closed: state.closed } : null);
+  const drawFacets = () => renderFacets(view.facets, state.collapsed, treeView());
+  const chipLabel = (facet, value) => (tree && facet === 'Category' ? nodeName(tree, value) : displayName(facet, value));
+  const urlValue = (facet, value) => (tree && facet === 'Category' ? urlKeyOf(tree, value) : value);
+  // the products that have the keyword's words (strict; the index is built when the first word is typed); all of them without a keyword
+  const keywordFilter = createKeywordFilter(products, { synonyms: settings.synonyms });
   let view = { products: [], facets: [] };
   let boundsByName = {}; // the bounds each range block was last drawn with
 
   renderRangeBlocks(state.ranges);
 
   function render() {
-    view = computeView(products, { selection: state.selection, ranges: state.ranges, hiddenFacets: settings.hiddenFacets });
+    const base = state.keyword ? keywordFilter(state.keyword) : products;
+    view = computeView(base, { selection: state.selection, ranges: state.ranges, hiddenFacets: settings.hiddenFacets, tree });
     const sorted = sortProducts(view.products, state.sort);
     state.page = clampPage(state.page, sorted.length);
 
-    renderFacets(view.facets, state.collapsed);
-    renderChips(activeChips(state.selection, state.ranges));
+    drawFacets();
+    renderChips(activeChips(state.selection, state.ranges, state.keyword, chipLabel));
     // a range's own bounds ignore that range, so its slider keeps its extent once it is set
     boundsByName = {};
-    const filters = { selection: state.selection, ranges: state.ranges, hiddenFacets: settings.hiddenFacets };
-    for (const def of RANGES) boundsByName[def.name] = rangeBounds(productsWithout(products, filters, def.name), def);
+    const filters = { selection: state.selection, ranges: state.ranges, hiddenFacets: settings.hiddenFacets, tree };
+    for (const def of RANGES) boundsByName[def.name] = rangeBounds(productsWithout(base, filters, def.name), def);
     updateRangeBounds(boundsByName, settings.tickedRanges, state.ranges);
-    const filtered = state.selection.size > 0 || hasRanges(state.ranges);
+    const filtered = state.selection.size > 0 || hasRanges(state.ranges) || state.keyword !== '';
     setClearVisible(filtered);
     setSubcategoriesVisible(!filtered);
     renderPagination(state.page, pageCount(sorted.length));
     if (searchTerm !== null) {
       const heading = qs('#search-results-heading');
-      if (heading) heading.innerHTML = searchHeadingHtml(sorted.length, searchTerm, searchPartial);
+      if (heading) heading.innerHTML = searchHeadingHtml(sorted.length, searchTerm, searchPartial, searchCorrected);
     }
-    writeUrlState(state, { facetNames: known.keys(), defaultSort });
+    writeUrlState(state, { facetNames: known.keys(), defaultSort, urlValue });
     void loadCards(pageSlice(sorted, state.page), { sort: state.sort, onLoaded: afterCardsLoaded });
+    // nothing in the category has the keyword's words: say so, with a way back (facets that leave nothing keep the empty grid they always had)
+    if (state.keyword && base.length === 0) qs('.productGrid')?.insertAdjacentHTML('afterbegin', keywordEmptyHtml(state.keyword));
   }
 
   const change = (apply) => { apply(); state.page = 1; render(); };
@@ -94,12 +118,32 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
     if (picked.size) state.selection.set(box.dataset.facet, picked); else state.selection.delete(box.dataset.facet);
   }));
 
+  // a tree node: the selection stays minimal (a parent replaces all its children, unchecking a child of a picked parent keeps its siblings)
+  delegate(document, 'change', 'input[data-tree-node]', (_, box) => change(() => {
+    if (!tree) return;
+    const picked = toggleNode(tree, state.selection.get('Category') || new Set(), box.dataset.treeNode);
+    if (picked.size) state.selection.set('Category', picked); else state.selection.delete('Category');
+  }));
+
+  delegate(document, 'click', '[data-action="tree-toggle"]', (_, button) => {
+    const id = button.dataset.node;
+    if (button.getAttribute('aria-expanded') === 'true') { state.expanded.delete(id); state.closed.add(id); } else { state.closed.delete(id); state.expanded.add(id); }
+    drawFacets();
+  });
+
   delegate(document, 'change', '#sort1', (_, select) => change(() => { state.sort = select.value; }));
+
+  const clearKeyword = () => {
+    state.keyword = '';
+    const box = qs('#of-keyword');
+    if (box) box.value = '';
+  };
 
   delegate(document, 'click', '[data-action="clear"]', () => change(() => {
     state.selection.clear();
     state.ranges = {};
     clearRangeInputs();
+    clearKeyword();
   }));
 
   delegate(document, 'click', '[data-action="chip"]', (_, chip) => change(() => {
@@ -109,6 +153,15 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
     if (picked.size === 0) state.selection.delete(chip.dataset.facet);
   }));
 
+  delegate(document, 'click', '[data-action="chip-keyword"]', (event) => { event.preventDefault(); change(clearKeyword); });
+
+  // the keyword narrows the category as it is typed; a short pause keeps a fast typist from a redraw per letter
+  let keywordTimer = null;
+  delegate(document, 'input', '#of-keyword', (_, box) => {
+    clearTimeout(keywordTimer);
+    keywordTimer = setTimeout(() => change(() => { state.keyword = box.value.trim(); }), KEYWORD_DELAY_MS);
+  });
+
   delegate(document, 'click', '[data-action="chip-range"]', (_, chip) => change(() => {
     delete state.ranges[chip.dataset.name];
     clearRangeInput(chip.dataset.name);
@@ -116,7 +169,7 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
 
   delegate(document, 'input', '.of-search', (_, box) => {
     setFacetSearch(box.dataset.ofSearch, box.value);
-    renderFacets(view.facets, state.collapsed);
+    drawFacets();
   });
 
   // ranges: a handle that is moved only moves the numbers; releasing it, or typing a number, applies the range
@@ -136,7 +189,7 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
   delegate(document, 'click', '[data-action="collapse"]', (_, button) => {
     const facet = button.dataset.facet;
     if (state.collapsed.has(facet)) state.collapsed.delete(facet); else state.collapsed.add(facet);
-    renderFacets(view.facets, state.collapsed);
+    drawFacets();
   });
 
   delegate(document, 'click', '.pagination [data-pageindex]', (event, el) => {

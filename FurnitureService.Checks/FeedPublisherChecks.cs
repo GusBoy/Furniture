@@ -95,6 +95,8 @@ namespace FurnitureService.Checks
                 check("layout: index names the build and lists every file",
                     (string)index["build"] == first.Build && (int)index["format"] == 1 && (string)index["signature"] == FeedLayout.Signature
                     && index["categories"].Count() == 2 && (string)index["categories"][1]["file"] == "bedroom__beds.json" && (int)index["categories"][1]["products"] == 3);
+                check("layout: every index entry names its category",
+                    (string)index["categories"][0]["name"] == "Bedroom" && (string)index["categories"][1]["name"] == "Beds");
                 var file = JObject.Parse(local.Read("feeds/20261112010000/bedroom__beds.json"));
                 check("layout: a category file is {format, generatedAt, signature, category, feed}",
                     (int)file["format"] == 1 && (long)file["generatedAt"] > 0 && (string)file["signature"] == FeedLayout.Signature
@@ -131,6 +133,21 @@ namespace FurnitureService.Checks
                 check("layout: a category that was not collected keeps its previous file, marked stale",
                     carried.KeptPrevious.SequenceEqual(new[] { "/bedroom/beds" }) && local.Read("feeds/" + carried.Build + "/bedroom__beds.json") != null
                     && carriedIndex["categories"].Any(c => (string)c["file"] == "bedroom__beds.json" && (bool?)c["stale"] == true));
+
+                check("layout: a carried entry keeps the name from the old index",
+                    carriedIndex["categories"].Any(c => (string)c["file"] == "bedroom__beds.json" && (string)c["name"] == "Beds")
+                    && (int)carriedIndex["format"] == 1 && (string)carriedIndex["signature"] == FeedLayout.Signature);
+
+                // an old index without names carries nothing to copy
+                var nameless = JObject.Parse(local.Read("feeds/index.json"));
+                foreach (var c in nameless["categories"]) ((JObject)c).Remove("name");
+                local.Write("feeds/index.json", nameless.ToString(Formatting.None));
+                var carryAgain = Sample(new DateTime(2026, 11, 16, 2, 0, 0));
+                carryAgain.Categories.RemoveAll(c => c.Category.Id == 2);
+                carryAgain.CarryOver.Add("/bedroom/beds");
+                FeedPublisher.Publish(local, carryAgain);
+                check("layout: a carried entry from an index without names has none",
+                    JObject.Parse(local.Read("feeds/index.json"))["categories"].Any(c => (string)c["file"] == "bedroom__beds.json" && c["name"] == null));
 
                 var emptyCategory = Sample(new DateTime(2026, 11, 17, 1, 0, 0), beds: 0);
                 FeedPublisher.Publish(local, emptyCategory);

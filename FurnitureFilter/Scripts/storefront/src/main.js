@@ -13,6 +13,7 @@ import { loadFeeds } from './feeds.js';
 import { installErrorReporting, reportError } from './report.js';
 import { reportSearch } from './search/analytics.js';
 import { runSearch } from './search/page.js';
+import { startSuggestions } from './suggestions.js';
 import { createFeedCache } from '../../../GraphqlAdapter/src/cache.js';
 
 function searchTermOf(location) {
@@ -34,7 +35,12 @@ async function start(config, settings) {
     : null;
   const products = search ? search.products : result.feed?.ProductsView;
   // once per page, with the count before any filter
-  if (search) reportSearch({ searchTerm: result.searchTerm, resultsCount: search.products.length });
+  if (search) {
+    // a corrected search reports what was typed, with 0 results, and the phrase shown instead
+    reportSearch(search.corrected
+      ? { searchTerm: result.searchTerm, resultsCount: 0, correctedTerm: search.corrected }
+      : { searchTerm: result.searchTerm, resultsCount: search.products.length });
+  }
 
   window.OrangeFiltersResult = {
     kind: result.kind,
@@ -47,13 +53,18 @@ async function start(config, settings) {
     ...(search && {
       searchMs: search.searchMs, // index (built or from the cache) and query
       searchPartial: search.partial, // no product had every word: products with any word are shown
+      searchCorrected: search.corrected, // the typed phrase found nothing: the products are those of this corrected phrase
       searchFallback: search.fallback, // the new search failed and the old one picked the products
       searchIndexFromCache: search.indexFromCache,
     }),
   };
   // no file, too slow, not a category: the theme stays as it is
   if (result.kind !== 'category' && result.kind !== 'search') return;
-  mountFilters({ products, settings, searchTerm, searchPartial: Boolean(search?.partial) });
+  // a category file may list its subcategories: the Category facet is then a tree (id and name of the category come with the file)
+  const categoryTree = result.kind === 'category'
+    ? { rootId: result.category?.id, rootName: result.category?.name ?? result.feed?.CategoryName, subcategories: result.feed?.Subcategories }
+    : null;
+  mountFilters({ products, settings, searchTerm, searchPartial: Boolean(search?.partial), searchCorrected: search?.corrected ?? null, categoryTree });
 }
 
 // The config tag hides the theme's own facets behind "Loading filters…" (class of-loading on <html>) while the data
@@ -64,10 +75,14 @@ function main() {
   const config = window.OrangeFiltersConfig;
   if (!config) { endLoading(); return; }
   const settings = settingsFromConfig(config);
-  if (!settings.on) { endLoading(); return; }
-  if (window.location.href.includes('ignore=true') || EXCLUDED_URLS.includes(window.location.href)) { endLoading(); return; }
-
-  installErrorReporting();
+  // ?ignore=true is the shopper's (or the developer's) way to see the theme as it is: no filters and no suggestions.
+  // The list of excluded pages is for the filters only: the search box is on every page, the suggestions do not depend on the filters.
+  const ignored = window.location.href.includes('ignore=true');
+  const filters = settings.on && !ignored && !EXCLUDED_URLS.includes(window.location.href);
+  const suggestions = settings.searchSuggestions && !ignored;
+  if (filters || suggestions) installErrorReporting();
+  if (suggestions) startSuggestions({ config, settings, doc: document, win: window }, { report: reportError });
+  if (!filters) { endLoading(); return; }
   const run = () => start(config, settings)
     .catch((error) => reportError(error, { stage: 'start' }))
     .finally(endLoading);

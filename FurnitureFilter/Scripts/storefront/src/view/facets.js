@@ -1,6 +1,8 @@
-import { FACET_SEARCH_MIN, FACET_VISIBLE_LIMIT } from '../config.js';
+import { FACET_SCROLL_MIN, FACET_VISIBLE_LIMIT } from '../config.js';
 import { displayName } from '../engine/facets.js';
-import { esc, qs, slug } from './dom.js';
+import { esc, qs } from './dom.js';
+import { facetFrameHtml } from './frame.js';
+import { treeFacetHtml } from './tree.js';
 import { colorOf, swatchBackground } from './swatch.js';
 
 /** What was typed in each facet's search box; kept here so it survives the redraw after every selection. */
@@ -26,36 +28,39 @@ export function facetHtml(facet, { collapsed = false, search = '', supports } = 
   const available = facet.values.filter((v) => v.count > 0 || v.checked);
   if (available.length === 0) return '';
 
-  const searchable = available.length > FACET_SEARCH_MIN;
+  const asSizes = facet.name === 'Size' && available.every((v) => v.name.length <= SIZE_BUTTON_MAX_LENGTH);
+  const colorsOf = (value) => (facet.name === 'Color' ? (supports ? colorOf(value.name, supports) : colorOf(value.name)) : null);
+  // a search box for every facet whose values are written out (rows or size buttons); colour circles alone have nothing to type
+  const searchable = asSizes || available.some((v) => !colorsOf(v));
+  const scrolling = available.length > FACET_SCROLL_MIN;
   const needle = searchable ? search.trim().toLowerCase() : '';
   const listed = needle ? available.filter((v) => displayName(facet.name, v.name).toLowerCase().includes(needle)) : available;
 
   const shownValues = listed.filter((v, i) => i < FACET_VISIBLE_LIMIT || v.checked);
-  const asSizes = facet.name === 'Size' && available.every((v) => v.name.length <= SIZE_BUTTON_MAX_LENGTH);
   const swatches = [];
   const rows = [];
   for (const value of shownValues) {
     if (asSizes) { swatches.push(sizeHtml(facet, value)); continue; }
-    const colors = facet.name === 'Color' ? (supports ? colorOf(value.name, supports) : colorOf(value.name)) : null;
+    const colors = colorsOf(value);
     if (colors) swatches.push(swatchHtml(facet, value, colors)); else rows.push(rowHtml(facet, value));
   }
 
-  const id = slug(facet.name);
   const body = [
     searchable ? `<input type="search" class="of-search" data-of-search="${esc(facet.name)}" placeholder="Refine Search..." value="${esc(search)}" autocomplete="off">` : '',
     swatches.length ? `<div class="of-swatches">${swatches.join('')}</div>` : '',
-    rows.length ? `<div class="of-list${searchable ? ' of-scroll' : ''}">${rows.join('')}</div>` : '',
+    rows.length ? `<div class="of-list${scrolling ? ' of-scroll' : ''}">${rows.join('')}</div>` : '',
     searchable && listed.length === 0 ? '<div class="of-none">No matches</div>' : '',
     shownValues.length < listed.length ? `<div class="showMoreDiv"><button type="button" data-action="more" data-facet="${esc(facet.name)}">Show More</button></div>` : '',
   ].join('');
 
-  const state = collapsed ? { cls: 'collapse', expanded: 'false', style: ' style="display:none;"' } : { cls: 'collapse in', expanded: 'true', style: '' };
-  return `<div id="filterApp${esc(id)}" class="filterApp of-facet${collapsed ? ' of-collapsed' : ''}"><h1><label><button id="${esc(id)}id" type="button" class="of-head ${state.cls}" aria-expanded="${state.expanded}" data-action="collapse" data-facet="${esc(facet.name)}">${esc(facet.name)}<span class="of-chevron" aria-hidden="true"></span></button></label></h1>`
-    + `<div id="demo${esc(id)}" class="${state.cls}" aria-expanded="${state.expanded}"${state.style}>${body}</div></div>`;
+  return facetFrameHtml(facet.name, collapsed, body);
 }
 
-/** Redraws the facet list from `facets` (see computeView); `collapsed` is a Set of facet names. */
-export function renderFacets(facets, collapsed) {
+/**
+ * Redraws the facet list from `facets` (see computeView); `collapsed` is a Set of facet names. With `treeView` ({ tree, picked, expanded,
+ * closed }, see view/tree.js) the Category facet is drawn as a tree.
+ */
+export function renderFacets(facets, collapsed, treeView = null) {
   const root = qs('#filterDiv');
   if (!root) return;
 
@@ -64,7 +69,12 @@ export function renderFacets(facets, collapsed) {
   const typing = active instanceof HTMLInputElement && active.classList.contains('of-search') && root.contains(active)
     ? { facet: active.dataset.ofSearch, start: active.selectionStart, end: active.selectionEnd } : null;
 
-  root.innerHTML = facets.map((f) => facetHtml(f, { collapsed: collapsed.has(f.name), search: searches.get(f.name) || '' })).join('');
+  root.innerHTML = facets.map((f) => {
+    const options = { collapsed: collapsed.has(f.name), search: searches.get(f.name) || '' };
+    return treeView && f.name === 'Category' ? treeFacetHtml(f, treeView, options) : facetHtml(f, options);
+  }).join('');
+  // a parent with some picked children shows a dash: a property, it cannot be written in the markup
+  for (const box of root.querySelectorAll('input[data-partial]')) box.indeterminate = true;
 
   if (typing) {
     const box = Array.from(root.querySelectorAll('.of-search')).find((el) => el.dataset.ofSearch === typing.facet);

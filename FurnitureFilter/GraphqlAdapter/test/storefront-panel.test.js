@@ -8,7 +8,8 @@ import { rangeBounds, rangeFromInputs } from '../../Scripts/storefront/src/engin
 import { productsWithout } from '../../Scripts/storefront/src/engine/facets.js';
 import { RANGES } from '../../Scripts/storefront/src/config.js';
 import { sortHtml } from '../../Scripts/storefront/src/view/sidebar.js';
-import { writeUrlState } from '../../Scripts/storefront/src/urlstate.js';
+import { chipHtml } from '../../Scripts/storefront/src/view/chips.js';
+import { readUrlState, writeUrlState } from '../../Scripts/storefront/src/urlstate.js';
 import { PARTIAL_NOTE, searchHeadingHtml } from '../../Scripts/storefront/src/view/heading.js';
 
 const sorted = (facet, values) => [...values].sort((a, b) => compareValues(facet, a, b));
@@ -119,6 +120,77 @@ test('address: Relevance as the default of the search page is not written, anoth
   } finally {
     globalThis.window = saved;
   }
+});
+
+test('chips: the keyword has a chip, first, and only when there is a keyword', () => {
+  const selection = new Map([['Color', new Set(['Taupe'])]]);
+  const chips = activeChips(selection, { [RANGES[0].name]: { min: '100', max: '500' } }, '  sleeper taupe ');
+  assert.deepEqual(chips.map((c) => c.type), ['keyword', 'value', 'range']);
+  assert.equal(chips[0].label, '"sleeper taupe"');
+  for (const none of [undefined, '', '   ']) assert.equal(activeChips(selection, {}, none).some((c) => c.type === 'keyword'), false, JSON.stringify(none));
+  assert.equal(activeChips(new Map(), {}, 'sofa').length, 1, 'a keyword alone is a chip, so "Clear all" shows');
+});
+
+test('chips: the keyword chip removes the keyword and its label is escaped', () => {
+  const html = chipHtml({ type: 'keyword', label: '"<b>x</b>"' });
+  assert.match(html, /data-action="chip-keyword"/);
+  assert.equal(html.includes('<b>'), false);
+  assert.match(html, /&lt;b&gt;x&lt;\/b&gt;/);
+  assert.match(chipHtml({ type: 'value', facet: 'Color', value: 'Taupe', label: 'Taupe' }), /data-action="chip" data-facet="Color" data-value="Taupe"/, 'value chips are as before');
+});
+
+test('address: the keyword of the category box is read as q and is not a facet', () => {
+  const range = RANGES[0].name;
+  const state = readUrlState(`?q=sleeper&Color=Taupe&arg=priceasc&pageCount=2&${range}=100-500`);
+  assert.equal(state.keyword, 'sleeper');
+  assert.deepEqual([...state.facetParams.keys()], ['Color'], 'q is not a facet');
+  assert.equal(state.sort, 'priceasc');
+  assert.equal(state.page, 2);
+  assert.deepEqual(state.ranges, { [range]: { min: '100', max: '500' } }, 'ranges are read as before');
+  assert.equal(readUrlState('?Color=Taupe').keyword, '', 'no q: no keyword');
+  assert.equal(readUrlState('?q=%20%20').keyword, '', 'blanks are no keyword');
+  assert.equal(readUrlState('?q=%D0%B4%D0%B8%D0%B2%D0%B0%D0%BD+%D0%BA%D1%80%D0%B0%D1%81%D0%BD%D1%8B%D0%B9').keyword, 'диван красный');
+});
+
+test('address: the keyword is written when there is one, removed when there is none, and nothing else is touched', () => {
+  const saved = globalThis.window;
+  let written = null;
+  globalThis.window = {
+    location: { href: 'https://shop.example.com/living-room/?search_query=sofa&arg=priceasc&pageCount=3&q=old&utm_source=mail' },
+    history: { replaceState: (_s, _t, url) => { written = new URL(url); } },
+  };
+  try {
+    const state = { selection: new Map([['Color', new Set(['Taupe'])]]), ranges: {}, sort: 'priceasc', page: 3 };
+    const options = { facetNames: ['Color'], defaultSort: 'featured' };
+    writeUrlState({ ...state, keyword: 'sleeper taupe' }, options);
+    assert.equal(written.searchParams.get('q'), 'sleeper taupe');
+    assert.equal(written.searchParams.get('Color'), 'Taupe');
+    assert.equal(written.searchParams.get('arg'), 'priceasc');
+    assert.equal(written.searchParams.get('pageCount'), '3');
+    assert.equal(written.searchParams.get('search_query'), 'sofa', 'foreign parameters stay');
+    assert.equal(written.searchParams.get('utm_source'), 'mail');
+    writeUrlState({ ...state, keyword: 'диван' }, options);
+    assert.equal(new URL(written).searchParams.get('q'), 'диван', 'non-ASCII survives a write and a read');
+    assert.equal(readUrlState(written.search).keyword, 'диван');
+    writeUrlState({ ...state, keyword: '' }, options);
+    assert.equal(written.searchParams.has('q'), false);
+    writeUrlState(state, options);
+    assert.equal(written.searchParams.has('q'), false, 'a state without a keyword (the search page) removes q');
+    assert.equal(written.searchParams.get('utm_source'), 'mail');
+  } finally {
+    globalThis.window = saved;
+  }
+});
+
+test('search heading: the corrected-search line is there only when the phrase was corrected', () => {
+  const fixed = searchHeadingHtml(3, 'drser', false, 'dresser');
+  assert.match(fixed, /3 results for 'dresser'/);
+  assert.ok(fixed.includes(`<p class="of-corrected">No results for 'drser'. Showing results for 'dresser'</p>`));
+  assert.ok(!fixed.includes(PARTIAL_NOTE));
+  const plain = searchHeadingHtml(3, 'dresser');
+  assert.ok(!plain.includes('of-corrected') && !plain.includes('No results'));
+  assert.ok(searchHeadingHtml(1, '<i>', false, '<b>').includes('&lt;i&gt;'), 'the typed phrase is escaped');
+  assert.ok(!searchHeadingHtml(1, '<i>', false, '<b>').includes('<b>'));
 });
 
 test('search heading: the partial-matches note only when the search fell back to any word', () => {

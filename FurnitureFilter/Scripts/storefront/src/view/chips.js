@@ -16,10 +16,14 @@ export function ensureChipsContainer({ mobile, panel }) {
   return box;
 }
 
-const chipHtml = (chip) => {
-  const attrs = chip.type === 'range'
-    ? `data-action="chip-range" data-name="${esc(chip.name)}"`
-    : `data-action="chip" data-facet="${esc(chip.facet)}" data-value="${esc(chip.value)}"`;
+function chipAttrs(chip) {
+  if (chip.type === 'keyword') return 'data-action="chip-keyword"';
+  if (chip.type === 'range') return `data-action="chip-range" data-name="${esc(chip.name)}"`;
+  return `data-action="chip" data-facet="${esc(chip.facet)}" data-value="${esc(chip.value)}"`;
+}
+
+export const chipHtml = (chip) => {
+  const attrs = chipAttrs(chip);
   return `<span class="of-chip"><span class="of-chip-label">${esc(chip.label)}</span><button type="button" class="of-chip-x" ${attrs} aria-label="Remove ${esc(chip.label)}" title="Remove">&times;</button></span>`;
 };
 

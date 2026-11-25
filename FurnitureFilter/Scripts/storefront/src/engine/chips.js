@@ -15,12 +15,15 @@ function rangeLabel(def, { min, max }) {
 /**
  * @param {Map<string, Set<string>>} selection
  * @param {Record<string, { min: string, max: string }>} ranges
- * @returns {({ type: 'value', facet: string, value: string, label: string } | { type: 'range', name: string, label: string })[]}
+ * @param {string} [keyword]  the word of the category box: its chip comes first
+ * @param {(facet: string, value: string) => string} [labelOf]  the text of a value's chip (the Category tree names its node ids)
+ * @returns {({ type: 'keyword', label: string } | { type: 'value', facet: string, value: string, label: string } | { type: 'range', name: string, label: string })[]}
  */
-export function activeChips(selection, ranges) {
+export function activeChips(selection, ranges, keyword = '', labelOf = displayName) {
   const chips = [];
+  if (String(keyword).trim() !== '') chips.push({ type: 'keyword', label: `"${String(keyword).trim()}"` });
   for (const [facet, values] of selection) {
-    for (const value of values) chips.push({ type: 'value', facet, value, label: displayName(facet, value) });
+    for (const value of values) chips.push({ type: 'value', facet, value, label: labelOf(facet, value) });
   }
   for (const def of RANGES) {
     const range = ranges?.[def.name];

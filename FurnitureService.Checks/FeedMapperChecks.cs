@@ -77,6 +77,7 @@ namespace FurnitureService.Checks
             Fields(check);
             Fixtures(check);
             Categories(check);
+            Tree(check);
             AllProducts(check);
         }
 
@@ -232,6 +233,59 @@ namespace FurnitureService.Checks
             var json = JObject.Parse(JsonConvert.SerializeObject(order));
             check("category: serialized names are those the client reads",
                 json["ProductsView"] != null && json["CustomFilds"][0]["CastomFields"] != null && json["ProductsView"][0]["CustomField"] != null && json["ProductsView"][0]["ID"] != null);
+        }
+
+        // ---- subcategory tree (filter-panel-search-and-tree, spec filter-feed-generation) ----
+        private static void Tree(Action<string, bool> check)
+        {
+            var mapper = new FeedMapper(new MapperSettings(), null);
+            var furniture = Cat(1, null, "Furniture", "/furniture/");
+            var bedroom = Cat(2, 1, "Bedroom", "/Furniture/Bedroom/"); bedroom.SortOrder = 2;
+            var beds = Cat(3, 2, "Beds", "/furniture/bedroom/beds/");
+            var king = Cat(4, 3, "King Beds", "/furniture/bedroom/beds/king/"); king.SortOrder = 7;
+            var dining = Cat(5, 1, "Dining", null); dining.SortOrder = 1;
+            var sale = Cat(99, null, "Sale", "/sale/");
+            // a hidden category is not in the list at all (the source drops it), so its visible child hangs from nothing we know
+            var underHidden = Cat(7, 6, "Under hidden", "/furniture/hidden/child/");
+            var all = new List<CatalogCategory> { furniture, bedroom, beds, king, dining, sale, underHidden };
+
+            var kingBed = Product(30, "King bed", "K1", 4, 99);
+            var bench = Product(31, "Bench", "B1", 2, 5);
+            var table = Product(32, "Table", "T1", 5);
+            var feed = Build(mapper, furniture, all, kingBed, bench, table);
+            var subs = feed.Subcategories ?? new List<FeedSubcategory>();
+            Func<int, FeedSubcategory> sub = id => subs.FirstOrDefault(s => s.Id == id);
+            check("tree: the file lists every subcategory at any depth", subs.Select(s => s.Id).OrderBy(i => i).SequenceEqual(new[] { 2, 3, 4, 5 }));
+            check("tree: each entry names its parent, a direct child the file's category",
+                sub(2)?.ParentId == 1 && sub(3)?.ParentId == 2 && sub(4)?.ParentId == 3 && sub(5)?.ParentId == 1);
+            check("tree: name, lower-case address (null without a page) and menu order are carried",
+                sub(2)?.Name == "Bedroom" && sub(2)?.Path == "/furniture/bedroom/" && sub(5)?.Path == null && sub(4)?.SortOrder == 7 && sub(5)?.SortOrder == 1);
+            check("tree: a child of a hidden category is not listed", sub(7) == null);
+
+            Func<CategoryFeed, int, int[]> idsOf = (f, id) => f.ProductsView.First(x => x.ID == id).CategoryIds ?? new int[0];
+            check("tree: a product carries its categories inside the file only (Sale is outside Furniture)", idsOf(feed, 30).SequenceEqual(new[] { 4 }));
+            check("tree: a product of two subcategories carries both", idsOf(feed, 31).OrderBy(i => i).SequenceEqual(new[] { 2, 5 }));
+            var bedroomFile = Build(mapper, bedroom, all, kingBed, bench, table);
+            check("tree: in the Bedroom file the same product carries Bedroom only", idsOf(bedroomFile, 31).SequenceEqual(new[] { 2 }));
+            check("tree: the flat Category value is the one old clients read",
+                feed.ProductsView.First(x => x.ID == 30).CustomField.Any(c => c.Name == "Category" && c.Value == "King Beds")
+                && feed.ProductsView.First(x => x.ID == 32).CustomField.Any(c => c.Name == "Category" && c.Value == "Dining"));
+
+            var leaf = Build(mapper, king, all, kingBed);
+            check("tree: a leaf category has an empty list", leaf.Subcategories != null && leaf.Subcategories.Count == 0 && idsOf(leaf, 30).SequenceEqual(new[] { 4 }));
+
+            var ownOnly = Build(new FeedMapper(new MapperSettings { DontLoadProductsFromSubCats = true }, null), furniture, all, kingBed, bench, table);
+            check("tree: no list and no product categories when subcategory products are off", ownOnly.Subcategories == null && ownOnly.ProductsView.All(x => x.CategoryIds == null));
+            var noCats = Build(new FeedMapper(new MapperSettings { DontAddCatsToFilter = true }, null), furniture, all, kingBed, bench, table);
+            check("tree: no list and no product categories when the Category facet is off", noCats.Subcategories == null && noCats.ProductsView.All(x => x.CategoryIds == null));
+
+            var stray = Product(33, "Stray", "S1"); // the catalog lists no category for it, yet the source returned it for Dining
+            var strayFile = mapper.BuildCategory(furniture, all, id => id == 5 ? new List<CatalogProduct> { stray } : new List<CatalogProduct>(), Now);
+            check("tree: a product with no listed category gets the one it was collected from", idsOf(strayFile, 33).SequenceEqual(new[] { 5 }));
+
+            var json = JObject.Parse(JsonConvert.SerializeObject(feed));
+            check("tree: serialized names are those the client reads",
+                json["Subcategories"]?[0]?["ParentId"] != null && json["Subcategories"][0]["SortOrder"] != null && json["ProductsView"][0]["CategoryIds"] is JArray);
         }
 
         // ---- 1.7 all products ----

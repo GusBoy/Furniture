@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using FurnitureCommon.Filters;
 using FurnitureFeed;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 
 namespace FurnitureService.Filter
 {
@@ -21,11 +23,11 @@ namespace FurnitureService.Filter
             {
                 var address = built.Feed.CategoryUrl;
                 if (string.IsNullOrEmpty(address)) continue;
-                store.Write("Category/" + FeedLayout.LegacyCategoryFileName(address), JsonConvert.SerializeObject(built.Feed));
+                store.Write("Category/" + FeedLayout.LegacyCategoryFileName(address), JsonConvert.SerializeObject(built.Feed, OldShape));
                 written++;
             }
 
-            store.Write("AllProducts/ProductsViewAll.json", JsonConvert.SerializeObject(allProducts));
+            store.Write("AllProducts/ProductsViewAll.json", JsonConvert.SerializeObject(allProducts, OldShape));
             store.Write("AllProducts/stats.json", JsonConvert.SerializeObject(new FurnitureCommon.Stats { Updated = now }));
             written += 2;
 
@@ -52,6 +54,23 @@ namespace FurnitureService.Filter
             settings.Init();
             settings.FiltersViewModels = names.Select(n => new CheckBoxViewModel { Text = n, IsChecked = true }).ToList();
             return settings;
+        }
+
+        /// <summary>The old client's files keep exactly their old members: the subcategory tree of the new client is left out.</summary>
+        private static readonly JsonSerializerSettings OldShape = new JsonSerializerSettings { ContractResolver = new WithoutTreeMembers() };
+
+        private sealed class WithoutTreeMembers : DefaultContractResolver
+        {
+            protected override JsonProperty CreateProperty(MemberInfo member, MemberSerialization memberSerialization)
+            {
+                var property = base.CreateProperty(member, memberSerialization);
+                if ((member.DeclaringType == typeof(CategoryFeed) && member.Name == nameof(CategoryFeed.Subcategories))
+                    || (member.DeclaringType == typeof(FeedProduct) && member.Name == nameof(FeedProduct.CategoryIds)))
+                {
+                    property.ShouldSerialize = _ => false;
+                }
+                return property;
+            }
         }
     }
 }

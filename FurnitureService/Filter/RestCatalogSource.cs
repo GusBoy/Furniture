@@ -44,6 +44,7 @@ namespace FurnitureService.Filter
                     ParentId = c.parent_id > 0 ? c.parent_id : null, // the platform writes 0 for a top-level category
                     Name = c.name,
                     Path = c.custom_url == null ? null : c.custom_url.url,
+                    SortOrder = c.sort_order,
                 })
                 .ToList();
         }

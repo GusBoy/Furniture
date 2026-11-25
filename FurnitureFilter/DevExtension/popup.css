@@ -1,0 +1,60 @@
+:root {
+  --bg: #ffffff; --bg-soft: #f5f6f8; --ink: #1b2230; --muted: #5d6779; --line: #dde1e8;
+  --accent: #e2620e; --ok: #1f7a5a; --warn: #9a6400; --bad: #b3261e; --code: #eef0f4;
+  --f-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1f29; --bg-soft: #12161d; --ink: #e6e9ef; --muted: #9aa3b4; --line: #2c3341;
+    --accent: #ff8a3d; --ok: #4fc79a; --warn: #e6b45a; --bad: #ff8a80; --code: #222835;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; width: 380px; background: var(--bg); color: var(--ink); font: 13px/1.45 var(--f-body); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.title { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+.logo { width: 22px; height: 22px; border-radius: 5px; background: var(--accent); color: #fff; font: 700 11px/22px var(--f-mono); text-align: center; }
+.badge { font: 600 10px/1 var(--f-mono); padding: 3px 5px; border-radius: 3px; background: var(--accent); color: #fff; }
+.badge[data-off] { background: var(--line); color: var(--muted); }
+.body { padding: 12px 14px; display: grid; gap: 12px; }
+.body[data-off] .field, .body[data-off] fieldset { opacity: 0.45; }
+.field { display: grid; gap: 4px; }
+.field label, legend { font-size: 12px; color: var(--muted); }
+input[type="text"], input:not([type]), textarea {
+  width: 100%; font: 12.5px var(--f-mono); color: var(--ink); background: var(--bg-soft);
+  border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px;
+}
+input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--bad); }
+textarea { resize: vertical; min-height: 56px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.err { font-size: 12px; color: var(--bad); }
+.hint { font-size: 12px; color: var(--warn); }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 4px; }
+.radio { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.radio input { accent-color: var(--accent); margin: 0; }
+.switch { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font: 600 12px var(--f-mono); color: var(--muted); }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch em { font-style: normal; min-width: 24px; }
+.track { width: 38px; height: 22px; border-radius: 999px; background: var(--line); position: relative; transition: background .15s; }
+.track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.switch input:checked + .track { background: var(--accent); }
+.switch input:checked + .track::after { transform: translateX(16px); }
+.switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; }
+.status { border-top: 1px solid var(--line); background: var(--bg-soft); padding: 10px 14px; }
+.status h2 { margin: 0 0 4px; font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.status-line { margin: 0; }
+.status-line[data-kind="warn"] { color: var(--warn); }
+.status-grid { margin: 6px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; }
+.status-grid dt { color: var(--muted); }
+.status-grid dd { margin: 0; font: 12.5px var(--f-mono); overflow-wrap: anywhere; }
+.actions { display: grid; gap: 6px; padding: 10px 14px 14px; border-top: 1px solid var(--line); }
+button { font: 500 13px var(--f-body); padding: 7px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; text-align: left; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+.toast { min-height: 1.3em; font-size: 12px; color: var(--ok); }
+.toast[data-kind="error"] { color: var(--bad); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

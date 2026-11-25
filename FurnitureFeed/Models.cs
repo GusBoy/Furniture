@@ -12,6 +12,8 @@ namespace FurnitureFeed
         public string Name { get; set; }
         /// <summary>Page address of the category, e.g. "/bedroom/beds/"; null or empty when the category has no page.</summary>
         public string Path { get; set; }
+        /// <summary>Position among its siblings in the store's menu (the platform's sort_order).</summary>
+        public int SortOrder { get; set; }
     }
 
     public class CatalogBrand
@@ -96,6 +98,23 @@ namespace FurnitureFeed
         public int SortOrder { get; set; }
         public int TotalSold { get; set; }
         public List<FeedField> CustomField { get; set; } = new List<FeedField>();
+        /// <summary>
+        /// The product's own categories that lie inside the file it is written to (the category and its subcategories), so the client can
+        /// place it in the subcategory tree. Null where no tree is written.
+        /// </summary>
+        public int[] CategoryIds { get; set; }
+    }
+
+    /// <summary>One subcategory of a category file: the client draws the Category facet as a tree from these.</summary>
+    public class FeedSubcategory
+    {
+        public int Id { get; set; }
+        /// <summary>The category of the file itself for a direct child.</summary>
+        public int ParentId { get; set; }
+        public string Name { get; set; }
+        /// <summary>Page address, lower case; null when the category has no page.</summary>
+        public string Path { get; set; }
+        public int SortOrder { get; set; }
     }
 
     public class FeedField
@@ -129,6 +148,11 @@ namespace FurnitureFeed
         public List<object> Products { get; set; } = new List<object>();
         public List<FeedProduct> ProductsView { get; set; } = new List<FeedProduct>();
         public List<object> Filters { get; set; } = new List<object>();
+        /// <summary>
+        /// Every visible subcategory below this category, at any depth (empty for a leaf). Null when the store turned off the Category facet
+        /// or the products of subcategories: then the client keeps the flat Category facet.
+        /// </summary>
+        public List<FeedSubcategory> Subcategories { get; set; }
     }
 
     /// <summary>A visible product that has no SKU: reported, never fixed in the store.</summary>

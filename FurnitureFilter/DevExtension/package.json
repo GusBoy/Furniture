@@ -1,0 +1,6 @@
+{
+  "name": "orange-filters-dev-extension",
+  "private": true,
+  "type": "module",
+  "description": "Chrome extension for testing the storefront client on a live store; rules.js is also run by GraphqlAdapter/test"
+}

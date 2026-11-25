@@ -6,7 +6,7 @@
 //  - only the LAST word may be unfinished (a word beginning): the earlier ones are typed out, `red` must not find `Redwood`;
 //  - a word of a merchant synonym group finds any word of the group; a group entry of several words needs all of them;
 //  - the order is by score (name and SKU weigh most, exact above beginning or typo), equal scores keep the file's order.
-import { SEARCH_BOOST, SEARCH_FUZZY_ONE, SEARCH_FUZZY_TWO } from '../config.js';
+import { SEARCH_BOOST, SEARCH_FUZZY_ONE, SEARCH_FUZZY_TWO, STOP_WORDS } from '../config.js';
 import { searchableProducts } from './index.js';
 
 const AND = 'AND';
@@ -15,11 +15,16 @@ const OR = 'OR';
 /** Typos forgiven in a word of a product name. */
 export const typosFor = (term) => (term.length >= SEARCH_FUZZY_TWO ? 2 : term.length >= SEARCH_FUZZY_ONE ? 1 : 0);
 
-/** Words of the phrase, lower case; punctuation stuck to the ends of a word (`sofa,` `"king"`) is dropped. */
+/**
+ * Words of the phrase, lower case; punctuation stuck to the ends of a word (`sofa,` `"king"`) is dropped.
+ * Stop words (config.js) are dropped too, unless nothing else is left: a query of stop words only searches for them.
+ */
 export function queryWords(phrase) {
-  return String(phrase ?? '').toLowerCase().split(/[\s,]+/)
+  const words = String(phrase ?? '').toLowerCase().split(/[\s,]+/)
     .map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
     .filter(Boolean);
+  const meaningful = words.filter((w) => !STOP_WORDS.has(w));
+  return meaningful.length > 0 ? meaningful : words;
 }
 
 /** word -> its synonym group (a word in several groups gets all of them). */
@@ -73,10 +78,11 @@ export function buildQuery(words, synonyms, combineWith) {
  * @param {import('minisearch').default} index   from loadSearchIndex
  * @param {object[]} products                    the file's products (the index holds only their IDs)
  * @param {string} phrase
- * @param {{ synonyms?: string[][] }} [options]
+ * @param {{ synonyms?: string[][], partial?: boolean }} [options]
+ *   partial: false = strict, only products with every word; nothing is found instead of "any word will do" (the category box)
  * @returns {{ products: object[], partial: boolean }} products best first; an empty phrase gives every product in file order
  */
-export function searchCatalog(index, products, phrase, { synonyms = [] } = {}) {
+export function searchCatalog(index, products, phrase, { synonyms = [], partial = true } = {}) {
   const all = searchableProducts(products);
   const words = queryWords(phrase);
   if (words.length === 0) return { products: all, partial: false };
@@ -89,6 +95,6 @@ export function searchCatalog(index, products, phrase, { synonyms = [] } = {}) {
     .map((r) => byId.get(r.id).product);
 
   const every = run(AND);
-  if (every.length > 0 || words.length === 1) return { products: every, partial: false };
+  if (every.length > 0 || words.length === 1 || !partial) return { products: every, partial: false };
   return { products: run(OR), partial: true };
 }

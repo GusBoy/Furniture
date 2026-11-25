@@ -48,7 +48,7 @@ namespace FurnitureService.Checks
             stub.Categories = new JArray
             {
                 RestStub.Category(1, null, "Bedroom", "/bedroom/"),
-                RestStub.Category(2, 1, "Beds", "/bedroom/beds/"),
+                RestStub.Category(2, 1, "Beds", "/bedroom/beds/", sortOrder: 4),
                 RestStub.Category(3, null, "Hidden", "/hidden/", visible: false),
                 RestStub.Category(4, null, "No page", null),
             };
@@ -58,6 +58,7 @@ namespace FurnitureService.Checks
             check("rest: only visible categories come back", categories.Select(c => c.Id).SequenceEqual(new[] { 1, 2, 4 }));
             check("rest: a category carries its parent and its address", categories[1].ParentId == 1 && categories[1].Path == "/bedroom/beds/" && categories[1].Name == "Beds");
             check("rest: a category without a page address has no path", categories[2].Path == null);
+            check("rest: a category carries its place in the store's menu (sort_order)", categories[1].SortOrder == 4 && categories[0].SortOrder == 0);
             var brands = source.GetBrands();
             check("rest: brands", brands.Count == 1 && brands[0].Id == 7 && brands[0].Name == "Acme");
 

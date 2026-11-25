@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ALL_PRODUCTS_FILE, loadFeeds, searchProducts } from '../../Scripts/storefront/src/feeds.js';
+import { ALL_PRODUCTS_FILE, loadAllProducts, loadFeeds, searchProducts } from '../../Scripts/storefront/src/feeds.js';
 import { feedFileName } from '../src/feedfile.js';
 
 const names = JSON.parse(readFileSync(new URL('./fixtures/feed-file-names.json', import.meta.url), 'utf8'));
@@ -199,6 +199,36 @@ test('search page: the file of all products is loaded once and handed over whole
   assert.equal(second.searchTerm, 'bed');
   assert.deepEqual(second.feed.ProductsView.map((p) => p.ID), catalog.map((p) => p.ID));
   assert.deepEqual(s.fileRequests(), ['20261112010000/all-products.json'], 'one download serves both searches');
+});
+
+test('loadAllProducts: the same file and cache entry as the search page, the second call is from the cache', async () => {
+  const s = server({ files: { [ALL_PRODUCTS_FILE]: allFile(catalog) } });
+  const cache = memoryCache();
+  const viaPage = await loadFeeds({ feedsUrl: BASE, pathname: '/search.php', searchTerm: 'sofa' }, deps(s, cache));
+  const first = await loadAllProducts({ feedsUrl: BASE }, deps(s, cache));
+  assert.equal(first.kind, 'products');
+  assert.equal(first.fromCache, true, 'the search page already paid for the download');
+  assert.deepEqual(first.products.map((p) => p.ID), viaPage.feed.ProductsView.map((p) => p.ID), 'the products of the search page');
+  assert.equal(first.build, '20261112010000');
+  const second = await loadAllProducts({ feedsUrl: BASE }, deps(s, cache));
+  assert.equal(second.fromCache, true);
+  assert.deepEqual(s.fileRequests(), ['20261112010000/all-products.json'], 'one download');
+  assert.equal(s.requests.filter((r) => r.url.endsWith('/index.json') && r.init.cache === 'no-store').length, 3, 'the index is asked each time');
+});
+
+test('loadAllProducts: the entries of the index come with it, names where the generator wrote them', async () => {
+  const s = server({ files: { [ALL_PRODUCTS_FILE]: allFile(catalog) } });
+  const result = await loadAllProducts({ feedsUrl: BASE }, deps(s));
+  assert.equal(result.fromCache, false);
+  assert.ok(Array.isArray(result.categories) && result.categories.length === 1);
+  assert.equal(result.categories[0].file, 'bedroom__beds.json');
+});
+
+test('loadAllProducts: every failure is a skip, never a throw', async () => {
+  assert.equal((await loadAllProducts({ feedsUrl: '' }, deps(server()))).reason, 'no-url');
+  assert.equal((await loadAllProducts({ feedsUrl: BASE }, deps(server({ indexStatus: 500 })))).reason, 'no-index');
+  assert.equal((await loadAllProducts({ feedsUrl: BASE }, deps(server({ files: {} })))).reason, 'no-file');
+  assert.equal((await loadAllProducts({ feedsUrl: BASE }, { ...deps(server()), fetchImpl: async () => { throw new Error('offline'); } })).reason, 'error');
 });
 
 test('search page: an empty phrase is not a search, the page stays as it is', async () => {

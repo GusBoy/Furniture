@@ -225,14 +225,20 @@ namespace FurnitureFeed
             if (!settings.DontLoadProductsFromSubCats) scope.AddRange(Descendants(category, categories));
 
             var merged = new List<CatalogProduct>();
-            var seenIds = new HashSet<int>();
+            var collectedFrom = new Dictionary<int, int>(); // product -> the first category of the scope it was collected from
             foreach (var c in scope)
             {
                 foreach (var p in productsOf(c.Id) ?? new List<CatalogProduct>())
                 {
-                    if (p != null && seenIds.Add(p.Id)) merged.Add(p);
+                    if (p == null || collectedFrom.ContainsKey(p.Id)) continue;
+                    collectedFrom[p.Id] = c.Id;
+                    merged.Add(p);
                 }
             }
+
+            // the subcategory tree for the client's Category facet: only when that facet is on and subcategory products are in the file
+            var tree = !settings.DontAddCatsToFilter && !settings.DontLoadProductsFromSubCats;
+            var scopeIds = new HashSet<int>(scope.Select(c => c.Id));
 
             var facets = new List<Facet>();
             var facetIndex = new Dictionary<string, Facet>(StringComparer.Ordinal);
@@ -254,6 +260,18 @@ namespace FurnitureFeed
             facetFor("Brand");
 
             var feed = new CategoryFeed { CategoryName = category.Name, CategoryUrl = url, Updated = now.ToString("M/d/yyyy h:mm:ss tt", CultureInfo.InvariantCulture) };
+            if (tree)
+            {
+                // Descendants walks down from this category, so every entry's parent is this category or an earlier entry
+                feed.Subcategories = scope.Skip(1).Select(c => new FeedSubcategory
+                {
+                    Id = c.Id,
+                    ParentId = c.ParentId ?? category.Id,
+                    Name = c.Name,
+                    Path = string.IsNullOrWhiteSpace(c.Path) ? null : c.Path.ToLowerInvariant(),
+                    SortOrder = c.SortOrder,
+                }).ToList();
+            }
             var seenSku = new HashSet<string>(StringComparer.Ordinal);
 
             foreach (var p in merged)
@@ -273,6 +291,12 @@ namespace FurnitureFeed
 
                 var position = feed.ProductsView.Count;
                 view.CategoryUrl = url;
+                if (tree)
+                {
+                    // its own categories inside this file; when the catalog lists none of them, the category it was collected from
+                    var own = (p.CategoryIds ?? new int[0]).Where(scopeIds.Contains).Distinct().ToArray();
+                    view.CategoryIds = own.Length > 0 ? own : new[] { collectedFrom[p.Id] };
+                }
                 feed.ProductsView.Add(view);
 
                 foreach (var field in view.CustomField)

@@ -1,6 +1,6 @@
 {
   "name": "orange-filters-graphql-adapter",
-  "version": "1.6.0",
+  "version": "1.8.0",
   "private": true,
   "description": "Converts Storefront GraphQL responses into the category feed format read by the live filter client",
   "type": "module",
@@ -11,7 +11,8 @@
     "test": "node --test \"test/**/*.test.js\"",
     "bundle": "npx --yes esbuild@0.25.0 src/index.js --bundle --format=iife --global-name=OrangeFiltersAdapter --target=es2020 --outfile=dist/adapter.bundle.js",
     "console": "npm run bundle && node tools/make-console.mjs",
-    "storefront": "node tools/build-storefront.mjs"
+    "storefront": "node tools/build-storefront.mjs",
+    "dev": "node tools/dev-server.mjs"
   },
   "dependencies": {
     "minisearch": "7.2.0"

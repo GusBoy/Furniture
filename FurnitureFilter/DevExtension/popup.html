@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orange Filters Dev</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="head">
+    <div class="title"><span class="logo" aria-hidden="true">OF</span>Orange Filters Dev <span class="badge" id="badge">DEV</span></div>
+    <label class="switch"><input type="checkbox" id="enabled"><span class="track"></span><em id="enabled-label">ON</em></label>
+  </header>
+
+  <main class="body" id="settings">
+    <div class="field"><label for="devServer">Dev-сервер (скрипт и локальные фиды)</label><input id="devServer" spellcheck="false" autocomplete="off"><span class="err" id="devServer-err" hidden></span></div>
+    <div class="field"><label for="backend">Локальный бэкенд</label><input id="backend" spellcheck="false" autocomplete="off"><span class="err" id="backend-err" hidden></span></div>
+    <div class="field"><label for="prodHosts">Прод-хосты бэкенда (через запятую)</label><input id="prodHosts" spellcheck="false" autocomplete="off"></div>
+    <div class="field"><label for="stores">Магазины, где работают подмены</label><input id="stores" spellcheck="false" autocomplete="off"></div>
+    <fieldset>
+      <legend>JSON-фиды</legend>
+      <label class="radio"><input type="radio" name="feeds" id="feeds-store" value="store"> С магазина (WebDAV, как есть)</label>
+      <label class="radio"><input type="radio" name="feeds" id="feeds-local" value="local"> Локально (папка на dev-сервере)</label>
+    </fieldset>
+    <div class="field">
+      <label for="overrides">Переопределить конфиг страницы (JSON)</label>
+      <textarea id="overrides" spellcheck="false" placeholder='{"On": false}'></textarea>
+      <span class="err" id="overrides-err" hidden></span>
+      <span class="hint" id="overrides-hint" hidden></span>
+    </div>
+  </main>
+
+  <section class="status" aria-label="Статус вкладки">
+    <h2>Вкладка</h2>
+    <p class="status-line" id="status-line" role="status">Проверяю…</p>
+    <dl class="status-grid" id="status-grid" hidden>
+      <dt>Версия клиента</dt><dd id="st-version"></dd>
+      <dt>Страница</dt><dd id="st-kind"></dd>
+      <dt>Build</dt><dd id="st-build"></dd>
+      <dt>Товаров</dt><dd id="st-products"></dd>
+      <dt>Из кэша</dt><dd id="st-cache"></dd>
+    </dl>
+  </section>
+
+  <footer class="actions">
+    <button class="primary" type="button" id="btn-clear">Сбросить кэш фидов и перезагрузить</button>
+    <button type="button" id="btn-ignore">Открыть страницу без фильтров (?ignore=true)</button>
+    <span class="toast" id="toast" role="status"></span>
+  </footer>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

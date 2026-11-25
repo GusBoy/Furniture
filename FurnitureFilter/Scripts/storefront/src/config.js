@@ -1,8 +1,8 @@
 // Constants and the page settings (window.OrangeFiltersConfig, written by the Script Manager tag).
 
 export const PAGE_SIZE = 12;
-/** A facet with more values than this gets a search box and a scrolling list. */
-export const FACET_SEARCH_MIN = 10;
+/** A facet with more values than this shows them as a scrolling list (the search box comes with any facet that has text values). */
+export const FACET_SCROLL_MIN = 10;
 /** Values drawn in a facet; the rest are reached through "Show More". */
 export const FACET_VISIBLE_LIMIT = 200;
 export const DEFAULT_SORT = 'featured';
@@ -50,6 +50,13 @@ export const SEARCH_BOOST = { name: 3, sku: 3, brand: 2, category: 1, facets: 1 
 /** A word of the query forgives one typo in a product name from this length on, two typos from SEARCH_FUZZY_TWO on. */
 export const SEARCH_FUZZY_ONE = 4;
 export const SEARCH_FUZZY_TWO = 8;
+/**
+ * Words of the query that take no part in the search (spec storefront-search-stop-words): `chair for bedroom` is `chair bedroom`.
+ * Whole words only (`ford`, `theater` are not stop words); a query made of nothing else keeps its words.
+ */
+export const STOP_WORDS = new Set(['a', 'an', 'and', 'the', 'for', 'with', 'of', 'in', 'on', 'to', 'by', 'or', '&']);
+/** The keyword box of a category page waits this long after the last keystroke before it narrows the products. */
+export const KEYWORD_DELAY_MS = 150;
 /** The search phrase sent to the store analytics is cut to this length. */
 export const SEARCH_TERM_MAX = 100;
 /**
@@ -71,7 +78,7 @@ export function synonymsFromConfig(value) {
 }
 
 /**
- * @returns {{ on: boolean, sort: string, hiddenFacets: Set<string>, tickedRanges: Set<string>, synonyms: string[][] }}
+ * @returns {{ on: boolean, sort: string, hiddenFacets: Set<string>, tickedRanges: Set<string>, synonyms: string[][], categorySearch: boolean, searchSuggestions: boolean }}
  * Only the ranges ticked in the app settings are shown; a facet is hidden only when the merchant unticked it.
  */
 export function settingsFromConfig(cfg) {
@@ -82,5 +89,9 @@ export function settingsFromConfig(cfg) {
     hiddenFacets: new Set(cfg.hiddenFacets || []),
     tickedRanges: new Set((cfg.ranges || []).map((r) => String(r).trim().toLowerCase())),
     synonyms: synonymsFromConfig(cfg.synonyms),
+    // the keyword box of a category page is on unless the config says `false` (nothing else, so a stray "false" string keeps it on)
+    categorySearch: cfg.categorySearch !== false,
+    // suggestions under the theme's search box: off unless the config says `true` (switched on store by store, spec storefront-search-suggestions)
+    searchSuggestions: cfg.searchSuggestions === true,
   };
 }

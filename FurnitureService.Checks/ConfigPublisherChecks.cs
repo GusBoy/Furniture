@@ -113,6 +113,24 @@ namespace FurnitureService.Checks
             check("config: a facet list with nothing ticked hides all of its facets",
                 JObject.Parse(FilterConfigPublisher.BuildConfigJson(noneTicked, "1"))["hiddenFacets"].Select(x => (string)x).SequenceEqual(new[] { "Category", "Size", "Color" }));
 
+            // ---- search suggestions (storefront-search-suggestions) ----
+            var noSuggestions = JObject.Parse(FilterConfigPublisher.BuildConfigJson(Settings(), "1"));
+            check("suggestions: a store without the switch has no searchSuggestions in its tag",
+                noSuggestions["searchSuggestions"] == null && !FilterConfigPublisher.BuildConfigHtml(Settings(), "1").Contains("searchSuggestions"));
+            var oldSettingsFile = Newtonsoft.Json.JsonConvert.DeserializeObject<FilterSettings>("{\"On\":true,\"SortingValue\":\"featured\",\"StoreId\":\"x\"}");
+            check("suggestions: a settings file from before the field reads false, and its tag has no field",
+                !oldSettingsFile.SearchSuggestions && JObject.Parse(FilterConfigPublisher.BuildConfigJson(oldSettingsFile, "1"))["searchSuggestions"] == null);
+            var suggestionsOn = Settings();
+            suggestionsOn.SearchSuggestions = true;
+            var onRoundTrip = Newtonsoft.Json.JsonConvert.DeserializeObject<FilterSettings>(Newtonsoft.Json.JsonConvert.SerializeObject(suggestionsOn));
+            var onJson = FilterConfigPublisher.BuildConfigJson(suggestionsOn, "1");
+            check("suggestions: the switch survives the settings file and the tag carries \"searchSuggestions\":true on every publication",
+                onRoundTrip.SearchSuggestions && onJson.Contains("\"searchSuggestions\":true") && (bool)JObject.Parse(onJson)["searchSuggestions"]
+                && (bool)ParseConfig(FilterConfigPublisher.BuildConfigHtml(suggestionsOn, "1"))["searchSuggestions"]);
+            var suggestionsOff = Settings();
+            suggestionsOff.SearchSuggestions = false;
+            check("suggestions: switched off again, the field is gone from the tag", JObject.Parse(FilterConfigPublisher.BuildConfigJson(suggestionsOff, "1"))["searchSuggestions"] == null);
+
             // ---- search synonyms (storefront-fuzzy-search) ----
             const string legacySettings = "{\"FiltersViewModels\":[{\"Id\":0,\"Text\":\"Size\",\"IsChecked\":false}],\"SortingValue\":\"featured\",\"StoreId\":\"v6qnks6i43\",\"On\":true,"
                 + "\"RangesViewModels\":[{\"Id\":1,\"Text\":\"Price\",\"IsChecked\":true}],\"StorefrontToken\":null,\"TokenExpires\":null,\"ChannelId\":null}";

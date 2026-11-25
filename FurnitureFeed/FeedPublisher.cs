@@ -66,7 +66,7 @@ namespace FurnitureFeed
                     ["category"] = category, ["feed"] = JObject.FromObject(built.Feed),
                 };
                 store.Write(FeedLayout.BuildPath(build, file), content.ToString(Formatting.None));
-                entries.Add(new JObject { ["path"] = built.Feed.CategoryUrl, ["file"] = file, ["products"] = built.Feed.ProductsView.Count });
+                entries.Add(new JObject { ["path"] = built.Feed.CategoryUrl, ["name"] = built.Category.Name, ["file"] = file, ["products"] = built.Feed.ProductsView.Count });
                 result.CategoryFiles++;
             }
 
@@ -81,7 +81,9 @@ namespace FurnitureFeed
                     var text = store.Read(FeedLayout.BuildPath(previousBuild, file));
                     if (text == null) continue;
                     store.Write(FeedLayout.BuildPath(build, file), text);
-                    entries.Add(new JObject { ["path"] = old["path"], ["file"] = file, ["products"] = old["products"], ["stale"] = true });
+                    var kept = new JObject { ["path"] = old["path"], ["file"] = file, ["products"] = old["products"], ["stale"] = true };
+                    if (old["name"] != null) kept["name"] = old["name"]; // an index from before the names has none to carry
+                    entries.Add(kept);
                     result.KeptPrevious.Add(path);
                 }
             }

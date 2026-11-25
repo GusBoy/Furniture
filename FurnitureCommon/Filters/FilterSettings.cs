@@ -23,6 +23,10 @@ namespace FurnitureCommon.Filters
         // (SearchSynonymParser). Files written before the field existed deserialize with null: no synonyms.
         public string SearchSynonyms { get; set; }
 
+        // Suggestions under the theme's search box (storefront-search-suggestions): switched on store by store, in the settings file by hand
+        // like the store's other switches. Files written before the field existed deserialize with false; the config tag carries it only when true.
+        public bool SearchSuggestions { get; set; }
+
         public IList<CheckBoxViewModel> RangesViewModels
         {
             get

@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import { facetHtml } from '../../Scripts/storefront/src/view/facets.js';
 import { PANEL_CSS } from '../../Scripts/storefront/src/view/style.js';
 import { sliderHtml } from '../../Scripts/storefront/src/view/slider.js';
+import { keywordBoxHtml, keywordEmptyHtml, KEYWORD_PLACEHOLDER } from '../../Scripts/storefront/src/view/keyword.js';
+import { panelHtml } from '../../Scripts/storefront/src/view/sidebar.js';
 import { RANGES } from '../../Scripts/storefront/src/config.js';
+import { buildTree } from '../../Scripts/storefront/src/engine/tree.js';
+import { computeView } from '../../Scripts/storefront/src/engine/facets.js';
+import { treeFacetHtml } from '../../Scripts/storefront/src/view/tree.js';
 
 const facet = (name, names, checked = []) => ({ name, values: names.map((n, i) => ({ name: n, count: i + 1, checked: checked.includes(n) })) });
 const many = (n) => Array.from({ length: n }, (_, i) => `Brand ${i + 1}`);
@@ -15,8 +20,28 @@ test('markup: a value is a checkbox with its name and a count badge', () => {
   assert.equal(count(html, 'data-facet="Brand"'), 3); // two checkboxes and the collapse button
   assert.match(html, /<span class="of-name">Acme<\/span><span class="of-count">1<\/span>/);
   assert.match(html, /data-action="collapse"/);
-  assert.equal(html.includes('of-search'), false, 'ten values or fewer: no search box');
   assert.equal(html.includes('Show More'), false);
+});
+
+test('markup: a short text facet gets a search box but no scrolling', () => {
+  const html = facetHtml(facet('Brand', ['Acme', 'Ashley']));
+  assert.match(html, /<input type="search" class="of-search" data-of-search="Brand" placeholder="Refine Search..."/);
+  assert.match(html, /class="of-list">/);
+  assert.equal(html.includes('of-scroll'), false);
+  assert.equal(count(facetHtml(facet('Brand', ['Acme', 'Ashley', 'Bassett']), { search: 'ash' }), 'type="checkbox"'), 1);
+});
+
+test('markup: size buttons get a search box that narrows them, selection kept', () => {
+  const html = facetHtml(facet('Size', ['Twin', 'Full', 'Queen', 'King'], ['King']), { search: 'qu' });
+  assert.match(html, /data-of-search="Size"/);
+  assert.equal(count(html, 'class="of-size"'), 1);
+  assert.match(html, /name="Queen"/);
+  assert.equal(html.includes('name="King"'), false, 'a checked value outside the search text is hidden from the list, still selected in the state');
+});
+
+test('markup: a Color facet of circles only has no search box; one plain row brings it back', () => {
+  assert.equal(facetHtml(facet('Color', ['White', 'Gray', 'Blue']), { supports }).includes('of-search'), false);
+  assert.match(facetHtml(facet('Color', ['White', 'Two-tone']), { supports }), /data-of-search="Color"/);
 });
 
 test('markup: more than ten values get a search box and a scrolling list, not Show More', () => {
@@ -67,7 +92,7 @@ test('styles: every rule is scoped to the panel', () => {
   // rules inside @media are found too: a selector is whatever stands before a "{" that holds no other "{"
   const selectors = [...PANEL_CSS.matchAll(/([^{}]+)\{[^{}]*\}/g)].flatMap((m) => m[1].split(','));
   assert.ok(selectors.length > 40);
-  for (const sel of selectors) assert.match(sel.trim(), /^(#filterDiv|#activeFilters|#search-results-heading|\.of-range)\b/, sel);
+  for (const sel of selectors) assert.match(sel.trim(), /^(#filterDiv|#activeFilters|#search-results-heading|\.of-range|\.of-keyword)\b/, sel);
 });
 
 test('slider markup: number fields keep their ids, two handles, bounds labels, no Go button', () => {
@@ -80,4 +105,90 @@ test('slider markup: number fields keep their ids, two handles, bounds labels, n
   assert.equal(html.includes('data-action="range"'), false);
   assert.equal(html.includes('Go'), false);
   assert.match(html, />Price</);
+});
+
+test('keyword box: above the Clear link and the facets, outside #filterDiv, holding the keyword', () => {
+  const box = keywordBoxHtml('sleeper');
+  assert.match(box, /<input type="search" id="of-keyword" placeholder="Search in this category…"/);
+  assert.equal(KEYWORD_PLACEHOLDER, 'Search in this category…');
+  assert.match(box, /value="sleeper"/);
+  assert.match(keywordBoxHtml(), /value=""/);
+  const panel = panelHtml(box);
+  assert.ok(panel.indexOf('id="of-keyword"') >= 0 && panel.indexOf('id="of-keyword"') < panel.indexOf('id="clearDiv"'), 'before the Clear link');
+  assert.ok(panel.indexOf('id="of-keyword"') < panel.indexOf('id="filterDiv"'), 'before the facets, so outside #filterDiv, which is redrawn on every change');
+  assert.equal(panel.split('id="of-keyword"').length, 2, 'once');
+});
+
+test('keyword box: no box without a keyword box (the search page), the panel is the one it always was', () => {
+  const plain = panelHtml();
+  assert.equal(plain.includes('of-keyword'), false);
+  assert.ok(plain.startsWith('<div style="height:20px;"><div id="clearDiv"'));
+  assert.equal(panelHtml(''), plain);
+});
+
+test('keyword box: the keyword is escaped', () => {
+  const box = keywordBoxHtml('"><b onmouseover=x>');
+  assert.equal(box.includes('<b'), false);
+  assert.match(box, /value="&quot;&gt;&lt;b onmouseover=x&gt;"/);
+});
+
+test('keyword empty answer: the message, the keyword escaped, and a link that clears the search', () => {
+  assert.equal(keywordEmptyHtml('hammock'), '<p class="of-keyword-empty">No products in this category match "hammock". <a href="#" data-action="chip-keyword">Clear search</a></p>');
+  const html = keywordEmptyHtml('<img src=x onerror=alert(1)>');
+  assert.equal(html.includes('<img'), false);
+  assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+});
+
+// ---- the Category facet as a tree (filter-panel-search-and-tree, groups 6.1 and 6.2)
+const TREE_SUBS = [
+  { Id: 2, ParentId: 1, Name: 'Bedroom', Path: '/f/bedroom/', SortOrder: 0 },
+  { Id: 3, ParentId: 2, Name: 'Beds', Path: '/f/bedroom/beds/', SortOrder: 0 },
+  { Id: 8, ParentId: 3, Name: 'King Beds', Path: '/f/bedroom/beds/king/', SortOrder: 0 },
+  { Id: 9, ParentId: 3, Name: 'Queen Beds', Path: '/f/bedroom/beds/queen/', SortOrder: 0 },
+  { Id: 5, ParentId: 1, Name: 'Dining', Path: '/f/dining/', SortOrder: 1 },
+  { Id: 14, ParentId: 5, Name: 'Chairs', Path: '/f/dining/chairs/', SortOrder: 0 },
+  { Id: 15, ParentId: 5, Name: 'Empty', Path: '/f/dining/empty/', SortOrder: 1 },
+];
+const treeProducts = [[8], [8], [9], [9], [9], [3], [14], [1]].map((CategoryIds, i) => ({ ID: i + 1, CategoryIds, CustomField: [{ Name: 'Category', Value: 'flat' }] }));
+const furnitureTree = buildTree({ rootId: 1, rootName: 'Furniture', subcategories: TREE_SUBS }, treeProducts);
+const categoryFacet = computeView(treeProducts, { selection: new Map(), ranges: {}, hiddenFacets: new Set(), tree: furnitureTree }).facets.find((f) => f.name === 'Category');
+const drawTree = (picked = [], search = '', expanded = [], closed = []) => treeFacetHtml(categoryFacet,
+  { tree: furnitureTree, picked: new Set(picked), expanded: new Set(expanded), closed: new Set(closed) }, { search });
+const nodeNames = (html) => [...html.matchAll(/<span class="of-name">([^<]+)<\/span>/g)].map((m) => m[1]);
+
+test('tree markup: by default the first level, the category itself last; branches closed with a + button; empty nodes hidden', () => {
+  const html = drawTree();
+  assert.deepEqual(nodeNames(html), ['Bedroom', 'Dining', 'Furniture']);
+  assert.match(html, /data-action="tree-toggle" data-node="2" aria-expanded="false"[^>]*>\+<\/button>/);
+  assert.match(html, /<span class="of-name">Bedroom<\/span><span class="of-count">6<\/span>/);
+  assert.match(html, /<input type="checkbox" class="Category" name="Furniture" data-tree-node="1">/);
+  assert.equal(html.includes('Empty'), false);
+  assert.equal(html.includes('data-facet="Category" data-value'), false, 'tree boxes are not flat facet values');
+  assert.match(html, /data-of-search="Category" placeholder="Refine Search..."/);
+});
+
+test('tree markup: a picked node opens its branch; its ancestors show a dash; its children are checked', () => {
+  const queen = drawTree(['9']);
+  assert.deepEqual(nodeNames(queen), ['Bedroom', 'Beds', 'King Beds', 'Queen Beds', 'Dining', 'Furniture']);
+  assert.match(queen, /checked class="Category" name="Queen Beds"/);
+  assert.match(queen, /data-partial="1" class="Category" name="Beds"/);
+  assert.match(queen, /data-partial="1" class="Category" name="Bedroom"/);
+  const beds = drawTree(['3'], '', ['3']);
+  assert.match(beds, /checked class="Category" name="King Beds"/, 'a child of a picked parent is checked');
+  assert.match(beds, /data-partial="1" class="Category" name="Bedroom"/);
+  assert.deepEqual(nodeNames(drawTree(['9'], '', [], ['2'])), ['Bedroom', 'Dining', 'Furniture'], 'a branch the shopper shut stays shut');
+  assert.deepEqual(nodeNames(drawTree([], '', ['5'])), ['Bedroom', 'Dining', 'Chairs', 'Furniture'], 'a branch the shopper opened');
+});
+
+test('tree markup: a picked node with no products left stays drawn', () => {
+  const facet = { name: 'Category', values: categoryFacet.values.map((v) => ({ ...v, count: v.name === '14' ? 0 : v.count })) };
+  const html = treeFacetHtml(facet, { tree: furnitureTree, picked: new Set(['14']), expanded: new Set(), closed: new Set() });
+  assert.match(html, /checked class="Category" name="Chairs"[^>]*><span class="of-name">Chairs<\/span><span class="of-count">0<\/span>/);
+});
+
+test('tree markup: the search keeps the matches with their ancestors, opened; nothing found says so', () => {
+  assert.deepEqual(nodeNames(drawTree([], 'que')), ['Bedroom', 'Beds', 'Queen Beds']);
+  assert.match(drawTree([], 'que'), /value="que"/);
+  assert.deepEqual(nodeNames(drawTree([], 'FURN')), ['Furniture']);
+  assert.match(drawTree([], 'zzz'), /No matches/);
 });

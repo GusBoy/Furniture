@@ -5,12 +5,21 @@ import { inRanges } from './ranges.js';
 /** The facets shown first, in this order; the rest follow in order of appearance. */
 const LEADING_FACETS = ['Category', 'Size'];
 
-function fieldsOf(product, hiddenFacets) {
+/**
+ * The facet values of a product. With a category tree (engine/tree.js) the Category values are the ids of the product's nodes and of all
+ * their ancestors instead of its flat name: then a picked node lets its whole branch through and a node counts its branch.
+ */
+function fieldsOf(product, hiddenFacets, tree = null) {
   const fields = new Map();
+  const treeOn = tree && !hiddenFacets.has('Category');
   for (const f of product.CustomField || []) {
-    if (NON_FACET_FIELDS.has(f.Name) || hiddenFacets.has(f.Name)) continue;
+    if (NON_FACET_FIELDS.has(f.Name) || hiddenFacets.has(f.Name) || (treeOn && f.Name === 'Category')) continue;
     if (!fields.has(f.Name)) fields.set(f.Name, new Set());
     fields.get(f.Name).add(f.Value);
+  }
+  if (treeOn) {
+    const nodes = tree.nodesOf(product);
+    if (nodes.size) fields.set('Category', nodes);
   }
   return fields;
 }
@@ -39,11 +48,11 @@ const orderFacets = (names) => [
  *    so the sibling values of a facet being chosen stay countable; selected values are always listed.
  *
  * @param {object[]} products
- * @param {{ selection: Map<string, Set<string>>, ranges: object, hiddenFacets: Set<string> }} filters
+ * @param {{ selection: Map<string, Set<string>>, ranges: object, hiddenFacets: Set<string>, tree?: object|null }} filters  tree: buildTree()
  * @returns {{ products: object[], facets: { name: string, values: { name: string, count: number, checked: boolean }[] }[] }}
  */
-export function computeView(products, { selection, ranges, hiddenFacets }) {
-  const rows = products.filter((p) => inRanges(p, ranges)).map((product) => ({ product, fields: fieldsOf(product, hiddenFacets) }));
+export function computeView(products, { selection, ranges, hiddenFacets, tree = null }) {
+  const rows = products.filter((p) => inRanges(p, ranges)).map((product) => ({ product, fields: fieldsOf(product, hiddenFacets, tree) }));
 
   const names = [];
   for (const row of rows) for (const name of row.fields.keys()) if (!names.includes(name)) names.push(name);
@@ -69,19 +78,19 @@ export function computeView(products, { selection, ranges, hiddenFacets }) {
  * The products that pass the selected facet values and every range except `skipRange`: what a range's own bounds are taken from,
  * so a slider keeps its extent after it is set (like the counts of a facet being chosen).
  */
-export function productsWithout(products, { selection, ranges, hiddenFacets }, skipRange) {
+export function productsWithout(products, { selection, ranges, hiddenFacets, tree = null }, skipRange) {
   const others = { ...ranges };
   delete others[skipRange];
   return products
     .filter((p) => inRanges(p, others))
-    .filter((p) => matches({ fields: fieldsOf(p, hiddenFacets) }, selection, null));
+    .filter((p) => matches({ fields: fieldsOf(p, hiddenFacets, tree) }, selection, null));
 }
 
 /** Facet name -> every value, over all products: what a URL may refer to. */
-export function knownValues(products, hiddenFacets) {
+export function knownValues(products, hiddenFacets, tree = null) {
   const known = new Map();
   for (const p of products) {
-    for (const [name, values] of fieldsOf(p, hiddenFacets)) {
+    for (const [name, values] of fieldsOf(p, hiddenFacets, tree)) {
       if (!known.has(name)) known.set(name, new Set());
       for (const v of values) known.get(name).add(v);
     }

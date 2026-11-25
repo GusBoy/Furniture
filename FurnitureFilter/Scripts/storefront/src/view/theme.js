@@ -46,10 +46,23 @@ export function removeThemeFacets() {
   qsa('.sidebarBlock').slice(0, 2).forEach((block) => block.remove());
 }
 
+/**
+ * What to hide of a `.subcategory-grid` so the tiles stop pushing the products down. On a parent category the theme puts the tiles
+ * (`ul.navList`) AND the action bar, the product grid and the pagination into this ONE block, so hiding the block would hide the products
+ * with the tiles (a filter chosen on Living Room emptied the page). There only the tile lists are hidden; a block without products is
+ * hidden whole. Better to leave tiles showing than to hide products: a block that holds products but has no recognisable tile list is left alone.
+ */
+export function tileElementsOf(container) {
+  if (!container.querySelector('.productGrid')) return [container];
+  return Array.from(container.children).filter((child) => child.matches('ul.navList, .navList'));
+}
+
 /** The theme's subcategory tiles sit above the products and push them down: hidden while a filter is on, back when none is. */
-export function setSubcategoriesVisible(visible) {
-  for (const el of qsa('.subcategory-grid')) {
-    if (visible) el.style.removeProperty('display'); else el.style.setProperty('display', 'none', 'important');
+export function setSubcategoriesVisible(visible, containers = qsa('.subcategory-grid')) {
+  for (const container of containers) {
+    // every element that may have been hidden before is reset, so a block that turns into a tile list or back never stays hidden
+    for (const el of [container, ...Array.from(container.children)]) el.style.removeProperty('display');
+    if (!visible) for (const el of tileElementsOf(container)) el.style.setProperty('display', 'none', 'important');
   }
 }
 

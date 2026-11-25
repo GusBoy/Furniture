@@ -47,6 +47,7 @@ namespace FurnitureService.Filter
         /// (including ones that appeared after the merchant last saved). So an empty list, which is also what a store
         /// without a facet list gets, means "hide nothing". <c>ranges</c> are only the ticked ones. <c>synonyms</c> are the merchant's
         /// search synonym groups (an array of arrays of lower-case words, empty without any); clients before 1.6.0 ignore them.
+        /// <c>searchSuggestions</c> is written as <c>true</c> only when the store has the suggestions under its search box switched on, and is absent otherwise.
         /// </summary>
         public static string BuildConfigJson(FilterSettings settings, string version, string feedsUrl = null)
         {
@@ -59,6 +60,7 @@ namespace FurnitureService.Filter
                 Ranges = Ticked(settings.RangesViewModels),
                 Sorting = settings.SortingValue,
                 Synonyms = Synonyms(settings.SearchSynonyms),
+                SearchSuggestions = settings.SearchSuggestions ? true : (bool?)null,
                 FeedsUrl = string.IsNullOrWhiteSpace(feedsUrl) ? DefaultFeedsUrl : feedsUrl.Trim(),
                 Version = version,
             };
@@ -216,6 +218,8 @@ namespace FurnitureService.Filter
             [JsonProperty("ranges")] public List<string> Ranges { get; set; }
             [JsonProperty("sorting")] public string Sorting { get; set; }
             [JsonProperty("synonyms")] public List<List<string>> Synonyms { get; set; }
+            // only when on: a config without the field is the same as false (clients before 1.9.0 ignore it)
+            [JsonProperty("searchSuggestions", NullValueHandling = NullValueHandling.Ignore)] public bool? SearchSuggestions { get; set; }
             [JsonProperty("feedsUrl")] public string FeedsUrl { get; set; }
             [JsonProperty("version")] public string Version { get; set; }
         }

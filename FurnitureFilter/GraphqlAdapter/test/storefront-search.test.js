@@ -50,6 +50,62 @@ test('letter case and punctuation of the query do not matter', () => {
   assert.ok(has('KING, BED', 1));
 });
 
+// ---- Strict mode: the category box shows only products with every word
+
+test('strict mode: no product has every word, nothing is found (the search page falls back to any word)', () => {
+  assert.ok(ids('gray hammock').length > 0, 'default mode still falls back to any word');
+  assert.equal(searchCatalog(index, catalog, 'gray hammock').partial, true);
+  const strict = searchCatalog(index, catalog, 'gray hammock', { partial: false });
+  assert.deepEqual(strict, { products: [], partial: false });
+});
+
+test('strict mode: when some product has every word the answer is the same as in the default mode', () => {
+  for (const phrase of ['gray sofa', 'king bed', 'gray nightst', 'sofa', 'zzzz', '']) {
+    assert.deepEqual(searchCatalog(index, catalog, phrase, { partial: false }), searchCatalog(index, catalog, phrase), phrase);
+  }
+});
+
+test('strict mode keeps synonyms', () => {
+  const answer = searchCatalog(index, catalog, 'couch gray', { synonyms: [['couch', 'sofa']], partial: false });
+  assert.deepEqual(answer.products.map((p) => p.ID), [2]);
+});
+
+// ---- Stop words do not take part in matching (spec storefront-search-stop-words)
+
+test('stop words are dropped from the query, wherever they stand and whatever their case', () => {
+  assert.deepEqual(queryWords('chair for bedroom'), ['chair', 'bedroom']);
+  assert.deepEqual(queryWords('The Sofa'), ['sofa']);
+  assert.deepEqual(queryWords('sofa and'), ['sofa']);
+  assert.deepEqual(queryWords('bed with storage'), ['bed', 'storage']);
+  assert.deepEqual(queryWords('table & chairs'), ['table', 'chairs'], 'a lone & was never a word');
+});
+
+test('a query of stop words only keeps them, and never becomes an empty query', () => {
+  assert.deepEqual(queryWords('the'), ['the']);
+  assert.deepEqual(queryWords('For The'), ['for', 'the']);
+  assert.notDeepEqual(ids('the'), ids(''), 'the whole catalogue is not the answer to "the"');
+});
+
+test('only whole words are stop words: a word that begins with one is searched as usual', () => {
+  assert.deepEqual(queryWords('ford'), ['ford']);
+  assert.deepEqual(queryWords('andes theater'), ['andes', 'theater']);
+  const theaters = [product(1, 'Home Theater Seating'), product(2, 'Gray Sofa')];
+  const theaterIndex = buildSearchIndex(theaters);
+  assert.deepEqual(searchCatalog(theaterIndex, theaters, 'home theat').products.map((p) => p.ID), [1], 'theat is still a word beginning');
+});
+
+test('a stop word at the end leaves the beginning-of-word rule to the last word that is left', () => {
+  assert.deepEqual(ids('gray nightst and'), [4]);
+  assert.deepEqual(ids('gray nightst'), [4]);
+});
+
+test('a stop word no longer makes the result partial', () => {
+  const answer = searchCatalog(index, catalog, 'gray for sofa');
+  assert.equal(answer.partial, false);
+  assert.deepEqual(answer.products.map((p) => p.ID), ids('gray sofa'));
+  assert.deepEqual(ids('the leather sofa'), ids('leather sofa'));
+});
+
 // ---- The last word matches word beginnings
 
 test('an unfinished last word finds words that begin with it', () => {
@@ -267,6 +323,39 @@ test('runSearch: when the new search throws, the old search picks the products a
   assert.deepEqual(noIndex.products.map((p) => p.ID), searchProducts(catalog, 'sofa').map((p) => p.ID));
 });
 
+test('runSearch: an empty result is retried with the misspelt words put right, and only then', async () => {
+  const cache = memoryCache();
+  const fixed = await runSearch({ products: catalog, searchTerm: 'nitestand', build: 'b1' }, { cache });
+  assert.equal(fixed.corrected, 'nightstand');
+  assert.deepEqual(fixed.products.map((p) => p.ID).sort((a, b) => a - b), [3, 4]);
+  assert.equal(fixed.fallback, false);
+
+  const partWrong = await runSearch({ products: catalog, searchTerm: 'gray nitestand', build: 'b1' }, { cache });
+  assert.ok(partWrong.products.length > 0 && partWrong.partial === true, 'any word finds products: no retry');
+  assert.equal(partWrong.corrected, null);
+
+  const found = await runSearch({ products: catalog, searchTerm: 'sofa', build: 'b1' }, { cache });
+  assert.equal(found.corrected, null);
+  const nothing = await runSearch({ products: catalog, searchTerm: 'zzqx', build: 'b1' }, { cache });
+  assert.deepEqual([nothing.products.length, nothing.corrected], [0, null]);
+});
+
+test('runSearch: no second search when the correction leaves the phrase as it was, or when the corrected phrase finds nothing', async () => {
+  let runs = 0;
+  const search = (...args) => { runs += 1; return searchCatalog(...args); };
+  const same = await runSearch({ products: catalog, searchTerm: 'zzqx', build: 'b1' }, { cache: memoryCache(), search });
+  assert.deepEqual([same.products.length, runs], [0, 1]);
+
+  runs = 0;
+  const empty = await runSearch({ products: catalog, searchTerm: 'drser', build: 'b1' },
+    { cache: memoryCache(), search, correct: () => 'hammock' });
+  assert.deepEqual([empty.products.length, empty.corrected, runs], [0, null, 2]);
+
+  runs = 0;
+  await runSearch({ products: catalog, searchTerm: 'sofa', build: 'b1' }, { cache: memoryCache(), search, correct: () => assert.fail('a found search is never corrected') });
+  assert.equal(runs, 1);
+});
+
 // ---- real data
 
 test('orange5 products: SKU, words in any order, typo, unfinished last word', () => {
@@ -281,7 +370,32 @@ test('orange5 products: SKU, words in any order, typo, unfinished last word', ()
   assert.ok(find('sofa').length > 0 && find('sofa').every((p) => /sofa/i.test(`${p.Name} ${p.Category} ${p.CategoryUrl}`) || p.CustomField.some((f) => /sofa/i.test(f.Value))));
 });
 
+test('orange5 products: a stop word changes neither the products, nor their order, nor the partial note', () => {
+  const real = JSON.parse(readFileSync(new URL('./fixtures/orange5-products.feed.json', import.meta.url), 'utf8'));
+  const realIndex = buildSearchIndex(real);
+  const run = (phrase) => searchCatalog(realIndex, real, phrase);
+  for (const [withStop, without] of [['chair for dining', 'chair dining'], ['the dining chair', 'dining chair'], ['table and chair', 'table chair'], ['chair of', 'chair']]) {
+    const a = run(withStop);
+    const b = run(without);
+    assert.ok(b.products.length > 0, `${without} finds something in the fixture`);
+    assert.deepEqual(a.products.map((p) => p.ID), b.products.map((p) => p.ID), withStop);
+    assert.equal(a.partial, false, withStop);
+  }
+});
+
 // ---- analytics: spec "Each search is reported to the store analytics", "Search is also sent through gtag when the page has it"
+
+test('analytics: a corrected search is one event with the typed phrase, 0 results and corrected_term', () => {
+  const win = {};
+  assert.equal(reportSearch({ searchTerm: 'drser', resultsCount: 0, correctedTerm: 'dresser' }, win), true);
+  assert.deepEqual(win.dataLayer, [{ event: 'search', search_term: 'drser', results_count: 0, corrected_term: 'dresser' }]);
+  const plain = {};
+  reportSearch({ searchTerm: 'sofa', resultsCount: 4 }, plain);
+  assert.ok(!('corrected_term' in plain.dataLayer[0]));
+  const calls = [];
+  reportSearch({ searchTerm: 'drser', resultsCount: 0, correctedTerm: 'dresser' }, { gtag: (...a) => calls.push(a) }, { sendGtag: true });
+  assert.deepEqual(calls[0][2], { search_term: 'drser', results_count: 0, corrected_term: 'dresser' });
+});
 
 test('analytics: one search event in a new dataLayer, phrase tidied and cut to 100 characters', () => {
   const win = {};
