@@ -134,7 +134,7 @@
 
 ### Requirement: Cross-client CRM
 
-The console SHALL show every client store with a computed lifecycle stage (installed, configured, live, quiet, uninstalled), health flags (no events for over a day while collecting, token problem, failed saves, stuck), last owner activity and a four-week usage trend; a per-client timeline of admin events; an "needs attention" overview; and the owner's own notes and tags. Stage and health SHALL be computed from events, not stored. Notes, tags and mode requests SHALL be written to the audit log in the same transaction. The CRM SHALL hold no shopper personal data and no owner e-mail.
+The console SHALL show every client store with a computed lifecycle stage (installed, configured, live, quiet, uninstalled), health flags (no events for over a day while collecting, token problem, failed saves, stuck), last owner activity and a four-week usage trend; a per-client timeline of admin events; an "needs attention" overview; and the owner's own notes and tags. Stage and health SHALL be computed from events, not stored. Notes, tags and mode requests SHALL be written to the audit log in the same transaction. The CRM SHALL hold no shopper personal data. The client card SHALL show the owner's e-mail read live from the app database; the analytics database and CSV exports SHALL NOT contain it.
 
 #### Scenario: Stage from events
 - **WHEN** a store has installed and never saved, another saved and had shopper events yesterday, and a third uninstalled
@@ -146,7 +146,7 @@ The console SHALL show every client store with a computed lifecycle stage (insta
 
 #### Scenario: Client timeline
 - **WHEN** the owner opens a client card
-- **THEN** it lists that store's admin events in order with changed fields and no e-mail or tokens
+- **THEN** it lists that store's admin events in order with changed fields and no tokens, and shows the owner's e-mail from the app database
 
 #### Scenario: Notes are audited
 - **WHEN** the owner adds a note and a tag to a client
