@@ -1,7 +1,7 @@
 ---
 title: "Furniture: переход с .NET Framework 4.8 на .NET 10"
 template: migration-plan
-version: 1.2.0
+version: 1.3.0
 category: risk-and-ops
 status: draft
 created: "2026-12-17"
@@ -116,7 +116,7 @@ flowchart LR
 - **AD-3 — Веб-хосты на ASP.NET Core MVC с теми же Razor-представлениями.** Binds: FilterAppWeb, Furniture5, ClientWeb. Prevents: переписывание UI во время миграции. Rule: представления `.cshtml` переносятся с минимальными правками (тег-хелперы вместо `Html.BeginForm` — по желанию), React/Blazor не вводим.
 - **AD-4 — FurnitureService становится Worker Service.** Binds: FurnitureService. Prevents: потерю расписаний и HTTP-входа. Rule: каждая таймерная задача из `RunIt.cs` — отдельный `BackgroundService` со своим расписанием из `appsettings.json`; `WorkController` — контроллер Kestrel на прежнем `ServiceApiUrl`; хост запускается через `UseWindowsService()`.
 - **AD-5 — Identity переходит на ASP.NET Core Identity поверх тех же таблиц.** Binds: Furniture5, ClientWeb. Prevents: сброс паролей пользователей. Rule: используется схема Identity v2 + аддитивные колонки (`NormalizedUserName`, `NormalizedEmail`, `ConcurrencyStamp`, `LockoutEnd`); хеши паролей v2 принимаются Core Identity и пересчитываются при входе.
-- **AD-6 — Один shipper-хост вместо двух.** Binds: ShipperProvider, ShipperProviderIndependence. Prevents: двойную поддержку одинакового кода. Rule: один проект, различия (провайдеры, проценты, лодки) — настройка на магазин; два сайта IIS указывают на одну сборку с разными `appsettings.{site}.json`.
+- **AD-6 — Один shipper-хост вместо двух.** Binds: ShipperProvider, ShipperProviderIndependence. Prevents: двойную поддержку одинакового кода. Rule: один проект, различия (провайдеры, проценты, лодки) — настройка на магазин; два сайта IIS указывают на одну сборку с разными `appsettings.{site}.json`. Сделано в фазе 4: проект `Shipper/`, площадку выбирает настройка `Site`; общая с FilterApp авторизация BigCommerce вынесена в `Shared/BigCommerce.Apps`.
 - **AD-7 — Конфигурация через `appsettings.json` + переменные окружения.** Binds: все хосты. Prevents: новые секреты в git. Rule: новые проекты читают настройки только через `IConfiguration`; ключи из `Web.config` переносятся в `appsettings.json` **как есть** (решение владельца от 2026-12-17: секреты пока не трогаем), вынос в user-secrets / переменные окружения — фаза 8.
 - **AD-8 — Доступ к данным не меняется до фазы 9.** Binds: FurnitureDatabase. Prevents: двойной риск (платформа + ORM + СУБД одновременно). Rule: RepoDb и `Microsoft.Data.SqlClient` 5.x остаются; EF6 удаляется вместе с Identity v2; EF Core появляется только для Identity. Смена СУБД — только в фазах 9–12 (AD-11).
 - **AD-9 — Мёртвые проекты удаляются до переноса.** Binds: FurnitureWebApp, Load, ConsoleTest, ShopifyDeleteAllProducts. Prevents: перенос кода, который никто не запускает. Rule: удаление отдельным коммитом в фазе 0; история остаётся в git.
@@ -186,7 +186,7 @@ sequenceDiagram
 | **1 Библиотеки** | FurnitureCommon, BigCommerceAPI, FurnitureDatabase, AshleyApi, CoasterAPI, FreightClubAPI, ShopifyApi, FurnitureFilter → SDK-style, `net48;net10.0`; убрать `System.Web*`; `ConfigurationManager` → параметры | фаза 0 зелёная | PV-1 обе цели, PV-2 net48 | revert | владелец |
 | **2 Генератор фильтров** | FurnitureFeed и FurnitureService.Checks → `net48;net10.0`; CI в GitHub Actions на `ubuntu-latest` (`dotnet build -f net10.0`, `dotnet run -f net10.0` для Checks без LocalDB, `npm test`) | фаза 1 | PV-2 обе цели, PV-3 | revert | владелец |
 | **3 FilterAppWeb** | Новый проект ASP.NET Core MVC, перенос контроллеров Home/Install/Load и 9 представлений; проверка подписи BigCommerce (`BCVerifiedSignedRequest`). **Код готов 2026-12-17**, см. [phase-3-filterapp.md](phase-3-filterapp.md); не выложен | фаза 2; Hosting Bundle 10 стоит на сервере | PV-6 на тестовом магазине | путь IIS | владелец |
-| **4 Shipper** | Один ASP.NET Core minimal API вместо двух (AD-6); выкладка на временный поддомен, затем переключение shipper и boats-shipper | фаза 2 | PV-5 по всем сохранённым запросам | путь IIS | владелец |
+| **4 Shipper** | Один ASP.NET Core хост вместо двух (AD-6; MVC-контроллеры, а не minimal API: у лодок есть страница с формой). **Код готов 2026-12-17**, см. [phase-4-shipper.md](phase-4-shipper.md); не выложен. Выкладка на временный поддомен, затем переключение shipper и boats-shipper | фаза 2 | PV-5 по всем сохранённым запросам | путь IIS | владелец |
 | **5 FurnitureService** | Worker Service (AD-4): ~20 задач → `BackgroundService`; `WorkController` на Kestrel; режим `--run-once <task>`; регистрация второй службы | фазы 3–4 стабильны 7 дней | PV-7 по каждой задаче, PV-3 на живых файлах | `sc stop/start` | владелец |
 | **6 Админки на стенде** | Furniture5 и ClientWeb → ASP.NET Core MVC + Core Identity; запуск только на стенде с копией БД, где уже применён скрипт колонок Identity; в старом хосте отключить проверку модели EF6 и выложить эту правку | фаза 5 | ручной обход 58 + 22 представлений на стенде; старый хост работает с копией БД после скрипта | revert; на прод выкладывается только правка старого хоста | владелец |
 | **7 Identity** | Снимок БД; скрипт колонок Identity; выкладка; вход контрольными учётками | фаза 6, репетиция отката | PV-8 | см. точку невозврата | владелец |
@@ -296,6 +296,7 @@ sequenceDiagram
 | **Q-9 — Простой при переходе на PostgreSQL** | Сколько можно держать сайты и службу выключенными в фазе 12? | владелец | фаза 10 |
 | **Q-10 — Кто ещё читает БД** | Есть ли отчёты, Excel, другие программы или задания SQL Agent, которые ходят в БД напрямую? | владелец | фаза 9 |
 | **Q-11 — Скрипты в корне** | Какие из 10 файлов `*.sql` (например `ErrorStats.sql`) ещё запускают люди? | владелец | фаза 9 |
+| **Q-12…Q-14 — Shipper** | Формат даты забора для FreightClub, самовывоз мебели, показ остальных перевозчиков лодок; подробно в [phase-4-shipper.md](phase-4-shipper.md#открытые-вопросы-фазы-4) | владелец | переключение фазы 4 |
 | **Q-7 — Открытые изменения OpenSpec** | 12 незакрытых изменений фильтров. Закрывать до фазы 3 (меньше движущихся частей) или параллельно? | владелец | фаза 3 |
 
 ## Assumptions
