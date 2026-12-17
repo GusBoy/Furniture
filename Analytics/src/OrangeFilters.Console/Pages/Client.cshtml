@@ -1,8 +1,44 @@
 @page "/clients/{id:int}"
 @model ClientModel
+@using OrangeFilters.ConsoleApp.Clients
 @{
     var card = (ClientCardReport)Model.Report!;
     ViewData["Title"] = card.Store.Domain;
 }
 <component type="typeof(OrangeFilters.Analytics.Reports.Components.ClientCardScreen)" render-mode="Static"
            param-Report="card" param-Contact="Model.Contact" param-SetupHref="@($"/stores/{card.Store.Id}/admin")" />
+
+<section class="of-client-edit" aria-label="Заметки и метки">
+    @if (Model.Message is not null)
+    {
+        <p class="of-message" role="status">@Model.Message</p>
+    }
+    <h2>Метки</h2>
+    <ul class="of-tags">
+        @foreach (var tag in card.Client.Tags)
+        {
+            <li>
+                <span>@tag</span>
+                <form method="post" asp-page-handler="untag" data-form="untag" class="of-inline">
+                    <input type="hidden" name="tag" value="@tag" />
+                    <button type="submit" aria-label="Снять метку @tag">×</button>
+                </form>
+            </li>
+        }
+    </ul>
+    <form method="post" asp-page-handler="tag" data-form="tag">
+        <label>Новая метка <input name="tag" list="of-tag-suggestions" maxlength="@ClientNotes.MaxTag" required /></label>
+        <datalist id="of-tag-suggestions">
+            @foreach (var tag in ClientNotes.SuggestedTags)
+            {
+                <option value="@tag"></option>
+            }
+        </datalist>
+        <button type="submit">Добавить метку</button>
+    </form>
+    <h2>Новая заметка</h2>
+    <form method="post" asp-page-handler="note" data-form="note">
+        <textarea name="text" rows="3" maxlength="@ClientNotes.MaxNote" required aria-label="Текст заметки"></textarea>
+        <button type="submit">Добавить заметку</button>
+    </form>
+</section>

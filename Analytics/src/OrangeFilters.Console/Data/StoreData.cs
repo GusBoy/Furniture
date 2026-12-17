@@ -45,6 +45,8 @@ public sealed class StoreData(ConsoleDataSource db)
                  c  AS (DELETE FROM analytics.category         WHERE store_id IN (SELECT store_id FROM s) RETURNING 1),
                  ae AS (DELETE FROM analytics.admin_event      WHERE store_id IN (SELECT store_id FROM s) RETURNING 1),
                  sh AS (DELETE FROM analytics.settings_history WHERE store_id IN (SELECT store_id FROM s) RETURNING 1),
+                 cn AS (DELETE FROM analytics.client_note      WHERE store_id IN (SELECT store_id FROM s) RETURNING 1),
+                 ct AS (DELETE FROM analytics.client_tag       WHERE store_id IN (SELECT store_id FROM s) RETURNING 1),
                  n AS (SELECT (SELECT count(*) FROM e)::int AS events,
                               ((SELECT count(*) FROM d1) + (SELECT count(*) FROM d2) + (SELECT count(*) FROM d3) + (SELECT count(*) FROM d4))::int AS rollups,
                               (SELECT count(*) FROM c)::int AS categories, (SELECT count(*) FROM ae)::int AS admin_events,

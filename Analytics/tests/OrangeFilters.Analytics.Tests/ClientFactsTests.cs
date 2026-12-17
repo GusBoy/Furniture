@@ -81,7 +81,7 @@ public sealed class ClientReportsTests
     {
         var facts = new ClientFacts(new StoreSetupFacts(Now.AddDays(-1), null, true, 1, true, false, null), "counts", Now.AddHours(-1), null, null,
             null, null);
-        return new ClientRow(new StoreRef(1, domain, "counts", "UTC"), facts, ClientStage.Live, health);
+        return new ClientRow(new StoreRef(1, domain, "counts", "UTC"), facts, ClientStage.Live, health, []);
     }
 
     [Fact]
@@ -115,6 +115,6 @@ public sealed class ClientReportsTests
         Assert.Equal(5, overview.Stages.Rows.Count);
         Assert.Equal("2", overview.Stages.Rows.Single(r => r[0] == "работает")[1]);
         var row = new ClientsReport(Now, [Row("ok.com")]).ClientsTable.Rows.Single();
-        Assert.Equal(["ok.com", "работает", "ок", "0", "—"], row.Take(5));
+        Assert.Equal(["ok.com", "работает", "ок", "", "0", "—"], row.Take(6));
     }
 }

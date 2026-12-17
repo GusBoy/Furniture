@@ -29,7 +29,8 @@ public sealed class ClientQueries(NpgsqlDataSource dataSource)
         (SELECT max(a.at) FROM analytics.admin_event a WHERE a.store_id = s.store_id AND a.name = 'settings_save_failed'),
         (SELECT count(*) FROM analytics.event e WHERE e.store_id = s.store_id AND e.received_at > @now - interval '7 days' AND e.received_at <= @now),
         (SELECT count(*) FROM analytics.event e WHERE e.store_id = s.store_id AND e.received_at > @now - interval '14 days'
-           AND e.received_at <= @now - interval '7 days')
+           AND e.received_at <= @now - interval '7 days'),
+        ARRAY(SELECT t.tag FROM analytics.client_tag t WHERE t.store_id = s.store_id ORDER BY t.tag)
         """;
 
     public async Task<ClientsReport> ClientsAsync(DateTimeOffset now, CancellationToken ct = default) =>
@@ -66,7 +67,11 @@ public sealed class ClientQueries(NpgsqlDataSource dataSource)
         timeline.Reverse();
         var hash = await _db.ListAsync("SELECT store_hash FROM analytics.store WHERE store_id = @store", [("store", storeId)],
             r => r.GetString(0), ct).ConfigureAwait(false);
-        return new ClientCardReport(client, hash.Single(), timeline);
+        var notes = await _db.ListAsync($"""
+            SELECT at, author, text FROM analytics.client_note WHERE store_id = @store ORDER BY at DESC, id DESC LIMIT {ReportQueries.TopRows}
+            """, [("store", storeId)], r => new ClientNote(r.GetFieldValue<DateTimeOffset>(0), r.GetString(1), r.GetString(2)), ct)
+            .ConfigureAwait(false);
+        return new ClientCardReport(client, hash.Single(), timeline, notes);
     }
 
     private async Task<List<ClientRow>> RowsAsync(int? storeId, DateTimeOffset now, CancellationToken ct) =>
@@ -81,14 +86,14 @@ public sealed class ClientQueries(NpgsqlDataSource dataSource)
                 var store = ReportQueries.ReadStore(r);
                 var facts = new ClientFacts(ReportQueries.ReadSetup(r, 4), store.Mode, ReportQueries.Moment(r, 11), ReportQueries.Moment(r, 12),
                     ReportQueries.Moment(r, 13), ReportQueries.Moment(r, 14), ReportQueries.Moment(r, 15), r.GetInt64(16), r.GetInt64(17));
-                return new ClientRow(store, facts, facts.StageAt(now), facts.Health(now));
+                return new ClientRow(store, facts, facts.StageAt(now), facts.Health(now), r.GetFieldValue<string[]>(18));
             }, ct).ConfigureAwait(false);
 
     private static StoreRef ReadStoreAt(NpgsqlDataReader r, int first) =>
         new(r.GetInt32(first), r.GetString(first + 1), r.GetString(first + 2), r.GetString(first + 3));
 }
 
-public sealed record ClientRow(StoreRef Store, ClientFacts Facts, ClientStage Stage, IReadOnlyList<string> Health)
+public sealed record ClientRow(StoreRef Store, ClientFacts Facts, ClientStage Stage, IReadOnlyList<string> Health, IReadOnlyList<string> Tags)
 {
     public string StageName => ClientFacts.StageName(Stage);
 
@@ -105,9 +110,9 @@ public sealed class ClientsReport(DateTimeOffset now, IReadOnlyList<ClientRow> c
     public IReadOnlyList<ClientRow> Clients { get; } = clients;
 
     public ReportTable ClientsTable => new("clients",
-        ["Магазин", "Этап", "Здоровье", "Событий за 7 дней", "Тренд", "Режим", "Установлен", "Последнее событие покупателя",
+        ["Магазин", "Этап", "Здоровье", "Метки", "Событий за 7 дней", "Тренд", "Режим", "Установлен", "Последнее событие покупателя",
             "Последнее действие в админке"],
-        [.. Clients.Select(c => (IReadOnlyList<string>)[c.Store.Domain, c.StageName, c.HealthText, Cell.Number(c.Facts.Events7), c.Facts.Trend,
+        [.. Clients.Select(c => (IReadOnlyList<string>)[c.Store.Domain, c.StageName, c.HealthText, string.Join(", ", c.Tags), Cell.Number(c.Facts.Events7), c.Facts.Trend,
             c.Store.Mode,
             Cell.Time(c.Facts.Setup.InstalledAt, c.Store.Zone), Cell.Time(c.Facts.LastShopperEvent, c.Store.Zone),
             Cell.Time(c.Facts.LastAdminAction, c.Store.Zone)])]);
@@ -137,13 +142,16 @@ public sealed class CrmOverviewReport(DateTimeOffset now, IReadOnlyList<ClientRo
     public override IReadOnlyList<ReportTable> Tables => [Stages, Attention, RecentTable];
 }
 
+public sealed record ClientNote(DateTimeOffset At, string Author, string Text);
+
 public sealed record ClientTimelineRow(DateTimeOffset At, string Name, string? User, JsonObject Props, IReadOnlyList<string> Changed);
 
 /// <summary>
 /// One client's card: stage, health and its admin actions oldest first, a save with the settings fields it changed. Only the
 /// fields' names and a few plain details are shown, never settings values, keys or tokens.
 /// </summary>
-public sealed class ClientCardReport(ClientRow client, string storeHash, IReadOnlyList<ClientTimelineRow> timeline) : Report
+public sealed class ClientCardReport(ClientRow client, string storeHash, IReadOnlyList<ClientTimelineRow> timeline,
+    IReadOnlyList<ClientNote>? notes = null) : Report
 {
     /// <summary>Event props shown on the card; anything else in props stays out of it.</summary>
     private static readonly string[] ShownProps = ["reason", "ready", "mode", "sample_rate", "by"];
@@ -157,9 +165,16 @@ public sealed class ClientCardReport(ClientRow client, string storeHash, IReadOn
 
     public IReadOnlyList<ClientTimelineRow> Timeline { get; } = timeline;
 
+    /// <summary>Gus's notes on the client, newest first.</summary>
+    public IReadOnlyList<ClientNote> Notes { get; } = notes ?? [];
+
+    public ReportTable NotesTable => new("client-notes", ["Время", "Автор", "Заметка"],
+        [.. Notes.Select(n => (IReadOnlyList<string>)[Cell.Time(n.At, Store.Zone), n.Author, n.Text])]);
+
     public ReportTable Summary => new("client-summary", ["Показатель", "Значение"],
     [
         ["Этап", Client.StageName],
+        ["Метки", Client.Tags.Count == 0 ? "—" : string.Join(", ", Client.Tags)],
         ["Здоровье", Client.HealthText],
         ["Режим", Store.Mode],
         ["Установлен", Cell.Time(Client.Facts.Setup.InstalledAt, Store.Zone)],
@@ -174,7 +189,7 @@ public sealed class ClientCardReport(ClientRow client, string storeHash, IReadOn
         [.. Timeline.Select(t => (IReadOnlyList<string>)[Cell.Time(t.At, Store.Zone), ActionName(t.Name), t.User ?? "—",
             string.Join(", ", t.Changed), Details(t.Props)])]);
 
-    public override IReadOnlyList<ReportTable> Tables => [Summary, TimelineTable];
+    public override IReadOnlyList<ReportTable> Tables => [Summary, NotesTable, TimelineTable];
 
     public static string ActionName(string name) => name switch
     {

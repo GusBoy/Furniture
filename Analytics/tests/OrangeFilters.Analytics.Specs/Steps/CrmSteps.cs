@@ -60,6 +60,21 @@ public sealed class CrmSteps(IngestWorld ingest, ScreenWorld screens, ConsoleWor
 
     private ClientQueries Clients => new(screens.Source);
 
+    private async Task SignInAsync()
+    {
+        if (console.AuthenticatorKeys.ContainsKey("gus")) return;
+        await console.CreateAdminAsync("gus");
+        await console.SignInAsync("gus");
+    }
+
+    private async Task EnsureStoreAsync(string store)
+    {
+        if (await Database.ScalarAsync<long>($"SELECT count(*) FROM analytics.store WHERE store_hash = '{store}'") == 0)
+            await SendAsync(AdminEvents.Installed(store, "1", Shop(store)));
+    }
+
+    private async Task<string> CardAsync(string store) => $"/clients/{await StoreIdAsync(store)}";
+
     // ---------- Given ----------
 
     [Given(@"^магазин ""([^""]*)"" установил приложение и ни разу не сохранял настройки$")]
@@ -108,6 +123,16 @@ public sealed class CrmSteps(IngestWorld ingest, ScreenWorld screens, ConsoleWor
         _contacts[store] = email;
     }
 
+    [Given(@"^Гас вошёл в консоль$")]
+    public Task ГасВошёл() => SignInAsync();
+
+    [Given(@"^у ""([^""]*)"" метка ""([^""]*)""$")]
+    public async Task УМетка(string store, string tag)
+    {
+        await EnsureStoreAsync(store);
+        await console.SubmitAsync(await CardAsync(store), new Dictionary<string, string> { ["tag"] = tag }, form: "form[data-form='tag']");
+    }
+
     [Given(@"^база приложения недоступна$")]
     public void БазаПриложенияНедоступна() => console.Contacts = new FailingContacts();
 
@@ -117,12 +142,30 @@ public sealed class CrmSteps(IngestWorld ingest, ScreenWorld screens, ConsoleWor
     public async Task ОткрываетКарточкуВКонсоли(string store)
     {
         if (_contacts.Count > 0) console.Contacts = new FixedContacts(_contacts);
-        if (!console.AuthenticatorKeys.ContainsKey("gus"))
-        {
-            await console.CreateAdminAsync("gus");
-            await console.SignInAsync("gus");
-        }
-        await console.GetAsync($"/clients/{await StoreIdAsync(store)}");
+        await SignInAsync();
+        await console.GetAsync(await CardAsync(store));
+    }
+
+    [When(@"^он добавляет к ""([^""]*)"" заметку ""([^""]*)"" и метку ""([^""]*)""$")]
+    public async Task ДобавляетЗаметкуИМетку(string store, string note, string tag)
+    {
+        await EnsureStoreAsync(store);
+        var card = await CardAsync(store);
+        await console.SubmitAsync(card, new Dictionary<string, string> { ["text"] = note }, form: "form[data-form='note']");
+        Assert.True(ConsoleWorld.IsRedirect(console.LastResponse), $"the note answered {(int)console.LastResponse.StatusCode}");
+        await console.SubmitAsync(card, new Dictionary<string, string> { ["tag"] = tag }, form: "form[data-form='tag']");
+        Assert.True(ConsoleWorld.IsRedirect(console.LastResponse), $"the tag answered {(int)console.LastResponse.StatusCode}");
+    }
+
+    [When(@"^он снимает у ""([^""]*)"" метку ""([^""]*)""$")]
+    public async Task СнимаетМетку(string store, string tag)
+    {
+        await console.GetAsync(await CardAsync(store));
+        var form = console.LastPage.QuerySelectorAll("form[data-form='untag']")
+            .Single(f => f.QuerySelector("input[name='tag']")?.GetAttribute("value") == tag);
+        var fields = form.QuerySelectorAll("input[type='hidden']").ToDictionary(i => i.GetAttribute("name")!, i => i.GetAttribute("value") ?? "");
+        await console.PostAsync(form.GetAttribute("action")!, fields);
+        Assert.True(ConsoleWorld.IsRedirect(console.LastResponse), $"untag answered {(int)console.LastResponse.StatusCode}");
     }
 
     [When(@"^Гас открывает «Все клиенты»$")]
@@ -195,6 +238,37 @@ public sealed class CrmSteps(IngestWorld ingest, ScreenWorld screens, ConsoleWor
         Assert.Equal(System.Net.HttpStatusCode.OK, console.LastResponse.StatusCode);
         Assert.NotNull(console.LastPage.QuerySelector("table[data-report='client-timeline']"));
         Assert.Contains(text, console.LastPage.Body!.TextContent, StringComparison.Ordinal);
+    }
+
+    [Then(@"^заметка и метка видны в карточке ""([^""]*)""$")]
+    public async Task ЗаметкаИМеткаВидны(string store)
+    {
+        await console.GetAsync(await CardAsync(store));
+        var notes = console.LastPage.QuerySelector("table[data-report='client-notes']");
+        Assert.NotNull(notes);
+        Assert.Contains("Позвонить про каталог", notes.TextContent, StringComparison.Ordinal);
+        Assert.Contains("gus", notes.TextContent, StringComparison.Ordinal);
+        var summary = console.LastPage.QuerySelector("table[data-report='client-summary']")!;
+        Assert.Contains("нужна помощь", summary.TextContent, StringComparison.Ordinal);
+    }
+
+    [Then(@"^в журнале действий есть ""([^""]*)"" и ""([^""]*)""$")]
+    public static async Task ВЖурналеЕсть(string first, string second)
+    {
+        foreach (var action in new[] { first, second })
+            Assert.Equal(1L, await Database.ScalarAsync<long>($"SELECT count(*) FROM analytics.audit_log WHERE action = '{action}' AND actor = 'gus'"));
+        Assert.Equal(0L, await Database.ScalarAsync<long>("SELECT count(*) FROM analytics.audit_log WHERE details::text LIKE '%Позвонить%'"));
+    }
+
+    [Then(@"^в журнале действий есть ""([^""]*)""$")]
+    public static async Task ВЖурналеЕстьОдно(string action) =>
+        Assert.Equal(1L, await Database.ScalarAsync<long>($"SELECT count(*) FROM analytics.audit_log WHERE action = '{action}' AND actor = 'gus'"));
+
+    [Then(@"^у ""([^""]*)"" в «Все клиенты» метки ""([^""]*)""$")]
+    public async Task УМеткиВоВсехКлиентах(string store, string tags)
+    {
+        await screens.ShowAsync<ClientsScreen>(await Clients.ClientsAsync(Now));
+        Assert.Equal(tags, screens.Row("clients", Shown(store))["Метки"]);
     }
 
     [Then(@"^в аналитической базе нет ""([^""]*)""$")]

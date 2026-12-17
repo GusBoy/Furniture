@@ -121,6 +121,8 @@ internal static class NightlySql
              d4 AS (DELETE FROM analytics.daily_zero       WHERE store_id IN (SELECT store_id FROM s) RETURNING 1),
              ae AS (DELETE FROM analytics.admin_event      WHERE store_id IN (SELECT store_id FROM s) RETURNING 1),
              sh AS (DELETE FROM analytics.settings_history WHERE store_id IN (SELECT store_id FROM s) RETURNING 1),
+             cn AS (DELETE FROM analytics.client_note      WHERE store_id IN (SELECT store_id FROM s) RETURNING 1),
+             ct AS (DELETE FROM analytics.client_tag       WHERE store_id IN (SELECT store_id FROM s) RETURNING 1),
              c  AS (DELETE FROM analytics.category         WHERE store_id IN (SELECT store_id FROM s) RETURNING 1),
              st AS (DELETE FROM analytics.store            WHERE store_id IN (SELECT store_id FROM s) RETURNING store_id)
         INSERT INTO analytics.audit_log (at, actor, action, store_id, details)

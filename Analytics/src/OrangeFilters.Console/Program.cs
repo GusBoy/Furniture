@@ -113,6 +113,7 @@ internal static class Program
         builder.Services.AddScoped<AdminAccounts>();
         builder.Services.AddScoped<AuditLog>();
         builder.Services.AddScoped<StoreData>();
+        builder.Services.AddScoped<ClientNotes>();
         builder.Services.AddHsts(o => o.MaxAge = TimeSpan.FromDays(365));
     }
 
