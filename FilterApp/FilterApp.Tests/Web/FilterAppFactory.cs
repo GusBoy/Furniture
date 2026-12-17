@@ -28,6 +28,8 @@ public sealed class FilterAppFactory : WebApplicationFactory<Program>
 
     public FakeNotifier Notifier { get; } = new();
 
+    public RecordingAdminEvents Admin { get; } = new();
+
     public string SettingsPath => Path.Combine(root, "settings", Store, "settings.json");
 
     public FilterAppFactory()
@@ -75,6 +77,8 @@ public sealed class FilterAppFactory : WebApplicationFactory<Program>
             services.AddSingleton<IBigCommerceOAuthClient>(OAuth);
             services.RemoveAll<IAppInstalledNotifier>();
             services.AddSingleton<IAppInstalledNotifier>(Notifier);
+            services.RemoveAll<IAdminEvents>();
+            services.AddSingleton<IAdminEvents>(Admin);
         });
     }
 

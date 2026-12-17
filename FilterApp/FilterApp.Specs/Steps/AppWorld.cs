@@ -20,6 +20,8 @@ public sealed class AppWorld
 
     public FakeNotifier Notifier { get; } = new();
 
+    public RecordingAdminEvents Admin { get; } = new();
+
     /// <summary>Shared across the scenario, like the singleton in the app.</summary>
     public InstallNotificationService Notifications { get; } =
         new(new ManualTimeProvider(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero)));
@@ -34,11 +36,11 @@ public sealed class AppWorld
 
     public string? TypedSynonyms { get; set; }
 
-    public InstallApp Install() => new(OAuth, Stores, Settings, Storefront, Notifier, Notifications, NullLogger<InstallApp>.Instance);
+    public InstallApp Install() => new(OAuth, Stores, Settings, Storefront, Notifier, Notifications, NullLogger<InstallApp>.Instance, Admin);
 
-    public OpenSettings Open() => new(Stores, Settings, Storefront);
+    public OpenSettings Open() => new(Stores, Settings, Storefront, Admin);
 
-    public SaveSettings Save() => new(Stores, Settings, Storefront, NullLogger<SaveSettings>.Instance);
+    public SaveSettings Save() => new(Stores, Settings, Storefront, NullLogger<SaveSettings>.Instance, Admin);
 
-    public UninstallApp Uninstall() => new(Stores, Storefront, NullLogger<UninstallApp>.Instance);
+    public UninstallApp Uninstall() => new(Stores, Storefront, NullLogger<UninstallApp>.Instance, Admin);
 }

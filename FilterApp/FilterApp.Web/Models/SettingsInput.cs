@@ -14,9 +14,12 @@ public sealed class SettingsInput
 
     public string? SearchSynonyms { get; set; }
 
+    /// <summary>off, counts or full; anything else keeps the store's mode.</summary>
+    public string? AnalyticsMode { get; set; }
+
     public IList<bool> FilterChecks { get; } = [];
 
     public IList<bool> RangeChecks { get; } = [];
 
-    public SettingsForm ToForm() => new(On, SortingValue, SearchSynonyms, [.. FilterChecks], [.. RangeChecks]);
+    public SettingsForm ToForm() => new(On, SortingValue, SearchSynonyms, [.. FilterChecks], [.. RangeChecks], AnalyticsMode);
 }

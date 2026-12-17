@@ -14,7 +14,8 @@ public sealed record SettingsForm(
     string? SortingValue,
     string? SearchSynonyms,
     IReadOnlyList<bool> FilterChecks,
-    IReadOnlyList<bool> RangeChecks);
+    IReadOnlyList<bool> RangeChecks,
+    string? AnalyticsMode = null);
 
 public abstract record SaveSettingsResult
 {
@@ -40,9 +41,13 @@ public abstract record SaveSettingsResult
 /// page config (existing tags only: a store still on the old script must not get a second client).
 /// </summary>
 public sealed partial class SaveSettings(
-    IStoreRepository stores, IStoreSettingsStore settings, IStorefrontSetup storefront, ILogger<SaveSettings> logger)
+    IStoreRepository stores, IStoreSettingsStore settings, IStorefrontSetup storefront, ILogger<SaveSettings> logger, IAdminEvents events)
 {
-    public async Task<SaveSettingsResult> HandleAsync(StoreHash store, SettingsForm form, CancellationToken cancellationToken)
+    public Task<SaveSettingsResult> HandleAsync(StoreHash store, SettingsForm form, CancellationToken cancellationToken) =>
+        HandleAsync(store, form, user: null, cancellationToken);
+
+    /// <param name="user">The BigCommerce user ID of the session, for the admin events.</param>
+    public async Task<SaveSettingsResult> HandleAsync(StoreHash store, SettingsForm form, string? user, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(form);
 
@@ -58,14 +63,19 @@ public sealed partial class SaveSettings(
             return new SaveSettingsResult.NotReady();
         }
 
+        // A second read is the "before" snapshot for the admin events: current is changed in place below.
+        var before = await settings.ReadAsync(store, cancellationToken).ConfigureAwait(false);
+
         Apply(current.FiltersViewModels, form.FilterChecks);
         Apply(current.RangesViewModels, form.RangeChecks);
         current.On = form.On;
         current.SortingValue = form.SortingValue;
         current.SearchSynonyms = form.SearchSynonyms;
+        current.ApplyAnalyticsMode(form.AnalyticsMode);
 
         if (!SearchSynonymParser.TryParse(form.SearchSynonyms, out _, out var synonymsError))
         {
+            events.SaveFailed(record, user, "synonyms");
             return new SaveSettingsResult.Invalid(current, AppMessages.NotSaved, synonymsError);
         }
 
@@ -76,10 +86,12 @@ public sealed partial class SaveSettings(
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             LogWriteFailed(logger, e, store.Value);
+            events.SaveFailed(record, user, "exception");
             return new SaveSettingsResult.Failed(current, AppMessages.SaveFailed);
         }
 
         LogSaved(logger, store.Value, current.On);
+        events.Saved(record, user, before, current);
         if (record.CanCallApi)
         {
             await storefront.PublishConfigAsync(record, createIfMissing: false, cancellationToken).ConfigureAwait(false);

@@ -29,7 +29,8 @@ public sealed partial class InstallApp(
     IStorefrontSetup storefront,
     IAppInstalledNotifier notifier,
     InstallNotificationService notifications,
-    ILogger<InstallApp> logger)
+    ILogger<InstallApp> logger,
+    IAdminEvents events)
 {
     public async Task<InstallResult> HandleAsync(OAuthCallback callback, CancellationToken cancellationToken)
     {
@@ -81,6 +82,7 @@ public sealed partial class InstallApp(
         var notified = await notifications.NotifyAsync(
             store, upsert, ct => notifier.SendAsync(record, ct), cancellationToken).ConfigureAwait(false);
         LogNotification(logger, store.Value, notified);
+        events.Installed(record);
 
         return new InstallResult.Installed(new StoreSession(store, grant.UserId, grant.UserEmail), message);
     }

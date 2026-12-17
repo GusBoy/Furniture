@@ -33,7 +33,7 @@ public sealed class HomeController(ISignedPayloadVerifier verifier) : Controller
             return Unauthorized();
         }
 
-        var page = await open.HandleAsync(store, cancellationToken).ConfigureAwait(false);
+        var page = await open.HandleAsync(store, StoreSessionPrincipal.UserOf(User), cancellationToken).ConfigureAwait(false);
         var message = page.Message ?? TempData[TokenMessageKey] as string;
         return page.State switch
         {
@@ -53,7 +53,7 @@ public sealed class HomeController(ISignedPayloadVerifier verifier) : Controller
             return Unauthorized();
         }
 
-        var result = await save.HandleAsync(store, input.ToForm(), cancellationToken).ConfigureAwait(false);
+        var result = await save.HandleAsync(store, input.ToForm(), StoreSessionPrincipal.UserOf(User), cancellationToken).ConfigureAwait(false);
         return result switch
         {
             SaveSettingsResult.Saved => LocalRedirect(FormPath),
@@ -63,6 +63,24 @@ public sealed class HomeController(ISignedPayloadVerifier verifier) : Controller
             SaveSettingsResult.Failed failed => View(new SettingsViewModel(failed.Settings, failed.Message)),
             _ => throw new InvalidOperationException("Unknown save result."),
         };
+    }
+
+    /// <summary>
+    /// The form's beacon when its tab closes with unsaved changes (settings_left_unsaved). The form sends its antiforgery
+    /// token with it; the store comes from the session.
+    /// </summary>
+    [Authorize]
+    [HttpPost]
+    public async Task<IActionResult> LeftUnsaved([FromServices] ReportLeftUnsaved report, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        if (StoreSessionPrincipal.StoreOf(User) is not { } store)
+        {
+            return Unauthorized();
+        }
+
+        await report.HandleAsync(store, StoreSessionPrincipal.UserOf(User), cancellationToken).ConfigureAwait(false);
+        return NoContent();
     }
 
     /// <summary>BigCommerce's install callback: exchange the code, save the store, open the form.</summary>

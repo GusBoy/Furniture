@@ -27,6 +27,10 @@ internal static class StoreSessionPrincipal
         return new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme));
     }
 
+    /// <summary>The BigCommerce user ID of the session, for the admin events; null when missing.</summary>
+    public static string? UserOf(ClaimsPrincipal user) =>
+        user.FindFirstValue(ClaimTypes.NameIdentifier) is { Length: > 0 } id ? id : null;
+
     public static StoreHash? StoreOf(ClaimsPrincipal user) =>
         StoreHash.TryParse(user.FindFirstValue(StoreClaim), out var store) ? store : null;
 }

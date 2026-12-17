@@ -23,18 +23,20 @@ public sealed class HandlerFixture
 
     public FakeNotifier Notifier { get; } = new();
 
+    public RecordingAdminEvents Admin { get; } = new();
+
     public ManualTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
 
     public StoreHash Hash { get; } = StoreHash.Parse(Store);
 
     public InstallApp Install() => new(OAuth, Stores, Settings, Storefront, Notifier,
-        new InstallNotificationService(Clock), NullLogger<InstallApp>.Instance);
+        new InstallNotificationService(Clock), NullLogger<InstallApp>.Instance, Admin);
 
-    public OpenSettings Open() => new(Stores, Settings, Storefront);
+    public OpenSettings Open() => new(Stores, Settings, Storefront, Admin);
 
-    public SaveSettings Save() => new(Stores, Settings, Storefront, NullLogger<SaveSettings>.Instance);
+    public SaveSettings Save() => new(Stores, Settings, Storefront, NullLogger<SaveSettings>.Instance, Admin);
 
-    public UninstallApp Uninstall() => new(Stores, Storefront, NullLogger<UninstallApp>.Instance);
+    public UninstallApp Uninstall() => new(Stores, Storefront, NullLogger<UninstallApp>.Instance, Admin);
 
     public void Installed(string token = "token-1") =>
         Stores.Add(new StoreRecord(Hash, FakeOAuthClient.ClientId, token, "42", "owner@example.com"));

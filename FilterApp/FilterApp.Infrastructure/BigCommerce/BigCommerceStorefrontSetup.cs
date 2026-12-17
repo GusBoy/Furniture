@@ -1,6 +1,7 @@
 using BigCommerceAPI;
 using FilterApp.Application.Abstractions;
 using FilterApp.Application.Stores;
+using FilterApp.Infrastructure.Analytics;
 using FilterApp.Infrastructure.Options;
 using FilterApp.Infrastructure.Storage;
 using FurnitureService.Filter;
@@ -20,6 +21,7 @@ public sealed partial class BigCommerceStorefrontSetup(
     FileStoreSettingsStore files,
     IOptions<BigCommerceOptions> bigCommerce,
     IOptions<FilterScriptOptions> script,
+    IOptions<AnalyticsOptions> analytics,
     TimeProvider timeProvider,
     ILogger<BigCommerceStorefrontSetup> logger) : IStorefrontSetup
 {
@@ -63,7 +65,8 @@ public sealed partial class BigCommerceStorefrontSetup(
             }
 
             var result = publisher.Publish(Api(store), settings, options.Version,
-                FilterConfigPublisher.ScriptUrl(options.BaseUrl, options.Version), createIfMissing);
+                FilterConfigPublisher.ScriptUrl(options.BaseUrl, options.Version), createIfMissing,
+                analyticsEndpoint: analytics.Value.StorefrontUrl?.ToString());
             LogPublished(logger, store.Store.Value, result.Config, result.Main);
             return true;
         }

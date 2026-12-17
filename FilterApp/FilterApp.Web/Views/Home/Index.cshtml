@@ -11,7 +11,7 @@
 
 @if (settings is not null)
 {
-    <form method="post" action="/home/index" asp-antiforgery="true">
+    <form method="post" action="/home/index" asp-antiforgery="true" data-left-unsaved="/home/leftunsaved">
         <p><button type="submit" class="btn">Save</button></p>
 
         <div>
@@ -54,6 +54,35 @@
         }
         <div><small>At most @SearchSynonymParser.MaxGroups groups and @SearchSynonymParser.MaxWordLength characters per word or phrase.</small></div>
 
+        @* Task 5.4.0 (openspec/changes/filter-analytics): the store's analytics mode and what each one means for its shoppers. *@
+        @{ var analyticsMode = settings.CurrentAnalyticsMode(); }
+        <h3>Shopper analytics</h3>
+        <div class="analytics-modes">
+            <div>
+                <label>
+                    <input type="radio" name="AnalyticsMode" value="off" checked="@(analyticsMode == AnalyticsModes.Off)" />
+                    <strong>Off.</strong> Orange Filters collects nothing about shoppers.
+                </label>
+            </div>
+            <div>
+                <label>
+                    <input type="radio" name="AnalyticsMode" value="counts" checked="@(analyticsMode == AnalyticsModes.Counts)" />
+                    <strong>Counts (recommended).</strong> Anonymous totals: which filters, searches and products shoppers use.
+                    No visitor ID and nothing that follows a shopper from page to page, so no cookie consent is needed.
+                </label>
+            </div>
+            <div>
+                <label>
+                    <input type="radio" name="AnalyticsMode" value="full" checked="@(analyticsMode == AnalyticsModes.Full)" />
+                    <strong>Visitor paths.</strong> Counts, plus each shopper's path through filters and products under a random ID.
+                    The ID is kept only for shoppers who accept analytics cookies in your store's cookie consent banner and have not
+                    turned on Global Privacy Control; everyone else is counted without it. Turn on the BigCommerce cookie consent banner
+                    and mention Orange Filters analytics in your store's privacy policy before choosing this.
+                </label>
+            </div>
+            <div><small>The change reaches your storefront when you save.</small></div>
+        </div>
+
         <p><button type="submit" class="btn">Save</button></p>
         <p>
             <a href="https://orange5.com/#contact" target="_blank" rel="noopener">Contact Us</a>.
@@ -61,3 +90,4 @@
         </p>
     </form>
 }
+<script src="~/js/left-unsaved.js" asp-append-version="true"></script>

@@ -12,6 +12,10 @@
     <PackageReference Include="Newtonsoft.Json" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The bodies of POST /a: the legacy app's builder, shared so both apps send the same events (task 5.4.0). -->
+    <Compile Include="..\..\FilterAppWeb\Helper\AdminEvents.cs" Link="Analytics\AdminEvents.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="FilterApp.Tests" />
   </ItemGroup>
   <ItemGroup>

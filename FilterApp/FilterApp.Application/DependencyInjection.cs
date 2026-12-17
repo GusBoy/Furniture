@@ -1,3 +1,4 @@
+using FilterApp.Application.Abstractions;
 using FilterApp.Application.Install;
 using FilterApp.Application.Settings;
 using FilterApp.Application.Uninstall;
@@ -12,11 +13,13 @@ public static class DependencyInjection
     public static IServiceCollection AddFilterAppApplication(this IServiceCollection services)
     {
         services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton<IAdminEvents, NoAdminEvents>();
         services.AddSingleton(sp => new InstallNotificationService(sp.GetRequiredService<TimeProvider>()));
         services.AddScoped<InstallApp>();
         services.AddScoped<OpenSettings>();
         services.AddScoped<SaveSettings>();
         services.AddScoped<UninstallApp>();
+        services.AddScoped<ReportLeftUnsaved>();
         return services;
     }
 }

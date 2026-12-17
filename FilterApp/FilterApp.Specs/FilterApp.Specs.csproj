@@ -23,6 +23,7 @@
     <Compile Include="..\FilterApp.Tests\Fakes\FakeOAuthClient.cs" Link="Fakes\FakeOAuthClient.cs" />
     <Compile Include="..\FilterApp.Tests\Fakes\FakeNotifier.cs" Link="Fakes\FakeNotifier.cs" />
     <Compile Include="..\FilterApp.Tests\Fakes\ManualTimeProvider.cs" Link="Fakes\ManualTimeProvider.cs" />
+    <Compile Include="..\FilterApp.Tests\Fakes\RecordingAdminEvents.cs" Link="Fakes\RecordingAdminEvents.cs" />
   </ItemGroup>
   <ItemGroup>
     <!-- Moved to Shared/BigCommerce.Apps in phase 4. -->
