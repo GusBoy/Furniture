@@ -1,3 +1,4 @@
+@inherits ReportComponent
 <section class="of-screen" data-screen="dead-ends">
     <ScreenHeader Title="Тупики" Store="Report.Store" Period="Report.Period" />
     <ReportTableView Table="Report.ZeroTable" Caption="Сочетания фильтров, после которых не осталось товаров" CsvHref="@CsvHref?.Invoke(Report.ZeroTable.Id)" />

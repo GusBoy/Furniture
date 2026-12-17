@@ -1,10 +1,11 @@
+@inherits ReportComponent
 <section class="of-screen" data-screen="filters">
     <ScreenHeader Title="Фильтры" Store="Report.Store" Period="Report.Period" />
-    <p class="of-category" data-category="@(Report.Category?.Id)">Категория: @(Report.Category?.Name ?? "все")</p>
+    <p class="of-category" data-category="@(Report.Category?.Id)">@T("Категория:") @(Report.Category?.Name ?? T("все"))</p>
     @if (CategoryHref is not null && Report.Categories.Count > 0)
     {
         <nav class="of-categories">
-            <a href="@CategoryHref(null)">все</a>
+            <a href="@CategoryHref(null)">@T("все")</a>
             @foreach (var c in Report.Categories)
             {
                 <a href="@CategoryHref(c.Id)" aria-current="@(c.Id == Report.Category?.Id ? "page" : null)">@c.Name</a>
@@ -12,14 +13,14 @@
         </nav>
     }
     <ReportTableView Table="Report.Facets" CsvHref="@CsvHref?.Invoke(Report.Facets.Id)" />
-    <h2>Не используются</h2>
+    <h2>@T("Не используются")</h2>
     @if (Report.Unused.Count == 0)
     {
-        <p class="of-empty">Все отмеченные фасеты кто-то выбирал за этот период.</p>
+        <p class="of-empty">@T("Все отмеченные фасеты кто-то выбирал за этот период.")</p>
     }
     else
     {
-        <p>Эти фасеты показаны в магазине, но за период их не выбрал никто. Их можно скрыть в настройках фильтра.</p>
+        <p>@T("Эти фасеты показаны в магазине, но за период их не выбрал никто. Их можно скрыть в настройках фильтра.")</p>
         <ul data-list="unused">
             @foreach (var f in Report.Unused)
             {

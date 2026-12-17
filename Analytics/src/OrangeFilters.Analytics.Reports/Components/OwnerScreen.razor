@@ -1,0 +1,26 @@
+@* The store owner's tab (task 5.4): one of the owner's screens, in the host's language, without CSV links. *@
+<CascadingValue Value="Text" IsFixed="true">
+    @switch (Report)
+    {
+        case OverviewReport r:
+            <OverviewScreen Report="r" />
+            break;
+        case FiltersReport r:
+            <FiltersScreen Report="r" CategoryHref="CategoryHref" />
+            break;
+        case DeadEndsReport r:
+            <DeadEndsScreen Report="r" />
+            break;
+        case SearchReport r:
+            <SearchScreen Report="r" />
+            break;
+    }
+</CascadingValue>
+
+@code {
+    [Parameter, EditorRequired] public Report Report { get; set; } = default!;
+
+    [Parameter] public ReportText? Text { get; set; }
+
+    [Parameter] public Func<int?, string>? CategoryHref { get; set; }
+}
