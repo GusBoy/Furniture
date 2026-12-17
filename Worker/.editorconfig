@@ -1,0 +1,14 @@
+root = false
+
+[*.cs]
+# Hosting code and tests read better without ConfigureAwait noise; the library projects keep it anyway.
+dotnet_diagnostic.CA2007.severity = none
+# Public types in an app are not a published API.
+dotnet_diagnostic.CA1515.severity = none
+# Messages are English-only for now; localisation is out of scope.
+dotnet_diagnostic.CA1303.severity = none
+csharp_style_namespace_declarations = file_scoped:warning
+
+# Test names read as sentences.
+[{FurnitureWorker.Tests,FurnitureWorker.Specs}/**.cs]
+dotnet_diagnostic.CA1707.severity = none

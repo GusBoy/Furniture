@@ -1,0 +1,6 @@
+<Project>
+  <!-- The FurnitureService port (phase 5: Windows service + Web API SelfHost → .NET 10 Worker Service).
+       Same strict .NET 10 settings as FilterApp and Shipper (eng/Net10Strict.props); the legacy-job quarantine opts out. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <Import Project="$(MSBuildThisFileDirectory)../eng/Net10Strict.props" />
+</Project>

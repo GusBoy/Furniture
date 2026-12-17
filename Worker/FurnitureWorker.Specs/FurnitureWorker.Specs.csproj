@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- BDD: what the operator and the callers of the service see, in Gherkin (Features/*.feature), run by Reqnroll on
+       xUnit v3 against the application layer with in-memory doubles. HTTP is covered by FurnitureWorker.Tests/Web. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Reqnroll.xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FurnitureWorker.Application\FurnitureWorker.Application.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The same in-memory doubles as the unit tests. -->
+    <Compile Include="..\FurnitureWorker.Tests\Fakes\Doubles.cs" Link="Fakes\Doubles.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Reqnroll" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

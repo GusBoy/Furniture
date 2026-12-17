@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Quarantine for the FurnitureService job code (import, export, filters, stock mails): about 14 000 lines with no
+       tests, against live Ashley, Coaster, BigCommerce and Shopify accounts. The files are linked unchanged from
+       FurnitureService, so both hosts run the same code until the old service is retired. Only the host shell
+       (Program.LogIt, RunIt, FSTask timers, WorkController) is replaced, see Bridge/. Legacy style: nullable off, analyzers
+       relaxed, warnings are not errors. -->
+  <PropertyGroup>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AnalysisLevel>none</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <RootNamespace>FurnitureService</RootNamespace>
+    <NoWarn>$(NoWarn);CS0168;CS0219;CS0414;CS0649;CS1998;CS0162;CS4014;CS0618;SYSLIB0014;CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\FurnitureService\Code\*.cs" Link="Linked\Code\%(Filename)%(Extension)" />
+    <Compile Include="..\..\FurnitureService\Filter\*.cs" Link="Linked\Filter\%(Filename)%(Extension)" />
+    <Compile Include="..\..\FurnitureService\Helper\*.cs" Link="Linked\Helper\%(Filename)%(Extension)" />
+    <Compile Include="..\..\FurnitureService\Stock\*.cs" Link="Linked\Stock\%(Filename)%(Extension)" />
+    <!-- Not used by the worker (it schedules with JobScheduler). Linked only so FurnitureWorker.Tests can compare the new
+         next-run calculation with the old FSTask timer (characterization). -->
+    <Compile Include="..\..\FurnitureService\Task.cs" Link="Linked\Task.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\AshleyApi\AshleyApi.csproj" />
+    <ProjectReference Include="..\..\BigCommerceAPI\BigCommerceAPI.csproj" />
+    <ProjectReference Include="..\..\CoasterAPI\CoasterApi.csproj" />
+    <ProjectReference Include="..\..\FreightClubAPI\FreightClubApi.csproj" />
+    <ProjectReference Include="..\..\FurnitureCommon\FurnitureCommon.csproj" />
+    <ProjectReference Include="..\..\FurnitureDatabase\FurnitureDatabase.csproj" />
+    <ProjectReference Include="..\..\FurnitureFeed\FurnitureFeed.csproj" />
+    <ProjectReference Include="..\..\FurnitureFilter\FurnitureFilter.csproj" />
+    <ProjectReference Include="..\..\ShopifyApi\ShopifyApi.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 4.x: MailKit 5 changed SendAsync, which Utils.cs calls; 4.18.2 is the patched 4.x line. -->
+    <PackageReference Include="MailKit" VersionOverride="4.18.2" />
+    <!-- Security pins for the worker only (the central versions are the net48 pins; phase 8 moves those too):
+         Azure.Identity/MSAL (GHSA-m5vv-6r4h-3vj9) under Microsoft.Data.SqlClient, MimeKit (GHSA-g7hc-96xr-gvvx) and
+         System.Security.Cryptography.Pkcs (GHSA-2fmv-rv2c-59x7, GHSA-846f-f764-76mx) under MailKit. -->
+    <PackageReference Include="Azure.Identity" VersionOverride="1.21.0" />
+    <PackageReference Include="Microsoft.Identity.Client" VersionOverride="4.94.0" />
+    <PackageReference Include="Microsoft.Identity.Client.Extensions.Msal" VersionOverride="4.94.0" />
+    <PackageReference Include="MimeKit" VersionOverride="4.18.2" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" VersionOverride="10.0.16" />
+    <PackageReference Include="Newtonsoft.Json" />
+    <PackageReference Include="ObjectsComparer" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" />
+  </ItemGroup>
+</Project>

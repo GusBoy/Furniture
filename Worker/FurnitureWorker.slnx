@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/legacy/">
+    <Project Path="FurnitureWorker.LegacyJobs/FurnitureWorker.LegacyJobs.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="FurnitureWorker.Application/FurnitureWorker.Application.csproj" />
+    <Project Path="FurnitureWorker.Infrastructure/FurnitureWorker.Infrastructure.csproj" />
+    <Project Path="FurnitureWorker.Host/FurnitureWorker.Host.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="FurnitureWorker.Tests/FurnitureWorker.Tests.csproj" />
+    <Project Path="FurnitureWorker.Specs/FurnitureWorker.Specs.csproj" />
+  </Folder>
+</Solution>

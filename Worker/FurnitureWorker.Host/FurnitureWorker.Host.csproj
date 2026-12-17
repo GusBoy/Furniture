@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- The FurnitureService port: a .NET 10 Worker Service (Windows service via UseWindowsService) that runs the legacy
+       jobs on their old timers and serves the old Work API on Kestrel. Commands (see Hosting/HostCommands.cs):
+       prepare-config and run-once. -->
+  <PropertyGroup>
+    <UserSecretsId>furniture-worker-8c4e2d17</UserSecretsId>
+    
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FurnitureWorker.Application\FurnitureWorker.Application.csproj" />
+    <ProjectReference Include="..\FurnitureWorker.Infrastructure\FurnitureWorker.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" />
+    <PackageReference Include="NLog.Web.AspNetCore" />
+    <!-- The legacy Web API wrote JSON with Newtonsoft (PascalCase, nulls included); the callers parse that shape. -->
+    <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Update="nlog.config" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="FurnitureWorker.Tests" />
+  </ItemGroup>
+</Project>

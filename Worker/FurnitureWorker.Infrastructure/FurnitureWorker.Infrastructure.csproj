@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Adapters to the legacy job code (FurnitureWorker.LegacyJobs): the job bodies exactly as RunIt called them, the box
+       and store queries of FDatabase, the filter feed, the legacy config file and the Program.LogIt → ILogger bridge. -->
+  <PropertyGroup>
+    <!-- Red phase only (stubs that do not read their dependencies yet); removed with the green commit. -->
+    <NoWarn>$(NoWarn);CS9113</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FurnitureWorker.Application\FurnitureWorker.Application.csproj" />
+    <ProjectReference Include="..\FurnitureWorker.LegacyJobs\FurnitureWorker.LegacyJobs.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The version the legacy job code reads its settings with. -->
+    <PackageReference Include="System.Configuration.ConfigurationManager" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="FurnitureWorker.Tests" />
+  </ItemGroup>
+</Project>
