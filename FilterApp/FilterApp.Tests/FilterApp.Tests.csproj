@@ -9,11 +9,13 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\FilterApp.Application\FilterApp.Application.csproj" />
     <ProjectReference Include="..\FilterApp.Infrastructure\FilterApp.Infrastructure.csproj" />
     <ProjectReference Include="..\FilterApp.Tests.Legacy\FilterApp.Tests.Legacy.csproj" />
+    <ProjectReference Include="..\FilterApp.Web\FilterApp.Web.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
