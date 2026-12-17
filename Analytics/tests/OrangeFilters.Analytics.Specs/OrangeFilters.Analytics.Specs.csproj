@@ -9,6 +9,9 @@
   <ItemGroup>
     <!-- features join this project as their tasks start: ingest first (task 3) -->
     <ReqnrollFeatureFiles Include="..\..\..\openspec\changes\filter-analytics\features\ingest.feature" Link="Features\ingest.feature" />
+    <!-- the nightly job (task 3.4); their console scenarios stay pending until task 5 -->
+    <ReqnrollFeatureFiles Include="..\..\..\openspec\changes\filter-analytics\features\console-reports.feature" Link="Features\console-reports.feature" />
+    <ReqnrollFeatureFiles Include="..\..\..\openspec\changes\filter-analytics\features\data-deletion.feature" Link="Features\data-deletion.feature" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
@@ -21,6 +24,8 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- a scenario whose steps belong to a later task (the console, task 5) shows as skipped, not failed -->
+    <Content Include="reqnroll.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\OrangeFilters.Analytics\OrangeFilters.Analytics.csproj" />

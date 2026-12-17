@@ -50,6 +50,7 @@ public sealed class IngestWorld : IAsyncDisposable
             web.UseSetting("ConnectionStrings:Analytics", Database.As("of_ingest"));
             if (PartitionJobEnabled) web.UseSetting("ConnectionStrings:AnalyticsJobs", Database.As("of_jobs"));
             web.UseSetting("Analytics:WriteInterval", "00:00:00.200");
+            web.UseSetting("Analytics:RunNightly", "false"); // the report and deletion specs run the nightly job themselves
             web.ConfigureServices(services =>
             {
                 services.RemoveAll<TimeProvider>();

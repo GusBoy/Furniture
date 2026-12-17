@@ -13,4 +13,8 @@ public sealed class AnalyticsOptions
     public int RateLimitPerMinute { get; set; } = 120;
     /// <summary>Addresses of the reverse proxies (IIS) whose X-Forwarded-For is trusted.</summary>
     public IList<string> KnownProxies { get; } = [];
+    /// <summary>When the nightly job runs, server time (design, decision 7).</summary>
+    public TimeOnly NightlyAt { get; set; } = new(3, 0);
+    /// <summary>The nightly job runs only with a jobs connection, and can be switched off (the ingest specs do).</summary>
+    public bool RunNightly { get; set; } = true;
 }

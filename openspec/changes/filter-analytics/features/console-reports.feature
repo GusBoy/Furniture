@@ -12,11 +12,12 @@ Feature: Отчёты панели
       | s1     | list_view Living Room; filter_apply Color=Grey (34); product_click #5                    |
       | s2     | list_view Living Room; filter_apply Color=Grey (34); filter_apply Material=Glass (0); list_leave без перехода |
       | s3     | list_view Living Room; filter_apply Color=Grey (34); filter_remove Color=Grey через 4 с; list_leave без перехода |
+      | s4     | list_view Living Room; list_leave без перехода                                            |
     And ночная задача сводок отработала за "2027-01-10"
 
   Scenario: Обзор
     When Гас открывает "Обзор" магазина "orange5" за "2027-01-10"
-    Then показы списков 3, сессий с фильтром 3, тупиков с нулём 1, уходов без перехода после фильтра 2, переходов в товар 1
+    Then показы списков 4, сессий с фильтром 3, тупиков с нулём 1, уходов без перехода после фильтра 2, переходов в товар 1
 
   Scenario: Фильтры
     When Гас открывает "Фильтры" магазина "orange5" категории "Living Room"

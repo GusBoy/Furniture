@@ -8,6 +8,7 @@ using Npgsql;
 using OrangeFilters.Analytics;
 using OrangeFilters.Analytics.Data;
 using OrangeFilters.Analytics.Ingest;
+using OrangeFilters.Analytics.Jobs;
 using OrangeFilters.Analytics.Partitions;
 using OrangeFilters.Analytics.Stores;
 using OrangeFilters.Analytics.Writing;
@@ -35,6 +36,9 @@ if (!string.IsNullOrEmpty(jobsConnection))
     builder.Services.AddSingleton(_ => new JobsDataSource(NpgsqlDataSource.Create(jobsConnection)));
     builder.Services.AddSingleton<PartitionJob>();
     builder.Services.AddHostedService(sp => sp.GetRequiredService<PartitionJob>());
+    builder.Services.AddSingleton<NightlyJob>();
+    if (builder.Configuration.GetValue($"{AnalyticsOptions.Section}:{nameof(AnalyticsOptions.RunNightly)}", true))
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<NightlyJob>());
 }
 
 builder.Services.AddSingleton(TimeProvider.System);

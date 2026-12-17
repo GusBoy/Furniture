@@ -4,7 +4,7 @@ using Reqnroll;
 namespace OrangeFilters.Analytics.Specs.Support;
 
 [Binding]
-public sealed class Hooks(IngestWorld world)
+public sealed class Hooks(IngestWorld world, JobsWorld jobs)
 {
     [BeforeScenario(Order = 0)]
     public static Task ResetDatabaseAsync() => Database.ResetAsync();
@@ -15,5 +15,6 @@ public sealed class Hooks(IngestWorld world)
         // a scenario that failed while the database was paused must not leave it paused for the next one
         if (Database.Container.State == TestcontainersStates.Paused) await Database.Container.UnpauseAsync();
         await world.DisposeAsync();
+        await jobs.DisposeAsync();
     }
 }
