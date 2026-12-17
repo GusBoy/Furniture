@@ -26,7 +26,7 @@ decision: "Владелец, 2026-12-17 23:01 и 23:03 (голосом): пер�
 | `ScriptManager`, `WebDav`, `FilterSettings`, `SearchSynonymParser` | `FurnitureCommon/Filters` | фаза 1, общая библиотека |
 | Клиенты BigCommerce, витринный JS и GraphQL-адаптер | `BigCommerceAPI`, `FurnitureFilter` | фаза 1 / без изменений (PV-4) |
 | Таблица настроек магазинов `FilterAppSettingsBigCommerce` | `FurnitureDatabase/FilterAppSettingsSql.cs` | единственная таблица фильтров |
-| Панель статуса и перезапуска фильтров banner.orange5.com | `Admin/Admin.ClientWeb*` | фаза 6, код готов (вопрос Q-F1) |
+| Панель статуса и перезапуска фильтров banner.orange5.com | `Admin/Admin.ClientWeb*` | фаза 6, код готов; входит в фильтры (Q-F1) |
 
 **Не фильтры (на паузе, не удалено):** админка Furniture5, Shipper (фаза 4), мебельные задачи службы (импорт Ashley,
 выгрузки в BigCommerce и Shopify, коробки `GetBoxes`), MotorStateDistr, фаза 7, перевод всего приложения на PostgreSQL.
@@ -81,4 +81,4 @@ flowchart LR
 
 | ID | Вопрос | Предложение |
 |---|---|---|
-| **Q-F1 — ClientWeb** | Панель banner.orange5.com (статус и перезапуск фильтров + страница пароля Ashley) — часть фильтров? | да: она уже перенесена, включена в `Filters.slnx` |
+| **Q-F1 — ClientWeb** | Закрыт 2026-12-17: владелец — панель banner.orange5.com входит в фильтры, раз она уже перенесена и много работы не требует. Оставлена как есть | — |
