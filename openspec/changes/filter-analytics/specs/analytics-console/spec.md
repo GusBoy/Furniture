@@ -131,3 +131,39 @@
 #### Scenario: The visitor's ID is not kept
 - **WHEN** администратор удаляет данные посетителя
 - **THEN** в журнале записано, кто и сколько событий удалил, но не ID посетителя
+
+### Requirement: Cross-client CRM
+
+The console SHALL show every client store with a computed lifecycle stage (installed, configured, live, quiet, uninstalled), health flags (no events for over a day while collecting, token problem, failed saves, stuck), last owner activity and a four-week usage trend; a per-client timeline of admin events; an "needs attention" overview; and the owner's own notes and tags. Stage and health SHALL be computed from events, not stored. Notes, tags and mode requests SHALL be written to the audit log in the same transaction. The CRM SHALL hold no shopper personal data and no owner e-mail.
+
+#### Scenario: Stage from events
+- **WHEN** a store has installed and never saved, another saved and had shopper events yesterday, and a third uninstalled
+- **THEN** "All clients" shows them as installed, live and uninstalled
+
+#### Scenario: Silent store needs attention
+- **WHEN** a collecting store has had no shopper events for two days
+- **THEN** the overview lists it under "needs attention" with that reason
+
+#### Scenario: Client timeline
+- **WHEN** the owner opens a client card
+- **THEN** it lists that store's admin events in order with changed fields and no e-mail or tokens
+
+#### Scenario: Notes are audited
+- **WHEN** the owner adds a note and a tag to a client
+- **THEN** both show on the card and the audit log has an entry for each
+
+### Requirement: Mode change from the console
+
+The console SHALL request a store's analytics mode and sample rate after a fresh sign-in, keeping at most one pending request per store; FilterApp SHALL apply it through the store's settings file and tag publishing, then mark it applied or failed and emit `analytics_mode_changed` with `by = console`.
+
+#### Scenario: Requested mode is applied
+- **WHEN** the owner requests mode full at sample 0.5 and FilterApp applies pending requests
+- **THEN** the store's settings show full at 0.5, the event is recorded and the card shows applied
+
+### Requirement: Owner analytics tab
+
+FilterApp SHALL show a store owner the overview, filters, dead ends and search screens for their own store only, chosen from the verified BigCommerce session and never from the address or form. Without an analytics connection string the tab SHALL say analytics is not connected and the rest of the app SHALL work.
+
+#### Scenario: Own store only
+- **WHEN** an owner opens the tab with a valid signed payload
+- **THEN** only their store's data is shown and the address carries no store parameter
