@@ -79,6 +79,35 @@
             }
             <div><small>At most @FurnitureCommon.Filters.SearchSynonymParser.MaxGroups groups and @FurnitureCommon.Filters.SearchSynonymParser.MaxWordLength characters per word or phrase.</small></div>
 
+            @* Task 4.4 (openspec/changes/filter-analytics): the store's analytics mode and what each one means for its shoppers. *@
+            @{ var analyticsMode = Model.FilterSettings.CurrentAnalyticsMode(); }
+            <h3>Shopper analytics</h3>
+            <div class="analytics-modes">
+                <div>
+                    <label>
+                        <input type="radio" name="FilterSettings.AnalyticsMode" value="off" checked="@(analyticsMode == "off")" />
+                        <strong>Off.</strong> Orange Filters collects nothing about shoppers.
+                    </label>
+                </div>
+                <div>
+                    <label>
+                        <input type="radio" name="FilterSettings.AnalyticsMode" value="counts" checked="@(analyticsMode == "counts")" />
+                        <strong>Counts (recommended).</strong> Anonymous totals: which filters, searches and products shoppers use.
+                        No visitor ID and nothing that follows a shopper from page to page, so no cookie consent is needed.
+                    </label>
+                </div>
+                <div>
+                    <label>
+                        <input type="radio" name="FilterSettings.AnalyticsMode" value="full" checked="@(analyticsMode == "full")" />
+                        <strong>Visitor paths.</strong> Counts, plus each shopper's path through filters and products under a random ID.
+                        The ID is kept only for shoppers who accept analytics cookies in your store's cookie consent banner and have not
+                        turned on Global Privacy Control; everyone else is counted without it. Turn on the BigCommerce cookie consent banner
+                        and mention Orange Filters analytics in your store's privacy policy before choosing this.
+                    </label>
+                </div>
+                <div><small>The change reaches your storefront when you save.</small></div>
+            </div>
+
             <br />
             <br />
             <input type="submit" value="Save" class="btn btn-primary btn-lg" />
@@ -95,6 +124,24 @@
 }
 
 <script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script>
+    // settings_left_unsaved (task 4.4): when the form was changed and the tab closes without saving, the app is told once.
+    // The request goes to the app, not to the analytics ingest: the app knows the store from its own cookie.
+    (function () {
+        var form = document.querySelector("form");
+        if (!form || !navigator.sendBeacon) return;
+        var dirty = false, told = false;
+        var mark = function () { dirty = true; };
+        form.addEventListener("input", mark);
+        form.addEventListener("change", mark);
+        form.addEventListener("submit", function () { dirty = false; });
+        window.addEventListener("pagehide", function () {
+            if (!dirty || told) return;
+            told = true;
+            try { navigator.sendBeacon("@Url.Action("LeftUnsaved", "Home")"); } catch (e) { /* the admin never fails because of analytics */ }
+        });
+    })();
+</script>
 <script>
     $("#btnName").on("click", function () {
         $("#labelUpdatingProcess").show();

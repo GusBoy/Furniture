@@ -44,6 +44,21 @@ namespace FurnitureCommon.Filters
             return mode == AnalyticsModes.Counts || mode == AnalyticsModes.Full ? mode : AnalyticsModes.Off;
         }
 
+        /// <summary>
+        /// The mode chosen in the settings form. Returns true when the mode changed. A missing or unknown value keeps the mode, so a form
+        /// without the switch cannot turn the analytics off. A store that starts collecting without a key (a file from before the
+        /// analytics) gets one; switching off keeps the key, so a later switch back keeps the store's history under the same key.
+        /// </summary>
+        public bool ApplyAnalyticsMode(string requested)
+        {
+            var mode = (requested ?? "").Trim().ToLowerInvariant();
+            if (mode != AnalyticsModes.Off && mode != AnalyticsModes.Counts && mode != AnalyticsModes.Full) return false;
+            if (mode != AnalyticsModes.Off && string.IsNullOrWhiteSpace(AnalyticsKey)) AnalyticsKey = NewAnalyticsKey();
+            if (mode == CurrentAnalyticsMode()) return false;
+            AnalyticsMode = mode;
+            return true;
+        }
+
         /// <summary>A new ingest key: 16 random bytes, base64url without padding (22 characters).</summary>
         public static string NewAnalyticsKey()
         {

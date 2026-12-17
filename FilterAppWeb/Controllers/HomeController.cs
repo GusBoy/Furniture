@@ -306,6 +306,8 @@ namespace FilterAppWeb.Controllers
                         FilterAppViewModel.FilterSettings.On = model.FilterSettings.On;
                         FilterAppViewModel.FilterSettings.SortingValue = model.FilterSettings.SortingValue;
                         FilterAppViewModel.FilterSettings.SearchSynonyms = model.FilterSettings.SearchSynonyms;
+                        // A missing or unknown value keeps the mode; a store that starts collecting gets its ingest key here.
+                        FilterAppViewModel.FilterSettings.ApplyAnalyticsMode(model.FilterSettings.AnalyticsMode);
 
                         // Synonyms over the limits: the form comes back with what the merchant typed and the reason; nothing is saved or published.
                         List<List<string>> synonymGroups;
@@ -505,6 +507,32 @@ namespace FilterAppWeb.Controllers
             return View();
         }
 
+
+        /// <summary>
+        /// The settings form was changed and its tab closed without saving (the form's beacon, task 4.4). The store comes from the
+        /// app's own cookie, as for the form itself; the request carries nothing else. Always answers 204.
+        /// </summary>
+        [HttpPost]
+        public async Task<ActionResult> LeftUnsaved()
+        {
+            try
+            {
+                var cookie = Request.Cookies["UserData"];
+                var store = cookie == null ? "" : cookie["StoreId"];
+                if (!string.IsNullOrEmpty(store) && AdminTracker.Enabled)
+                {
+                    var setting = await new FurnitureDatabase.FDatabase().GetFilterAppSettingByStoreId(Utils.CleanStoreId(store));
+                    var user = AdminUser();
+                    if (setting != null) TrackAdmin(setting, shop => new[] { AdminEvents.LeftUnsaved(setting.StoreId, user, shop) });
+                }
+            }
+            catch (Exception ex)
+            {
+                LogError("LeftUnsaved", ex);
+            }
+
+            return new HttpStatusCodeResult(HttpStatusCode.NoContent);
+        }
 
         private string GetStoreId(string signed_payload)
         {

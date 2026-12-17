@@ -171,6 +171,19 @@ namespace FurnitureService.Checks
                 && fresh.AnalyticsKey.All(c => char.IsLetterOrDigit(c) || c == '-' || c == '_'));
             check("new store: two installs get different keys", FilterSettings.ForNewStore("1").AnalyticsKey != FilterSettings.ForNewStore("2").AnalyticsKey);
             check("new store: filters still off, so the page collects nothing until the first save", !fresh.On);
+
+            // Task 4.4: the mode switch of the settings form (scenario "Смена режима записывается" checks the event on the ingest side)
+            var form = JsonConvert.DeserializeObject<FilterSettings>(legacy);
+            check("form: an old store switched to counts changes", form.ApplyAnalyticsMode("counts") && form.CurrentAnalyticsMode() == "counts");
+            check("form: and gets its ingest key then", form.AnalyticsKey != null && form.AnalyticsKey.Length == 22);
+            var key = form.AnalyticsKey;
+            check("form: counts to full keeps the key", form.ApplyAnalyticsMode(" Full ") && form.AnalyticsMode == "full" && form.AnalyticsKey == key);
+            check("form: the same mode again is no change", !form.ApplyAnalyticsMode("full") && form.AnalyticsKey == key);
+            check("form: off keeps the key for a later switch back", form.ApplyAnalyticsMode("off") && form.CurrentAnalyticsMode() == "off" && form.AnalyticsKey == key);
+            check("form: a form without the field keeps the mode", !form.ApplyAnalyticsMode(null) && form.CurrentAnalyticsMode() == "off");
+            check("form: an unknown value keeps the mode", !form.ApplyAnalyticsMode("everything") && form.CurrentAnalyticsMode() == "off");
+            var offOld = JsonConvert.DeserializeObject<FilterSettings>(legacy);
+            check("form: an old store left at off gets no key", !offOld.ApplyAnalyticsMode("off") && offOld.AnalyticsKey == null);
         }
     }
 }
