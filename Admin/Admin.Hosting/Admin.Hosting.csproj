@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What both admin hosts share: sign-in against the legacy credentials, cookie and session, security headers, health
+       checks, NLog, the legacy config gate and the prepare-config command, and the shims the legacy UI code runs on
+       (LegacyController with its Session, LegacyPaths). -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Admin.Auth\Admin.Auth.csproj" />
+    <ProjectReference Include="..\..\Shared\Furniture.LegacyConfig\Furniture.LegacyConfig.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NLog.Web.AspNetCore" />
+    <!-- MVC 5's Json() wrote PascalCase names and public fields, which the legacy views' scripts read. -->
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" />
+    <!-- The readiness check opens the same database as the legacy code (AshleySql). -->
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <!-- Security pins, as in the worker: Azure.Identity/MSAL (GHSA-m5vv-6r4h-3vj9) under Microsoft.Data.SqlClient. -->
+    <PackageReference Include="Azure.Identity" VersionOverride="1.21.0" />
+    <PackageReference Include="Microsoft.Identity.Client" VersionOverride="4.94.0" />
+    <PackageReference Include="Microsoft.Identity.Client.Extensions.Msal" VersionOverride="4.94.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Admin.Tests" />
+  </ItemGroup>
+</Project>

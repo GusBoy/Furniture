@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- BDD: what an operator of the admin sites sees when signing in, in Gherkin (Features/*.feature), run by Reqnroll on
+       xUnit v3 against Admin.Auth with a fake clock. HTTP is covered by Admin.Tests/Web. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Reqnroll.xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Admin.Auth\Admin.Auth.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Reqnroll" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

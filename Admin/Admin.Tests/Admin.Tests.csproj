@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Unit tests of the sign-in and the legacy config, characterization tests of the ported surface (every old action and
+       view is still there) and HTTP integration tests of both admin sites (WebApplicationFactory). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Admin.Auth\Admin.Auth.csproj" />
+    <ProjectReference Include="..\Admin.Hosting\Admin.Hosting.csproj" />
+    <ProjectReference Include="..\Admin.Furniture5.Web\Admin.Furniture5.Web.csproj" />
+    <ProjectReference Include="..\Admin.ClientWeb.Web\Admin.ClientWeb.Web.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="TestData\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

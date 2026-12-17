@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/shared/">
+    <Project Path="../Shared/Furniture.LegacyConfig/Furniture.LegacyConfig.csproj" />
+  </Folder>
+  <Folder Name="/legacy/">
+    <Project Path="Admin.Furniture5/Admin.Furniture5.csproj" />
+    <Project Path="Admin.ClientWeb/Admin.ClientWeb.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="Admin.Auth/Admin.Auth.csproj" />
+    <Project Path="Admin.Hosting/Admin.Hosting.csproj" />
+    <Project Path="Admin.Furniture5.Web/Admin.Furniture5.Web.csproj" />
+    <Project Path="Admin.ClientWeb.Web/Admin.ClientWeb.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="Admin.Tests/Admin.Tests.csproj" />
+    <Project Path="Admin.Specs/Admin.Specs.csproj" />
+  </Folder>
+</Solution>

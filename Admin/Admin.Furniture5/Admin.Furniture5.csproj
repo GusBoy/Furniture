@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <!-- Quarantine for the old Furniture5 site's controllers, views and helper code, ported to ASP.NET Core MVC with the smallest
+       edits that compile (namespaces, Session through LegacyController, file paths through LegacyPaths, bundles as plain
+       tags). No tests reach the database code here; the host and the sign-in around it are tested in Admin.Tests.
+       Legacy style: nullable off, analyzers relaxed, warnings are not errors. -->
+  <PropertyGroup>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AnalysisLevel>none</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <RootNamespace>Furniture5</RootNamespace>
+    <NoWarn>$(NoWarn);CS0168;CS0219;CS0414;CS0649;CS1998;CS0162;CS4014;CS0618;CS0105;SYSLIB0014;SYSLIB0021;CA1416;MVC1000</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Admin.Hosting\Admin.Hosting.csproj" />
+  </ItemGroup>
+</Project>

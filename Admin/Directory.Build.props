@@ -1,0 +1,7 @@
+<Project>
+  <!-- The admin sites port (phase 6: Furniture5 and ClientWeb, ASP.NET MVC 5 → ASP.NET Core MVC on .NET 10).
+       Same strict .NET 10 settings as FilterApp, Shipper and Worker (eng/Net10Strict.props); the two legacy UI
+       quarantines (Admin.Furniture5, Admin.ClientWeb) opt out. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <Import Project="$(MSBuildThisFileDirectory)../eng/Net10Strict.props" />
+</Project>

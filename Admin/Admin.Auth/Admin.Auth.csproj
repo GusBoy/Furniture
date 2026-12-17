@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Sign-in for the admin sites. The old sites check the user names and passwords of the
+       <system.web/authentication/forms/credentials> section of their Web.config (FormsAuthentication.Authenticate);
+       ASP.NET Identity is configured there but never used. This library checks the same section the same way, plus a
+       lockout after repeated failures. No password is stored or logged here. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Admin.Tests" />
+  </ItemGroup>
+</Project>

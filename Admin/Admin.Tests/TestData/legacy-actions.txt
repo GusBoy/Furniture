@@ -1,0 +1,74 @@
+ClientWeb Account Login ANY anonymous
+ClientWeb Account Login POST anonymous
+ClientWeb Account Logout ANY
+ClientWeb Account Register ANY anonymous
+ClientWeb Home AshleyLogin ANY
+ClientWeb Home AshleyLogin POST
+ClientWeb Home AshleyLoginUpdated ANY
+ClientWeb Home Index ANY
+ClientWeb Home Start ANY
+Furniture5 Account Login ANY anonymous
+Furniture5 Account Login POST anonymous
+Furniture5 Account Logout ANY
+Furniture5 Account Register ANY anonymous
+Furniture5 Account Register POST anonymous
+Furniture5 Home About ANY
+Furniture5 Home AllColors ANY
+Furniture5 Home AshelyWithNoImages ANY
+Furniture5 Home BigCommerceCoasterList ANY
+Furniture5 Home BigCommerceList ANY
+Furniture5 Home BigCommerceListDetails ANY
+Furniture5 Home CategoryHierarchy ANY
+Furniture5 Home CategoryHierarchyV2 ANY
+Furniture5 Home CategoryLevel1 ANY
+Furniture5 Home Contact ANY
+Furniture5 Home EntityInventory ANY
+Furniture5 Home EntityPackageApi ANY
+Furniture5 Home EntityPackageApiDetails ANY
+Furniture5 Home EntityProductDirect ANY
+Furniture5 Home EntityProductDirectDetails ANY
+Furniture5 Home EntityProductDirectDetailsJson ANY
+Furniture5 Home EntityProductIsotop ANY
+Furniture5 Home EntityProductPagesJson ANY
+Furniture5 Home EntityProductSearchJson ANY
+Furniture5 Home EntityProductSearchJsonAll ANY
+Furniture5 Home EntityProductSearchSubscribed ANY
+Furniture5 Home EntityProductsApi ANY
+Furniture5 Home EntityProductsApiBySerial ANY
+Furniture5 Home EntityProductsApiDetails ANY
+Furniture5 Home EntitySeriesAsync ANY
+Furniture5 Home EntityWondersign ANY
+Furniture5 Home EntityWondersignDetails ANY
+Furniture5 Home EntityWondersignSave ANY
+Furniture5 Home GetFullProductJSONAshleyDirect ANY
+Furniture5 Home GetSubscribed ANY
+Furniture5 Home GregImport ANY
+Furniture5 Home Index ANY
+Furniture5 Home NewProducts ANY
+Furniture5 Home OutOfStockReport ANY
+Furniture5 Home OutOfStockReportSubscribedToday ANY
+Furniture5 Home OutOfStockReportToday ANY
+Furniture5 Home SendSubscribedToday ANY
+Furniture5 Home SubCategoryLivel1 ANY
+Furniture5 Home SubCategoryLivel2 ANY
+Furniture5 Home UpdateSubscribe ANY
+Furniture5 Home WebHook ANY
+Furniture5 ManageProduct CoasterAdditionalFieldsList ANY
+Furniture5 ManageProduct CoasterProducts ANY
+Furniture5 ManageProduct DifferentProducts ANY
+Furniture5 ManageProduct Duplicate ANY
+Furniture5 ManageProduct JsonForCoasterProducts ANY
+Furniture5 ManageProduct UpdateCoasterProductName ANY
+Furniture5 ManageProduct UpdateProdName POST
+Furniture5 ManageProductCustomer CoasterAdditionalFieldsList ANY
+Furniture5 ManageProductCustomer CoasterProducts ANY
+Furniture5 ManageProductCustomer DifferentProducts ANY
+Furniture5 ManageProductCustomer Duplicate ANY
+Furniture5 ManageProductCustomer JsonForCoasterProducts ANY
+Furniture5 ManageProductCustomer UpdateProdName POST
+Furniture5 MapCategory Index ANY
+Furniture5 MapCategory List ANY
+Furniture5 MapCategory UpdateCat POST
+Furniture5 MapCategoryCustomer Index ANY
+Furniture5 MapCategoryCustomer List ANY
+Furniture5 MapCategoryCustomer UpdateCat POST

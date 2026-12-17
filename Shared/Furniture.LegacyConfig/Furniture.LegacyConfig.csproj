@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The old .NET Framework config files (FurnitureService.exe.config, the admin sites' Web.config) on .NET 10. The
+       legacy code reads its settings through System.Configuration, which on .NET reads "{entry assembly}.dll.config" and
+       rejects sections that nothing declares (system.web, system.net, ...: machine.config declared them on .NET
+       Framework). Shared by the worker (phase 5) and the admin sites (phase 6). No value is ever changed. -->
+  <ItemGroup>
+    <!-- The version the legacy code in the worker and the admin sites reads its settings with. -->
+    <PackageReference Include="System.Configuration.ConfigurationManager" />
+  </ItemGroup>
+</Project>
