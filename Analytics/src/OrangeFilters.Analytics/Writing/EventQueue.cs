@@ -16,6 +16,7 @@ public sealed class EventQueue
     public EventQueue(int capacity, AnalyticsMetrics metrics)
     {
         _metrics = metrics;
+        metrics.ObserveQueue(() => Count);
         _channel = Channel.CreateBounded<EventRow>(
             new BoundedChannelOptions(capacity) { FullMode = BoundedChannelFullMode.DropWrite, SingleReader = true },
             _ => { Interlocked.Increment(ref _dropped); _metrics.EventsDropped.Add(1); });

@@ -9,6 +9,7 @@ using OrangeFilters.Analytics;
 using OrangeFilters.Analytics.Data;
 using OrangeFilters.Analytics.Ingest;
 using OrangeFilters.Analytics.Jobs;
+using OrangeFilters.Analytics.Observability;
 using OrangeFilters.Analytics.Partitions;
 using OrangeFilters.Analytics.Stores;
 using OrangeFilters.Analytics.Writing;
@@ -40,6 +41,8 @@ if (!string.IsNullOrEmpty(jobsConnection))
     if (builder.Configuration.GetValue($"{AnalyticsOptions.Section}:{nameof(AnalyticsOptions.RunNightly)}", true))
         builder.Services.AddHostedService(sp => sp.GetRequiredService<NightlyJob>());
 }
+builder.Services.AddSingleton<IngestRates>();
+builder.Services.AddAnalyticsTelemetry(builder.Configuration);
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(_ => TrackingPlan.Load());
@@ -58,7 +61,9 @@ builder.Services.AddSingleton(sp =>
         _ => new FixedWindowRateLimiterOptions { PermitLimit = perMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
 builder.Services.AddSingleton<IngestEndpoint>();
-builder.Services.AddHealthChecks().AddCheck<PartitionHealthCheck>("partitions", tags: ["ready"]);
+var health = builder.Services.AddHealthChecks().AddCheck<PartitionHealthCheck>("partitions", tags: ["ready"]);
+if (!string.IsNullOrEmpty(jobsConnection)) health.AddCheck<AlertsHealthCheck>("alerts", tags: ["alerts"]);
+else health.AddCheck("alerts", () => HealthCheckResult.Degraded("тревоги не проверяются: не задано подключение задач"), tags: ["alerts"]);
 
 // the client IP (for the rate limit only, never stored) comes from X-Forwarded-For of the known proxies (IIS) alone
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
@@ -71,11 +76,13 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 });
 
 var app = builder.Build();
+app.Services.GetRequiredService<IngestRates>(); // listens from the start, so the first hour is counted
 app.UseForwardedHeaders();
 
 app.MapPost("/e", (HttpContext http, IngestEndpoint ingest) => ingest.HandleAsync(http));
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false, ResponseWriter = WriteHealth });
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = c => c.Tags.Contains("ready"), ResponseWriter = WriteHealth });
+app.MapHealthChecks("/health/alerts", new HealthCheckOptions { Predicate = c => c.Tags.Contains("alerts"), ResponseWriter = WriteAlerts });
 
 await app.RunAsync().ConfigureAwait(false);
 
@@ -87,4 +94,11 @@ static Task WriteHealth(HttpContext http, HealthReport report)
 }
 
 /// <summary>For WebApplicationFactory in the specs.</summary>
+static Task WriteAlerts(HttpContext http, HealthReport report)
+{
+    http.Response.ContentType = "text/plain; charset=utf-8";
+    var lines = string.Join("; ", report.Entries.Values.Where(e => e.Status != HealthStatus.Healthy).Select(e => e.Description));
+    return http.Response.WriteAsync(report.Status == HealthStatus.Healthy ? "тревог нет" : $"тревоги: {lines}");
+}
+
 public partial class Program;

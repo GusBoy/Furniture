@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using Npgsql;
 using OrangeFilters.Analytics.Jobs;
 using OrangeFilters.Analytics.Partitions;
+using OrangeFilters.Analytics.Writing;
 
 namespace OrangeFilters.Analytics.Specs.Support;
 
@@ -13,6 +14,7 @@ namespace OrangeFilters.Analytics.Specs.Support;
 public sealed class JobsWorld(IngestWorld ingest) : IAsyncDisposable
 {
     private readonly List<NpgsqlDataSource> _sources = [];
+    private AnalyticsMetrics Metrics { get; } = new();
 
     public Dictionary<string, int> Categories { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, List<EventScript.Row>> Sessions { get; } = new(StringComparer.Ordinal);
@@ -31,7 +33,7 @@ public sealed class JobsWorld(IngestWorld ingest) : IAsyncDisposable
     {
         var source = NpgsqlDataSource.Create(Database.As("of_jobs"));
         _sources.Add(source);
-        return new NightlyJob(new JobsDataSource(source), ingest.Clock, Options.Create(new AnalyticsOptions()), NullLogger<NightlyJob>.Instance);
+        return new NightlyJob(new JobsDataSource(source), ingest.Clock, Options.Create(new AnalyticsOptions()), Metrics, NullLogger<NightlyJob>.Instance);
     }
 
     public async Task<NightlyOutcome> RunNightAsync()
@@ -56,5 +58,6 @@ public sealed class JobsWorld(IngestWorld ingest) : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         foreach (var s in _sources) await s.DisposeAsync();
+        Metrics.Dispose();
     }
 }

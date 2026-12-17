@@ -96,7 +96,9 @@ public sealed partial class EventWriter(EventQueue queue, IEventSink sink, Analy
             {
                 // a write that started is not cancelled by the stop: cancelled after PostgreSQL took the rows, it would look failed and
                 // the stop would write them twice. Its length is bounded by the command timeout of the connection string.
+                var started = System.Diagnostics.Stopwatch.GetTimestamp();
                 await sink.WriteAsync(_inHand, CancellationToken.None).ConfigureAwait(false);
+                metrics.WriteDuration.Record(System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalSeconds);
                 metrics.EventsWritten.Add(_inHand.Count);
                 _inHand = [];
             }

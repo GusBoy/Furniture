@@ -16,6 +16,9 @@ public sealed class AnalyticsMetrics : IDisposable
         EventsWritten = _meter.CreateCounter<long>("events_written");
         EventsDropped = _meter.CreateCounter<long>("events_dropped");
         WriteFailures = _meter.CreateCounter<long>("write_failures");
+        WriteDuration = _meter.CreateHistogram<double>("write_duration", "s", "time of one COPY of a batch of rows");
+        JobRuns = _meter.CreateCounter<long>("job_runs", description: "runs of the jobs, by job and outcome");
+        JobDuration = _meter.CreateHistogram<double>("job_duration", "s");
     }
 
     public Counter<long> BatchesReceived { get; }
@@ -24,6 +27,12 @@ public sealed class AnalyticsMetrics : IDisposable
     public Counter<long> EventsWritten { get; }
     public Counter<long> EventsDropped { get; }
     public Counter<long> WriteFailures { get; }
+    public Histogram<double> WriteDuration { get; }
+    public Counter<long> JobRuns { get; }
+    public Histogram<double> JobDuration { get; }
+
+    /// <summary>The length of the queue, read when the metrics are collected.</summary>
+    public void ObserveQueue(Func<int> length) => _meter.CreateObservableGauge("queue_length", length);
 
     /// <summary>For the specs, which listen to this instance only.</summary>
     internal Meter Meter => _meter;

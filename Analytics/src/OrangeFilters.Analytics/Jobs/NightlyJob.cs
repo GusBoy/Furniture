@@ -1,9 +1,11 @@
+using System.Diagnostics;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Npgsql;
 using NpgsqlTypes;
 using OrangeFilters.Analytics.Partitions;
+using OrangeFilters.Analytics.Writing;
 
 namespace OrangeFilters.Analytics.Jobs;
 
@@ -25,7 +27,8 @@ public enum NightlyOutcome
 /// uninstalled the app 30 days ago or more. One advisory lock and the night's row in analytics.job_run keep two copies of the
 /// service from running it twice.
 /// </summary>
-public sealed partial class NightlyJob(JobsDataSource jobs, TimeProvider clock, IOptions<AnalyticsOptions> options, ILogger<NightlyJob> logger)
+public sealed partial class NightlyJob(JobsDataSource jobs, TimeProvider clock, IOptions<AnalyticsOptions> options, AnalyticsMetrics metrics,
+    ILogger<NightlyJob> logger)
     : BackgroundService
 {
     private const long LockId = 0x4F46_0002; // "OF" + job 2; the partition job is 1
@@ -65,6 +68,18 @@ public sealed partial class NightlyJob(JobsDataSource jobs, TimeProvider clock, 
     }
 
     private async Task<NightlyOutcome> UnderLockAsync(string job, DateOnly? runFor, Func<NpgsqlConnection, CancellationToken, Task<string>> work,
+        CancellationToken cancellationToken)
+    {
+        var timer = System.Diagnostics.Stopwatch.GetTimestamp();
+        var outcome = await UnderLockCoreAsync(job, runFor, work, cancellationToken).ConfigureAwait(false);
+        var tags = new TagList { { "job", job }, { "outcome", outcome.ToString() } };
+        metrics.JobRuns.Add(1, tags);
+        if (outcome is NightlyOutcome.Done or NightlyOutcome.Failed)
+            metrics.JobDuration.Record(System.Diagnostics.Stopwatch.GetElapsedTime(timer).TotalSeconds, tags);
+        return outcome;
+    }
+
+    private async Task<NightlyOutcome> UnderLockCoreAsync(string job, DateOnly? runFor, Func<NpgsqlConnection, CancellationToken, Task<string>> work,
         CancellationToken cancellationToken)
     {
         var started = clock.GetUtcNow();
