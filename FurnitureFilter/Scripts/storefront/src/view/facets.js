@@ -4,6 +4,7 @@ import { esc, qs } from './dom.js';
 import { facetFrameHtml } from './frame.js';
 import { treeFacetHtml } from './tree.js';
 import { colorOf, swatchBackground } from './swatch.js';
+import { t } from './text.js';
 
 /** What was typed in each facet's search box; kept here so it survives the redraw after every selection. */
 const searches = new Map();
@@ -46,11 +47,11 @@ export function facetHtml(facet, { collapsed = false, search = '', supports } = 
   }
 
   const body = [
-    searchable ? `<input type="search" class="of-search" data-of-search="${esc(facet.name)}" placeholder="Refine Search..." value="${esc(search)}" autocomplete="off">` : '',
+    searchable ? `<input type="search" class="of-search" data-of-search="${esc(facet.name)}" placeholder="${esc(t('Refine Search...'))}" value="${esc(search)}" autocomplete="off">` : '',
     swatches.length ? `<div class="of-swatches">${swatches.join('')}</div>` : '',
     rows.length ? `<div class="of-list${scrolling ? ' of-scroll' : ''}">${rows.join('')}</div>` : '',
-    searchable && listed.length === 0 ? '<div class="of-none">No matches</div>' : '',
-    shownValues.length < listed.length ? `<div class="showMoreDiv"><button type="button" data-action="more" data-facet="${esc(facet.name)}">Show More</button></div>` : '',
+    searchable && listed.length === 0 ? `<div class="of-none">${esc(t('No matches'))}</div>` : '',
+    shownValues.length < listed.length ? `<div class="showMoreDiv"><button type="button" data-action="more" data-facet="${esc(facet.name)}">${esc(t('Show More'))}</button></div>` : '',
   ].join('');
 
   return facetFrameHtml(facet.name, collapsed, body);

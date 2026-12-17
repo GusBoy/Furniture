@@ -3,6 +3,7 @@
 import { STOP_WORDS } from '../config.js';
 import { queryWords } from '../search/query.js';
 import { esc } from './dom.js';
+import { t, th } from './text.js';
 
 export const SUGGEST_MIN_CHARS = 2;
 export const MAX_CATEGORIES = 4;
@@ -86,20 +87,20 @@ function productItem(product, n, phrase) {
  * @returns {{ html: string, items: number }}  `items`: how many selectable entries (category, product and "All results" links) the panel has
  */
 export function suggestionsHtml({ phrase, loading = false, products = [], total = products.length, categories = [], corrected = null }) {
-  if (loading) return { html: `<div class="of-suggest-status">${SEARCHING_TEXT}</div>`, items: 0 };
+  if (loading) return { html: `<div class="of-suggest-status">${esc(t(SEARCHING_TEXT))}</div>`, items: 0 };
   const cats = suggestCategories(categories, corrected || phrase);
   const shown = products.slice(0, MAX_PRODUCTS);
-  if (cats.length === 0 && shown.length === 0) return { html: `<div class="of-suggest-status">No results for '${esc(phrase)}'</div>`, items: 0 };
+  if (cats.length === 0 && shown.length === 0) return { html: `<div class="of-suggest-status">${th("No results for '{phrase}'", { phrase }, esc)}</div>`, items: 0 };
 
   let n = 0;
   let html = '';
-  if (corrected) html += `<div class="of-suggest-did">Did you mean <b>${esc(corrected)}</b>?</div>`;
+  if (corrected) html += `<div class="of-suggest-did">${esc(t('Did you mean'))} <b>${esc(corrected)}</b>?</div>`;
   if (cats.length > 0) {
-    html += '<div class="of-suggest-title">Categories</div>';
+    html += `<div class="of-suggest-title">${esc(t('Categories'))}</div>`;
     for (const c of cats) html += `<a class="of-suggest-item of-suggest-category" role="option" id="${itemId(n++)}" href="${esc(c.path)}"><span class="of-suggest-name">${highlight(c.label, corrected || phrase)}</span></a>`;
   }
   if (shown.length > 0) {
-    html += '<div class="of-suggest-title">Products</div>';
+    html += `<div class="of-suggest-title">${esc(t('Products'))}</div>`;
     for (const p of shown) html += productItem(p, n++, corrected || phrase);
     html += `<a class="of-suggest-item of-suggest-all" role="option" id="${itemId(n++)}" href="${esc(searchUrl(phrase))}">All results (${total})</a>`;
   }

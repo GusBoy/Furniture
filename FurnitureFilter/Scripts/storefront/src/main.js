@@ -10,11 +10,19 @@
 import { mountFilters } from './app.js';
 import { DEFAULT_FEEDS_URL, EXCLUDED_URLS, settingsFromConfig } from './config.js';
 import { loadFeeds } from './feeds.js';
+import { EMPTY_RULES, loadRules } from './rules.js';
 import { installErrorReporting, reportError } from './report.js';
 import { reportSearch } from './search/analytics.js';
 import { runSearch } from './search/page.js';
+import { searchRedirect } from './search/rules.js';
 import { startSuggestions } from './suggestions.js';
+import { setTexts } from './view/text.js';
 import { createFeedCache } from '../../../GraphqlAdapter/src/cache.js';
+
+/** sessionStorage, or null where the browser refuses it (private mode, blocked storage): redirects then happen without the repeat guard. */
+function sessionStore() {
+  try { return window.sessionStorage; } catch { return null; }
+}
 
 function searchTermOf(location) {
   if (!location.href.includes('search_query')) return null;
@@ -26,25 +34,39 @@ async function start(config, settings) {
   const searchTerm = searchTermOf(window.location);
   // one cache for the files and the search index
   const cache = createFeedCache();
-  const result = await loadFeeds({ feedsUrl: config.feedsUrl || DEFAULT_FEEDS_URL, pathname: window.location.pathname, searchTerm: searchTerm ?? '' }, { cache });
+  const feedsUrl = config.feedsUrl || DEFAULT_FEEDS_URL;
+  // the merchant's lists (rules.json) load beside the products; without rulesVersion, or when they fail, everything stays as before
+  const rulesLoading = loadRules({ feedsUrl, version: config.rulesVersion }, { report: reportError });
+  const result = await loadFeeds({ feedsUrl, pathname: window.location.pathname, searchTerm: searchTerm ?? '' }, { cache });
+  const rules = await rulesLoading;
+  setTexts(rules.texts);
+
+  // a phrase the merchant sends elsewhere, an exact SKU or a category name opens that page instead of the results (once per phrase)
+  if (result.kind === 'search') {
+    const target = searchRedirect(result.searchTerm, rules, { products: result.feed.ProductsView, categories: result.categories }, sessionStore());
+    if (target) { window.location.replace(target); return; }
+  }
 
   // the search page gets every product of the file; src/search picks and orders them
   const search = result.kind === 'search'
-    ? await runSearch({ products: result.feed.ProductsView, searchTerm: result.searchTerm, build: result.build, synonyms: settings.synonyms },
+    ? await runSearch({ products: result.feed.ProductsView, searchTerm: result.searchTerm, build: result.build, synonyms: settings.synonyms, rules },
       { cache, report: reportError })
     : null;
+  // nothing matched and the merchant set a page for that: go there
+  if (search?.empty?.kind === 'page') { window.location.replace(search.empty.url); return; }
   const products = search ? search.products : result.feed?.ProductsView;
   // once per page, with the count before any filter
   if (search) {
     // a corrected search reports what was typed, with 0 results, and the phrase shown instead
     reportSearch(search.corrected
       ? { searchTerm: result.searchTerm, resultsCount: 0, correctedTerm: search.corrected }
-      : { searchTerm: result.searchTerm, resultsCount: search.products.length });
+      : { searchTerm: result.searchTerm, resultsCount: search.empty ? 0 : search.products.length });
   }
 
   window.OrangeFiltersResult = {
     kind: result.kind,
     reason: result.reason || null,
+    rulesVersion: rules === EMPTY_RULES ? null : config.rulesVersion, // the merchant's rules in use, if any
     fromCache: Boolean(result.fromCache),
     elapsedMs: result.elapsedMs,
     products: products ? products.length : 0,
@@ -56,6 +78,7 @@ async function start(config, settings) {
       searchCorrected: search.corrected, // the typed phrase found nothing: the products are those of this corrected phrase
       searchFallback: search.fallback, // the new search failed and the old one picked the products
       searchIndexFromCache: search.indexFromCache,
+      searchPopular: search.empty?.kind === 'popular', // nothing matched: the merchant's popular products are shown
     }),
   };
   // no file, too slow, not a category: the theme stays as it is
@@ -64,7 +87,10 @@ async function start(config, settings) {
   const categoryTree = result.kind === 'category'
     ? { rootId: result.category?.id, rootName: result.category?.name ?? result.feed?.CategoryName, subcategories: result.feed?.Subcategories }
     : null;
-  mountFilters({ products, settings, searchTerm, searchPartial: Boolean(search?.partial), searchCorrected: search?.corrected ?? null, categoryTree });
+  mountFilters({
+    products, settings, searchTerm, searchPartial: Boolean(search?.partial), searchCorrected: search?.corrected ?? null,
+    searchPopular: search?.empty?.kind === 'popular', categoryTree, rules,
+  });
 }
 
 // The config tag hides the theme's own facets behind "Loading filters…" (class of-loading on <html>) while the data

@@ -469,3 +469,20 @@ test('source: by default the light file is read, the file of all products is not
     globalThis.fetch = realFetch;
   }
 });
+
+test('merchant rules: loaded with the products at the first focus; hidden and excluded products leave the panel, no redirect while typing', async () => {
+  const { parseRules } = await import('../../Scripts/storefront/src/rules.js');
+  let rulesAsked = null;
+  const page = fakePage();
+  const hideId = catalog[0].ID;
+  attachSuggestions({ doc: page.doc, win: page.win, rulesVersion: 'abcdef123456' }, deps({
+    loadRules: async (where) => { rulesAsked = where; return parseRules({ format: 1, search: { excludeProducts: [hideId], redirects: [{ terms: ['sof'], url: '/promo/' }] } }); },
+  }));
+  page.input.fire('focus');
+  type(page, 'sof');
+  await wait();
+  assert.deepEqual(rulesAsked, { feedsUrl: '/content/OrangeFilters/feeds', version: 'abcdef123456' });
+  const html = page.panels[0].innerHTML;
+  assert.ok(!html.includes(`/p${hideId}/`), 'the excluded product is not suggested');
+  assert.equal(page.win.location?.replaced ?? null, null, 'typing never redirects');
+});

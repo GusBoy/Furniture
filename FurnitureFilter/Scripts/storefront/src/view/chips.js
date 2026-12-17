@@ -1,5 +1,6 @@
 // The strip of selected filters. Empty (and without height) when nothing is selected.
 import { esc, qs } from './dom.js';
+import { t } from './text.js';
 
 /**
  * Creates #activeFilters once: before the product grid on a computer, at the top of the drawer panel on a phone.
@@ -32,6 +33,6 @@ export function renderChips(chips) {
   const box = qs('#activeFilters');
   if (!box) return;
   box.innerHTML = chips.length
-    ? `${chips.map(chipHtml).join('')}<button type="button" class="of-clear-all" data-action="clear">Clear all</button>`
+    ? `${chips.map(chipHtml).join('')}<button type="button" class="of-clear-all" data-action="clear">${esc(t('Clear all'))}</button>`
     : '';
 }

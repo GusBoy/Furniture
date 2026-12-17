@@ -24,15 +24,17 @@ import { previewSlider, readHandles } from './view/slider.js';
 import { buildSidebar, isDrawerOpen, setClearVisible, setDrawerOpen } from './view/sidebar.js';
 import { addPanelStyle } from './view/style.js';
 import { ensureProductGrid, isMobileDevice, loadStylesheet, revealTheme, setSubcategoriesVisible, startLoader, stopLoader } from './view/theme.js';
+import { EMPTY_RULES } from './rules.js';
 
 /**
  * @param {{ products: object[], settings: object, searchTerm: string|null, searchPartial?: boolean, searchCorrected?: string|null, categoryTree?: object|null }} options
  *   searchTerm is null on a category page, the phrase on a search page; searchPartial: no product had every word;
  *   searchCorrected: the corrected phrase the products were found by, when the typed one found none;
+ *   searchPopular: nothing matched and the merchant's popular products are shown instead; rules: the merchant's rules (rules.js);
  *   categoryTree: { rootId, rootName, subcategories } of a category file (the Category facet is a tree when it lists subcategories).
  * @returns {boolean} false when the page was left untouched
  */
-export function mountFilters({ products, settings, searchTerm, searchPartial = false, searchCorrected = null, categoryTree = null }) {
+export function mountFilters({ products, settings, searchTerm, searchPartial = false, searchCorrected = null, searchPopular = false, categoryTree = null, rules = EMPTY_RULES }) {
   if (!ensureProductGrid()) return false;
   const mobile = isMobileDevice();
   const search = searchTerm !== null;
@@ -113,7 +115,7 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
     renderCount(sorted.length, settings.loadMore && shown.length < sorted.length ? shown.length : null);
     if (searchTerm !== null) {
       const heading = qs('#search-results-heading');
-      if (heading) heading.innerHTML = searchHeadingHtml(sorted.length, searchTerm, searchPartial, searchCorrected);
+      if (heading) heading.innerHTML = searchHeadingHtml(sorted.length, searchTerm, searchPartial, searchCorrected, searchPopular);
     }
     writeUrlState(state, { facetNames: known.keys(), defaultSort, urlValue });
     void loadCards(shown, { sort: state.sort, outOfStockLabel: oosLabel(), onLoaded: onCardsLoaded });

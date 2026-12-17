@@ -19,17 +19,23 @@ export const typosFor = (term) => (term.length >= SEARCH_FUZZY_TWO ? 2 : term.le
  * Words of the phrase, lower case; punctuation stuck to the ends of a word (`sofa,` `"king"`) is dropped.
  * Stop words (config.js) are dropped too, unless nothing else is left: a query of stop words only searches for them.
  */
-export function queryWords(phrase) {
+export function queryWords(phrase, ignoreWords = []) {
   const words = String(phrase ?? '').toLowerCase().split(/[\s,]+/)
     .map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
     .filter(Boolean);
-  const meaningful = words.filter((w) => !STOP_WORDS.has(w));
+  // the merchant's ignore words (rules.json) count like the built-in stop words: whole words only
+  const extra = new Set(ignoreWords);
+  const meaningful = words.filter((w) => !STOP_WORDS.has(w) && !extra.has(w));
   return meaningful.length > 0 ? meaningful : words;
 }
 
-/** word -> its synonym group (a word in several groups gets all of them). */
-export function synonymMap(groups) {
+/**
+ * word -> its synonym group (a word in several groups gets all of them). `oneWay` (search/rules.js oneWaySynonymGroups) adds the merchant's
+ * one-way rules: `sofa => couch` makes `sofa` find `couch` and never the other way round.
+ */
+export function synonymMap(groups, oneWay = null) {
   const map = new Map();
+  if (oneWay) for (const [word, all] of oneWay) map.set(word, new Set(all));
   for (const group of Array.isArray(groups) ? groups : []) {
     for (const word of group) {
       const all = map.get(word) || new Set();
@@ -78,17 +84,17 @@ export function buildQuery(words, synonyms, combineWith) {
  * @param {import('minisearch').default} index   from loadSearchIndex
  * @param {object[]} products                    the file's products (the index holds only their IDs)
  * @param {string} phrase
- * @param {{ synonyms?: string[][], partial?: boolean }} [options]
+ * @param {{ synonyms?: string[][], partial?: boolean, ignoreWords?: string[], oneWay?: Map<string, Set<string>>|null }} [options]
  *   partial: false = strict, only products with every word; nothing is found instead of "any word will do" (the category box)
  * @returns {{ products: object[], partial: boolean }} products best first; an empty phrase gives every product in file order
  */
-export function searchCatalog(index, products, phrase, { synonyms = [], partial = true } = {}) {
+export function searchCatalog(index, products, phrase, { synonyms = [], partial = true, ignoreWords = [], oneWay = null } = {}) {
   const all = searchableProducts(products);
-  const words = queryWords(phrase);
+  const words = queryWords(phrase, ignoreWords);
   if (words.length === 0) return { products: all, partial: false };
 
   const byId = new Map(all.map((p, i) => [p.ID, { product: p, position: i }]));
-  const map = synonymMap(synonyms);
+  const map = synonymMap(synonyms, oneWay);
   const run = (combineWith) => index.search(buildQuery(words, map, combineWith), { boost: SEARCH_BOOST })
     .filter((r) => byId.has(r.id))
     .sort((a, b) => b.score - a.score || byId.get(a.id).position - byId.get(b.id).position)

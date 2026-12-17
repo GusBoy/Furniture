@@ -1,12 +1,13 @@
 import { pageWindow } from '../engine/paginate.js';
-import { qs } from './dom.js';
+import { esc, qs } from './dom.js';
+import { t } from './text.js';
 
 const link = (n, current) => (current
   ? `<li class="pagination-item pagination-item--current"><a class="pagination-link" href="" data-pageindex="${n}" aria-current="page" aria-label="Page ${n}">${n}</a></li>`
   : `<li class="pagination-item"><a class="pagination-link" href="" data-pageindex="${n}" aria-label="Page ${n}">${n}</a></li>`);
 
 const loadMoreHtml = () => `<ul class="pagination-list" style="width:100% !important; justify-content:center;">`
-  + `<li class="pagination-item"><button type="button" class="pagination-link" data-action="more-products" style="cursor:pointer; border:0; background:none;">Load more</button></li></ul>`;
+  + `<li class="pagination-item"><button type="button" class="pagination-link" data-action="more-products" style="cursor:pointer; border:0; background:none;">${esc(t('Load more'))}</button></li></ul>`;
 
 /**
  * `loadMore`: a single "Load more" button instead of page numbers, shown only while some products are not yet displayed

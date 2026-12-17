@@ -2,12 +2,13 @@
 import { ASSETS_PATH } from '../config.js';
 import { displayName } from '../engine/facets.js';
 import { esc, qs } from './dom.js';
+import { t } from './text.js';
 
 export function buildModal() {
   document.body.insertAdjacentHTML('beforeend', `<div><div class="modal-login"><div class="modal-box"><div class="modal-body">
     <div style="display:flex; justify-content:flex-end; width:20px; height:20px; padding:0;"><img class="modal-close" data-action="modal-close" style="width:20px; height:20px;" src="${window.location.origin}${ASSETS_PATH}/close_icon.png"></div>
     <div><div style="max-height: 624.3px; margin-top:0px;"><div id="modalName"></div>
-    <input class="form-input" id="modalSerch" type="search" placeholder="Search">
+    <input class="form-input" id="modalSerch" type="search" placeholder="${esc(t('Search'))}">
     <br><ul class="navList facetedSearch-optionColumns" style="padding-left:20px;" id="modalUL"></ul></div></div></div></div></div></div>`);
 }
 

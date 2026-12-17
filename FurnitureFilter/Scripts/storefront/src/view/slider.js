@@ -2,14 +2,15 @@
 // (#minval<name>, #maxval<name>). Moving a handle only moves the numbers (previewSlider); the filter is applied by the
 // caller on `change` (the handle is released, or a number is typed), so the product list is not redrawn during a drag.
 import { esc, qs } from './dom.js';
+import { t } from './text.js';
 
 /** Markup of one range block (pure). */
 export const sliderHtml = (def) => `<div id="range${esc(def.name)}" class="of-range" data-range="${esc(def.name)}">
   <div class="of-r-title">${esc(def.label)}</div>
   <div class="of-r-fields">
-    <label><span class="of-pre">${esc(def.prefix)}</span><input id="minval${esc(def.name)}" class="minval" type="number" step="any" aria-label="${esc(def.label)} min" placeholder="Min"></label>
+    <label><span class="of-pre">${esc(def.prefix)}</span><input id="minval${esc(def.name)}" class="minval" type="number" step="any" aria-label="${esc(def.label)} min" placeholder="${esc(t('Min'))}"></label>
     <span class="of-dash">&ndash;</span>
-    <label><span class="of-pre">${esc(def.prefix)}</span><input id="maxval${esc(def.name)}" class="maxval" type="number" step="any" aria-label="${esc(def.label)} max" placeholder="Max"></label>
+    <label><span class="of-pre">${esc(def.prefix)}</span><input id="maxval${esc(def.name)}" class="maxval" type="number" step="any" aria-label="${esc(def.label)} max" placeholder="${esc(t('Max'))}"></label>
   </div>
   <div class="of-r-slider"><div class="of-r-track"><div class="of-r-fill"></div></div>
     <input id="rslo${esc(def.name)}" class="rs-lo" data-range="${esc(def.name)}" type="range" step="1" aria-label="${esc(def.label)} from">

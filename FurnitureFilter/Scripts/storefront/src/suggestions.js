@@ -6,6 +6,7 @@
 // the handlers go, the class on <html> goes, the error goes to the client's log, and the field works as the theme made it.
 import { DEFAULT_FEEDS_URL, KEYWORD_DELAY_MS } from './config.js';
 import { loadSuggestProducts } from './feeds.js';
+import { EMPTY_RULES, loadRules } from './rules.js';
 import { loadSearchIndex } from './search/index.js';
 import { findProducts } from './search/page.js';
 import { buildVocabulary } from './search/suggest.js';
@@ -30,16 +31,18 @@ export function findSearchInput(doc) {
  * @param {Window} options.win
  * @param {string} [options.feedsUrl]
  * @param {string[][]} [options.synonyms]
+ * @param {string} [options.rulesVersion]  the config's rulesVersion: the merchant's hidden and excluded products and synonyms apply (never redirects while typing)
  * @param {object} [deps]   injectable for tests: loadProducts (default loadSuggestProducts: the light file, else the file of all
- *   products), loadIndex, report(error, context), cache, delayMs, addStyle
+ *   products), loadIndex, loadRules, report(error, context), cache, delayMs, addStyle
  * @returns {{ detach(): void, input: object } | null}  null when the page has no search field (nothing was touched)
  */
-export function attachSuggestions({ doc, win, feedsUrl = DEFAULT_FEEDS_URL, synonyms = [] }, deps = {}) {
+export function attachSuggestions({ doc, win, feedsUrl = DEFAULT_FEEDS_URL, synonyms = [], rulesVersion = null }, deps = {}) {
   const input = findSearchInput(doc);
   if (!input) return null;
 
   const loadProducts = deps.loadProducts ?? loadSuggestProducts;
   const loadIndex = deps.loadIndex ?? loadSearchIndex;
+  const getRules = deps.loadRules ?? ((where) => loadRules(where, { report: deps.report }));
   const delayMs = deps.delayMs ?? KEYWORD_DELAY_MS;
   const root = doc.documentElement;
 
@@ -97,11 +100,14 @@ export function attachSuggestions({ doc, win, feedsUrl = DEFAULT_FEEDS_URL, syno
   function ensureLoading() {
     if (loading) return loading;
     loading = (async () => {
+      // the rules load beside the products and never fail (empty rules instead)
+      const rulesLoading = rulesVersion ? Promise.resolve(getRules({ feedsUrl, version: rulesVersion })).catch(() => EMPTY_RULES) : Promise.resolve(EMPTY_RULES);
       const loaded = await loadProducts({ feedsUrl }, { timeoutMs: SUGGEST_LOAD_TIMEOUT_MS, cache: deps.cache });
       if (loaded.kind !== 'products') throw new Error(`suggestions: the products did not load (${loaded.reason})`);
       // the same index key as the search page (search:<build>:v1): light products give the index the same words as the full ones
       const { index } = await loadIndex(loaded.products, loaded.build, deps.cache);
-      data = { products: loaded.products, categories: loaded.categories, index, vocabulary: buildVocabulary(loaded.products) };
+      const rules = (await rulesLoading) || EMPTY_RULES;
+      data = { products: loaded.products, categories: loaded.categories, index, vocabulary: buildVocabulary(loaded.products), rules };
       return data;
     })();
     return loading;
@@ -124,7 +130,7 @@ export function attachSuggestions({ doc, win, feedsUrl = DEFAULT_FEEDS_URL, syno
         await ensureLoading();
         if (mine !== turn || !alive) return;
       }
-      const { found, corrected } = findProducts(data.index, data.products, phrase, { synonyms, vocabulary: data.vocabulary });
+      const { found, corrected } = findProducts(data.index, data.products, phrase, { synonyms, vocabulary: data.vocabulary, rules: data.rules });
       show(suggestionsHtml({ phrase, products: found.products, total: found.products.length, categories: data.categories, corrected }).html);
       fresh = true;
     } catch (error) {
@@ -218,7 +224,7 @@ export function startSuggestions({ config, settings, doc, win }, deps = {}) {
   if (!settings.searchSuggestions) return false;
   const attach = () => {
     try {
-      attachSuggestions({ doc, win, feedsUrl: config.feedsUrl || DEFAULT_FEEDS_URL, synonyms: settings.synonyms }, deps);
+      attachSuggestions({ doc, win, feedsUrl: config.feedsUrl || DEFAULT_FEEDS_URL, synonyms: settings.synonyms, rulesVersion: config.rulesVersion ?? null }, deps);
     } catch (error) {
       try { deps.report?.(error, { stage: 'suggestions' }); } catch { /* the log must never break the page */ }
     }

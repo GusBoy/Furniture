@@ -130,7 +130,7 @@ export async function loadFeeds({ feedsUrl, pathname, searchTerm }, deps = {}) {
   const term = String(searchTerm ?? '').trim();
   const result = await loadData({ feedsUrl, file: term ? ALL_PRODUCTS_FILE : feedFileName(pathname), all: Boolean(term) }, deps);
   if (result.kind !== 'products') return result;
-  return { kind: 'search', feed: { ProductsView: result.products }, searchTerm: term, fromCache: result.fromCache, build: result.build, ageMs: result.ageMs, elapsedMs: result.elapsedMs };
+  return { kind: 'search', feed: { ProductsView: result.products }, categories: result.categories || [], searchTerm: term, fromCache: result.fromCache, build: result.build, ageMs: result.ageMs, elapsedMs: result.elapsedMs };
 }
 
 /**

@@ -371,3 +371,11 @@ test('suggest: no answer in time is a skip, and the request is aborted', async (
   assert.equal(result.reason, 'timeout');
   assert.ok(signals[0].aborted);
 });
+
+test('search page: the categories of the table of contents come with the products (a search may open a category)', async () => {
+  const s = server({ files: { [ALL_PRODUCTS_FILE]: allFile(catalog) } });
+  const result = await loadFeeds({ feedsUrl: BASE, pathname: '/search.php', searchTerm: 'sofa' }, deps(s));
+  assert.equal(result.kind, 'search');
+  assert.ok(Array.isArray(result.categories));
+  assert.ok(result.categories.length > 0);
+});

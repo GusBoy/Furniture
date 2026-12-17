@@ -1,11 +1,12 @@
 // The "N products" line above the grid (spec storefront-product-grid, design decision 5). Never on the search page,
 // which already carries the count in its own heading ("N results for '…'").
 import { qs } from './dom.js';
+import { t, tf } from './text.js';
 
 /** "N products" / "1 product"; "Showing M of N" while Load More has not shown everything yet. */
 export function countText(total, shown = null) {
-  if (shown !== null && shown < total) return `Showing ${shown} of ${total}`;
-  return `${total} ${total === 1 ? 'product' : 'products'}`;
+  if (shown !== null && shown < total) return tf('Showing {shown} of {total}', { shown, total });
+  return tf(total === 1 ? '{count} product' : '{count} products', { count: total });
 }
 
 /**
