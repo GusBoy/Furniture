@@ -1,0 +1,9 @@
+<section class="of-screen" data-screen="health">
+    <ScreenHeader Title="Состояние" />
+    <ReportTableView Table="Report.StorageTable" />
+    <ReportTableView Table="Report.RunsTable" Caption="Последние запуски задач" Empty="Задачи ещё не запускались." />
+</section>
+
+@code {
+    [Parameter, EditorRequired] public HealthReport Report { get; set; } = default!;
+}

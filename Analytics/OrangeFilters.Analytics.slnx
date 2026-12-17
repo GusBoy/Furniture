@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/OrangeFilters.Analytics.Data/OrangeFilters.Analytics.Data.csproj" />
     <Project Path="src/OrangeFilters.Analytics/OrangeFilters.Analytics.csproj" />
+    <Project Path="src/OrangeFilters.Analytics.Reports/OrangeFilters.Analytics.Reports.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/OrangeFilters.Analytics.Specs/OrangeFilters.Analytics.Specs.csproj" />

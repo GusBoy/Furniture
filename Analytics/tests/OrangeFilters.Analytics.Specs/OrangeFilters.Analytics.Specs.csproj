@@ -22,6 +22,7 @@
     <Compile Include="..\..\..\FilterAppWeb\Helper\AdminEvents.cs" Link="Linked\AdminEvents.cs" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="AngleSharp" Version="1.11.1" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageReference Include="xunit.v3" Version="3.2.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
@@ -38,5 +39,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\OrangeFilters.Analytics\OrangeFilters.Analytics.csproj" />
+    <ProjectReference Include="..\..\src\OrangeFilters.Analytics.Reports\OrangeFilters.Analytics.Reports.csproj" />
   </ItemGroup>
 </Project>

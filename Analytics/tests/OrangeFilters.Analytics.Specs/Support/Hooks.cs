@@ -4,7 +4,7 @@ using Reqnroll;
 namespace OrangeFilters.Analytics.Specs.Support;
 
 [Binding]
-public sealed class Hooks(IngestWorld world, JobsWorld jobs)
+public sealed class Hooks(IngestWorld world, JobsWorld jobs, ScreenWorld screens)
 {
     [BeforeScenario(Order = 0)]
     public static Task ResetDatabaseAsync() => Database.ResetAsync();
@@ -16,5 +16,6 @@ public sealed class Hooks(IngestWorld world, JobsWorld jobs)
         if (Database.Container.State == TestcontainersStates.Paused) await Database.Container.UnpauseAsync();
         await world.DisposeAsync();
         await jobs.DisposeAsync();
+        await screens.DisposeAsync();
     }
 }

@@ -1,0 +1,11 @@
+<section class="of-screen" data-screen="setup">
+    <ScreenHeader Title="Настройка магазинов" />
+    <ReportTableView Table="Report.Funnel" Caption="Установили → открыли → сохранили → включили фильтры" />
+    <ReportTableView Table="Report.StuckTable" Caption="Застряли" Empty="Застрявших магазинов нет." CsvHref="@CsvHref?.Invoke(Report.StuckTable.Id)" />
+</section>
+
+@code {
+    [Parameter, EditorRequired] public SetupReport Report { get; set; } = default!;
+
+    [Parameter] public Func<string, string>? CsvHref { get; set; }
+}

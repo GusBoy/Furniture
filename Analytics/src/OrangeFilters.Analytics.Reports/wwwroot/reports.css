@@ -1,0 +1,15 @@
+/* The screens of OrangeFilters.Analytics.Reports; a host links it as _content/OrangeFilters.Analytics.Reports/reports.css. */
+.of-screen { font: 14px/1.4 system-ui, sans-serif; color: #1f2328; max-width: 1100px; }
+.of-screen h1 { font-size: 20px; margin: 0 0 4px; }
+.of-store, .of-period, .of-category { color: #59636e; margin: 0 0 8px; }
+.of-table { border-collapse: collapse; margin: 12px 0; width: 100%; }
+.of-table caption { text-align: left; font-weight: 600; padding: 4px 0; }
+.of-table th, .of-table td { border-bottom: 1px solid #d1d9e0; padding: 4px 8px; text-align: left; }
+.of-table td:not(:first-child) { font-variant-numeric: tabular-nums; }
+.of-empty { color: #59636e; }
+.of-notice { background: #fff8c5; border: 1px solid #d4a72c; padding: 8px 12px; }
+.of-chart { margin: 12px 0; }
+.of-bar { fill: #f08a24; }
+.of-categories a, .of-filters a { margin-right: 12px; }
+.of-categories a[aria-current], .of-filters a[aria-current] { font-weight: 600; }
+.of-steps time { color: #59636e; margin-right: 8px; }
