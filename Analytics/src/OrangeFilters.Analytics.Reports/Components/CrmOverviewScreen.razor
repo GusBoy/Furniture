@@ -1,0 +1,10 @@
+<section class="of-screen" data-screen="crm">
+    <ScreenHeader Title="CRM: обзор" />
+    <ReportTableView Table="Report.Stages" Caption="Клиенты по этапам" />
+    <ReportTableView Table="Report.Attention" Caption="Требуют внимания" Empty="Всё в порядке: внимания никто не требует." />
+    <ReportTableView Table="Report.RecentTable" Caption="Последние действия в админке" Empty="Действий пока нет." />
+</section>
+
+@code {
+    [Parameter, EditorRequired] public CrmOverviewReport Report { get; set; } = default!;
+}

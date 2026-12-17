@@ -1,0 +1,8 @@
+@page "/clients/{id:int}"
+@model ClientModel
+@{
+    var card = (ClientCardReport)Model.Report!;
+    ViewData["Title"] = card.Store.Domain;
+}
+<component type="typeof(OrangeFilters.Analytics.Reports.Components.ClientCardScreen)" render-mode="Static"
+           param-Report="card" param-Contact="Model.Contact" param-SetupHref="@($"/stores/{card.Store.Id}/admin")" />

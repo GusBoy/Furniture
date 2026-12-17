@@ -17,6 +17,7 @@
     <!-- the admin (task 4): scenarios tagged @net48 are checked in FurnitureService.Checks and show here as skipped -->
     <ReqnrollFeatureFiles Include="..\..\..\openspec\changes\filter-analytics\features\admin-setup.feature" Link="Features\admin-setup.feature" />
     <ReqnrollFeatureFiles Include="..\..\..\openspec\changes\filter-analytics\features\consent-modes.feature" Link="Features\consent-modes.feature" />
+    <ReqnrollFeatureFiles Include="..\..\..\openspec\changes\filter-analytics\features\client-crm.feature" Link="Features\client-crm.feature" />
   </ItemGroup>
   <ItemGroup>
     <!-- the bodies FilterAppWeb sends to POST /a, built by the app's own code -->

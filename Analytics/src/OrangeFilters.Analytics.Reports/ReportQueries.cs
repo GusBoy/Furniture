@@ -16,7 +16,7 @@ public sealed class ReportQueries(NpgsqlDataSource dataSource)
     public const int TopRows = 200;
 
     // a store's time zone as PostgreSQL knows it; an unknown one reads as UTC, as in the nightly job
-    private const string StoreColumns = """
+    internal const string StoreColumns = """
         s.store_id, s.domain, s.mode,
         CASE WHEN EXISTS (SELECT 1 FROM pg_timezone_names n WHERE n.name = s.time_zone) THEN s.time_zone ELSE 'UTC' END
         """;
@@ -150,26 +150,13 @@ public sealed class ReportQueries(NpgsqlDataSource dataSource)
     public async Task<SetupReport> SetupAsync(DateTimeOffset now, CancellationToken ct = default)
     {
         var rows = await ListAsync($"""
-            SELECT {StoreColumns}, coalesce(ins.at, s.created_at), s.uninstalled_at,
-                   EXISTS (SELECT 1 FROM analytics.admin_event a WHERE a.store_id = s.store_id AND a.name = 'app_opened'),
-                   (SELECT count(*)::int FROM analytics.settings_history h WHERE h.store_id = s.store_id),
-                   (SELECT h.after -> 'On' = 'true'::jsonb FROM analytics.settings_history h WHERE h.store_id = s.store_id
-                    ORDER BY h.at DESC, h.id DESC LIMIT 1),
-                   coalesce((SELECT a.name = 'settings_save_failed' FROM analytics.admin_event a
-                             WHERE a.store_id = s.store_id AND a.name IN ('settings_saved', 'settings_save_failed')
-                             ORDER BY a.at DESC, a.id DESC LIMIT 1), false),
-                   (SELECT min(v.at) FROM analytics.admin_event v
-                    WHERE v.store_id = s.store_id AND v.name = 'settings_viewed' AND v.props ->> 'ready' = 'false'
-                      AND NOT EXISTS (SELECT 1 FROM analytics.admin_event w WHERE w.store_id = v.store_id AND w.at > v.at
-                                      AND (w.name = 'settings_saved' OR (w.name = 'settings_viewed' AND w.props ->> 'ready' = 'true'))))
+            SELECT {StoreColumns}, {SetupColumns}
             FROM analytics.store s
-            LEFT JOIN LATERAL (SELECT max(a.at) AS at FROM analytics.admin_event a WHERE a.store_id = s.store_id AND a.name = 'app_installed') ins ON true
+            {InstalledJoin}
             ORDER BY s.domain, s.store_id
             """, [], r =>
             {
-                var facts = new StoreSetupFacts(r.GetFieldValue<DateTimeOffset>(4), r.IsDBNull(5) ? null : r.GetFieldValue<DateTimeOffset>(5),
-                    r.GetBoolean(6), r.GetInt32(7), r.IsDBNull(8) ? null : r.GetBoolean(8), r.GetBoolean(9),
-                    r.IsDBNull(10) ? null : r.GetFieldValue<DateTimeOffset>(10));
+                var facts = ReadSetup(r, 4);
                 return new StoreSetupRow(ReadStore(r), facts, StuckReasons.Of(facts, now));
             }, ct).ConfigureAwait(false);
         return new SetupReport(now, rows);
@@ -245,6 +232,32 @@ public sealed class ReportQueries(NpgsqlDataSource dataSource)
 
     // ---------- helpers ----------
 
+    /// <summary>The seven columns of a store's <see cref="StoreSetupFacts"/> (read by <see cref="ReadSetup"/>); needs <see cref="InstalledJoin"/>.</summary>
+    internal const string SetupColumns = """
+        coalesce(ins.at, s.created_at), s.uninstalled_at,
+        EXISTS (SELECT 1 FROM analytics.admin_event a WHERE a.store_id = s.store_id AND a.name = 'app_opened'),
+        (SELECT count(*)::int FROM analytics.settings_history h WHERE h.store_id = s.store_id),
+        (SELECT h.after -> 'On' = 'true'::jsonb FROM analytics.settings_history h WHERE h.store_id = s.store_id
+         ORDER BY h.at DESC, h.id DESC LIMIT 1),
+        coalesce((SELECT a.name = 'settings_save_failed' FROM analytics.admin_event a
+                  WHERE a.store_id = s.store_id AND a.name IN ('settings_saved', 'settings_save_failed')
+                  ORDER BY a.at DESC, a.id DESC LIMIT 1), false),
+        (SELECT min(v.at) FROM analytics.admin_event v
+         WHERE v.store_id = s.store_id AND v.name = 'settings_viewed' AND v.props ->> 'ready' = 'false'
+           AND NOT EXISTS (SELECT 1 FROM analytics.admin_event w WHERE w.store_id = v.store_id AND w.at > v.at
+                           AND (w.name = 'settings_saved' OR (w.name = 'settings_viewed' AND w.props ->> 'ready' = 'true'))))
+        """;
+
+    internal const string InstalledJoin = """
+        LEFT JOIN LATERAL (SELECT max(a.at) AS at FROM analytics.admin_event a WHERE a.store_id = s.store_id AND a.name = 'app_installed') ins ON true
+        """;
+
+    internal static StoreSetupFacts ReadSetup(NpgsqlDataReader r, int first) =>
+        new(r.GetFieldValue<DateTimeOffset>(first), Moment(r, first + 1), r.GetBoolean(first + 2), r.GetInt32(first + 3),
+            r.IsDBNull(first + 4) ? null : r.GetBoolean(first + 4), r.GetBoolean(first + 5), Moment(r, first + 6));
+
+    internal static DateTimeOffset? Moment(NpgsqlDataReader r, int i) => r.IsDBNull(i) ? null : r.GetFieldValue<DateTimeOffset>(i);
+
     /// <summary>
     /// The store's raw events of the period, a repeated (page_view_id, seq) once at its first arrival. The day is the store's; the
     /// received_at bounds (a day wider on each side) let PostgreSQL skip the other month partitions.
@@ -276,11 +289,11 @@ public sealed class ReportQueries(NpgsqlDataSource dataSource)
 
     private static CategoryRef Category(int id, Dictionary<int, string> names) => new(id, names.GetValueOrDefault(id) ?? $"Категория #{id}");
 
-    private static StoreRef ReadStore(NpgsqlDataReader r) => new(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetString(3));
+    internal static StoreRef ReadStore(NpgsqlDataReader r) => new(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetString(3));
 
     private static int? Int(NpgsqlDataReader r, int i) => r.IsDBNull(i) ? null : r.GetInt32(i);
 
-    private static string? Text(NpgsqlDataReader r, int i) => r.IsDBNull(i) ? null : r.GetString(i);
+    internal static string? Text(NpgsqlDataReader r, int i) => r.IsDBNull(i) ? null : r.GetString(i);
 
     /// <summary>A settings value for the history table: text as it is, anything else as JSON, cut to 120 characters.</summary>
     private static string Short(JsonNode? node)
@@ -294,7 +307,7 @@ public sealed class ReportQueries(NpgsqlDataSource dataSource)
         return text.Length <= 120 ? text : string.Concat(text.AsSpan(0, 119), "…");
     }
 
-    private async Task<List<T>> ListAsync<T>(string sql, IEnumerable<(string Name, object? Value)> parameters, Func<NpgsqlDataReader, T> read,
+    internal async Task<List<T>> ListAsync<T>(string sql, IEnumerable<(string Name, object? Value)> parameters, Func<NpgsqlDataReader, T> read,
         CancellationToken ct)
     {
         await using var cmd = Command(sql, parameters);

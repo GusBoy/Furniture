@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
 using OrangeFilters.Analytics.Reports;
 using OrangeFilters.ConsoleApp.Accounts;
+using OrangeFilters.ConsoleApp.Clients;
 using OrangeFilters.ConsoleApp.Data;
 
 namespace OrangeFilters.ConsoleApp;
@@ -44,14 +45,20 @@ internal static class Program
         return 0;
     }
 
+    /// <summary>The analytics_read pool the screens share.</summary>
+    private const string ReadSource = "analytics-read";
+
     private static void AddServices(WebApplicationBuilder builder)
     {
         var config = builder.Configuration;
         // two logins (design, decision 26): Identity and the audit log as a member of analytics_admin, the reports as analytics_read
         builder.Services.AddSingleton(_ => new ConsoleDataSource(NpgsqlDataSource.Create(config.GetConnectionString("AnalyticsConsole")
             ?? throw new InvalidOperationException("ConnectionStrings:AnalyticsConsole is not set"))));
-        builder.Services.AddSingleton(_ => new ReportQueries(NpgsqlDataSource.Create(config.GetConnectionString("AnalyticsRead")
-            ?? throw new InvalidOperationException("ConnectionStrings:AnalyticsRead is not set"))));
+        builder.Services.AddKeyedSingleton(ReadSource, (_, _) => NpgsqlDataSource.Create(config.GetConnectionString("AnalyticsRead")
+            ?? throw new InvalidOperationException("ConnectionStrings:AnalyticsRead is not set")));
+        builder.Services.AddSingleton(sp => new ReportQueries(sp.GetRequiredKeyedService<NpgsqlDataSource>(ReadSource)));
+        builder.Services.AddSingleton(sp => new ClientQueries(sp.GetRequiredKeyedService<NpgsqlDataSource>(ReadSource)));
+        builder.Services.TryAddSingleton<IStoreContacts, NoStoreContacts>();
         builder.Services.AddDbContext<ConsoleIdentityDb>((sp, o) => o.UseNpgsql(sp.GetRequiredService<ConsoleDataSource>().Source));
         builder.Services.TryAddSingleton(TimeProvider.System);
 

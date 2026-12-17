@@ -20,7 +20,9 @@ public sealed class ScreenWorld : IAsyncDisposable
 {
     private NpgsqlDataSource? _source;
 
-    public ReportQueries Queries => new(_source ??= NpgsqlDataSource.Create(Database.As("of_read")));
+    public NpgsqlDataSource Source => _source ??= NpgsqlDataSource.Create(Database.As("of_read"));
+
+    public ReportQueries Queries => new(Source);
 
     /// <summary>The page shown last.</summary>
     public IDocument Page { get; private set; } = default!;
@@ -28,10 +30,12 @@ public sealed class ScreenWorld : IAsyncDisposable
     /// <summary>The data of the page shown last.</summary>
     public Report? Shown { get; private set; }
 
-    public async Task ShowAsync<TScreen>(Report? report) where TScreen : IComponent
+    public async Task ShowAsync<TScreen>(Report? report, IReadOnlyDictionary<string, object?>? more = null) where TScreen : IComponent
     {
         Assert.NotNull(report);
-        await RenderAsync<TScreen>(report, new Dictionary<string, object?> { ["Report"] = report });
+        var parameters = new Dictionary<string, object?> { ["Report"] = report };
+        foreach (var (name, value) in more ?? new Dictionary<string, object?>()) parameters[name] = value;
+        await RenderAsync<TScreen>(report, parameters);
     }
 
     /// <summary>What the store owner's tab shows (task 5.4): its screen in English, or nothing.</summary>

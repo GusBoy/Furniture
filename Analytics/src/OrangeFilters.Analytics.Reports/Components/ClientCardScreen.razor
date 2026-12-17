@@ -1,0 +1,28 @@
+<section class="of-screen" data-screen="client">
+    <ScreenHeader Title="Карточка клиента" Store="Report.Store" />
+    <p class="of-contact">Контакт владельца:
+        @if (Contact?.Email is { Length: > 0 } email)
+        {
+            <a href="mailto:@email">@email</a>
+        }
+        else
+        {
+            <span>контакт недоступен</span>
+        }
+    </p>
+    @if (SetupHref is not null)
+    {
+        <p><a href="@SetupHref">История настроек (было → стало)</a></p>
+    }
+    <ReportTableView Table="Report.Summary" />
+    <ReportTableView Table="Report.TimelineTable" Caption="Все действия" Empty="Действий пока нет." />
+</section>
+
+@code {
+    [Parameter, EditorRequired] public ClientCardReport Report { get; set; } = default!;
+
+    /// <summary>The owner's contact from the app database, read live by the host; null or no e-mail shows "контакт недоступен".</summary>
+    [Parameter] public StoreContact? Contact { get; set; }
+
+    [Parameter] public string? SetupHref { get; set; }
+}

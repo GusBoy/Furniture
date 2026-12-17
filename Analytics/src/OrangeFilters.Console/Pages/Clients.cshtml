@@ -1,0 +1,8 @@
+@page "/clients"
+@model ClientsModel
+@{
+    ViewData["Title"] = "Все клиенты";
+}
+<component type="typeof(OrangeFilters.Analytics.Reports.Components.ClientsScreen)" render-mode="Static"
+           param-Report="(ClientsReport)Model.Report!" param-CsvHref="(Func<string, string>)Model.CsvHref"
+           param-ClientHref="(Func<int, string>)ClientsModel.ClientHref" />

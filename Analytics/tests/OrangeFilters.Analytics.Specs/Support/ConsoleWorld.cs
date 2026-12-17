@@ -1,3 +1,5 @@
+using OrangeFilters.Analytics.Reports;
+using OrangeFilters.ConsoleApp.Clients;
 using System.Net;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
@@ -39,6 +41,14 @@ public sealed class ConsoleWorld : IAsyncDisposable
 
     public IDocument LastPage { get; private set; } = default!;
 
+    /// <summary>What the console's reader of the app database answers; a spec may swap it at any time.</summary>
+    public IStoreContacts Contacts { get; set; } = new NoStoreContacts();
+
+    private sealed class ForwardContacts(ConsoleWorld world) : IStoreContacts
+    {
+        public Task<StoreContact> ContactAsync(string storeHash, CancellationToken ct) => world.Contacts.ContactAsync(storeHash, ct);
+    }
+
     private WebApplicationFactory<ConsoleEntry> Start()
     {
         var factory = new WebApplicationFactory<ConsoleEntry>().WithWebHostBuilder(web =>
@@ -46,7 +56,11 @@ public sealed class ConsoleWorld : IAsyncDisposable
             web.UseEnvironment("Specs");
             web.UseSetting("ConnectionStrings:AnalyticsConsole", Database.As("of_console"));
             web.UseSetting("ConnectionStrings:AnalyticsRead", Database.As("of_read"));
-            web.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Clock));
+            web.ConfigureTestServices(services =>
+            {
+                services.AddSingleton<TimeProvider>(Clock);
+                services.AddSingleton<IStoreContacts>(new ForwardContacts(this));
+            });
         });
         NewBrowser(factory);
         return factory;

@@ -1,0 +1,7 @@
+@page "/crm"
+@model CrmModel
+@{
+    ViewData["Title"] = "CRM: обзор";
+}
+<component type="typeof(OrangeFilters.Analytics.Reports.Components.CrmOverviewScreen)" render-mode="Static"
+           param-Report="(CrmOverviewReport)Model.Report!" />

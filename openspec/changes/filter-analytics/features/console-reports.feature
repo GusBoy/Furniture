@@ -139,6 +139,9 @@ Feature: Отчёты панели
       | /stores/{orange5}/admin                                     | setup-events    |
       | /setup                                                      | setup-funnel    |
       | /state                                                      | health-jobs     |
+      | /clients                                                    | clients         |
+      | /crm                                                        | crm-attention   |
+      | /clients/{orange5}                                          | client-timeline |
 
   Scenario: Выгрузка CSV из консоли
     Given администратор "gus" вошёл в консоль

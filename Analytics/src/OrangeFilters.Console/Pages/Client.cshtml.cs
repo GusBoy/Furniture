@@ -1,0 +1,39 @@
+using Microsoft.AspNetCore.Mvc;
+using OrangeFilters.Analytics.Reports;
+using OrangeFilters.ConsoleApp.Clients;
+
+namespace OrangeFilters.ConsoleApp.Pages;
+
+/// <summary>
+/// One client's card: stage, health, its whole admin history, and the owner's e-mail read live from the app database. If the app
+/// database cannot be read, the card still opens and says "контакт недоступен".
+/// </summary>
+public sealed partial class ClientModel(ClientQueries clients, IStoreContacts contacts, TimeProvider time, ILogger<ClientModel> log) : ReportPage
+{
+    [FromRoute]
+    public int Id { get; set; }
+
+    public StoreContact Contact { get; private set; } = StoreContact.Unknown;
+
+    protected override string ExportStore => (Report as ClientCardReport)?.Store.Domain ?? "client";
+
+    protected override async Task<Report?> LoadAsync(CancellationToken ct)
+    {
+        var card = await clients.ClientAsync(Id, time.GetUtcNow(), ct).ConfigureAwait(false);
+        if (card is null) return null;
+        try
+        {
+            Contact = await contacts.ContactAsync(card.StoreHash, ct).ConfigureAwait(false);
+        }
+#pragma warning disable CA1031 // the contact is a nice-to-have: any failure of the app database leaves the card without it
+        catch (Exception e) when (e is not OperationCanceledException)
+#pragma warning restore CA1031
+        {
+            ContactFailed(log, e);
+        }
+        return card;
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The owner's contact could not be read from the app database")]
+    private static partial void ContactFailed(ILogger log, Exception e);
+}
