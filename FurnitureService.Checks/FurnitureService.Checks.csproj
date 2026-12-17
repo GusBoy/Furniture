@@ -57,7 +57,7 @@
     <ProjectReference Include="..\FurnitureFeed\FurnitureFeed.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
-    <PackageReference Include="Microsoft.AspNet.Mvc" Version="5.2.9" />
+    <PackageReference Include="Newtonsoft.Json" />
+    <PackageReference Include="Microsoft.AspNet.Mvc" />
   </ItemGroup>
 </Project>

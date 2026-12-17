@@ -1,0 +1,17 @@
+<Project>
+  <!-- Shared settings for SDK-style projects only (.NET 10 migration, AD-10).
+       Legacy (non-SDK) csproj files also import this file, so everything is guarded by UsingMicrosoftNETSdk. -->
+  <PropertyGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true'">
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <!-- Old code base: keep the build readable, don't fail on legacy warnings. -->
+    <NoWarn>$(NoWarn);CS0168;CS0219;CS0414;CS0649;CS1998;CS8981;SYSLIB0014;NU1701</NoWarn>
+  </PropertyGroup>
+  <!-- Legacy packages.config hosts (Furniture5, FilterAppWeb, FurnitureService, ...) reference these libraries
+       through ProjectReference and pick up their dependencies from the library's bin folder, as they did before. -->
+  <PropertyGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(TargetFramework)' == 'net48'">
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+</Project>

@@ -1,5 +1,9 @@
 ﻿using System.Collections.Generic;
+#if NETFRAMEWORK
 using System.Web.Mvc;
+#else
+using Microsoft.AspNetCore.Mvc.Rendering;
+#endif
 
 namespace FurnitureCommon.Filters
 {

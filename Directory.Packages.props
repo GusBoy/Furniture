@@ -1,0 +1,44 @@
+<Project>
+  <!-- Central package versions for SDK-style projects (AD-10). Legacy packages.config projects are not affected.
+       Versions match what the libraries used before the migration, so the IIS/Windows-service hosts see the same DLLs. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- Pins the transitive versions below too, so the net48 bin folders get the same DLLs as with the old packages.config. -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="3DContainerPacking" Version="1.0.2" />
+    <PackageVersion Include="Azure.Identity" Version="1.11.1" />
+    <PackageVersion Include="Microsoft.AspNet.Mvc" Version="5.2.7" />
+    <PackageVersion Include="Microsoft.Data.SqlClient" Version="5.2.0" />
+    <PackageVersion Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageVersion Include="RepoDb" Version="1.13.1" />
+    <PackageVersion Include="RepoDb.SqlServer" Version="1.13.1" />
+    <PackageVersion Include="ShopifySharp" Version="6.11.0" />
+    <PackageVersion Include="System.Configuration.ConfigurationManager" Version="8.0.0" />
+    <PackageVersion Include="System.Data.SqlClient" Version="4.8.6" />
+    <!-- Transitive pins (from the old FurnitureDatabase/packages.config) -->
+    <PackageVersion Include="Azure.Core" Version="1.38.0" />
+    <PackageVersion Include="Microsoft.Bcl.AsyncInterfaces" Version="8.0.0" />
+    <PackageVersion Include="Microsoft.Identity.Client" Version="4.60.3" />
+    <PackageVersion Include="Microsoft.Identity.Client.Extensions.Msal" Version="4.60.3" />
+    <PackageVersion Include="Microsoft.IdentityModel.Abstractions" Version="7.5.1" />
+    <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="7.5.1" />
+    <PackageVersion Include="Microsoft.IdentityModel.Logging" Version="7.5.1" />
+    <PackageVersion Include="Microsoft.IdentityModel.Protocols" Version="7.5.1" />
+    <PackageVersion Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="7.5.1" />
+    <PackageVersion Include="Microsoft.IdentityModel.Tokens" Version="7.5.1" />
+    <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="7.5.1" />
+    <PackageVersion Include="System.Diagnostics.DiagnosticSource" Version="8.0.1" />
+    <PackageVersion Include="System.Memory.Data" Version="8.0.0" />
+    <PackageVersion Include="System.Text.Json" Version="8.0.3" />
+    <PackageVersion Include="System.Text.Encodings.Web" Version="8.0.0" />
+    <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+    <!-- MotorStateDistr (net8.0, not referenced by anything yet, see Q-3) -->
+    <PackageVersion Include="JsonSubTypes" Version="2.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.ApiDescription.Client" Version="7.0.2" />
+    <PackageVersion Include="NSwag.ApiDescription.Client" Version="13.18.2" />
+    <PackageVersion Include="Polly" Version="8.3.1" />
+    <PackageVersion Include="RestSharp" Version="110.2.0" />
+  </ItemGroup>
+</Project>
