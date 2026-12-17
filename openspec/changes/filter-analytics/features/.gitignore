@@ -1,0 +1,2 @@
+# Reqnroll writes the code-behind of linked features next to them; it is generated at build
+*.feature.cs
