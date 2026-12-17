@@ -51,6 +51,8 @@ public sealed class IngestWorld : IAsyncDisposable
             if (PartitionJobEnabled) web.UseSetting("ConnectionStrings:AnalyticsJobs", Database.As("of_jobs"));
             web.UseSetting("Analytics:WriteInterval", "00:00:00.200");
             web.UseSetting("Analytics:RunNightly", "false"); // the report and deletion specs run the nightly job themselves
+            web.UseSetting("Analytics:AdminKey", AdminKey);
+            web.UseSetting("Analytics:UserHashKey", "specs: the user hash key, 32 chars");
             web.ConfigureServices(services =>
             {
                 services.RemoveAll<TimeProvider>();
@@ -83,6 +85,20 @@ public sealed class IngestWorld : IAsyncDisposable
         var started = System.Diagnostics.Stopwatch.GetTimestamp();
         var response = await client.SendAsync(request);
         Durations.Add(System.Diagnostics.Stopwatch.GetElapsedTime(started));
+        Responses.Add(response);
+        return response;
+    }
+
+    /// <summary>The server key of POST /a in these specs (in production: an environment variable of both services).</summary>
+    public const string AdminKey = "specs: the admin server key, 32 c";
+
+    /// <summary>POST /a as FilterAppWeb's AdminTracker sends it.</summary>
+    public async Task<HttpResponseMessage> PostAdminAsync(string body, string? key = AdminKey)
+    {
+        using var client = Factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/a") { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+        if (key is not null) request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + key);
+        var response = await client.SendAsync(request);
         Responses.Add(response);
         return response;
     }

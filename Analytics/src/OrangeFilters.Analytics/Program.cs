@@ -6,6 +6,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using Npgsql;
 using OrangeFilters.Analytics;
+using OrangeFilters.Analytics.Admin;
 using OrangeFilters.Analytics.Data;
 using OrangeFilters.Analytics.Ingest;
 using OrangeFilters.Analytics.Jobs;
@@ -61,6 +62,7 @@ builder.Services.AddSingleton(sp =>
         _ => new FixedWindowRateLimiterOptions { PermitLimit = perMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
 builder.Services.AddSingleton<IngestEndpoint>();
+builder.Services.AddSingleton<AdminEndpoint>();
 var health = builder.Services.AddHealthChecks().AddCheck<PartitionHealthCheck>("partitions", tags: ["ready"]);
 if (!string.IsNullOrEmpty(jobsConnection)) health.AddCheck<AlertsHealthCheck>("alerts", tags: ["alerts"]);
 else health.AddCheck("alerts", () => HealthCheckResult.Degraded("тревоги не проверяются: не задано подключение задач"), tags: ["alerts"]);
@@ -80,6 +82,8 @@ app.Services.GetRequiredService<IngestRates>(); // listens from the start, so th
 app.UseForwardedHeaders();
 
 app.MapPost("/e", (HttpContext http, IngestEndpoint ingest) => ingest.HandleAsync(http));
+if (AdminEndpoint.IsConfigured(app.Services.GetRequiredService<IOptions<AnalyticsOptions>>().Value))
+    app.MapPost("/a", (HttpContext http, AdminEndpoint admin) => admin.HandleAsync(http));
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false, ResponseWriter = WriteHealth });
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = c => c.Tags.Contains("ready"), ResponseWriter = WriteHealth });
 app.MapHealthChecks("/health/alerts", new HealthCheckOptions { Predicate = c => c.Tags.Contains("alerts"), ResponseWriter = WriteAlerts });

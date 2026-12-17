@@ -21,7 +21,7 @@ public sealed class DeletionSteps(IngestWorld ingest, JobsWorld jobs)
         if (ingest.StoreIds.TryGetValue(name, out var id)) return id;
         id = ingest.StoreIds.Count + 1;
         ingest.StoreIds[name] = id;
-        await Database.ExecAsync($"INSERT INTO analytics.store (store_id, domain, ingest_key, mode) VALUES ({id}, '{name}.com', 'k-{name}', 'counts')");
+        await Database.ExecAsync($"INSERT INTO analytics.store (store_id, domain, store_hash, ingest_key, mode) VALUES ({id}, '{name}.com', '{name.Replace("-", "", StringComparison.Ordinal)}', 'k-{name}', 'counts')");
         // a little of everything a store has: events, rollups, admin events and settings history
         var now = ingest.Clock.GetUtcNow();
         await EventScript.InsertAsync(EventScript.Session(id, Guid.NewGuid(), Guid.NewGuid(), now.AddHours(-1),
@@ -45,11 +45,11 @@ public sealed class DeletionSteps(IngestWorld ingest, JobsWorld jobs)
         return total + (int)await Database.ScalarAsync<long>($"SELECT count(*) FROM analytics.store WHERE store_id = {storeId}");
     }
 
-    /// <summary>What must survive: the store, its 3 events, its admin event and settings history (rollups are recomputed nightly).</summary>
+    /// <summary>What must survive: the store, its 3 events, its old admin event and settings history (rollups are recomputed nightly; a reinstall adds its own admin event).</summary>
     private static async Task<string> KeptOfAsync(int storeId) => (await Database.ColumnAsync($"""
         SELECT concat_ws(' ', (SELECT count(*) FROM analytics.store WHERE store_id = {storeId}),
           (SELECT count(*) FROM analytics.event WHERE store_id = {storeId}),
-          (SELECT count(*) FROM analytics.admin_event WHERE store_id = {storeId}),
+          (SELECT count(*) FROM analytics.admin_event WHERE store_id = {storeId} AND name = 'settings_open'),
           (SELECT count(*) FROM analytics.settings_history WHERE store_id = {storeId}))
         """)).Single();
 
@@ -68,9 +68,13 @@ public sealed class DeletionSteps(IngestWorld ingest, JobsWorld jobs)
     public async Task ОтработалаНочнаяЗадача() => Assert.Equal(NightlyOutcome.Done, await jobs.RunNightAsync());
 
     [When(@"^магазин ""([^""]*)"" ставит приложение снова$")]
-    public async Task СтавитПриложениеСнова(string store) =>
-        // until the admin reports installs to the ingest (task 4), the install is what it will do: clear uninstalled_at
-        await Database.ExecAsync($"UPDATE analytics.store SET uninstalled_at = NULL WHERE store_id = {ingest.StoreIds[store]}");
+    public async Task СтавитПриложениеСнова(string store)
+    {
+        // what FilterAppWeb sends from its install callback
+        var body = FilterAppWeb.Helper.AdminEvents.Installed(store, "1", FilterAppWeb.Helper.AdminEvents.Shop($"https://{store}.com", "counts", $"k-{store}", null));
+        var response = await ingest.PostAdminAsync(body.ToString(Newtonsoft.Json.Formatting.None));
+        Assert.Equal(System.Net.HttpStatusCode.NoContent, response.StatusCode);
+    }
 
     [When(@"^проходит ещё (\d+) дней$")]
     public async Task ПроходитЕщёДней(int days)

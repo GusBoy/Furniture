@@ -32,7 +32,7 @@ public sealed partial class IngestSteps(IngestWorld world)
         var id = world.StoreIds.Count + 1;
         world.StoreIds[store] = id;
         var host = new Uri(domain).Host;
-        await Database.ExecAsync($"INSERT INTO analytics.store (store_id, domain, ingest_key, mode) VALUES ({id}, '{host}', '{key}', '{mode}')");
+        await Database.ExecAsync($"INSERT INTO analytics.store (store_id, domain, store_hash, ingest_key, mode) VALUES ({id}, '{host}', '{store}', '{key}', '{mode}')");
     }
 
     [Given(@"^магазин ""([^""]*)"" переведён в режим ""([^""]*)""$")]

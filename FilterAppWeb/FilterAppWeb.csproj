@@ -204,6 +204,8 @@
     </Compile>
     <Compile Include="Helper\CryptoHelper.cs" />
     <Compile Include="Helper\InstallNotifier.cs" />
+    <Compile Include="Helper\AdminEvents.cs" />
+    <Compile Include="Helper\AdminTracker.cs" />
     <Compile Include="..\FurnitureService\Filter\StorefrontTokenPolicy.cs"><Link>Helper\Linked\StorefrontTokenPolicy.cs</Link></Compile>
     <Compile Include="..\FurnitureService\Filter\StorefrontTokenService.cs"><Link>Helper\Linked\StorefrontTokenService.cs</Link></Compile>
     <Compile Include="..\FurnitureService\Filter\FilterConfigPublisher.cs"><Link>Helper\Linked\FilterConfigPublisher.cs</Link></Compile>

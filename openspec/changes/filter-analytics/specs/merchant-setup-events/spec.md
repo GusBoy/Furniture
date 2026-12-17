@@ -29,7 +29,7 @@
 - **THEN** в истории запись с `changed = {FiltersViewModels}`, в снимке «после» Material не отмечен, токена нет
 
 ### Requirement: Admin users are pseudonymous
-Пользователь админки SHALL записываться как `user_hash` = HMAC-SHA256 от `store_id:user_id` из подписанного запроса BigCommerce. E-mail и имя пользователя MUST NOT храниться.
+Пользователь админки SHALL записываться как `user_hash` = HMAC-SHA256 от `store_hash:user_id` из подписанного запроса BigCommerce (store hash, потому что приложение знает магазин по нему). E-mail и имя пользователя MUST NOT храниться.
 
 #### Scenario: Two users of one store
 - **WHEN** два сотрудника магазина открывают приложение

@@ -26,7 +26,7 @@ public sealed class ReportSteps(IngestWorld ingest, JobsWorld jobs)
         {
             var id = ingest.StoreIds.Count + 1;
             ingest.StoreIds[name] = id;
-            await Database.ExecAsync($"INSERT INTO analytics.store (store_id, domain, ingest_key, mode, time_zone) VALUES ({id}, '{name}.com', 'k-{name}', 'full', '{zone}')");
+            await Database.ExecAsync($"INSERT INTO analytics.store (store_id, domain, store_hash, ingest_key, mode, time_zone) VALUES ({id}, '{name}.com', '{name}', 'k-{name}', 'full', '{zone}')");
         }
     }
 

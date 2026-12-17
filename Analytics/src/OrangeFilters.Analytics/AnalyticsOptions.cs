@@ -17,4 +17,8 @@ public sealed class AnalyticsOptions
     public TimeOnly NightlyAt { get; set; } = new(3, 0);
     /// <summary>The nightly job runs only with a jobs connection, and can be switched off (the ingest specs do).</summary>
     public bool RunNightly { get; set; } = true;
+    /// <summary>The server key FilterAppWeb sends to POST /a (environment only, AD-7). Without it, /a is not served.</summary>
+    public string? AdminKey { get; set; }
+    /// <summary>The HMAC key of user_hash (environment only, AD-7). Without it, /a is not served.</summary>
+    public string? UserHashKey { get; set; }
 }

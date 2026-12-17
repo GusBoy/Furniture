@@ -1,4 +1,5 @@
-# События админки приложения (FilterAppWeb → POST /a).
+# События админки приложения (FilterAppWeb → POST /a). Тела запросов строит AdminEvents из FilterAppWeb — тот же файл
+# подключён к сценариям. Сценарий с @net48 проверяется в FurnitureService.Checks (AdminTrackerChecks).
 @admin
 Feature: Как владельцы настраивают фильтры
   Действия в админке записываются без e-mail и не мешают работе админки, даже если приём недоступен.
@@ -20,6 +21,7 @@ Feature: Как владельцы настраивают фильтры
     Then записано "settings_save_failed" с reason = "synonyms"
     And истории настроек за это сохранение нет
 
+  @net48 @ignore
   Scenario: Приём недоступен
     Given приём событий недоступен
     When пользователь сохраняет настройки
@@ -35,3 +37,18 @@ Feature: Как владельцы настраивают фильтры
     Given пользователь изменил сортировку в форме
     When он закрывает вкладку
     Then записано "settings_left_unsaved"
+
+  Scenario: Установка сразу включает сбор
+    When магазин "newshop" с доменом "https://newshop.com" устанавливает приложение
+    Then пачка с ключом магазина "newshop" с "https://newshop.com" записывается
+
+  Scenario: После удаления приложения пачки магазина не пишутся
+    Given магазин "newshop" с доменом "https://newshop.com" установил приложение
+    When магазин "newshop" удаляет приложение
+    Then в analytics.store у магазина "newshop" отмечено удаление
+    And пачка с ключом магазина "newshop" с "https://newshop.com" не записывается
+
+  Scenario: Чужой запрос без серверного ключа
+    When в /a приходит событие "app_opened" магазина "orange5" без серверного ключа
+    Then приём отвечает 401
+    And событий админки нет
