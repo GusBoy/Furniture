@@ -30,6 +30,16 @@ public sealed class ReportQueries(NpgsqlDataSource dataSource)
         (await ListAsync($"SELECT {StoreColumns} FROM analytics.store s WHERE s.store_id = @store", [("store", storeId)], ReadStore, ct)
             .ConfigureAwait(false)).SingleOrDefault();
 
+    /// <summary>
+    /// The store of a BigCommerce store hash, for the owner's tab (task 5.4): the app knows its store only by the hash of its
+    /// session. Null when the analytics has no such store.
+    /// </summary>
+    public async Task<int?> StoreIdByHashAsync(string storeHash, CancellationToken ct = default) =>
+        string.IsNullOrEmpty(storeHash)
+            ? null
+            : (await ListAsync("SELECT store_id FROM analytics.store WHERE store_hash = @hash", [("hash", storeHash)], r => (int?)r.GetInt32(0), ct)
+                .ConfigureAwait(false)).SingleOrDefault();
+
     public async Task<OverviewReport?> OverviewAsync(int storeId, ReportPeriod period, CancellationToken ct = default)
     {
         if (await StoreAsync(storeId, ct).ConfigureAwait(false) is not { } store) return null;

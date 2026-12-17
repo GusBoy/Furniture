@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 using OrangeFilters.Analytics.Reports;
+using OrangeFilters.Analytics.Reports.Components;
 using Xunit;
 
 namespace OrangeFilters.Analytics.Specs.Support;
@@ -30,14 +31,31 @@ public sealed class ScreenWorld : IAsyncDisposable
     public async Task ShowAsync<TScreen>(Report? report) where TScreen : IComponent
     {
         Assert.NotNull(report);
+        await RenderAsync<TScreen>(report, new Dictionary<string, object?> { ["Report"] = report });
+    }
+
+    /// <summary>What the store owner's tab shows (task 5.4): its screen in English, or nothing.</summary>
+    public async Task ShowOwnerAsync(Report? report)
+    {
+        if (report is null)
+        {
+            Shown = null;
+            Page = await new HtmlParser().ParseDocumentAsync("");
+            return;
+        }
+
+        await RenderAsync<OwnerScreen>(report, new Dictionary<string, object?> { ["Report"] = report, ["Text"] = ReportText.English });
+    }
+
+    private async Task RenderAsync<TScreen>(Report report, Dictionary<string, object?> parameters) where TScreen : IComponent
+    {
         Shown = report;
         var services = new ServiceCollection().AddLogging().BuildServiceProvider();
         await using (services)
         await using (var renderer = new HtmlRenderer(services, services.GetRequiredService<ILoggerFactory>()))
         {
             var html = await renderer.Dispatcher.InvokeAsync(async () =>
-                (await renderer.RenderComponentAsync<TScreen>(ParameterView.FromDictionary(new Dictionary<string, object?> { ["Report"] = report })))
-                    .ToHtmlString());
+                (await renderer.RenderComponentAsync<TScreen>(ParameterView.FromDictionary(parameters))).ToHtmlString());
             Page = await new HtmlParser().ParseDocumentAsync(html);
         }
     }
