@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Adapters: FreightClub (wire format of the legacy FreightClubApi DTOs), the box catalog (FurnitureService API, then
+       SQL Server), the App_Data files of the boats site, the install table, BigCommerce's store API, health checks. -->
+  <PropertyGroup>
+    <!-- Red phase only: the stubs do not read their dependencies yet. Removed in the green commit. -->
+    <NoWarn>$(NoWarn);CS9113</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Shipper.Application\Shipper.Application.csproj" />
+    <!-- Only the request/response DTOs; the legacy client (new HttpClient per call) is not used. -->
+    <ProjectReference Include="..\..\FreightClubAPI\FreightClubApi.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" VersionOverride="8.0.0" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
+    <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Shipper.Tests" />
+  </ItemGroup>
+</Project>

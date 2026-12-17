@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- BDD: what the shopper and the merchant see, in Gherkin (Features/*.feature), run by Reqnroll on xUnit v3 against
+       the use cases with in-memory doubles. The HTTP layer is covered by Shipper.Tests/Web. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Reqnroll.xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Shipper.Application\Shipper.Application.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The same in-memory doubles and site settings as the unit tests. -->
+    <Compile Include="..\Shipper.Tests\Fakes\Doubles.cs" Link="Fakes\Doubles.cs" />
+    <Compile Include="..\Shipper.Tests\Fakes\Sites.cs" Link="Fakes\Sites.cs" />
+    <Compile Include="..\..\FilterApp\FilterApp.Tests\Fakes\ManualTimeProvider.cs" Link="Fakes\ManualTimeProvider.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="BigCommerce.Apps.Stores" />
+    <Using Include="BigCommerce.Apps.Auth" />
+    <Using Include="Reqnroll" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

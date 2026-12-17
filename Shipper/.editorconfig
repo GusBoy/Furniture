@@ -1,0 +1,15 @@
+root = false
+
+[*.cs]
+# Controllers, Razor models and tests read better without ConfigureAwait noise; libraries keep it.
+dotnet_diagnostic.CA2007.severity = none
+# Public types in an app are not a published API.
+dotnet_diagnostic.CA1515.severity = none
+# Messages are English-only for now; localisation is out of scope.
+dotnet_diagnostic.CA1303.severity = none
+dotnet_diagnostic.CA1848.severity = suggestion
+csharp_style_namespace_declarations = file_scoped:warning
+
+# Test names read as sentences.
+[{Shipper.Tests,Shipper.Specs}/**.cs]
+dotnet_diagnostic.CA1707.severity = none

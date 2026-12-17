@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using System.Text;
-using FilterApp.Infrastructure.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 

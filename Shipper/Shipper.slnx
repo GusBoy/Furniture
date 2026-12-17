@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/shared/">
+    <Project Path="../Shared/BigCommerce.Apps/BigCommerce.Apps.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="Shipper.Application/Shipper.Application.csproj" />
+    <Project Path="Shipper.Infrastructure/Shipper.Infrastructure.csproj" />
+    <Project Path="Shipper.Web/Shipper.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="Shipper.Tests/Shipper.Tests.csproj" />
+    <Project Path="Shipper.Specs/Shipper.Specs.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- One host for both shipping sites (furniture "BB Shipping" and boats "Boats Shipping"). The site is chosen by the
+       "Site" setting, which loads appsettings.{Site}.json. Routes stay /provider/... as registered in BigCommerce. -->
+  <PropertyGroup>
+    <UserSecretsId>shipper-web-3f9b51c2</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Shipper.Application\Shipper.Application.csproj" />
+    <ProjectReference Include="..\Shipper.Infrastructure\Shipper.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NLog.Web.AspNetCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Update="nlog.config" CopyToOutputDirectory="PreserveNewest" />
+    <Content Update="SiteData\**" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Responses\*.json" />
+    <Content Remove="Responses\*.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Shipper.Tests" />
+  </ItemGroup>
+</Project>

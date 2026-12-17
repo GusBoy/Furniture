@@ -1,0 +1,6 @@
+<Project>
+  <!-- The merged shipping-rate host (phase 4: ShipperProvider + ShipperProviderIndependence → one ASP.NET Core app).
+       Same strict .NET 10 settings as FilterApp (eng/Net10Strict.props). -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <Import Project="$(MSBuildThisFileDirectory)../eng/Net10Strict.props" />
+</Project>
