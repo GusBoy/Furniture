@@ -30,7 +30,7 @@ public sealed class WorkApiSteps : IAsyncDisposable
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private WorkApi Api() => new(Opt.Monitor(Opt.Worker(key)), stores, feed, boxes, runner, time, NullLogger<WorkApi>.Instance);
+    private WorkApi Api() => new(Opt.Monitor(Opt.Worker(key)), stores, feed, boxes, runner, NullLogger<WorkApi>.Instance);
 
     private static string RunningSince => WorkMessages.RunningSince + Start.UtcDateTime.ToString(CultureInfo.CurrentCulture);
 
@@ -51,7 +51,7 @@ public sealed class WorkApiSteps : IAsyncDisposable
         stores.Stores.Add(InMemoryFilterStores.Store(second, merchant));
     }
 
-    [Given(@"the box list has loaded with ""(.*)"" in (\d+) boxes and ""(.*)"" in (\d+) box")]
+    [Given(@"^the box list has loaded with ""(.*)"" in (\d+) boxes and ""(.*)"" in (\d+) box$")]
     public async Task GivenTheBoxListHasLoaded(string first, int firstBoxes, string second, int secondBoxes)
     {
         boxSource.Rows.Add(new SkuBox(first, "Beds", "[" + firstBoxes + "]", 1));

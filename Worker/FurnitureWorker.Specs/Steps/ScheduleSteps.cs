@@ -13,7 +13,7 @@ public sealed class ScheduleSteps
     private TimeSpan? delay;
     private StartupPlan? plan;
 
-    [Given(@"the clock in Chisinau shows (\d{4}-\d{2}-\d{2} \d{2}:\d{2})")]
+    [Given(@"^the clock in Chisinau shows (\d{4}-\d{2}-\d{2} \d{2}:\d{2})$")]
     public void GivenTheClock(string local)
     {
         var wall = DateTime.ParseExact(local, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
@@ -23,7 +23,7 @@ public sealed class ScheduleSteps
     [When("the job time is {string}")]
     public void WhenTheJobTimeIs(string time) => delay = NextRun.Delay(JobTime.Parse(time), longPeriod: false, now, Chisinau);
 
-    [Then(@"the job waits (\d+) hours?")]
+    [Then(@"^the job waits (\d+) hours?$")]
     public void ThenTheJobWaits(int hours) => Assert.Equal(TimeSpan.FromHours(hours), delay);
 
     [Then("the job never runs")]

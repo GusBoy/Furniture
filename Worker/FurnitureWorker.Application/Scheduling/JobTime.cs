@@ -15,10 +15,41 @@ public readonly record struct JobTime(TimeSpan? Value)
 
     /// <summary>Parses a setting value. Empty or blank is <see cref="Never"/>; anything else must be a TimeSpan.</summary>
     /// <exception cref="FormatException">The value is not a TimeSpan (the legacy service crashed on the first read).</exception>
-    public static JobTime Parse(string? text) => throw new NotImplementedException();
+    public static JobTime Parse(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return Never;
+        }
+
+        try
+        {
+            return new JobTime(TimeSpan.Parse(text.Trim(), CultureInfo.InvariantCulture));
+        }
+        catch (OverflowException ex)
+        {
+            throw new FormatException($"'{text}' is not a valid time.", ex);
+        }
+    }
 
     /// <summary>Parses without throwing, for the options validator.</summary>
-    public static bool TryParse(string? text, out JobTime time) => throw new NotImplementedException();
+    public static bool TryParse(string? text, out JobTime time)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            time = Never;
+            return true;
+        }
+
+        if (TimeSpan.TryParse(text.Trim(), CultureInfo.InvariantCulture, out var value))
+        {
+            time = new JobTime(value);
+            return true;
+        }
+
+        time = Never;
+        return false;
+    }
 
     public override string ToString() => Value is { } v ? v.ToString(@"hh\:mm", CultureInfo.InvariantCulture) : "never";
 }

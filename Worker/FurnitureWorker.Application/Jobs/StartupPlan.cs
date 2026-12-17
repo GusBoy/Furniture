@@ -8,5 +8,32 @@ namespace FurnitureWorker.Application.Jobs;
 /// </summary>
 public sealed record StartupPlan(IReadOnlyList<JobDefinition> RunFirst, IReadOnlyList<JobDefinition> Schedule, IReadOnlyList<string> Unknown)
 {
-    public static StartupPlan Create(string? runOnStart) => throw new NotImplementedException();
+    public static StartupPlan Create(string? runOnStart)
+    {
+        var names = (runOnStart ?? string.Empty)
+            .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+
+        if (names.Length == 0)
+        {
+            return new StartupPlan([], JobCatalog.All.Where(j => j.Scheduled).ToArray(), []);
+        }
+
+        var known = new List<JobDefinition>();
+        var unknown = new List<string>();
+        foreach (var name in names)
+        {
+            if (JobCatalog.Find(name) is { } job)
+            {
+                known.Add(job);
+            }
+            else
+            {
+                unknown.Add(name);
+            }
+        }
+
+        return new StartupPlan(known, known.Where(j => j.Repeats && j.TimeKey is not null).ToArray(), unknown);
+    }
 }

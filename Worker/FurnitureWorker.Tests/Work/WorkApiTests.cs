@@ -34,7 +34,7 @@ public sealed class WorkApiTests
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private WorkApi Api() =>
-        new(Opt.Monitor(Opt.Worker(clientKey)), stores, feed, boxes, runner, time, NullLogger<WorkApi>.Instance);
+        new(Opt.Monitor(Opt.Worker(clientKey)), stores, feed, boxes, runner, NullLogger<WorkApi>.Instance);
 
     private static string RunningSince(DateTimeOffset since) =>
         WorkMessages.RunningSince + since.UtcDateTime.ToString(CultureInfo.CurrentCulture);

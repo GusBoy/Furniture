@@ -3,10 +3,6 @@
        what runs at start (RunActionOnStart), no overlap and error handling (JobRunner), the box cache and the Work API that
        the shipping-rate apps and the filter admin call. No legacy code, no SQL, no HTTP: the job bodies, the database and
        the filter feed sit behind IJobBodies, ISkuBoxSource, IFilterStoreSource and IFilterFeed. -->
-  <PropertyGroup>
-    <!-- Red phase only (stubs that do not read their dependencies yet); removed with the green commit. -->
-    <NoWarn>$(NoWarn);CS9113;CS0649</NoWarn>
-  </PropertyGroup>
   <ItemGroup>
     <!-- ILogger, IOptions and TimeProvider helpers; the same framework the host runs on. -->
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

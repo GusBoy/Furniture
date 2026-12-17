@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Configuration.Json;
+using Microsoft.Extensions.Configuration.Memory;
 using FurnitureWorker.Infrastructure.Legacy;
 
 namespace FurnitureWorker.Host.Hosting;
@@ -9,5 +11,24 @@ public static class LegacySettingsSource
     /// Inserts the legacy keys right after the last JSON file source, so appsettings*.json are overridden by the old
     /// config file and the old file by environment variables and the command line. No file: nothing is added.
     /// </summary>
-    public static void Insert(IConfigurationBuilder configuration, string legacyConfigPath) => throw new NotImplementedException();
+    public static void Insert(IConfigurationBuilder configuration, string legacyConfigPath)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        if (!File.Exists(legacyConfigPath))
+        {
+            return;
+        }
+
+        var source = new MemoryConfigurationSource { InitialData = LegacyConfigFile.ReadWorkerSettings(legacyConfigPath).ToArray() };
+        var lastJson = -1;
+        for (var i = 0; i < configuration.Sources.Count; i++)
+        {
+            if (configuration.Sources[i] is JsonConfigurationSource)
+            {
+                lastJson = i;
+            }
+        }
+
+        configuration.Sources.Insert(lastJson + 1, source);
+    }
 }
