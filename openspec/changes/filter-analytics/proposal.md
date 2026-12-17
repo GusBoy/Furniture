@@ -37,6 +37,7 @@
 - `FurnitureService/Filter/FilterConfigPublisher.cs`: поле `analytics` в конфиге и третий тег `OrangeFilterAnalytics` (`consent_category = "analytics"`).
 - `FurnitureCommon/Filters/FilterSettings.cs`: режим сбора, ключ приёма, доля выборки.
 - Новые проекты .NET 10: `OrangeFilters.Analytics` (приём), `OrangeFilters.Console` (панель), общая библиотека отчётов `OrangeFilters.Analytics.Reports`.
+- Тесты: критерии приёмки в `features/*.feature` (Gherkin), проекты `OrangeFilters.Analytics.Specs` (Reqnroll + xUnit v3 + Testcontainers PostgreSQL) и `OrangeFilters.Analytics.Tests`, JS-тесты трекера на `node --test`; работа идёт от тестов (`design.md`, решение 16; `tasks.md`).
 - База: PostgreSQL, схема `analytics` (см. `design.md`, решение 5). Пока остальное приложение на SQL Server, аналитика — первая на PostgreSQL; общий экземпляр потом примет и остальные данные.
 - `FilterAppWeb`: события админки и история настроек сейчас; вкладка «Analytics» после фазы 3 перехода на .NET 10 (ветка `feature/dotnet10-bmad`, план `migration-plan-dotnet10.md`), чтобы не писать её дважды.
 - Включение на живых магазинах (новый клиент, новый тег, режим сбора) — только с разрешения владельца магазина, как и остальные выкладки.

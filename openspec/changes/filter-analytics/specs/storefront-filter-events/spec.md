@@ -64,3 +64,28 @@
 #### Scenario: Half sampling
 - **WHEN** `sample: 0.5`
 - **THEN** у каждой сессии либо все события, либо ни одного
+
+### Requirement: Consent withdrawal and privacy signals are respected
+Если флага согласия нет, а `of_vid` или `of_sid` уже есть в хранилищах, клиент SHALL удалить их и слать пачки без ID. При `navigator.globalPrivacyControl === true` режим `full` SHALL работать как `counts`.
+
+#### Scenario: Shopper withdrew consent
+- **WHEN** у покупателя есть `of_vid`, а при следующем визите флага согласия нет
+- **THEN** `of_vid` и `of_sid` удалены, пачки без `vid`
+
+#### Scenario: Global Privacy Control
+- **WHEN** режим `full`, флаг согласия есть, `globalPrivacyControl` включён
+- **THEN** пачки без `vid` и `sid`
+
+### Requirement: Typed text is masked
+В `term` событий `keyword` и `search` клиент SHALL заменять адреса e-mail на `[email]` и последовательности из 6 и более цифр на `[number]` до отправки.
+
+#### Scenario: E-mail typed into search
+- **WHEN** покупатель ищет «john@example.com sofa»
+- **THEN** в событии `term = '[email] sofa'`
+
+### Requirement: Only planned events are sent
+Клиент SHALL отправлять только события и поля из `tracking-plan.json`, с версией схемы `sv`. Каждая пачка SHALL иметь `bid` (UUID v7), каждое событие — номер `q`, уникальный в пределах `pv`.
+
+#### Scenario: Batch identity
+- **WHEN** клиент отправляет две пачки с одной страницы
+- **THEN** у них разные `bid`, а номера `q` событий не повторяются

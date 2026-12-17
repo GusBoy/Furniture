@@ -18,7 +18,7 @@
 - **THEN** не позже чем через 5 минут его пачки перестают записываться
 
 ### Requirement: Untrusted fields are normalised
-Приём SHALL отбрасывать события с неизвестными именами, обрезать строки по длинам схемы, ставить `received_at` по часам сервера, вычислять класс устройства из User-Agent и MUST NOT сохранять IP-адрес и строку User-Agent. В режиме `counts` приём SHALL отбрасывать `vid` и `sid`, даже если клиент их прислал.
+Приём SHALL отбрасывать события с неизвестными именами и пачки с неизвестной версией `sv`, отбрасывать известных ботов по User-Agent, повторно маскировать `term`, обрезать строки по длинам схемы, ставить `received_at` по часам сервера, вычислять класс устройства из User-Agent и MUST NOT сохранять IP-адрес и строку User-Agent. В режиме `counts` приём SHALL отбрасывать `vid` и `sid`, даже если клиент их прислал.
 
 #### Scenario: Counts mode with IDs
 - **WHEN** магазин в `counts`, а пачка содержит `vid`
@@ -51,3 +51,39 @@
 #### Scenario: Visitor deletion
 - **WHEN** Гас удаляет посетителя orange5 по ID
 - **THEN** в `analytics.event` нет строк с этим `visitor_id`, сводки не изменились
+
+### Requirement: Duplicates do not distort reports
+Приём SHALL не записывать пачку, `bid` которой уже был принят за последний час. Сводки и путь посетителя SHALL учитывать событие с одной парой `(page_view_id, seq)` один раз, даже если в сырых событиях оно записано дважды.
+
+#### Scenario: Same batch twice
+- **WHEN** пачка с одним `bid` пришла дважды за минуту
+- **THEN** её события записаны один раз
+
+#### Scenario: Duplicate after restart
+- **WHEN** после перезапуска приёма одно событие записано дважды
+- **THEN** в сводке за день оно посчитано один раз
+
+### Requirement: Backpressure never blocks requests
+Очередь записи SHALL быть ограниченной; при её заполнении новые события SHALL отбрасываться с учётом в метрике, а ответ приёма MUST NOT ждать базу. При остановке службы очередь SHALL дописываться в базу не дольше 20 с.
+
+#### Scenario: Queue full
+- **WHEN** база недоступна и в очереди 10 000 событий
+- **THEN** новые пачки получают 204 сразу, `events_dropped` растёт
+
+#### Scenario: Graceful stop
+- **WHEN** службу останавливают с 500 событиями в очереди и база доступна
+- **THEN** все 500 записаны до выхода
+
+### Requirement: Health is visible
+Служба SHALL отдавать `GET /health` и `GET /health/ready` (база доступна, секция следующего месяца есть, `DEFAULT` пуста) и метрики OpenTelemetry по приёму, записи, отброшенным событиям и задачам.
+
+#### Scenario: Missing next partition
+- **WHEN** до начала месяца 7 дней, а его секции нет
+- **THEN** `/health/ready` отвечает «не готово» с причиной
+
+### Requirement: Database roles are least-privilege
+Приём SHALL работать под ролью, которая может только добавлять события и читать магазины; задачи, панель-чтение и панель-администрирование — под своими ролями (`design.md`, решение 5).
+
+#### Scenario: Ingest cannot delete
+- **WHEN** под ролью приёма выполняется `DELETE FROM analytics.event`
+- **THEN** PostgreSQL отказывает в доступе
