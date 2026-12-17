@@ -1,0 +1,109 @@
+{
+  "$comment": "Contract between the storefront tracker (src/track) and the ingest service (Analytics/OrangeFilters.Analytics). Spec: openspec/changes/filter-analytics, design decision 4. Add fields only; renaming or changing meaning needs a new sv.",
+  "sv": 1,
+  "limits": { "maxEvents": 50, "maxBodyBytes": 32768, "selMax": 1000, "termMax": 100 },
+  "batch": {
+    "sv": { "type": "int", "required": true },
+    "k": { "type": "string", "max": 40, "required": true },
+    "pv": { "type": "uuid", "required": true },
+    "bid": { "type": "uuid", "required": true },
+    "vid": { "type": "uuid" },
+    "sid": { "type": "uuid" },
+    "e": { "type": "array", "required": true }
+  },
+  "common": {
+    "n": { "type": "string", "max": 40, "required": true },
+    "t": { "type": "int", "required": true },
+    "q": { "type": "int", "required": true },
+    "pt": { "type": "enum", "values": ["category", "search"], "required": true },
+    "cat": { "type": "int" },
+    "v": { "type": "string", "max": 20, "required": true },
+    "b": { "type": "string", "max": 20 }
+  },
+  "events": {
+    "list_view": {
+      "total": { "type": "int" },
+      "sel": { "type": "string", "max": 1000 },
+      "sort": { "type": "string", "max": 40 },
+      "mode": { "type": "enum", "values": ["pages", "loadMore"] }
+    },
+    "filter_apply": {
+      "f": { "type": "string", "max": 100 },
+      "val": { "type": "string", "max": 200 },
+      "via": { "type": "enum", "values": ["box", "tree", "modal"] },
+      "before": { "type": "int" },
+      "after": { "type": "int" }
+    },
+    "filter_remove": {
+      "f": { "type": "string", "max": 100 },
+      "val": { "type": "string", "max": 200 },
+      "via": { "type": "enum", "values": ["box", "tree", "chip"] },
+      "after": { "type": "int" },
+      "held_ms": { "type": "int" }
+    },
+    "filters_clear": {
+      "count": { "type": "int" },
+      "after": { "type": "int" }
+    },
+    "range_apply": {
+      "r": { "type": "string", "max": 40 },
+      "min": { "type": "number" },
+      "max": { "type": "number" },
+      "lo": { "type": "number" },
+      "hi": { "type": "number" },
+      "after": { "type": "int" }
+    },
+    "range_remove": {
+      "r": { "type": "string", "max": 40 },
+      "after": { "type": "int" }
+    },
+    "sort_change": {
+      "from": { "type": "string", "max": 40 },
+      "to": { "type": "string", "max": 40 }
+    },
+    "keyword": {
+      "term": { "type": "string", "max": 100, "mask": true },
+      "after": { "type": "int" }
+    },
+    "zero_results": {
+      "sel": { "type": "string", "max": 1000 },
+      "last": { "type": "string", "max": 40 }
+    },
+    "more_products": {
+      "page": { "type": "int" },
+      "shown": { "type": "int" }
+    },
+    "page_change": {
+      "page": { "type": "int" },
+      "shown": { "type": "int" }
+    },
+    "facet_more": {
+      "f": { "type": "string", "max": 100 }
+    },
+    "facet_search": {
+      "f": { "type": "string", "max": 100 },
+      "len": { "type": "int" }
+    },
+    "product_click": {
+      "pid": { "type": "int" },
+      "pos": { "type": "int" },
+      "sel": { "type": "string", "max": 1000 },
+      "page": { "type": "int" }
+    },
+    "search": {
+      "term": { "type": "string", "max": 100, "mask": true },
+      "results": { "type": "int" },
+      "corrected": { "type": "string", "max": 100, "mask": true }
+    },
+    "suggest_pick": {
+      "pid": { "type": "int" },
+      "term": { "type": "string", "max": 100, "mask": true },
+      "pos": { "type": "int" }
+    },
+    "list_leave": {
+      "ms": { "type": "int" },
+      "sel": { "type": "string", "max": 1000 },
+      "clicked": { "type": "bool" }
+    }
+  }
+}

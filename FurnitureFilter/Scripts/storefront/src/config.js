@@ -111,3 +111,20 @@ export function settingsFromConfig(cfg) {
     outOfStockLabel: outOfStockLabelFromConfig(cfg.outOfStockLabel),
   };
 }
+
+// ---- filter analytics (src/track, spec filter-analytics). No address is built into the code: without `endpoint` nothing is sent.
+const ANALYTICS_MODES = new Set(['off', 'counts', 'full']);
+
+/**
+ * The `analytics` block of the page config: `mode` (off | counts | full), `key` (the store's ingest key), `endpoint` (https address of
+ * the ingest) and `sample` (share of sessions collected, 0..1). Anything unexpected turns collection off rather than guessing.
+ * @returns {{ mode: 'off'|'counts'|'full', key: string, endpoint: string, sample: number }}
+ */
+export function analyticsFromConfig(cfg) {
+  const a = cfg && typeof cfg.analytics === 'object' && cfg.analytics ? cfg.analytics : {};
+  const key = typeof a.key === 'string' ? a.key.trim() : '';
+  const endpoint = typeof a.endpoint === 'string' && /^https:\/\/[^\s/]+\//.test(a.endpoint) ? a.endpoint : '';
+  const sample = typeof a.sample === 'number' && a.sample >= 0 && a.sample <= 1 ? a.sample : 1;
+  const mode = ANALYTICS_MODES.has(a.mode) && key && endpoint ? a.mode : 'off';
+  return { mode, key, endpoint, sample };
+}
