@@ -32,7 +32,7 @@ public sealed partial class HomeEndpointTests : IDisposable
         return TokenPattern().Match(html).Groups[1].Value;
     }
 
-    private Task<HttpResponseMessage> PostSettingsAsync(string? token, params (string Key, string Value)[] fields)
+    private async Task<HttpResponseMessage> PostSettingsAsync(string? token, params (string Key, string Value)[] fields)
     {
         var form = fields.ToList();
         if (token is not null)
@@ -41,7 +41,7 @@ public sealed partial class HomeEndpointTests : IDisposable
         }
 
         using var content = new FormUrlEncodedContent(form.Select(f => new KeyValuePair<string, string>(f.Key, f.Value)));
-        return client.PostAsync(new Uri("/home/index", UriKind.Relative), content, Ct);
+        return await client.PostAsync(new Uri("/home/index", UriKind.Relative), content, Ct);
     }
 
     [Fact]

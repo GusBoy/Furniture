@@ -12,6 +12,9 @@
     <PackageReference Include="NLog.Web.AspNetCore" />
   </ItemGroup>
   <ItemGroup>
+    <Content Update="nlog.config" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="FilterApp.Tests" />
   </ItemGroup>
 </Project>

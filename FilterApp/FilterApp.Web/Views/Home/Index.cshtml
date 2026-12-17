@@ -1,0 +1,63 @@
+@model SettingsViewModel
+@{
+    var settings = Model.Settings;
+}
+<h1>Orange Filters</h1>
+
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <p class="message">@Model.Message</p>
+}
+
+@if (settings is not null)
+{
+    <form method="post" action="/home/index" asp-antiforgery="true">
+        <p><button type="submit" class="btn">Save</button></p>
+
+        <div>
+            <input type="checkbox" id="On" name="On" value="true" checked="@settings.On" />
+            <input type="hidden" name="On" value="false" />
+            <label for="On">ON</label>
+        </div>
+
+        <h3>Filters</h3>
+        @for (var i = 0; i < settings.FiltersViewModels.Count; i++)
+        {
+            var item = settings.FiltersViewModels[i];
+            <div>
+                <input type="checkbox" id="filter-@i" name="FilterChecks[@i]" value="true" checked="@item.IsChecked" />
+                <input type="hidden" name="FilterChecks[@i]" value="false" />
+                <label for="filter-@i">@item.Text</label>
+            </div>
+        }
+
+        <h3>Ranges</h3>
+        @for (var i = 0; i < settings.RangesViewModels.Count; i++)
+        {
+            var item = settings.RangesViewModels[i];
+            <div>
+                <input type="checkbox" id="range-@i" name="RangeChecks[@i]" value="true" checked="@item.IsChecked" />
+                <input type="hidden" name="RangeChecks[@i]" value="false" />
+                <label for="range-@i">@item.Text</label>
+            </div>
+        }
+
+        <h3>Sorting</h3>
+        <select name="SortingValue" asp-items="Model.SortingChoices()"></select>
+
+        <h3>Search synonyms</h3>
+        <p>One group per line, words separated by commas. A search for any word of a group finds products with any other word of it, for example:<br /><code>couch, sofa, loveseat</code></p>
+        <textarea name="SearchSynonyms" rows="8" cols="80" maxlength="@SearchSynonymParser.MaxTextLength" placeholder="couch, sofa, loveseat">@settings.SearchSynonyms</textarea>
+        @if (Model.SynonymsError is not null)
+        {
+            <div class="error">@Model.SynonymsError</div>
+        }
+        <div><small>At most @SearchSynonymParser.MaxGroups groups and @SearchSynonymParser.MaxWordLength characters per word or phrase.</small></div>
+
+        <p><button type="submit" class="btn">Save</button></p>
+        <p>
+            <a href="https://orange5.com/#contact" target="_blank" rel="noopener">Contact Us</a>.
+            Or, email directly at <a href="mailto:info@orange5.com">info@orange5.com</a>
+        </p>
+    </form>
+}
