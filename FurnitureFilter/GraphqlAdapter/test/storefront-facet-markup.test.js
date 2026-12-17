@@ -192,3 +192,25 @@ test('tree markup: the search keeps the matches with their ancestors, opened; no
   assert.deepEqual(nodeNames(drawTree([], 'FURN')), ['Furniture']);
   assert.match(drawTree([], 'zzz'), /No matches/);
 });
+
+// ---- the merchant's facet options (rules.json, AD-24)
+
+test('single-choice facet: radio buttons grouped by facet; a multi facet keeps check boxes', async () => {
+  const { facetHtml: html } = await import('../../Scripts/storefront/src/view/facets.js');
+  const facet = { name: 'Material', select: 'single', values: [{ name: 'Oak', count: 2, checked: true }, { name: 'Pine', count: 1, checked: false }] };
+  const out = html(facet);
+  assert.equal((out.match(/type="radio"/g) || []).length, 2);
+  assert.ok(out.includes('name="of-Material"'));
+  assert.ok(!html({ ...facet, select: 'multi' }).includes('type="radio"'));
+});
+
+test('facet heading: a virtual facet shows its label, a tooltip is a title and a marker, both escaped', async () => {
+  const { facetHtml: html } = await import('../../Scripts/storefront/src/view/facets.js');
+  const { ON_SALE_FACET } = await import('../../Scripts/storefront/src/engine/facetrules.js');
+  const sale = html({ name: ON_SALE_FACET, values: [{ name: 'On Sale', count: 3, checked: false }] });
+  assert.ok(sale.includes('>Sale<span class="of-chevron"'));
+  assert.ok(sale.includes(`data-facet="${ON_SALE_FACET}"`), 'the value keeps the field name');
+  const tip = html({ name: 'Color', tooltip: 'Pick "one" <b>colour</b>', values: [{ name: 'Red', count: 1, checked: false }] });
+  assert.ok(tip.includes('class="of-tip" title="Pick &quot;one&quot; &lt;b&gt;colour&lt;/b&gt;"'));
+  assert.ok(!html({ name: 'Color', values: [{ name: 'Red', count: 1, checked: false }] }).includes('of-tip'));
+});

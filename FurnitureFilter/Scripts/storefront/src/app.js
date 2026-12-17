@@ -1,8 +1,9 @@
 // The controller: one state object, one render(), and event handlers that only change the state.
-import { KEYWORD_DELAY_MS, RANGES } from './config.js';
+import { KEYWORD_DELAY_MS, PAGE_SIZE, RANGES } from './config.js';
 import { afterCardsLoaded } from './integrations.js';
 import { activeChips } from './engine/chips.js';
 import { computeView, displayName, knownValues, productsWithout } from './engine/facets.js';
+import { prepareProducts } from './engine/facetrules.js';
 import { buildTree, hasTree, nodeName, nodesForUrl, normalizeSelection, toggleNode, urlKeyOf } from './engine/tree.js';
 import { clampPage, pageCount, pageSlice, shownSlice } from './engine/paginate.js';
 import { hasRanges, rangeBounds, rangeFromInputs } from './engine/ranges.js';
@@ -34,8 +35,14 @@ import { EMPTY_RULES } from './rules.js';
  *   categoryTree: { rootId, rootName, subcategories } of a category file (the Category facet is a tree when it lists subcategories).
  * @returns {boolean} false when the page was left untouched
  */
-export function mountFilters({ products, settings, searchTerm, searchPartial = false, searchCorrected = null, searchPopular = false, categoryTree = null, rules = EMPTY_RULES }) {
+export function mountFilters({ products: loadedProducts, settings, searchTerm, searchPartial = false, searchCorrected = null, searchPopular = false, categoryTree = null, rules = EMPTY_RULES }) {
   if (!ensureProductGrid()) return false;
+  // the merchant's merged values and the On Sale / In Stock facets are made once, before the URL values, the tree and the counts
+  const products = prepareProducts(loadedProducts, rules);
+  const facetOptions = rules.facets.options;
+  const facetOrder = rules.facets.order;
+  const perPage = rules.grid.perPage ?? PAGE_SIZE;
+  const isSingle = (facet) => facetOptions.get(facet)?.select === 'single';
   const mobile = isMobileDevice();
   const search = searchTerm !== null;
   // the search page starts on "Relevance", a category on the merchant's sort; a sort in the address wins when the page offers it
@@ -62,9 +69,14 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
   const selection = new Map();
   for (const [facet, values] of saved.facetParams) {
     // the address carries node names (or addresses); the tree's values are node ids
-    const wanted = tree && facet === 'Category' ? [...normalizeSelection(tree, [...values].flatMap((v) => nodesForUrl(tree, v)))] : [...values];
+    // an address with a value the merchant has since merged reads as the merged value
+    const merged = rules.facets.merge.get(facet);
+    const wanted = tree && facet === 'Category'
+      ? [...normalizeSelection(tree, [...values].flatMap((v) => nodesForUrl(tree, v)))]
+      : [...values].map((v) => merged?.get(v) ?? v);
     const valid = wanted.filter((v) => known.get(facet)?.has(v));
-    if (valid.length) selection.set(facet, new Set(valid));
+    // a single-choice facet takes the first value of the address
+    if (valid.length) selection.set(facet, new Set(isSingle(facet) ? valid.slice(0, 1) : valid));
   }
   const state = {
     selection,
@@ -72,7 +84,8 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
     sort,
     page: saved.page,
     keyword: keywordBox ? saved.keyword : '',
-    collapsed: new Set(),
+    // facets the merchant starts closed (on a phone also those closed for phones); the shopper can open them
+    collapsed: new Set([...facetOptions].filter(([, o]) => o.collapsed || (mobile && o.collapsedMobile)).map(([name]) => name)),
     expanded: new Set(), // tree branches the shopper opened
     closed: new Set(), // and shut (a branch with a picked node opens by itself until it is shut)
   };
@@ -95,22 +108,22 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
   function render() {
     const base = state.keyword ? keywordFilter(state.keyword) : products;
     const stocked = applyStock(base, settings.outOfStock);
-    view = computeView(stocked, { selection: state.selection, ranges: state.ranges, hiddenFacets: settings.hiddenFacets, tree });
+    view = computeView(stocked, { selection: state.selection, ranges: state.ranges, hiddenFacets: settings.hiddenFacets, tree, options: facetOptions, order: facetOrder });
     sorted = orderStock(sortProducts(view.products, state.sort), settings.outOfStock);
-    pages = pageCount(sorted.length);
-    state.page = clampPage(state.page, sorted.length);
+    pages = pageCount(sorted.length, perPage);
+    state.page = clampPage(state.page, sorted.length, perPage);
 
     drawFacets();
     renderChips(activeChips(state.selection, state.ranges, state.keyword, chipLabel));
     // a range's own bounds ignore that range, so its slider keeps its extent once it is set
     boundsByName = {};
-    const filters = { selection: state.selection, ranges: state.ranges, hiddenFacets: settings.hiddenFacets, tree };
+    const filters = { selection: state.selection, ranges: state.ranges, hiddenFacets: settings.hiddenFacets, tree, options: facetOptions };
     for (const def of RANGES) boundsByName[def.name] = rangeBounds(productsWithout(stocked, filters, def.name), def);
     updateRangeBounds(boundsByName, settings.tickedRanges, state.ranges);
     const filtered = state.selection.size > 0 || hasRanges(state.ranges) || state.keyword !== '';
     setClearVisible(filtered);
     setSubcategoriesVisible(!filtered);
-    const shown = settings.loadMore ? shownSlice(sorted, state.page) : pageSlice(sorted, state.page);
+    const shown = settings.loadMore ? shownSlice(sorted, state.page, perPage) : pageSlice(sorted, state.page, perPage);
     renderPagination(state.page, pages, { loadMore: settings.loadMore });
     renderCount(sorted.length, settings.loadMore && shown.length < sorted.length ? shown.length : null);
     if (searchTerm !== null) {
@@ -131,9 +144,9 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
   function loadMoreProducts() {
     if (loadingMore || state.page >= pages) return;
     loadingMore = true;
-    const before = shownSlice(sorted, state.page);
+    const before = shownSlice(sorted, state.page, perPage);
     state.page += 1;
-    const after = shownSlice(sorted, state.page);
+    const after = shownSlice(sorted, state.page, perPage);
     renderPagination(state.page, pages, { loadMore: true });
     renderCount(sorted.length, after.length < sorted.length ? after.length : null);
     writeUrlState(state, { facetNames: known.keys(), defaultSort, urlValue });
@@ -145,7 +158,8 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
 
   // ---- events (delegated, so they survive every redraw)
   delegate(document, 'change', 'input[data-facet]', (_, box) => change(() => {
-    const picked = state.selection.get(box.dataset.facet) || new Set();
+    // a single-choice facet keeps only the value just picked
+    const picked = isSingle(box.dataset.facet) ? new Set() : state.selection.get(box.dataset.facet) || new Set();
     if (box.checked) picked.add(box.dataset.value); else picked.delete(box.dataset.value);
     if (picked.size) state.selection.set(box.dataset.facet, picked); else state.selection.delete(box.dataset.facet);
   }));
@@ -250,7 +264,7 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
     event.preventDefault();
     closeModal();
     change(() => {
-      const picked = state.selection.get(link.dataset.facet) || new Set();
+      const picked = isSingle(link.dataset.facet) ? new Set() : state.selection.get(link.dataset.facet) || new Set();
       picked.add(link.dataset.value);
       state.selection.set(link.dataset.facet, picked);
     });

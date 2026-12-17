@@ -161,3 +161,13 @@ test('pickSort: relevance by default on the search page, the merchant sort on a 
   assert.deepEqual(sortsFor(true).map((s) => s.value)[0], 'relevance');
   assert.ok(!sortsFor(false).some((s) => s.value === 'relevance'));
 });
+
+test('pagination: the merchant page size (rules.json grid.perPage) replaces 12 everywhere', async () => {
+  const { clampPage: clamp, pageCount, pageSlice: slice, shownSlice } = await import('../../Scripts/storefront/src/engine/paginate.js');
+  const items = Array.from({ length: 50 }, (_, i) => i);
+  assert.equal(pageCount(50, 24), 3);
+  assert.deepEqual(slice(items, 2, 24), items.slice(24, 48));
+  assert.equal(shownSlice(items, 2, 24).length, 48);
+  assert.equal(clamp(9, 50, 24), 3);
+  assert.equal(pageCount(50), 5, 'no size: 12 as before');
+});

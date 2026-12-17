@@ -10,6 +10,7 @@ export const PANEL_CSS = `
 #filterDiv .of-head { display: flex !important; align-items: center; justify-content: space-between; width: 100%; margin: 0 !important; padding: 4px 0 !important; border: 0 !important; background: none !important; color: inherit; font: inherit; text-align: left; text-transform: inherit; letter-spacing: inherit; cursor: pointer; }
 #filterDiv .of-chevron { width: 8px; height: 8px; margin-right: 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .15s; }
 #filterDiv .of-collapsed .of-chevron { transform: rotate(-45deg); }
+#filterDiv .of-tip { display: inline-block; width: 16px; height: 16px; margin-left: 6px; border: 1px solid currentColor; border-radius: 50%; font-size: 11px; line-height: 14px; text-align: center; cursor: help; opacity: .6; }
 #filterDiv .of-row { display: flex !important; align-items: center; gap: 8px; margin: 0 !important; padding: 3px 0; font-size: 14px; line-height: 1.3; cursor: pointer; }
 #filterDiv .of-row input { flex: none; margin: 0 !important; display: inline-block !important; }
 #filterDiv .of-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }

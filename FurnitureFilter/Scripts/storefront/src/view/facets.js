@@ -1,5 +1,6 @@
 import { FACET_SCROLL_MIN, FACET_VISIBLE_LIMIT } from '../config.js';
 import { displayName } from '../engine/facets.js';
+import { facetLabel } from '../engine/facetrules.js';
 import { esc, qs } from './dom.js';
 import { facetFrameHtml } from './frame.js';
 import { treeFacetHtml } from './tree.js';
@@ -12,7 +13,8 @@ export const setFacetSearch = (facet, text) => { if (text) searches.set(facet, t
 
 const SIZE_BUTTON_MAX_LENGTH = 6;
 
-const inputHtml = (facet, value, extra = '') => `<input type="checkbox"${value.checked ? ' checked' : ''} class="${esc(facet.name)}" name="${esc(value.name)}" data-facet="${esc(facet.name)}" data-value="${esc(value.name)}"${extra}>`;
+// a single-choice facet (rules.json select: "single") is a radio group named after the facet
+const inputHtml = (facet, value, extra = '') => `<input type="${facet.select === 'single' ? 'radio' : 'checkbox'}"${value.checked ? ' checked' : ''} class="${esc(facet.name)}" name="${esc(facet.select === 'single' ? `of-${facet.name}` : value.name)}" data-facet="${esc(facet.name)}" data-value="${esc(value.name)}"${extra}>`;
 
 const rowHtml = (facet, value) => `<label class="of-row">${inputHtml(facet, value)}<span class="of-name">${esc(displayName(facet.name, value.name))}</span><span class="of-count">${value.count}</span></label>`;
 
@@ -54,7 +56,7 @@ export function facetHtml(facet, { collapsed = false, search = '', supports } = 
     shownValues.length < listed.length ? `<div class="showMoreDiv"><button type="button" data-action="more" data-facet="${esc(facet.name)}">${esc(t('Show More'))}</button></div>` : '',
   ].join('');
 
-  return facetFrameHtml(facet.name, collapsed, body);
+  return facetFrameHtml(facet.name, collapsed, body, '', { label: facetLabel(facet.name), tooltip: facet.tooltip || '' });
 }
 
 /**

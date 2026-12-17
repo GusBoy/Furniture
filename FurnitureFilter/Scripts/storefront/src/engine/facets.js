@@ -1,9 +1,9 @@
 import { NON_FACET_FIELDS } from '../config.js';
 import { compareValues } from './order.js';
 import { inRanges } from './ranges.js';
+import { orderFacetNames, sortFacetValues } from './facetrules.js';
 
-/** The facets shown first, in this order; the rest follow in order of appearance. */
-const LEADING_FACETS = ['Category', 'Size'];
+const NO_OPTIONS = new Map();
 
 /**
  * The facet values of a product. With a category tree (engine/tree.js) the Category values are the ids of the product's nodes and of all
@@ -24,11 +24,16 @@ function fieldsOf(product, hiddenFacets, tree = null) {
   return fields;
 }
 
-const matches = (row, selection, skip) => {
+/** A facet with match "all" (rules.json) needs every picked value; any other facet one of them. */
+const matches = (row, selection, skip, options = NO_OPTIONS) => {
   for (const [facet, picked] of selection) {
     if (facet === skip || picked.size === 0) continue;
     const values = row.fields.get(facet);
     if (!values) return false;
+    if (options.get(facet)?.match === 'all') {
+      for (const v of picked) if (!values.has(v)) return false;
+      continue;
+    }
     let hit = false;
     for (const v of picked) if (values.has(v)) { hit = true; break; }
     if (!hit) return false;
@@ -36,31 +41,32 @@ const matches = (row, selection, skip) => {
   return true;
 };
 
-const orderFacets = (names) => [
-  ...LEADING_FACETS.filter((n) => names.includes(n)),
-  ...names.filter((n) => !LEADING_FACETS.includes(n)),
-];
-
 /**
  * Applies the ranges and the selected facet values to the products.
  *  - a product passes when it has a selected value in every facet that has a selection (OR inside a facet);
  *  - the count of a value is the number of range-passing products with it that pass every OTHER facet,
- *    so the sibling values of a facet being chosen stay countable; selected values are always listed.
+ *    so the sibling values of a facet being chosen stay countable; selected values are always listed;
+ *  - the merchant's options (rules.json facets.options, by facet name): match "all" needs every picked value, and its counts include its
+ *    own picks (picking narrows); sort orders the values; select, collapsed, collapsedMobile and tooltip are handed to the view.
+ *    `order` puts the merchant's facets first. Without options the result is that of 1.11.0.
  *
  * @param {object[]} products
- * @param {{ selection: Map<string, Set<string>>, ranges: object, hiddenFacets: Set<string>, tree?: object|null }} filters  tree: buildTree()
- * @returns {{ products: object[], facets: { name: string, values: { name: string, count: number, checked: boolean }[] }[] }}
+ * @param {{ selection: Map<string, Set<string>>, ranges: object, hiddenFacets: Set<string>, tree?: object|null, options?: Map, order?: string[] }} filters
+ * @returns {{ products: object[], facets: { name: string, values: { name: string, count: number, checked: boolean }[], select: string,
+ *   collapsed: boolean, collapsedMobile: boolean, tooltip: string }[] }}
  */
-export function computeView(products, { selection, ranges, hiddenFacets, tree = null }) {
+export function computeView(products, { selection, ranges, hiddenFacets, tree = null, options = NO_OPTIONS, order = [] }) {
   const rows = products.filter((p) => inRanges(p, ranges)).map((product) => ({ product, fields: fieldsOf(product, hiddenFacets, tree) }));
 
   const names = [];
   for (const row of rows) for (const name of row.fields.keys()) if (!names.includes(name)) names.push(name);
 
-  const facets = orderFacets(names).map((name) => {
+  const facets = orderFacetNames(names, order).map((name) => {
+    const option = options.get(name);
     const counts = new Map();
+    const skip = option?.match === 'all' ? null : name;
     for (const row of rows) {
-      if (!matches(row, selection, name)) continue;
+      if (!matches(row, selection, skip, options)) continue;
       for (const value of row.fields.get(name) || []) counts.set(value, (counts.get(value) || 0) + 1);
     }
     const picked = selection.get(name) || new Set();
@@ -68,22 +74,29 @@ export function computeView(products, { selection, ranges, hiddenFacets, tree = 
     const values = [...counts]
       .map(([value, count]) => ({ name: value, count, checked: picked.has(value) }))
       .sort((a, b) => compareValues(name, a.name, b.name));
-    return { name, values };
+    return {
+      name,
+      values: sortFacetValues(values, option, name),
+      select: option?.select ?? 'multi',
+      collapsed: option?.collapsed ?? false,
+      collapsedMobile: option?.collapsedMobile ?? false,
+      tooltip: option?.tooltip ?? '',
+    };
   });
 
-  return { products: rows.filter((r) => matches(r, selection, null)).map((r) => r.product), facets };
+  return { products: rows.filter((r) => matches(r, selection, null, options)).map((r) => r.product), facets };
 }
 
 /**
  * The products that pass the selected facet values and every range except `skipRange`: what a range's own bounds are taken from,
  * so a slider keeps its extent after it is set (like the counts of a facet being chosen).
  */
-export function productsWithout(products, { selection, ranges, hiddenFacets, tree = null }, skipRange) {
+export function productsWithout(products, { selection, ranges, hiddenFacets, tree = null, options = NO_OPTIONS }, skipRange) {
   const others = { ...ranges };
   delete others[skipRange];
   return products
     .filter((p) => inRanges(p, others))
-    .filter((p) => matches({ fields: fieldsOf(p, hiddenFacets, tree) }, selection, null));
+    .filter((p) => matches({ fields: fieldsOf(p, hiddenFacets, tree) }, selection, null, options));
 }
 
 /** Facet name -> every value, over all products: what a URL may refer to. */

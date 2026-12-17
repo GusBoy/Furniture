@@ -50,5 +50,5 @@ export function treeFacetHtml(facet, { tree, picked, expanded, closed }, { colla
 
   const body = `<input type="search" class="of-search" data-of-search="${esc(facet.name)}" placeholder="${esc(t('Refine Search...'))}" value="${esc(search)}" autocomplete="off">`
     + (list ? `<div class="of-list${rows > FACET_SCROLL_MIN ? ' of-scroll' : ''}"><ul class="of-tree of-tree-root">${list}</ul></div>` : `<div class="of-none">${esc(t('No matches'))}</div>`);
-  return facetFrameHtml(facet.name, collapsed, body, 'of-tree-facet');
+  return facetFrameHtml(facet.name, collapsed, body, 'of-tree-facet', { tooltip: facet.tooltip || '' });
 }
