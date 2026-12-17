@@ -38,3 +38,13 @@ test('tf and th: the merchant wording with places filled; th strips tags from th
   } finally { setTexts(null); }
   assert.equal(th("No results for '{phrase}'", { phrase: "a'b" }, esc), "No results for 'a&#39;b'");
 });
+
+test('range chips: "from" and "up to" follow the merchant texts; the default wording is unchanged', async () => {
+  const { activeChips } = await import('../../Scripts/storefront/src/engine/chips.js');
+  const ranges = { width: { min: '', max: '40' }, depth: { min: '5', max: '' } };
+  setTexts(null);
+  assert.deepEqual(activeChips(new Map(), ranges).map((c) => c.label), ['Width: up to 40', 'Depth: from 5']);
+  setTexts(parseRules({ format: 1, texts: { '{label}: up to {value}': '{label}: до {value}', '{label}: from {value}': '{label}: от {value}' } }).texts);
+  assert.deepEqual(activeChips(new Map(), ranges).map((c) => c.label), ['Width: до 40', 'Depth: от 5']);
+  setTexts(null);
+});

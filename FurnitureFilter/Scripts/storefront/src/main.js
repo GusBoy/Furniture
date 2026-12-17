@@ -15,9 +15,10 @@ import { installErrorReporting, reportError } from './report.js';
 import { reportSearch } from './search/analytics.js';
 import { runSearch } from './search/page.js';
 import { searchRedirect } from './search/rules.js';
+import { rememberSearch } from './search/recent.js';
 import { excludeFromCategory } from './engine/facetrules.js';
 import { addMerchantStyle } from './view/style.js';
-import { startSuggestions } from './suggestions.js';
+import { localStore, startSuggestions } from './suggestions.js';
 import { setTexts } from './view/text.js';
 import { createFeedCache } from '../../../GraphqlAdapter/src/cache.js';
 
@@ -56,6 +57,8 @@ async function start(config, settings) {
     : null;
   // nothing matched and the merchant set a page for that: go there
   if (search?.empty?.kind === 'page') { window.location.replace(search.empty.url); return; }
+  // the merchant keeps recent searches in the shopper's browser (suggestions show them in an empty field)
+  if (search && rules.search.recentSearches) rememberSearch(localStore(window), result.searchTerm);
   // a category page drops the products the merchant excluded (rules.json facets.excludeProducts)
   const products = search ? search.products : excludeFromCategory(result.feed?.ProductsView, rules.facets.excludeProducts);
   // once per page, with the count before any filter

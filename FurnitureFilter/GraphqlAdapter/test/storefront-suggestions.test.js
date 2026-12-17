@@ -6,6 +6,7 @@ import {
   highlight, MAX_CATEGORIES, MAX_PRODUCTS, priceText, SEARCHING_TEXT, searchUrl, suggestCategories, suggestionsHtml,
 } from '../../Scripts/storefront/src/view/suggestions.js';
 import { gzipSync } from 'node:zlib';
+import { linksFor as linksForPanel } from '../../Scripts/storefront/src/view/suggestextras.js';
 import { attachSuggestions, findSearchInput, ON_CLASS, startSuggestions, SUGGEST_LOAD_TIMEOUT_MS } from '../../Scripts/storefront/src/suggestions.js';
 
 const product = (ID, Name, extra = {}) => ({
@@ -486,3 +487,16 @@ test('merchant rules: loaded with the products at the first focus; hidden and ex
   assert.ok(!html.includes(`/p${hideId}/`), 'the excluded product is not suggested');
   assert.equal(page.win.location?.replaced ?? null, null, 'typing never redirects');
 });
+
+// wave 2: the merchant's links in the panel (needs minisearch, like the rest of this file)
+const links = [{ terms: ['gift card'], title: 'Gift Cards', url: '/gift-cards/' }, { terms: ['delivery'], title: 'Delivery & <Returns>', url: '/shipping/' }];
+test('suggestionsHtml: the merchant links come first, escaped, and count as entries', () => {
+  const { html, items } = suggestionsHtml({ phrase: 'deliv', links: linksForPanel('deliv', links) });
+  assert.equal(items, 1);
+  assert.ok(html.includes('href="/shipping/"'));
+  assert.ok(html.includes('Delivery &amp; &lt;Returns&gt;'));
+  assert.ok(!html.includes('No results'), 'a link alone is a result');
+  const both = suggestionsHtml({ phrase: 'gift', links: linksForPanel('gift', links), products: [{ Name: 'Gift box', DetailsUrl: '/box/' }] }).html;
+  assert.ok(both.indexOf('/gift-cards/') < both.indexOf('/box/'));
+});
+

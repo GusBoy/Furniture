@@ -1,6 +1,7 @@
 // The chips above the grid: one per selected facet value and one per set range.
 import { RANGES } from '../config.js';
 import { displayName } from './facets.js';
+import { tf } from '../view/text.js';
 
 const hasBound = (v) => v !== undefined && v !== null && String(v).trim() !== '';
 
@@ -9,7 +10,7 @@ function rangeLabel(def, { min, max }) {
   const lo = hasBound(min);
   const hi = hasBound(max);
   if (lo && hi) return `${def.label}: ${p}${min} - ${p}${max}`;
-  return lo ? `${def.label}: from ${p}${min}` : `${def.label}: up to ${p}${max}`;
+  return lo ? tf('{label}: from {value}', { label: def.label, value: `${p}${min}` }) : tf('{label}: up to {value}', { label: def.label, value: `${p}${max}` });
 }
 
 /**

@@ -3,17 +3,16 @@
 import { STOP_WORDS } from '../config.js';
 import { queryWords } from '../search/query.js';
 import { esc } from './dom.js';
-import { t, th } from './text.js';
+import { linksHtml } from './suggestextras.js';
+import { t, tf, th } from './text.js';
 
 export const SUGGEST_MIN_CHARS = 2;
 export const MAX_CATEGORIES = 4;
 export const MAX_PRODUCTS = 5;
 export const SEARCHING_TEXT = 'Searching…';
 export const LIST_ID = 'of-suggest-list';
-export const itemId = (n) => `of-suggest-item-${n}`;
-
-/** The search page of the store for a phrase. */
-export const searchUrl = (phrase) => `/search.php?search_query=${encodeURIComponent(String(phrase ?? '').trim())}`;
+export { itemId, searchUrl } from './suggestextras.js';
+import { itemId, searchUrl } from './suggestextras.js';
 
 const slashed = (path) => (String(path).endsWith('/') ? String(path) : `${path}/`);
 
@@ -84,16 +83,19 @@ function productItem(product, n, phrase) {
  * @param {number} [view.total]         how many the search page will show for the phrase (the count in "All results")
  * @param {object[]} [view.categories]  entries of the feed index
  * @param {string|null} [view.corrected] the corrected phrase the products were found by when the typed one found none
+ * @param {object[]} [view.links]       the merchant's links for the phrase (linksFor), shown first
  * @returns {{ html: string, items: number }}  `items`: how many selectable entries (category, product and "All results" links) the panel has
  */
-export function suggestionsHtml({ phrase, loading = false, products = [], total = products.length, categories = [], corrected = null }) {
+export function suggestionsHtml({ phrase, loading = false, products = [], total = products.length, categories = [], corrected = null, links = [] }) {
   if (loading) return { html: `<div class="of-suggest-status">${esc(t(SEARCHING_TEXT))}</div>`, items: 0 };
   const cats = suggestCategories(categories, corrected || phrase);
   const shown = products.slice(0, MAX_PRODUCTS);
-  if (cats.length === 0 && shown.length === 0) return { html: `<div class="of-suggest-status">${th("No results for '{phrase}'", { phrase }, esc)}</div>`, items: 0 };
+  if (links.length === 0 && cats.length === 0 && shown.length === 0) return { html: `<div class="of-suggest-status">${th("No results for '{phrase}'", { phrase }, esc)}</div>`, items: 0 };
 
   let n = 0;
   let html = '';
+  html += linksHtml(links, n);
+  n += links.length;
   if (corrected) html += `<div class="of-suggest-did">${esc(t('Did you mean'))} <b>${esc(corrected)}</b>?</div>`;
   if (cats.length > 0) {
     html += `<div class="of-suggest-title">${esc(t('Categories'))}</div>`;
@@ -102,7 +104,7 @@ export function suggestionsHtml({ phrase, loading = false, products = [], total 
   if (shown.length > 0) {
     html += `<div class="of-suggest-title">${esc(t('Products'))}</div>`;
     for (const p of shown) html += productItem(p, n++, corrected || phrase);
-    html += `<a class="of-suggest-item of-suggest-all" role="option" id="${itemId(n++)}" href="${esc(searchUrl(phrase))}">All results (${total})</a>`;
+    html += `<a class="of-suggest-item of-suggest-all" role="option" id="${itemId(n++)}" href="${esc(searchUrl(phrase))}">${esc(tf('All results ({total})', { total }))}</a>`;
   }
   return { html, items: n };
 }

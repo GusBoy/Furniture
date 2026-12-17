@@ -9,7 +9,9 @@ import { loadSuggestProducts } from './feeds.js';
 import { EMPTY_RULES, loadRules } from './rules.js';
 import { loadSearchIndex } from './search/index.js';
 import { findProducts } from './search/page.js';
+import { recentSearches } from './search/recent.js';
 import { buildVocabulary } from './search/suggest.js';
+import { idleHtml, linksFor } from './view/suggestextras.js';
 import { LIST_ID, SUGGEST_MIN_CHARS, suggestionsHtml } from './view/suggestions.js';
 import { addSuggestStyle } from './view/style.js';
 
@@ -44,6 +46,8 @@ export function attachSuggestions({ doc, win, feedsUrl = DEFAULT_FEEDS_URL, syno
   const loadIndex = deps.loadIndex ?? loadSearchIndex;
   const getRules = deps.loadRules ?? ((where) => loadRules(where, { report: deps.report }));
   const delayMs = deps.delayMs ?? KEYWORD_DELAY_MS;
+  // where the recent searches are kept (localStorage); null when the browser refuses it
+  const recentStore = deps.recentStore !== undefined ? deps.recentStore : localStore(win);
   const root = doc.documentElement;
 
   let panel = null;
@@ -123,7 +127,7 @@ export function attachSuggestions({ doc, win, feedsUrl = DEFAULT_FEEDS_URL, syno
     timer = null;
     const mine = ++turn;
     const phrase = String(input.value ?? '').trim();
-    if (Array.from(phrase).length < SUGGEST_MIN_CHARS) { close(); return; }
+    if (Array.from(phrase).length < SUGGEST_MIN_CHARS) { showIdle(); return; }
     try {
       if (!data) {
         show(suggestionsHtml({ phrase, loading: true }).html);
@@ -131,14 +135,31 @@ export function attachSuggestions({ doc, win, feedsUrl = DEFAULT_FEEDS_URL, syno
         if (mine !== turn || !alive) return;
       }
       const { found, corrected } = findProducts(data.index, data.products, phrase, { synonyms, vocabulary: data.vocabulary, rules: data.rules });
-      show(suggestionsHtml({ phrase, products: found.products, total: found.products.length, categories: data.categories, corrected }).html);
+      const links = linksFor(phrase, data.rules.search.links);
+      show(suggestionsHtml({ phrase, products: found.products, total: found.products.length, categories: data.categories, corrected, links }).html);
       fresh = true;
     } catch (error) {
       fail(error);
     }
   }
 
-  const onFocus = () => { ensureLoading().catch(fail); };
+  // an empty field: the shopper's recent searches and the merchant's popular ones, once the rules are in; nothing to list closes the panel
+  function showIdle() {
+    if (!data) { close(); return; }
+    const search = data.rules.search;
+    const { html, items: count } = idleHtml({ recent: search.recentSearches ? recentSearches(recentStore) : [], popular: search.popularSearches });
+    if (count === 0) { close(); return; }
+    show(html);
+    fresh = true;
+  }
+
+  const onFocus = () => {
+    const mine = turn;
+    ensureLoading().then(() => {
+      // only when nothing was typed since, and the field still holds too little to search
+      if (alive && mine === turn && !timer && Array.from(String(input.value ?? '').trim()).length < SUGGEST_MIN_CHARS) showIdle();
+    }).catch(fail);
+  };
 
   const onInput = (event) => {
     // the theme listens on document: it never hears this keystroke
@@ -212,6 +233,11 @@ export function attachSuggestions({ doc, win, feedsUrl = DEFAULT_FEEDS_URL, syno
   if (doc.activeElement === input) onFocus();
 
   return { detach, input };
+}
+
+/** The browser's localStorage, or null where reading it throws (privacy settings). */
+export function localStore(win) {
+  try { return win?.localStorage ?? null; } catch { return null; }
 }
 
 /**
