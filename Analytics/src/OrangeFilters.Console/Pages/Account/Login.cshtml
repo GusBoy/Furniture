@@ -1,0 +1,21 @@
+@page "/account/login"
+@model LoginModel
+@{
+    ViewData["Title"] = "Вход";
+}
+<section class="of-sign-in">
+    <h1>Вход в консоль</h1>
+    @if (Model.Error == "locked")
+    {
+        <p class="of-error" data-error="locked" role="alert">Вход временно закрыт после нескольких неудачных попыток. Попробуйте через 15 минут.</p>
+    }
+    else if (Model.Error == "failed")
+    {
+        <p class="of-error" data-error="failed" role="alert">Войти не удалось. Проверьте имя и пароль.</p>
+    }
+    <form method="post" action="@Model.Action" asp-antiforgery="true">
+        <label>Имя <input asp-for="UserName" autocomplete="username" autofocus /></label>
+        <label>Пароль <input asp-for="Password" autocomplete="current-password" /></label>
+        <button type="submit">Дальше</button>
+    </form>
+</section>

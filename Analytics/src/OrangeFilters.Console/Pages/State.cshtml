@@ -1,0 +1,6 @@
+@page "/state"
+@model StateModel
+@{
+    ViewData["Title"] = "Состояние";
+}
+<component type="typeof(OrangeFilters.Analytics.Reports.Components.HealthScreen)" render-mode="Static" param-Report="(HealthReport)Model.Report!" />

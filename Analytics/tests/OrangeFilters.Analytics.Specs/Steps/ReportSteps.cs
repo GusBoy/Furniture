@@ -339,7 +339,7 @@ public sealed partial class ReportSteps(IngestWorld ingest, JobsWorld jobs, Scre
     }
 
     /// <summary>RFC 4180 as a spreadsheet reads it: quoted cells may hold commas, quotes and line breaks.</summary>
-    private static List<List<string>> Csv(string text)
+    internal static List<List<string>> Csv(string text)
     {
         var lines = new List<List<string>>();
         var line = new List<string>();

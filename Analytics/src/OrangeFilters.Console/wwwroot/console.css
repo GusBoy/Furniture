@@ -1,0 +1,19 @@
+/* the console's frame around the report screens (reports.css styles the screens themselves) */
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #1d1d1f; background: #fafafa; }
+main { max-width: 1200px; margin: 0 auto; padding: 16px 24px 48px; }
+.of-top { display: flex; align-items: center; gap: 24px; padding: 10px 24px; background: #fff; border-bottom: 1px solid #e5e5e5; }
+.of-brand { font-weight: 600; color: #e8590c; }
+.of-nav { display: flex; gap: 16px; flex: 1; }
+.of-nav a, .of-tabs a { color: inherit; text-decoration: none; }
+.of-nav a:hover, .of-tabs a:hover { text-decoration: underline; }
+.of-logout { display: flex; gap: 8px; align-items: center; margin: 0; }
+.of-tabs { display: flex; gap: 16px; margin: 8px 0 16px; border-bottom: 1px solid #e5e5e5; }
+.of-tabs a { padding: 6px 0; }
+.of-tabs a[aria-current="page"] { border-bottom: 2px solid #e8590c; font-weight: 600; }
+.of-period { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+.of-sign-in { max-width: 360px; margin: 64px auto; }
+.of-sign-in form { display: grid; gap: 12px; }
+.of-sign-in label { display: grid; gap: 4px; }
+.of-sign-in input { font: inherit; padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
+.of-error { color: #b00020; }
+button { font: inherit; padding: 6px 14px; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer; }

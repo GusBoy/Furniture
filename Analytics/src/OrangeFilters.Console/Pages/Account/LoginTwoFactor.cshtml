@@ -1,0 +1,22 @@
+@page "/account/login-2fa"
+@model OrangeFilters.ConsoleApp.Pages.Account.LoginTwoFactorModel
+@{
+    ViewData["Title"] = "Код";
+}
+<section class="of-sign-in">
+    <h1>Код из приложения</h1>
+    @if (Model.Error == "locked")
+    {
+        <p class="of-error" data-error="locked" role="alert">Вход временно закрыт после нескольких неудачных попыток. Попробуйте через 15 минут.</p>
+    }
+    else if (Model.Error == "failed")
+    {
+        <p class="of-error" data-error="failed" role="alert">Код не подошёл.</p>
+    }
+    <form method="post" action="@("/account/login-2fa" + Model.ReturnQuery)" asp-antiforgery="true">
+        <label>Шесть цифр из приложения-аутентификатора
+            <input asp-for="Code" inputmode="numeric" autocomplete="one-time-code" autofocus /></label>
+        <button type="submit">Войти</button>
+    </form>
+    <p><a data-link="recovery" href="@("/account/login-recovery" + Model.ReturnQuery)">Нет телефона? Войти кодом восстановления</a></p>
+</section>

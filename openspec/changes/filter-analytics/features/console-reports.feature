@@ -83,14 +83,78 @@ Feature: Отчёты панели
       | с истёкшим exp                   |
       | с aud другого приложения         |
 
+  Scenario: Вход в консоль с паролем и кодом TOTP
+    Given администратор "gus" создан командой консоли
+    When "gus" вводит верный пароль и верный код TOTP
+    Then вход выполнен и открыт список магазинов
+
   Scenario: Вход в консоль без второго фактора
+    Given администратор "gus" создан командой консоли
     When администратор вводит верный пароль без кода TOTP
     Then вход не выполнен
 
+  Scenario: Пользователь без настроенного второго фактора не входит
+    Given в консоли есть пользователь "old" с паролем и без TOTP
+    When "old" вводит верный пароль
+    Then вход не выполнен
+
+  Scenario: Код восстановления вместо TOTP
+    Given администратор "gus" создан командой консоли
+    When "gus" вводит верный пароль и код восстановления
+    Then вход выполнен и открыт список магазинов
+    And тот же код восстановления второй раз не подходит
+
   Scenario: Блокировка после неудачных попыток
+    Given администратор "gus" создан командой консоли
     When пароль введён неверно 5 раз подряд
     Then вход заблокирован на 15 минут
     And попытка записана в журнал действий
+
+  Scenario: Страницы консоли только после входа
+    When без входа открывают "/stores"
+    Then консоль отправляет на страницу входа
+
+  Scenario: Регистрации нет
+    Given администратор "gus" вошёл в консоль
+    When открывают "/account/register"
+    Then ответ 404
+
+  Scenario Outline: Экраны консоли после входа
+    Given администратор "gus" вошёл в консоль
+    When открывают "<страница>"
+    Then ответ 200 и на странице таблица "<таблица>"
+
+    Examples:
+      | страница                                                    | таблица         |
+      | /stores/{orange5}                                           | overview-totals |
+      | /stores/{orange5}/filters?from=2027-01-10&to=2027-01-10     | filters         |
+      | /stores/{orange5}/dead-ends?from=2027-01-10&to=2027-01-10   | dead-ends       |
+      | /stores/{orange5}/search                                    | search          |
+      | /stores/{orange5}/visitors?from=2027-01-10&to=2027-01-10    | visitors        |
+      | /stores/{orange5}/admin                                     | setup-events    |
+      | /setup                                                      | setup-funnel    |
+      | /state                                                      | health-jobs     |
+
+  Scenario: Выгрузка CSV из консоли
+    Given администратор "gus" вошёл в консоль
+    When открывают "/stores/{orange5}/filters?from=2027-01-10&to=2027-01-10&handler=csv&table=filters"
+    Then ответ 200 с файлом "filters-orange5-com-2027-01-10-2027-01-10.csv"
+    And в файле те же строки, что в таблице "filters" на странице "/stores/{orange5}/filters?from=2027-01-10&to=2027-01-10"
+
+  Scenario: Выход из консоли
+    Given администратор "gus" вошёл в консоль
+    When администратор нажимает «Выйти»
+    Then вход не выполнен
+
+  Scenario: Форма входа без токена защиты от подделки
+    Given администратор "gus" создан командой консоли
+    When форма входа отправлена без токена защиты от подделки
+    Then ответ 400
+
+  Scenario: Заголовки защиты консоли
+    When без входа открывают "/account/login"
+    Then в ответе Content-Security-Policy без 'unsafe-inline' и X-Frame-Options DENY
+    And cookie защиты от подделки HttpOnly, Secure и SameSite=Strict
 
   Scenario: Выгрузка CSV совпадает с экраном
     When Гас выгружает "Фильтры" магазина "orange5" в CSV

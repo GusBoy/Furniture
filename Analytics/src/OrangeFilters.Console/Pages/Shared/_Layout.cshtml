@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>@ViewData["Title"] · Orange Filters</title>
+    <link rel="stylesheet" href="~/_content/OrangeFilters.Analytics.Reports/reports.css" />
+    <link rel="stylesheet" href="~/console.css" />
+</head>
+<body>
+    <header class="of-top">
+        <span class="of-brand">Orange Filters · аналитика</span>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <nav class="of-nav">
+                <a href="/stores">Магазины</a>
+                <a href="/setup">Настройка магазинов</a>
+                <a href="/state">Состояние</a>
+            </nav>
+            <form method="post" action="/account/logout" class="of-logout" asp-antiforgery="true">
+                <span>@User.Identity.Name</span>
+                <button type="submit">Выйти</button>
+            </form>
+        }
+    </header>
+    <main>
+        @RenderBody()
+    </main>
+</body>
+</html>

@@ -1,0 +1,21 @@
+@page "/account/login-recovery"
+@model OrangeFilters.ConsoleApp.Pages.Account.LoginRecoveryModel
+@{
+    ViewData["Title"] = "Код восстановления";
+}
+<section class="of-sign-in">
+    <h1>Код восстановления</h1>
+    @if (Model.Error == "locked")
+    {
+        <p class="of-error" data-error="locked" role="alert">Вход временно закрыт после нескольких неудачных попыток. Попробуйте через 15 минут.</p>
+    }
+    else if (Model.Error == "failed")
+    {
+        <p class="of-error" data-error="failed" role="alert">Код не подошёл. Каждый код работает один раз.</p>
+    }
+    <form method="post" action="@("/account/login-recovery" + Model.ReturnQuery)" asp-antiforgery="true">
+        <label>Один из кодов, выданных при создании пользователя
+            <input asp-for="RecoveryCode" autocomplete="off" autofocus /></label>
+        <button type="submit">Войти</button>
+    </form>
+</section>

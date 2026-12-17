@@ -40,5 +40,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\OrangeFilters.Analytics\OrangeFilters.Analytics.csproj" />
     <ProjectReference Include="..\..\src\OrangeFilters.Analytics.Reports\OrangeFilters.Analytics.Reports.csproj" />
+    <ProjectReference Include="..\..\src\OrangeFilters.Console\OrangeFilters.Console.csproj" />
   </ItemGroup>
 </Project>

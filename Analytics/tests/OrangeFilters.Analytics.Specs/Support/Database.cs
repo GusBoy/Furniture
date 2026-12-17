@@ -8,7 +8,7 @@ namespace OrangeFilters.Analytics.Specs.Support;
 /// <summary>
 /// One PostgreSQL 17 in a container per run (design, decision 16), migrated once with the real migrations. The service logs in as
 /// of_ingest (a member of analytics_app), the partition job as of_jobs (analytics_jobs) and the panel's screens as of_read
-/// (analytics_read), as in production; only the steps use the
+/// (analytics_read) and the console as of_console (analytics_admin), as in production; only the steps use the
 /// superuser. Between scenarios the tables are emptied and the month partitions dropped.
 /// </summary>
 [Binding]
@@ -36,6 +36,7 @@ public static class Database
             CREATE ROLE of_ingest LOGIN PASSWORD '{Password}' IN ROLE analytics_app;
             CREATE ROLE of_jobs LOGIN PASSWORD '{Password}' IN ROLE analytics_jobs;
             CREATE ROLE of_read LOGIN PASSWORD '{Password}' IN ROLE analytics_read;
+            CREATE ROLE of_console LOGIN PASSWORD '{Password}' IN ROLE analytics_admin;
             """);
     }
 
@@ -55,7 +56,9 @@ public static class Database
               LOOP EXECUTE format('DROP TABLE analytics.%I', p); END LOOP;
             END $$;
             TRUNCATE analytics.event, analytics.store, analytics.job_run, analytics.daily_store, analytics.daily_facet, analytics.daily_search,
-              analytics.daily_zero, analytics.admin_event, analytics.settings_history, analytics.audit_log, analytics.category RESTART IDENTITY CASCADE;
+              analytics.daily_zero, analytics.admin_event, analytics.settings_history, analytics.audit_log, analytics.category,
+              analytics.console_users, analytics.console_roles, analytics.console_userroles, analytics.console_userclaims,
+              analytics.console_roleclaims, analytics.console_userlogins, analytics.console_usertokens, analytics.console_userpasskeys RESTART IDENTITY CASCADE;
             """);
         NpgsqlConnection.ClearAllPools();
     }
