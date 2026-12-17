@@ -1,0 +1,54 @@
+@page "/account/passkeys"
+@model PasskeysModel
+@{
+    ViewData["Title"] = "Ключи доступа";
+}
+<h1>Ключи доступа</h1>
+<p>Ключ доступа заменяет пароль и код с телефона: вход по Touch ID, Windows Hello или телефону рядом. Ключ привязан к адресу консоли,
+    поэтому на поддельной странице он не сработает. Добавить или удалить ключ можно в течение 10 минут после входа.</p>
+@if (Model.Done == "added")
+{
+    <p class="of-done" data-done="added" role="status">Ключ добавлен.</p>
+}
+else if (Model.Done == "removed")
+{
+    <p class="of-done" data-done="removed" role="status">Ключ удалён.</p>
+}
+@if (Model.Keys.Count == 0)
+{
+    <p data-empty="passkeys">Ключей пока нет.</p>
+}
+else
+{
+    <ul class="of-keys">
+        @foreach (var key in Model.Keys)
+        {
+            <li data-passkey-name="@key.Name">
+                <span>@key.Name</span>
+                <span class="of-hint">добавлен @key.CreatedAt.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)</span>
+                <form method="post" asp-page-handler="remove" data-form="passkey-remove" data-passkey-name="@key.Name">
+                    <input type="hidden" name="Id" value="@OrangeFilters.ConsoleApp.Accounts.PasskeyCredential.ToText(key.CredentialId)" />
+                    <button type="submit">Удалить</button>
+                </form>
+            </li>
+        }
+    </ul>
+}
+<section class="of-add-key">
+    <h2>Добавить ключ</h2>
+    @if (Model.Error == "name")
+    {
+        <p class="of-error" data-error="name" role="alert">Назовите ключ, чтобы отличать его от других, например «MacBook». До 50 знаков.</p>
+    }
+    else if (Model.Error == "failed")
+    {
+        <p class="of-error" data-error="failed" role="alert">Ключ не добавлен: браузер не подтвердил его. Попробуйте ещё раз.</p>
+    }
+    <p class="of-hint" data-unsupported hidden>Этот браузер не умеет ключи доступа.</p>
+    <form method="post" asp-page-handler="add" data-passkey="create" data-options="/account/passkeys?handler=options">
+        <label>Название <input name="Name" value="@Model.Name" required maxlength="50" autocomplete="off" /></label>
+        <input type="hidden" name="CredentialJson" />
+        <button type="submit">Добавить ключ</button>
+    </form>
+</section>
+<script src="~/passkeys.js"></script>

@@ -61,6 +61,8 @@ public sealed class ConsoleWorld : IAsyncDisposable
         {
             BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false, HandleCookies = true,
         });
+        // a browser names the page a form or a script was sent from; passkeys are checked against it
+        Browser.DefaultRequestHeaders.Add("Origin", "https://localhost");
     }
 
     public async Task<HttpResponseMessage> GetAsync(string path)
@@ -79,7 +81,7 @@ public sealed class ConsoleWorld : IAsyncDisposable
 
     /// <summary>
     /// Opens the page, fills the form (the first one that posts, or the one <paramref name="form"/> picks) with the fields given, and
-    /// sends it with the form's own anti-forgery token.
+    /// sends it with its own hidden fields and anti-forgery token.
     /// </summary>
     public async Task<HttpResponseMessage> SubmitAsync(string path, IReadOnlyDictionary<string, string> fields, bool withToken = true,
         string form = "form[method='post']")
@@ -89,6 +91,12 @@ public sealed class ConsoleWorld : IAsyncDisposable
         var shown = LastPage.QuerySelector(form);
         Assert.True(shown is not null, $"{path} has no {form}");
         var values = new Dictionary<string, string>(fields, StringComparer.Ordinal);
+        // as a browser does, the form's own hidden fields go with it; the token is added (or left out) below
+        foreach (var hidden in shown.QuerySelectorAll("input[type='hidden'][name]"))
+        {
+            var name = hidden.GetAttribute("name")!;
+            if (name != "__RequestVerificationToken") values.TryAdd(name, hidden.GetAttribute("value") ?? "");
+        }
         if (withToken)
         {
             var token = shown.QuerySelector("input[name='__RequestVerificationToken']")?.GetAttribute("value");
@@ -125,6 +133,13 @@ public sealed class ConsoleWorld : IAsyncDisposable
         Assert.True(second.StartsWith("/account/login-2fa", StringComparison.Ordinal), $"the password step sent the browser to {second}");
         return await SubmitAsync(second, new Dictionary<string, string> { ["Code"] = Totp.Code(AuthenticatorKeys[name], DateTimeOffset.UtcNow) },
             form: "main form[method='post']");
+    }
+
+    /// <summary>Sends fields as a form (or a page's script) does, without opening a page first.</summary>
+    public async Task<HttpResponseMessage> PostAsync(string path, IReadOnlyDictionary<string, string> fields)
+    {
+        using var content = new FormUrlEncodedContent(fields);
+        return await KeepAsync(await Browser.PostAsync(new Uri(path, UriKind.Relative), content));
     }
 
     public static bool IsRedirect(HttpResponseMessage response) => (int)response.StatusCode is >= 300 and < 400;

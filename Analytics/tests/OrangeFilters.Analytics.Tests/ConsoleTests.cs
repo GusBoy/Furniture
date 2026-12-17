@@ -100,4 +100,39 @@ public sealed class ConsoleTests
         await FreshSignIn.StampAsync(SigningIn(SignedIn.AddHours(2), properties));
         Assert.Equal(Stamp(SignedIn), properties.GetString(FreshSignIn.Item));
     }
+
+    [Theory]
+    [InlineData("""{"id":"AQID","rawId":"AQID","type":"public-key"}""", "AQID")]
+    [InlineData("""{"id":"AQID"}""", "AQID")]
+    [InlineData("""{"rawId":"BAUG","id":"AQID"}""", "BAUG")] // rawId is what the browser sends the bytes in
+    public void A_passkey_answer_gives_its_credential_id(string json, string id) =>
+        Assert.Equal(id, PasskeyCredential.ToText(PasskeyCredential.Id(json)!));
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("not json")]
+    [InlineData("[]")]
+    [InlineData("""{"type":"public-key"}""")]
+    [InlineData("""{"rawId":42}""")]
+    [InlineData("""{"rawId":""}""")]
+    [InlineData("""{"rawId":"*"}""")]
+    public void A_passkey_answer_without_a_credential_id_gives_none(string? json) => Assert.Null(PasskeyCredential.Id(json));
+
+    [Fact]
+    public void A_credential_id_longer_than_WebAuthn_allows_is_not_read() =>
+        Assert.Null(PasskeyCredential.Id($$"""{"rawId":"{{PasskeyCredential.ToText(new byte[1024])}}"}"""));
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("*")]
+    public void A_removed_key_id_that_is_not_base64url_is_none(string? text) => Assert.Null(PasskeyCredential.FromText(text));
+
+    [Fact]
+    public void A_key_id_survives_the_page()
+    {
+        byte[] id = [0, 1, 250, 251, 252];
+        Assert.Equal(id, PasskeyCredential.FromText(PasskeyCredential.ToText(id)));
+    }
 }

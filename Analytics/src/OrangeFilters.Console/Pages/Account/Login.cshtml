@@ -9,9 +9,13 @@
     {
         <p class="of-note" data-note="fresh">Чтобы удалить данные, войдите ещё раз: последний вход был больше 10 минут назад.</p>
     }
-    @if (Model.Error == "locked")
+    @if (Model.Error == "locked" || (Model.Reason == "locked" && Model.Error is null))
     {
         <p class="of-error" data-error="locked" role="alert">Вход временно закрыт после нескольких неудачных попыток. Попробуйте через 15 минут.</p>
+    }
+    else if (Model.Reason == "passkey")
+    {
+        <p class="of-error" data-error="passkey" role="alert">Войти по ключу доступа не удалось. Войдите паролем и кодом или попробуйте другой ключ.</p>
     }
     else if (Model.Error == "failed")
     {
@@ -22,4 +26,10 @@
         <label>Пароль <input asp-for="Password" autocomplete="current-password" /></label>
         <button type="submit">Дальше</button>
     </form>
+    <form method="post" action="/account/login-passkey@(Model.ReturnQuery)" data-passkey="get"
+          data-options="/account/login-passkey?handler=options" asp-antiforgery="true" class="of-passkey">
+        <input type="hidden" name="CredentialJson" />
+        <button type="submit">Войти по ключу доступа</button>
+    </form>
 </section>
+<script src="~/passkeys.js"></script>
