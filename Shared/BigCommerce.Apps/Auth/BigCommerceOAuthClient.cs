@@ -1,12 +1,11 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using FilterApp.Application.Abstractions;
-using FilterApp.Infrastructure.Options;
+using BigCommerce.Apps.Options;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace FilterApp.Infrastructure.BigCommerce;
+namespace BigCommerce.Apps.Auth;
 
 /// <summary>
 /// The OAuth code exchange (POST to login.bigcommerce.com/oauth2/token). No retries: a code can be used once, and a retry

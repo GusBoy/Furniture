@@ -2,15 +2,14 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using FilterApp.Application.Abstractions;
-using FilterApp.Application.Stores;
-using FilterApp.Infrastructure.Options;
+using BigCommerce.Apps.Options;
+using BigCommerce.Apps.Stores;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
-namespace FilterApp.Infrastructure.Security;
+namespace BigCommerce.Apps.Auth;
 
 /// <summary>
 /// Verifies BigCommerce's signed payloads with the app's client secret: the current JWT (signed_payload_jwt, HS256,

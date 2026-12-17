@@ -1,6 +1,6 @@
-using FilterApp.Application.Stores;
+using BigCommerce.Apps.Stores;
 
-namespace FilterApp.Application.Abstractions;
+namespace BigCommerce.Apps.Auth;
 
 /// <summary>Verifies the signed payload BigCommerce sends to the load and uninstall callbacks.</summary>
 public interface ISignedPayloadVerifier

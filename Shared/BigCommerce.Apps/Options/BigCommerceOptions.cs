@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace FilterApp.Infrastructure.Options;
+namespace BigCommerce.Apps.Options;
 
 /// <summary>
 /// The BigCommerce app ("BigCommerce" section). Legacy Web.config keys: BigCommerceAppId → ClientId,

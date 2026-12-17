@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What every BigCommerce app of ours needs at install and open time, shared by FilterApp (phase 3) and Shipper (phase 4):
+       the store hash, the signed-payload check of the load/uninstall callbacks, the OAuth code exchange and their options. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The central version is the net48 pin; the new apps take a current release. -->
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" VersionOverride="8.25.0" />
+    <!-- Security pin: JsonWebTokens 8.25.0 brings 10.0.2, which has GHSA-jhxf-6qff-p2jg. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="FilterApp.Tests" />
+    <InternalsVisibleTo Include="Shipper.Tests" />
+  </ItemGroup>
+</Project>

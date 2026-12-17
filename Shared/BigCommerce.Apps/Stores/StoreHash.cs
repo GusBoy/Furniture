@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
 
-namespace FilterApp.Application.Stores;
+namespace BigCommerce.Apps.Stores;
 
 /// <summary>
 /// The BigCommerce store hash ("abc123"). BigCommerce sends it as "stores/abc123"; both forms are accepted.

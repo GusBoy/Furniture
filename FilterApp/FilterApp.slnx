@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/shared/">
+    <Project Path="../Shared/BigCommerce.Apps/BigCommerce.Apps.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="FilterApp.Application/FilterApp.Application.csproj" />
     <Project Path="FilterApp.Infrastructure/FilterApp.Infrastructure.csproj" />

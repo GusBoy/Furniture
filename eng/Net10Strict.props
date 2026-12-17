@@ -1,0 +1,17 @@
+<Project>
+  <!-- Settings of the new .NET 10 stacks (FilterApp, Shipper, Shared). Stricter than the rest of the repository on purpose:
+       nullable on, analyzers on, warnings are errors. Imported by FilterApp/, Shipper/ and Shared/ Directory.Build.props. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- The transitive pins in Directory.Packages.props exist for the net48 hosts; .NET 10 projects take current versions. -->
+    <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
+    <!-- Legacy-wide suppressions from the root props do not apply here. -->
+    <NoWarn>NU1701</NoWarn>
+  </PropertyGroup>
+</Project>

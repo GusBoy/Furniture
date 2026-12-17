@@ -7,12 +7,17 @@
   <ItemGroup>
     <!-- The central versions of these two are the net48 pins; the new app takes current releases. -->
     <PackageReference Include="Microsoft.Data.SqlClient" VersionOverride="8.0.0" />
-    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" VersionOverride="8.25.0" />
     <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <PackageReference Include="MailKit" />
     <PackageReference Include="Newtonsoft.Json" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="FilterApp.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Moved to Shared/BigCommerce.Apps in phase 4. -->
+    <Using Include="BigCommerce.Apps.Stores" />
+    <Using Include="BigCommerce.Apps.Auth" />
+    <Using Include="BigCommerce.Apps.Options" />
   </ItemGroup>
 </Project>

@@ -3,8 +3,14 @@
   <ItemGroup>
     <!-- FilterSettings and SearchSynonymParser are shared with the generator and the storefront config (until phase 8). -->
     <ProjectReference Include="..\..\FurnitureCommon\FurnitureCommon.csproj" />
+    <!-- StoreHash, StoreSession and the BigCommerce auth ports (moved out in phase 4, shared with Shipper). -->
+    <ProjectReference Include="..\..\Shared\BigCommerce.Apps\BigCommerce.Apps.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="FilterApp.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="BigCommerce.Apps.Stores" />
+    <Using Include="BigCommerce.Apps.Auth" />
   </ItemGroup>
 </Project>

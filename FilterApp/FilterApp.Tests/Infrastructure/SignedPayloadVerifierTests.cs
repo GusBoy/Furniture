@@ -1,5 +1,4 @@
 using FilterApp.Application.Stores;
-using FilterApp.Infrastructure.Security;
 using FilterApp.Tests.Fakes;
 using Microsoft.Extensions.Logging.Abstractions;
 

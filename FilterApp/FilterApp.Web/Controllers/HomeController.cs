@@ -139,7 +139,7 @@ public sealed class HomeController(ISignedPayloadVerifier verifier) : Controller
     [Route("/home/error")]
     public IActionResult Error() => MessagePage(StatusCodes.Status500InternalServerError, AppMessages.OpenFailed);
 
-    private Task SignInAsync(Application.Stores.StoreSession session) =>
+    private Task SignInAsync(StoreSession session) =>
         HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, StoreSessionPrincipal.Create(session));
 
     private ViewResult MessagePage(int status, string message)

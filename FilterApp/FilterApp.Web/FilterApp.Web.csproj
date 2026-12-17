@@ -17,4 +17,10 @@
   <ItemGroup>
     <InternalsVisibleTo Include="FilterApp.Tests" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Moved to Shared/BigCommerce.Apps in phase 4. -->
+    <Using Include="BigCommerce.Apps.Stores" />
+    <Using Include="BigCommerce.Apps.Auth" />
+    <Using Include="BigCommerce.Apps.Options" />
+  </ItemGroup>
 </Project>

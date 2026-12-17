@@ -1,0 +1,5 @@
+<Project>
+  <!-- Libraries shared by the new .NET 10 apps (FilterApp, Shipper). Same strict settings. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <Import Project="$(MSBuildThisFileDirectory)../eng/Net10Strict.props" />
+</Project>

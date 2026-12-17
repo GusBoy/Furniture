@@ -1,18 +1,6 @@
 <Project>
-  <!-- The new FilterApp stack (phase 3). Stricter than the rest of the repository on purpose:
-       nullable on, analyzers on, warnings are errors. FilterApp.LegacyFilter opts out (linked net48-era code). -->
+  <!-- The new FilterApp stack (phase 3). The strict .NET 10 settings live in eng/Net10Strict.props (shared with Shipper/ and Shared/).
+       FilterApp.LegacyFilter opts out (linked net48-era code). -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <AnalysisLevel>latest-recommended</AnalysisLevel>
-    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <!-- The transitive pins in Directory.Packages.props exist for the net48 hosts; .NET 10 projects take current versions. -->
-    <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
-    <!-- Legacy-wide suppressions from the root props do not apply here. -->
-    <NoWarn>NU1701</NoWarn>
-  </PropertyGroup>
+  <Import Project="$(MSBuildThisFileDirectory)../eng/Net10Strict.props" />
 </Project>

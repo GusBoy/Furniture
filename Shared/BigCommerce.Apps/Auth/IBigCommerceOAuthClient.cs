@@ -1,4 +1,4 @@
-namespace FilterApp.Application.Abstractions;
+namespace BigCommerce.Apps.Auth;
 
 /// <summary>The query BigCommerce sends to the auth callback.</summary>
 public sealed record OAuthCallback(string Code, string Scope, string Context);

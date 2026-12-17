@@ -1,4 +1,3 @@
-using FilterApp.Infrastructure.Security;
 using FilterApp.Tests.Fakes;
 using FilterAppWeb.Helper;
 using Microsoft.Extensions.Logging.Abstractions;
