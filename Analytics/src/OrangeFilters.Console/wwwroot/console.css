@@ -17,3 +17,9 @@ main { max-width: 1200px; margin: 0 auto; padding: 16px 24px 48px; }
 .of-sign-in input { font: inherit; padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
 .of-error { color: #b00020; }
 button { font: inherit; padding: 6px 14px; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer; }
+.of-done { color: #1b5e20; }
+.of-note { color: #5f4b00; }
+.of-delete { margin: 1.5rem 0; padding: 1rem; border: 1px solid #ddd; border-radius: 6px; }
+.of-delete label { display: block; margin: .5rem 0; }
+.of-danger { background: #b00020; color: #fff; border: 0; padding: .4rem .9rem; border-radius: 4px; }
+.of-hint { color: #666; font-size: .9em; }

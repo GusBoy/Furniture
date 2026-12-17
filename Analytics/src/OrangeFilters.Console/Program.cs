@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
 using OrangeFilters.Analytics.Reports;
 using OrangeFilters.ConsoleApp.Accounts;
+using OrangeFilters.ConsoleApp.Data;
 
 namespace OrangeFilters.ConsoleApp;
 
@@ -79,6 +80,8 @@ internal static class Program
             o.AccessDeniedPath = "/account/denied";
             o.ExpireTimeSpan = TimeSpan.FromHours(8);
             o.SlidingExpiration = true;
+            // Identity has its own events here (the security stamp check): add to them, do not replace them
+            o.Events.OnSigningIn = FreshSignIn.StampAsync;
             Harden(o.Cookie);
         });
         builder.Services.Configure<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions>(IdentityConstants.TwoFactorUserIdScheme, o =>
@@ -102,6 +105,7 @@ internal static class Program
         builder.Services.AddRazorPages();
         builder.Services.AddScoped<AdminAccounts>();
         builder.Services.AddScoped<AuditLog>();
+        builder.Services.AddScoped<StoreData>();
         builder.Services.AddHsts(o => o.MaxAge = TimeSpan.FromDays(365));
     }
 

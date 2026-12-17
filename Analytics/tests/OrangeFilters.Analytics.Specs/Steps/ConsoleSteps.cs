@@ -13,19 +13,7 @@ namespace OrangeFilters.Analytics.Specs.Steps;
 public sealed partial class ConsoleSteps(ConsoleWorld console, IngestWorld ingest)
 {
     [Given(@"^администратор ""([^""]*)"" создан командой консоли$")]
-    public async Task GivenAdminCreatedAsync(string name)
-    {
-        await using var scope = console.Factory.Services.CreateAsyncScope();
-        var accounts = scope.ServiceProvider.GetRequiredService<AdminAccounts>();
-        var created = await accounts.CreateAsync(name, ConsoleWorld.Password);
-        Assert.StartsWith("otpauth://totp/", created.AuthenticatorUri.AbsoluteUri, StringComparison.Ordinal);
-        // the command asks for the first code from the phone before it turns the second factor on
-        var codes = await accounts.ConfirmTwoFactorAsync(name, Totp.Code(created.AuthenticatorKey, DateTimeOffset.UtcNow));
-        Assert.NotNull(codes);
-        Assert.Equal(AdminAccounts.RecoveryCodeCount, codes.Count);
-        console.AuthenticatorKeys[name] = created.AuthenticatorKey;
-        console.RecoveryCodes[name] = [.. codes];
-    }
+    public Task GivenAdminCreatedAsync(string name) => console.CreateAdminAsync(name);
 
     [Given(@"^в консоли есть пользователь ""([^""]*)"" с паролем и без TOTP$")]
     public async Task GivenUserWithoutTotpAsync(string name)
@@ -36,11 +24,7 @@ public sealed partial class ConsoleSteps(ConsoleWorld console, IngestWorld inges
     }
 
     [When(@"^""([^""]*)"" вводит верный пароль и верный код TOTP$")]
-    public async Task WhenPasswordAndTotpAsync(string name)
-    {
-        await PasswordAsync(name, ConsoleWorld.Password);
-        await SecondStepAsync(new() { ["Code"] = Totp.Code(console.AuthenticatorKeys[name], DateTimeOffset.UtcNow) });
-    }
+    public Task WhenPasswordAndTotpAsync(string name) => console.SignInAsync(name);
 
     [When(@"^администратор вводит верный пароль без кода TOTP$")]
     public Task<HttpResponseMessage> WhenPasswordOnlyAsync() => PasswordAsync(console.AuthenticatorKeys.Keys.Single(), ConsoleWorld.Password);

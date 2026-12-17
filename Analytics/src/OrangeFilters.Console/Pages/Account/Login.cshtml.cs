@@ -23,6 +23,10 @@ public sealed class LoginModel(SignInManager<IdentityUser> signIn, AuditLog audi
     [BindProperty(SupportsGet = true)]
     public string? ReturnUrl { get; set; }
 
+    /// <summary>"fresh" when a deletion sent the browser here because its sign-in was more than 10 minutes old.</summary>
+    [FromQuery]
+    public string? Reason { get; set; }
+
     /// <summary>"failed" or "locked"; the page says no more than that, whichever part was wrong.</summary>
     public string? Error { get; private set; }
 

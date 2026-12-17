@@ -121,12 +121,14 @@ internal static class NightlySql
              d4 AS (DELETE FROM analytics.daily_zero       WHERE store_id IN (SELECT store_id FROM s) RETURNING 1),
              ae AS (DELETE FROM analytics.admin_event      WHERE store_id IN (SELECT store_id FROM s) RETURNING 1),
              sh AS (DELETE FROM analytics.settings_history WHERE store_id IN (SELECT store_id FROM s) RETURNING 1),
+             c  AS (DELETE FROM analytics.category         WHERE store_id IN (SELECT store_id FROM s) RETURNING 1),
              st AS (DELETE FROM analytics.store            WHERE store_id IN (SELECT store_id FROM s) RETURNING store_id)
         INSERT INTO analytics.audit_log (at, actor, action, store_id, details)
         SELECT now(), 'nightly-job', 'delete_store_data', s.store_id,
                jsonb_build_object('uninstalled_at', s.uninstalled_at, 'events', (SELECT count(*) FROM e),
                  'rollups', (SELECT count(*) FROM d1) + (SELECT count(*) FROM d2) + (SELECT count(*) FROM d3) + (SELECT count(*) FROM d4),
-                 'admin_events', (SELECT count(*) FROM ae), 'settings_history', (SELECT count(*) FROM sh))
+                 'categories', (SELECT count(*) FROM c), 'admin_events', (SELECT count(*) FROM ae),
+                 'settings_history', (SELECT count(*) FROM sh))
         FROM s WHERE EXISTS (SELECT 1 FROM st);
         """;
 }

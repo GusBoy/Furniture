@@ -10,6 +10,7 @@
     {
         <a href="@Model.Href(screen)" aria-current="@(screen == Model.ScreenName ? "page" : null)">@title</a>
     }
+    <a href="/stores/@Model.Id/data">Данные</a>
 </nav>
 @if (Model.ScreenName != "admin" && Model.Report is not SessionReport)
 {

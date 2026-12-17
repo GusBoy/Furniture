@@ -8,12 +8,14 @@ namespace OrangeFilters.Analytics.Specs.Steps;
 
 /// <summary>
 /// Steps of features/data-deletion.feature that the nightly job answers (task 3.4): deletion after the app was uninstalled, the
-/// retention of partitions and rollups, and one run with two copies of the service. Deletion from the console is task 5.
+/// retention of partitions and rollups, and one run with two copies of the service; and the data that deletion from the console
+/// (task 5.3, <see cref="ConsoleDataSteps"/>) works on.
 /// </summary>
 [Binding]
-public sealed class DeletionSteps(IngestWorld ingest, JobsWorld jobs)
+public sealed class DeletionSteps(IngestWorld ingest, JobsWorld jobs, ConsoleWorld console)
 {
-    private const string StoreTables = "event daily_store daily_facet daily_search daily_zero admin_event settings_history";
+    private const string StoreTables = "event daily_store daily_facet daily_search daily_zero admin_event settings_history category";
+    private string? _rollupsBefore;
     private NightlyJob[] _copies = [];
 
     private async Task<int> StoreAsync(string name)
@@ -33,6 +35,7 @@ public sealed class DeletionSteps(IngestWorld ingest, JobsWorld jobs)
             INSERT INTO analytics.daily_zero (store_id, day, sel, views) VALUES ({id}, DATE '{now.AddDays(-1):yyyy-MM-dd}', 'Color=Pink', 1);
             INSERT INTO analytics.admin_event (store_id, at, name) VALUES ({id}, now(), 'settings_open');
             INSERT INTO analytics.settings_history (store_id, at, after, changed) VALUES ({id}, now(), jsonb_build_object(), ARRAY['On']);
+            INSERT INTO analytics.category (store_id, category_id, name) VALUES ({id}, {jobs.Category("Sofas")}, 'Sofas');
             """);
         return id;
     }
@@ -45,13 +48,108 @@ public sealed class DeletionSteps(IngestWorld ingest, JobsWorld jobs)
         return total + (int)await Database.ScalarAsync<long>($"SELECT count(*) FROM analytics.store WHERE store_id = {storeId}");
     }
 
-    /// <summary>What must survive: the store, its 3 events, its old admin event and settings history (rollups are recomputed nightly; a reinstall adds its own admin event).</summary>
+    /// <summary>What must survive: the store, its 3 events, its old admin event, settings history and category name (rollups are recomputed nightly; a reinstall adds its own admin event).</summary>
     private static async Task<string> KeptOfAsync(int storeId) => (await Database.ColumnAsync($"""
         SELECT concat_ws(' ', (SELECT count(*) FROM analytics.store WHERE store_id = {storeId}),
           (SELECT count(*) FROM analytics.event WHERE store_id = {storeId}),
           (SELECT count(*) FROM analytics.admin_event WHERE store_id = {storeId} AND name = 'settings_open'),
-          (SELECT count(*) FROM analytics.settings_history WHERE store_id = {storeId}))
+          (SELECT count(*) FROM analytics.settings_history WHERE store_id = {storeId}),
+          (SELECT count(*) FROM analytics.category WHERE store_id = {storeId}))
         """)).Single();
+
+    private const string Kept = "1 3 1 1 1";
+
+    /// <summary>The visitor's ID as the ingest keeps it: a UUID, the same one for the same name in every step.</summary>
+    public static Guid Visitor(string name) => new(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(name))[..16]);
+
+    // ---------- deletion from the console (task 5.3) ----------
+
+    [Given(@"^у магазина ""([^""]*)"" (\d+) событий посетителя ""([^""]*)"" в трёх месячных секциях$")]
+    public async Task СобытияПосетителя(string store, int count, string visitor)
+    {
+        var id = await StoreAsync(store);
+        // the visitor came this month and the two before; another visitor came too, and stays
+        var now = ingest.Clock.GetUtcNow();
+        var month = MonthPartition.MonthOf(now);
+        for (var i = 2; i >= 0; i--) await Database.ExecAsync(MonthPartition.CreateSql(month.AddMonths(-i)));
+        await Database.ExecAsync($"""
+            INSERT INTO analytics.event (store_id, received_at, client_at, session_id, visitor_id, page_view_id, seq, name, page_type, device, client_version, props)
+            SELECT {id}, t, t, gen_random_uuid(), v.id, gen_random_uuid(), 1, 'list_view', 1, 3, 'spec', jsonb_build_object()
+            FROM (VALUES ('{Visitor(visitor)}'::uuid, {count}), ('{Visitor("other")}'::uuid, 2)) AS v (id, n),
+                 generate_series(0, v.n - 1) AS k,
+                 LATERAL (SELECT timestamptz '{now:O}' - make_interval(days => (k % 3) * 31 + 1)) AS at (t)
+            """);
+        Assert.Equal(3L, await Database.ScalarAsync<long>($"SELECT count(DISTINCT tableoid) FROM analytics.event WHERE visitor_id = '{Visitor(visitor)}'"));
+        _rollupsBefore = await RollupsOfAsync(id);
+    }
+
+    private static async Task<string> RollupsOfAsync(int storeId) => string.Join('\n', await Database.ColumnAsync($"""
+        SELECT 'store ' || d::text FROM analytics.daily_store d WHERE store_id = {storeId}
+        UNION ALL SELECT 'facet ' || d::text FROM analytics.daily_facet d WHERE store_id = {storeId}
+        UNION ALL SELECT 'search ' || d::text FROM analytics.daily_search d WHERE store_id = {storeId}
+        UNION ALL SELECT 'zero ' || d::text FROM analytics.daily_zero d WHERE store_id = {storeId}
+        ORDER BY 1
+        """));
+
+    private static Task<long> VisitorEventsAsync(string visitor) =>
+        Database.ScalarAsync<long>($"SELECT count(*) FROM analytics.event WHERE visitor_id = '{Visitor(visitor)}'");
+
+    [Then(@"^в analytics\.event нет событий с visitor_id ""([^""]*)""$")]
+    public async Task НетСобытийПосетителя(string visitor)
+    {
+        Assert.Equal(0L, await VisitorEventsAsync(visitor));
+        Assert.Equal(2L, await VisitorEventsAsync("other"));
+        Assert.Equal(3L, await Database.ScalarAsync<long>("SELECT count(*) FROM analytics.event WHERE visitor_id IS NULL"));
+    }
+
+    [Then(@"^сводки магазина ""([^""]*)"" не изменились$")]
+    public async Task СводкиНеИзменились(string store)
+    {
+        var now = await RollupsOfAsync(ingest.StoreIds[store]);
+        Assert.False(string.IsNullOrEmpty(now));
+        Assert.Equal(_rollupsBefore, now);
+    }
+
+    [Then(@"^в журнале действий запись ""([^""]*)"" с магазином ""([^""]*)""$")]
+    public async Task ЗаписьВЖурнале(string action, string store)
+    {
+        var details = await Database.ColumnAsync(
+            $"SELECT details::text FROM analytics.audit_log WHERE action = '{action}' AND store_id = {ingest.StoreIds[store]} AND actor = '{Admin}'");
+        // the log says how much went, not whose: the visitor's ID is not kept anywhere
+        Assert.Equal("""{"events": 20}""", Assert.Single(details));
+    }
+
+    [Then(@"^данные не удалены$")]
+    public async Task ДанныеНеУдалены()
+    {
+        Assert.Equal(20L, await VisitorEventsAsync("v-1"));
+        Assert.Equal(0L, await Database.ScalarAsync<long>("SELECT count(*) FROM analytics.audit_log WHERE action LIKE 'delete%'"));
+    }
+
+    [Given(@"^у магазинов ""([^""]*)"" и ""([^""]*)"" есть события, сводки, категории, события админки и история настроек$")]
+    public async Task УМагазиновЕстьДанные(string first, string second)
+    {
+        await StoreAsync(first);
+        await StoreAsync(second);
+    }
+
+    [Then(@"^в analytics нет событий, сводок, категорий, событий админки и истории настроек ""([^""]*)""$")]
+    public async Task НетДанныхМагазина(string store)
+    {
+        var id = ingest.StoreIds[store];
+        // the app is still installed: the store itself stays, and new events keep coming in its current mode
+        Assert.Equal(1, await RowsOfAsync(id));
+    }
+
+    [Then(@"^запись журнала действий об удалении осталась$")]
+    public async Task ЗаписьОбУдаленииОсталась()
+    {
+        var details = await Database.ColumnAsync(
+            $"SELECT details::text FROM analytics.audit_log WHERE action = 'delete_store_data' AND store_id = {ingest.StoreIds["acme"]} AND actor = '{Admin}'");
+        Assert.Equal("""{"events": 3, "rollups": 4, "categories": 1, "admin_events": 1, "settings_history": 1}""", Assert.Single(details));
+    }
+
+    private string Admin => console.AuthenticatorKeys.Keys.Single();
 
     // ---------- uninstalled stores ----------
 
@@ -87,14 +185,14 @@ public sealed class DeletionSteps(IngestWorld ingest, JobsWorld jobs)
     }
 
     [Then(@"^данные ""([^""]*)"" на месте$")]
-    public async Task ДанныеНаМесте(string store) => Assert.Equal("1 3 1 1", await KeptOfAsync(ingest.StoreIds[store]));
+    public async Task ДанныеНаМесте(string store) => Assert.Equal(Kept, await KeptOfAsync(ingest.StoreIds[store]));
 
     [Then(@"^данные ""([^""]*)"" удалены$")]
     public async Task ДанныеУдалены(string store)
     {
         var id = ingest.StoreIds[store];
         Assert.Equal(0, await RowsOfAsync(id));
-        Assert.Equal("1 3 1 1", await KeptOfAsync(ingest.StoreIds["orange5"]));
+        Assert.Equal(Kept, await KeptOfAsync(ingest.StoreIds["orange5"]));
         Assert.Equal(1L, await Database.ScalarAsync<long>($"SELECT count(*) FROM analytics.audit_log WHERE action = 'delete_store_data' AND store_id = {id}"));
     }
 

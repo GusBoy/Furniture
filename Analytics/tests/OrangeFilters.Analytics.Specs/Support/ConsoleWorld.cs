@@ -3,7 +3,11 @@ using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using OrangeFilters.ConsoleApp;
+using OrangeFilters.ConsoleApp.Accounts;
 using Xunit;
 
 namespace OrangeFilters.Analytics.Specs.Support;
@@ -11,7 +15,9 @@ namespace OrangeFilters.Analytics.Specs.Support;
 /// <summary>
 /// The console as a browser meets it (task 5.2): the real host over https://localhost, Identity in PostgreSQL under the console's own
 /// login of_console (a member of analytics_admin), the reports under of_read. A browser keeps its cookies and does not follow
-/// redirects by itself, so a step sees where the console sends it. A new browser starts with no cookies.
+/// redirects by itself, so a step sees where the console sends it. A new browser starts with no cookies. The console's clock starts at
+/// the real time and moves only when a step moves it, as for "signed in 2 hours ago"; the phone and Identity's check of its codes
+/// keep the real time.
 /// </summary>
 public sealed class ConsoleWorld : IAsyncDisposable
 {
@@ -20,6 +26,8 @@ public sealed class ConsoleWorld : IAsyncDisposable
     private WebApplicationFactory<ConsoleEntry>? _factory;
 
     public WebApplicationFactory<ConsoleEntry> Factory => _factory ??= Start();
+
+    public FakeTimeProvider Clock { get; } = new(DateTimeOffset.UtcNow);
 
     public HttpClient Browser { get; private set; } = default!;
 
@@ -38,6 +46,7 @@ public sealed class ConsoleWorld : IAsyncDisposable
             web.UseEnvironment("Specs");
             web.UseSetting("ConnectionStrings:AnalyticsConsole", Database.As("of_console"));
             web.UseSetting("ConnectionStrings:AnalyticsRead", Database.As("of_read"));
+            web.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Clock));
         });
         NewBrowser(factory);
         return factory;
@@ -68,21 +77,54 @@ public sealed class ConsoleWorld : IAsyncDisposable
         return LastResponse;
     }
 
-    /// <summary>Opens the page, fills the form whose fields are given, and sends it with the page's own anti-forgery token.</summary>
-    public async Task<HttpResponseMessage> SubmitAsync(string path, IReadOnlyDictionary<string, string> fields, bool withToken = true)
+    /// <summary>
+    /// Opens the page, fills the form (the first one that posts, or the one <paramref name="form"/> picks) with the fields given, and
+    /// sends it with the form's own anti-forgery token.
+    /// </summary>
+    public async Task<HttpResponseMessage> SubmitAsync(string path, IReadOnlyDictionary<string, string> fields, bool withToken = true,
+        string form = "form[method='post']")
     {
         var page = await GetAsync(path);
         Assert.True(page.StatusCode == HttpStatusCode.OK, $"{path} answered {(int)page.StatusCode}");
-        var form = new Dictionary<string, string>(fields, StringComparer.Ordinal);
+        var shown = LastPage.QuerySelector(form);
+        Assert.True(shown is not null, $"{path} has no {form}");
+        var values = new Dictionary<string, string>(fields, StringComparer.Ordinal);
         if (withToken)
         {
-            var token = LastPage.QuerySelector("form input[name='__RequestVerificationToken']")?.GetAttribute("value");
+            var token = shown.QuerySelector("input[name='__RequestVerificationToken']")?.GetAttribute("value");
             Assert.False(string.IsNullOrEmpty(token), $"the form on {path} has no anti-forgery token");
-            form["__RequestVerificationToken"] = token;
+            values["__RequestVerificationToken"] = token;
         }
-        using var content = new FormUrlEncodedContent(form);
-        var action = LastPage.QuerySelector("form[method='post']")?.GetAttribute("action");
+        using var content = new FormUrlEncodedContent(values);
+        var action = shown.GetAttribute("action");
         return await KeepAsync(await Browser.PostAsync(new Uri(string.IsNullOrEmpty(action) ? path : action, UriKind.Relative), content));
+    }
+
+    /// <summary>Makes an admin as the <c>create-admin</c> command does, the first code from the phone included.</summary>
+    public async Task CreateAdminAsync(string name)
+    {
+        await using var scope = Factory.Services.CreateAsyncScope();
+        var accounts = scope.ServiceProvider.GetRequiredService<AdminAccounts>();
+        var created = await accounts.CreateAsync(name, Password);
+        Assert.StartsWith("otpauth://totp/", created.AuthenticatorUri.AbsoluteUri, StringComparison.Ordinal);
+        // the command asks for the first code from the phone before it turns the second factor on
+        var codes = await accounts.ConfirmTwoFactorAsync(name, Totp.Code(created.AuthenticatorKey, DateTimeOffset.UtcNow));
+        Assert.NotNull(codes);
+        Assert.Equal(AdminAccounts.RecoveryCodeCount, codes.Count);
+        AuthenticatorKeys[name] = created.AuthenticatorKey;
+        RecoveryCodes[name] = [.. codes];
+    }
+
+    /// <summary>The password, then the code from the phone, as a browser sends them; answers where the console sends the browser.</summary>
+    public async Task<HttpResponseMessage> SignInAsync(string name, string loginPage = "/account/login")
+    {
+        // a browser that is still signed in also has the layout's "Выйти" form: the sign-in form is the one in the page itself
+        await SubmitAsync(loginPage, new Dictionary<string, string> { ["UserName"] = name, ["Password"] = Password }, form: "main form[method='post']");
+        Assert.True(IsRedirect(LastResponse), $"the password step answered {(int)LastResponse.StatusCode}");
+        var second = LastResponse.Headers.Location!.OriginalString;
+        Assert.True(second.StartsWith("/account/login-2fa", StringComparison.Ordinal), $"the password step sent the browser to {second}");
+        return await SubmitAsync(second, new Dictionary<string, string> { ["Code"] = Totp.Code(AuthenticatorKeys[name], DateTimeOffset.UtcNow) },
+            form: "main form[method='post']");
     }
 
     public static bool IsRedirect(HttpResponseMessage response) => (int)response.StatusCode is >= 300 and < 400;

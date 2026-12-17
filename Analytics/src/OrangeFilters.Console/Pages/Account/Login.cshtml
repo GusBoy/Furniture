@@ -5,6 +5,10 @@
 }
 <section class="of-sign-in">
     <h1>Вход в консоль</h1>
+    @if (Model.Reason == "fresh" && Model.Error is null)
+    {
+        <p class="of-note" data-note="fresh">Чтобы удалить данные, войдите ещё раз: последний вход был больше 10 минут назад.</p>
+    }
     @if (Model.Error == "locked")
     {
         <p class="of-error" data-error="locked" role="alert">Вход временно закрыт после нескольких неудачных попыток. Попробуйте через 15 минут.</p>

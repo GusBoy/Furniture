@@ -1,9 +1,10 @@
+using Microsoft.Extensions.DependencyInjection;
 using OrangeFilters.ConsoleApp.Accounts;
 using Xunit;
 
 namespace OrangeFilters.Analytics.Tests;
 
-/// <summary>The console's parts that need no database (task 5.2); signing in itself is checked by the specs.</summary>
+/// <summary>The console's parts that need no database (tasks 5.2 and 5.3); signing in and deleting are checked by the specs.</summary>
 public sealed class ConsoleTests
 {
     [Fact]
@@ -46,5 +47,57 @@ public sealed class ConsoleTests
         Assert.DoesNotContain("unsafe", policy, StringComparison.Ordinal);
         Assert.Contains("frame-ancestors 'none'", policy, StringComparison.Ordinal);
         Assert.Contains("form-action 'self'", policy, StringComparison.Ordinal);
+    }
+
+    private static readonly DateTimeOffset SignedIn = new(2027, 1, 10, 12, 0, 0, TimeSpan.Zero);
+
+    private static string Stamp(DateTimeOffset at) => at.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(9, true)]
+    [InlineData(10, true)]
+    [InlineData(11, false)]
+    [InlineData(120, false)]
+    [InlineData(-1, true)]   // a clock a little behind another
+    [InlineData(-5, false)]  // a stamp from the future is not a sign-in
+    public void A_sign_in_is_fresh_for_ten_minutes(int minutesLater, bool fresh) =>
+        Assert.Equal(fresh, FreshSignIn.IsFresh(Stamp(SignedIn), SignedIn.AddMinutes(minutesLater)));
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("yesterday")]
+    [InlineData("-60")]
+    [InlineData("99999999999999999999")]
+    [InlineData("9223372036854775807")]
+    public void A_missing_or_unreadable_stamp_is_not_fresh(string? stamp) => Assert.False(FreshSignIn.IsFresh(stamp, SignedIn));
+
+    private static Microsoft.AspNetCore.Authentication.Cookies.CookieSigningInContext SigningIn(DateTimeOffset now, Microsoft.AspNetCore.Authentication.AuthenticationProperties properties)
+    {
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection()
+            .AddSingleton<TimeProvider>(new Microsoft.Extensions.Time.Testing.FakeTimeProvider(now)).BuildServiceProvider();
+        var http = new Microsoft.AspNetCore.Http.DefaultHttpContext { RequestServices = services };
+        var scheme = new Microsoft.AspNetCore.Authentication.AuthenticationScheme("Identity.Application", null,
+            typeof(Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationHandler));
+        return new(http, scheme, new(), new System.Security.Claims.ClaimsPrincipal(), properties, new());
+    }
+
+    [Fact]
+    public async Task Signing_in_stamps_the_time()
+    {
+        var properties = new Microsoft.AspNetCore.Authentication.AuthenticationProperties();
+        await FreshSignIn.StampAsync(SigningIn(SignedIn, properties));
+        Assert.Equal(Stamp(SignedIn), properties.GetString(FreshSignIn.Item));
+    }
+
+    [Fact]
+    public async Task A_refreshed_sign_in_keeps_the_time_of_the_real_one()
+    {
+        // Identity's RefreshSignInAsync signs in again with the cookie's own properties: that is not a new password and code
+        var properties = new Microsoft.AspNetCore.Authentication.AuthenticationProperties();
+        properties.SetString(FreshSignIn.Item, Stamp(SignedIn));
+        await FreshSignIn.StampAsync(SigningIn(SignedIn.AddHours(2), properties));
+        Assert.Equal(Stamp(SignedIn), properties.GetString(FreshSignIn.Item));
     }
 }
