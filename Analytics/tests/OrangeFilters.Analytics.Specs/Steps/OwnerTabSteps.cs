@@ -18,7 +18,8 @@ public sealed partial class OwnerTabSteps(ScreenWorld screens)
     public async Task ВладелецОткрываетВкладку(string storeHash, string screen, string day)
     {
         var date = DateOnly.Parse(day, CultureInfo.InvariantCulture);
-        await screens.ShowOwnerAsync(await new OwnerReports(screens.Queries).ReportAsync(storeHash, screen, ReportPeriod.Create(date, date), null));
+        var page = await new OwnerReports(screens.Queries).PageAsync(storeHash, screen, date, date, null, DateTimeOffset.UtcNow);
+        await screens.ShowOwnerAsync(page?.Report);
     }
 
     [Then(@"^во вкладке обзор магазина ""([^""]*)"" на английском, показов списков (\d+)$")]

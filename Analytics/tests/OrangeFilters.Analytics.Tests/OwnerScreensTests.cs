@@ -89,3 +89,33 @@ public sealed partial class OwnerScreensTests
     [GeneratedRegex("[А-Яа-яЁё]")]
     private static partial Regex Cyrillic();
 }
+
+/// <summary>The period of the owner's tab (task 5.4): the console's default, counted in the store's time zone.</summary>
+public sealed class OwnerPeriodTests
+{
+    private static readonly TimeZoneInfo NewYork = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
+
+    [Fact]
+    public void Without_dates_the_tab_shows_the_last_30_days_in_the_store_zone()
+    {
+        // 03:00 UTC on Jan 11 is still Jan 10 in New York
+        var period = OwnerReports.PeriodOf(null, null, NewYork, new DateTimeOffset(2027, 1, 11, 3, 0, 0, TimeSpan.Zero));
+
+        Assert.Equal(new ReportPeriod(new DateOnly(2026, 12, 12), new DateOnly(2027, 1, 10)), period);
+    }
+
+    [Fact]
+    public void Given_dates_are_used_as_they_are() =>
+        Assert.Equal(new ReportPeriod(new DateOnly(2027, 1, 1), new DateOnly(2027, 1, 5)),
+            OwnerReports.PeriodOf(new DateOnly(2027, 1, 1), new DateOnly(2027, 1, 5), NewYork, DateTimeOffset.UnixEpoch));
+
+    [Theory]
+    [InlineData("2027-01-05", "2027-01-01")]
+    [InlineData("2025-01-01", "2027-01-01")]
+    [InlineData("2027-01-01", null)]
+    [InlineData(null, "2027-01-01")]
+    public void A_bad_period_is_refused(string? from, string? to) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => OwnerReports.PeriodOf(Parse(from), Parse(to), NewYork, DateTimeOffset.UnixEpoch));
+
+    private static DateOnly? Parse(string? text) => text is null ? null : DateOnly.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
+}
