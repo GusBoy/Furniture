@@ -3,8 +3,7 @@
        No network, no database, no BcApi: FurnitureService supplies ICatalogSource (REST) and IFeedStore (WebDAV).
        Checks: FurnitureService.Checks (dotnet run there). -->
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
-    <LangVersion>7.3</LangVersion>
+    <TargetFrameworks>net48;net10.0</TargetFrameworks>
     <RootNamespace>FurnitureFeed</RootNamespace>
     <AssemblyName>FurnitureFeed</AssemblyName>
   </PropertyGroup>

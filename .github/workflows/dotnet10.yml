@@ -1,0 +1,44 @@
+name: net10 build and checks
+
+# .NET 10 migration (phase 2): builds the SDK-style libraries for net10.0, runs the filter checks
+# and the storefront adapter tests on Linux. The net48 IIS/Windows-service hosts are not built here.
+on:
+  push:
+    branches: [ "feature/dotnet10-*" ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build libraries (net48 reference assemblies + net10.0)
+        run: |
+          for p in BigCommerceAPI/BigCommerceAPI.csproj FurnitureCommon/FurnitureCommon.csproj \
+                   FurnitureDatabase/FurnitureDatabase.csproj AshleyApi/AshleyApi.csproj \
+                   CoasterAPI/CoasterApi.csproj FreightClubAPI/FreightClubApi.csproj \
+                   ShopifyApi/ShopifyApi.csproj FurnitureFilter/FurnitureFilter.csproj \
+                   FurnitureFeed/FurnitureFeed.csproj FurnitureService.Checks/FurnitureService.Checks.csproj; do
+            dotnet build "$p" -c Release
+          done
+      - name: Filter checks on .NET 10 (database and live checks skip themselves)
+        working-directory: FurnitureService.Checks
+        run: dotnet run -c Release -f net10.0 --no-build
+      - name: Storefront adapter tests
+        working-directory: FurnitureFilter/GraphqlAdapter
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
