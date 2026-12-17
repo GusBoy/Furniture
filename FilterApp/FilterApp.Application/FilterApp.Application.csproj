@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Use cases of the merchant settings app. No ASP.NET, no SQL, no BigCommerce client: those sit behind the interfaces in Abstractions. -->
+  <ItemGroup>
+    <!-- FilterSettings and SearchSynonymParser are shared with the generator and the storefront config (until phase 8). -->
+    <ProjectReference Include="..\..\FurnitureCommon\FurnitureCommon.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="FilterApp.Tests" />
+  </ItemGroup>
+</Project>

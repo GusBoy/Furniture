@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="FilterApp.Application/FilterApp.Application.csproj" />
+    <Project Path="FilterApp.Infrastructure/FilterApp.Infrastructure.csproj" />
+    <Project Path="FilterApp.LegacyFilter/FilterApp.LegacyFilter.csproj" />
+    <Project Path="FilterApp.Web/FilterApp.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="FilterApp.Tests/FilterApp.Tests.csproj" />
+    <Project Path="FilterApp.Specs/FilterApp.Specs.csproj" />
+  </Folder>
+</Solution>

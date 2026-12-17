@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The legacy FilterAppWeb helpers, compiled unchanged for .NET 10 so characterization tests can run the old code next to
+       the new one. Test-only: nothing in the app references this project. Legacy style, like FilterApp.LegacyFilter. -->
+  <PropertyGroup>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AnalysisLevel>none</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <RootNamespace>FilterAppWeb</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\FilterAppWeb\Helper\CryptoHelper.cs" Link="Legacy\CryptoHelper.cs" />
+    <Compile Include="..\..\FilterAppWeb\Helper\InstallNotifier.cs" Link="Legacy\InstallNotifier.cs" />
+    <Compile Include="..\..\FilterAppWeb\Models\VerifiedSignedRequest.cs" Link="Legacy\VerifiedSignedRequest.cs" />
+    <Compile Include="..\..\FilterAppWeb\Models\OauthUserDto.cs" Link="Legacy\OauthUserDto.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" />
+    <!-- FilterAppUpsertResult for InstallNotifier. -->
+    <ProjectReference Include="..\FilterApp.LegacyFilter\FilterApp.LegacyFilter.csproj" />
+  </ItemGroup>
+</Project>

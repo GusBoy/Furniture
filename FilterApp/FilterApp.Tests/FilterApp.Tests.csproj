@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Unit, characterization (old code vs new code) and HTTP integration tests of the merchant settings app. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FilterApp.Application\FilterApp.Application.csproj" />
+    <ProjectReference Include="..\FilterApp.Infrastructure\FilterApp.Infrastructure.csproj" />
+    <ProjectReference Include="..\FilterApp.Tests.Legacy\FilterApp.Tests.Legacy.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

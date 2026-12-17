@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Adapters behind the Application interfaces: SQL Server, the settings files, BigCommerce, SMTP, health checks. -->
+  <ItemGroup>
+    <ProjectReference Include="..\FilterApp.Application\FilterApp.Application.csproj" />
+    <ProjectReference Include="..\FilterApp.LegacyFilter\FilterApp.LegacyFilter.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The central versions of these two are the net48 pins; the new app takes current releases. -->
+    <PackageReference Include="Microsoft.Data.SqlClient" VersionOverride="8.0.0" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" VersionOverride="8.25.0" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
+    <PackageReference Include="MailKit" />
+    <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="FilterApp.Tests" />
+  </ItemGroup>
+</Project>

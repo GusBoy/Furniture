@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Quarantine for legacy code the new app still needs (removed in phase 5, when the Storefront token and Script Manager
+       code moves to an async BigCommerce client). The linked files are the same ones FilterAppWeb and FurnitureService use,
+       so behaviour stays identical. Legacy style: nullable off, analyzers relaxed, warnings are not errors. -->
+  <PropertyGroup>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AnalysisLevel>none</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <RootNamespace>FurnitureService.Filter</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\FurnitureService\Filter\StorefrontTokenPolicy.cs" Link="Linked\StorefrontTokenPolicy.cs" />
+    <Compile Include="..\..\FurnitureService\Filter\StorefrontTokenService.cs" Link="Linked\StorefrontTokenService.cs" />
+    <Compile Include="..\..\FurnitureService\Filter\FilterConfigPublisher.cs" Link="Linked\FilterConfigPublisher.cs" />
+    <Compile Include="..\..\FurnitureDatabase\FilterAppSettingsSql.cs" Link="Linked\FilterAppSettingsSql.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\BigCommerceAPI\BigCommerceAPI.csproj" />
+    <ProjectReference Include="..\..\FurnitureCommon\FurnitureCommon.csproj" />
+  </ItemGroup>
+</Project>
