@@ -6,11 +6,14 @@ import { activeChips } from '../../Scripts/storefront/src/engine/chips.js';
 import { colorOf } from '../../Scripts/storefront/src/view/swatch.js';
 import { rangeBounds, rangeFromInputs } from '../../Scripts/storefront/src/engine/ranges.js';
 import { productsWithout } from '../../Scripts/storefront/src/engine/facets.js';
-import { RANGES } from '../../Scripts/storefront/src/config.js';
+import { PAGE_SIZE, RANGES } from '../../Scripts/storefront/src/config.js';
 import { sortHtml } from '../../Scripts/storefront/src/view/sidebar.js';
 import { chipHtml } from '../../Scripts/storefront/src/view/chips.js';
 import { readUrlState, writeUrlState } from '../../Scripts/storefront/src/urlstate.js';
 import { PARTIAL_NOTE, searchHeadingHtml } from '../../Scripts/storefront/src/view/heading.js';
+import { countText, ensureCountContainer } from '../../Scripts/storefront/src/view/count.js';
+import { renderPagination } from '../../Scripts/storefront/src/view/pagination.js';
+import { shownSlice } from '../../Scripts/storefront/src/engine/paginate.js';
 
 const sorted = (facet, values) => [...values].sort((a, b) => compareValues(facet, a, b));
 const CSS_COLORS = new Set(['white', 'gray', 'brown', 'blue', 'red', 'antiquewhite', 'black']);
@@ -191,6 +194,46 @@ test('search heading: the corrected-search line is there only when the phrase wa
   assert.ok(!plain.includes('of-corrected') && !plain.includes('No results'));
   assert.ok(searchHeadingHtml(1, '<i>', false, '<b>').includes('&lt;i&gt;'), 'the typed phrase is escaped');
   assert.ok(!searchHeadingHtml(1, '<i>', false, '<b>').includes('<b>'));
+});
+
+// ---- product count line and "Load more" (spec storefront-product-grid)
+
+test('count line: "N products" / "1 product", and "Showing M of N" while Load More has not shown everything', () => {
+  assert.equal(countText(0), '0 products');
+  assert.equal(countText(1), '1 product');
+  assert.equal(countText(26), '26 products');
+  assert.equal(countText(26, 12), 'Showing 12 of 26');
+  assert.equal(countText(26, 26), '26 products', 'everything shown: plain count, no "Showing"');
+});
+
+test('ensureCountContainer: never created on the search page', () => {
+  assert.equal(ensureCountContainer({ search: true, panel: {} }), null);
+});
+
+test('pagination: Load More shows a button until everything is shown, hides it when done; without it, page numbers as before', () => {
+  const saved = globalThis.document;
+  const root = { innerHTML: '' };
+  globalThis.document = { querySelector: (sel) => (sel === '.pagination' ? root : null) };
+  try {
+    renderPagination(1, 1, { loadMore: true });
+    assert.equal(root.innerHTML, '', 'a single page: nothing to show either way');
+    renderPagination(1, 3, { loadMore: true });
+    assert.match(root.innerHTML, /data-action="more-products"/);
+    renderPagination(3, 3, { loadMore: true });
+    assert.equal(root.innerHTML.includes('more-products'), false, 'everything shown: no button');
+    renderPagination(2, 5);
+    assert.match(root.innerHTML, /data-pageindex="1"/, 'without loadMore, numbered pagination is unchanged');
+    assert.equal(root.innerHTML.includes('more-products'), false);
+  } finally {
+    globalThis.document = saved;
+  }
+});
+
+test('Load More: a filter change goes back to showing just the first page', () => {
+  const items = Array.from({ length: 40 }, (_, i) => i);
+  assert.equal(shownSlice(items, 1).length, PAGE_SIZE);
+  assert.deepEqual(shownSlice(items, 1), items.slice(0, PAGE_SIZE));
+  assert.deepEqual(shownSlice(items, 3), items.slice(0, 3 * PAGE_SIZE));
 });
 
 test('search heading: the partial-matches note only when the search fell back to any word', () => {

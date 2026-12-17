@@ -45,6 +45,7 @@ export const PANEL_CSS = `
 .of-keyword input:focus { border-color: #6293d6; outline: 0; }
 .of-keyword-empty { margin: 20px 0; padding: 24px 12px; border: 1px dashed #d6d6d6; border-radius: 4px; color: #555; font-size: 15px; text-align: center; }
 .of-keyword-empty a { margin-left: 6px; color: #6293d6; text-decoration: underline; cursor: pointer; }
+.of-oos { display: inline-block; margin-bottom: 4px; padding: 2px 8px; border-radius: 3px; background: #f0f0f0; color: #555; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 #search-results-heading .of-corrected { margin: -6px 0 14px; color: #555; font-size: 14px; }
 #search-results-heading .of-partial { margin: -6px 0 14px; color: #777; font-size: 14px; font-style: italic; }
 .of-range { padding: 14px 0 6px; border-bottom: 1px solid #e7e7e7; margin: 0; }

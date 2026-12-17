@@ -37,6 +37,8 @@
     <Compile Include="RestCatalogChecks.cs" />
     <Compile Include="RestStub.cs" />
     <Compile Include="LivePublish.cs" />
+    <Compile Include="ClientPublish.cs" />
+    <Compile Include="ConfigPublish.cs" />
     <Compile Include="OrangeRestChecks.cs" />
     <Compile Include="ConfigPublisherChecks.cs" />
     <Compile Include="SynonymChecks.cs" />

@@ -4,16 +4,18 @@ import { afterCardsLoaded } from './integrations.js';
 import { activeChips } from './engine/chips.js';
 import { computeView, displayName, knownValues, productsWithout } from './engine/facets.js';
 import { buildTree, hasTree, nodeName, nodesForUrl, normalizeSelection, toggleNode, urlKeyOf } from './engine/tree.js';
-import { clampPage, pageCount, pageSlice } from './engine/paginate.js';
+import { clampPage, pageCount, pageSlice, shownSlice } from './engine/paginate.js';
 import { hasRanges, rangeBounds, rangeFromInputs } from './engine/ranges.js';
 import { defaultSortFor, pickSort, sortProducts } from './engine/sort.js';
+import { applyStock, orderStock } from './engine/stock.js';
 import { createKeywordFilter } from './search/category.js';
 import { readUrlState, writeUrlState } from './urlstate.js';
 import { delegate, qs } from './view/dom.js';
 import { searchHeadingHtml } from './view/heading.js';
 import { ensureChipsContainer, renderChips } from './view/chips.js';
+import { ensureCountContainer, renderCount } from './view/count.js';
 import { renderFacets, setFacetSearch } from './view/facets.js';
-import { loadCards } from './view/grid.js';
+import { cardIdOf, findCard, loadCards, rememberLastProduct, restoreLastProduct } from './view/grid.js';
 import { keywordEmptyHtml } from './view/keyword.js';
 import { buildModal, closeModal, openModal, renderModalList } from './view/modal.js';
 import { renderPagination, scrollToGrid } from './view/pagination.js';
@@ -46,6 +48,7 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
   loadStylesheet();
   addPanelStyle();
   ensureChipsContainer({ mobile, panel: sidebar.panel });
+  ensureCountContainer({ panel: sidebar.panel, search });
   startLoader();
   buildModal();
 
@@ -79,13 +82,20 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
   const keywordFilter = createKeywordFilter(products, { synonyms: settings.synonyms });
   let view = { products: [], facets: [] };
   let boundsByName = {}; // the bounds each range block was last drawn with
+  let sorted = []; // the full filtered+sorted list of the last render(), so Load More can slice further without recomputing it
+  let pages = 1;
+
+  const onCardsLoaded = () => { afterCardsLoaded(); restoreLastProduct((id) => findCard(qs('.productGrid'), id)); };
+  const oosLabel = () => (settings.outOfStock === 'off' ? null : settings.outOfStockLabel);
 
   renderRangeBlocks(state.ranges);
 
   function render() {
     const base = state.keyword ? keywordFilter(state.keyword) : products;
-    view = computeView(base, { selection: state.selection, ranges: state.ranges, hiddenFacets: settings.hiddenFacets, tree });
-    const sorted = sortProducts(view.products, state.sort);
+    const stocked = applyStock(base, settings.outOfStock);
+    view = computeView(stocked, { selection: state.selection, ranges: state.ranges, hiddenFacets: settings.hiddenFacets, tree });
+    sorted = orderStock(sortProducts(view.products, state.sort), settings.outOfStock);
+    pages = pageCount(sorted.length);
     state.page = clampPage(state.page, sorted.length);
 
     drawFacets();
@@ -93,20 +103,40 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
     // a range's own bounds ignore that range, so its slider keeps its extent once it is set
     boundsByName = {};
     const filters = { selection: state.selection, ranges: state.ranges, hiddenFacets: settings.hiddenFacets, tree };
-    for (const def of RANGES) boundsByName[def.name] = rangeBounds(productsWithout(base, filters, def.name), def);
+    for (const def of RANGES) boundsByName[def.name] = rangeBounds(productsWithout(stocked, filters, def.name), def);
     updateRangeBounds(boundsByName, settings.tickedRanges, state.ranges);
     const filtered = state.selection.size > 0 || hasRanges(state.ranges) || state.keyword !== '';
     setClearVisible(filtered);
     setSubcategoriesVisible(!filtered);
-    renderPagination(state.page, pageCount(sorted.length));
+    const shown = settings.loadMore ? shownSlice(sorted, state.page) : pageSlice(sorted, state.page);
+    renderPagination(state.page, pages, { loadMore: settings.loadMore });
+    renderCount(sorted.length, settings.loadMore && shown.length < sorted.length ? shown.length : null);
     if (searchTerm !== null) {
       const heading = qs('#search-results-heading');
       if (heading) heading.innerHTML = searchHeadingHtml(sorted.length, searchTerm, searchPartial, searchCorrected);
     }
     writeUrlState(state, { facetNames: known.keys(), defaultSort, urlValue });
-    void loadCards(pageSlice(sorted, state.page), { sort: state.sort, onLoaded: afterCardsLoaded });
+    void loadCards(shown, { sort: state.sort, outOfStockLabel: oosLabel(), onLoaded: onCardsLoaded });
     // nothing in the category has the keyword's words: say so, with a way back (facets that leave nothing keep the empty grid they always had)
     if (state.keyword && base.length === 0) qs('.productGrid')?.insertAdjacentHTML('afterbegin', keywordEmptyHtml(state.keyword));
+  }
+
+  // one Load More fetch at a time: two in flight together would race the shared card-loading generation counter
+  // and could drop a page of products instead of appending it
+  let loadingMore = false;
+
+  /** Adds the next page of products after the ones already shown, without touching or re-fetching them (design, decision 3). */
+  function loadMoreProducts() {
+    if (loadingMore || state.page >= pages) return;
+    loadingMore = true;
+    const before = shownSlice(sorted, state.page);
+    state.page += 1;
+    const after = shownSlice(sorted, state.page);
+    renderPagination(state.page, pages, { loadMore: true });
+    renderCount(sorted.length, after.length < sorted.length ? after.length : null);
+    writeUrlState(state, { facetNames: known.keys(), defaultSort, urlValue });
+    void loadCards(after.slice(before.length), { sort: state.sort, outOfStockLabel: oosLabel(), append: true, onLoaded: onCardsLoaded })
+      .finally(() => { loadingMore = false; });
   }
 
   const change = (apply) => { apply(); state.page = 1; render(); };
@@ -197,6 +227,15 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
     state.page = Number(el.dataset.pageindex);
     render();
     scrollToGrid();
+  });
+
+  delegate(document, 'click', '[data-action="more-products"]', (event) => { event.preventDefault(); loadMoreProducts(); });
+
+  // any link inside a card: remembered so the list can return to it (design, decision 4)
+  delegate(document, 'click', '.productGrid a', (_, link) => {
+    const li = link.closest('li.product');
+    const id = li && cardIdOf(li);
+    if (id) rememberLastProduct(id);
   });
 
   // "Show More" dialog

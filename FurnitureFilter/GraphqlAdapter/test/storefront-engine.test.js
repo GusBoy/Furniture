@@ -107,6 +107,29 @@ test('settings: the keyword box of a category is on unless the config says false
   for (const stray of ['false', 0, null, '', 'no']) assert.equal(settingsFromConfig({ On: true, categorySearch: stray }).categorySearch, true, `only a real false turns it off: ${JSON.stringify(stray)}`);
 });
 
+test('settings: loadMore only a real true turns it on', () => {
+  assert.equal(settingsFromConfig({ On: true }).loadMore, false, 'no field: off');
+  assert.equal(settingsFromConfig({ On: true, loadMore: false }).loadMore, false);
+  assert.equal(settingsFromConfig({ On: true, loadMore: true }).loadMore, true);
+  for (const stray of ['true', 1, null, '', 'yes']) assert.equal(settingsFromConfig({ On: true, loadMore: stray }).loadMore, false, `only a real true turns it on: ${JSON.stringify(stray)}`);
+});
+
+test('settings: outOfStock is end/hide/off, default and unknown values fall back to end', () => {
+  assert.equal(settingsFromConfig({ On: true }).outOfStock, 'end', 'no field: end');
+  for (const mode of ['end', 'hide', 'off']) assert.equal(settingsFromConfig({ On: true, outOfStock: mode }).outOfStock, mode);
+  for (const junk of ['End', 'HIDE', 'nope', 1, null, '']) assert.equal(settingsFromConfig({ On: true, outOfStock: junk }).outOfStock, 'end', JSON.stringify(junk));
+});
+
+test('settings: outOfStockLabel defaults to "Out of stock", rejects garbage, is cut to 40 characters', () => {
+  assert.equal(settingsFromConfig({ On: true }).outOfStockLabel, 'Out of stock');
+  assert.equal(settingsFromConfig({ On: true, outOfStockLabel: 'Sold out' }).outOfStockLabel, 'Sold out');
+  for (const junk of [123, null, '', '   ']) assert.equal(settingsFromConfig({ On: true, outOfStockLabel: junk }).outOfStockLabel, 'Out of stock', JSON.stringify(junk));
+  const long = 'x'.repeat(60);
+  const label = settingsFromConfig({ On: true, outOfStockLabel: long }).outOfStockLabel;
+  assert.equal(label, long.slice(0, 40));
+  assert.equal(label.length, 40);
+});
+
 test('settings: suggestions under the search box are off unless the config says true', () => {
   assert.equal(settingsFromConfig({ On: true }).searchSuggestions, false, 'no field: off');
   assert.equal(settingsFromConfig({ On: true, searchSuggestions: false }).searchSuggestions, false);

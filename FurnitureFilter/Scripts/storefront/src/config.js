@@ -77,8 +77,19 @@ export function synonymsFromConfig(value) {
     .filter((group) => group.length >= 2);
 }
 
+const OUT_OF_STOCK_MODES = new Set(['end', 'hide', 'off']);
+export const DEFAULT_OUT_OF_STOCK_LABEL = 'Out of stock';
+const OUT_OF_STOCK_LABEL_MAX = 40;
+
+/** A non-blank string, cut to 40 characters; anything else (missing, not a string, blank) falls back to the default label. */
+function outOfStockLabelFromConfig(value) {
+  if (typeof value !== 'string' || !value.trim()) return DEFAULT_OUT_OF_STOCK_LABEL;
+  return value.slice(0, OUT_OF_STOCK_LABEL_MAX);
+}
+
 /**
- * @returns {{ on: boolean, sort: string, hiddenFacets: Set<string>, tickedRanges: Set<string>, synonyms: string[][], categorySearch: boolean, searchSuggestions: boolean }}
+ * @returns {{ on: boolean, sort: string, hiddenFacets: Set<string>, tickedRanges: Set<string>, synonyms: string[][], categorySearch: boolean,
+ *   searchSuggestions: boolean, loadMore: boolean, outOfStock: 'end'|'hide'|'off', outOfStockLabel: string }}
  * Only the ranges ticked in the app settings are shown; a facet is hidden only when the merchant unticked it.
  */
 export function settingsFromConfig(cfg) {
@@ -93,5 +104,10 @@ export function settingsFromConfig(cfg) {
     categorySearch: cfg.categorySearch !== false,
     // suggestions under the theme's search box: off unless the config says `true` (switched on store by store, spec storefront-search-suggestions)
     searchSuggestions: cfg.searchSuggestions === true,
+    // "Load more" instead of page numbers: off unless the config says `true` (spec storefront-product-grid)
+    loadMore: cfg.loadMore === true,
+    // out-of-stock products: `end` (default) moves them after the rest, `hide` drops them, `off` leaves them as they are
+    outOfStock: OUT_OF_STOCK_MODES.has(cfg.outOfStock) ? cfg.outOfStock : 'end',
+    outOfStockLabel: outOfStockLabelFromConfig(cfg.outOfStockLabel),
   };
 }
