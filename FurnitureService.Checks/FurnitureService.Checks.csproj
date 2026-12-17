@@ -24,6 +24,7 @@
     <Compile Include="..\FurnitureService\Filter\StorefrontTokenPolicy.cs" Link="Linked\StorefrontTokenPolicy.cs" />
     <Compile Include="..\FurnitureService\Filter\StorefrontTokenService.cs" Link="Linked\StorefrontTokenService.cs" />
     <Compile Include="..\FurnitureService\Filter\FilterConfigPublisher.cs" Link="Linked\FilterConfigPublisher.cs" />
+    <Compile Include="..\FurnitureService\Filter\MerchantRulesFile.cs" Link="Linked\MerchantRulesFile.cs" />
     <Compile Include="..\FurnitureService\Filter\RestCatalogSource.cs" Link="Linked\RestCatalogSource.cs" />
     <Compile Include="..\FurnitureService\Filter\WebDavFeedStore.cs" Link="Linked\WebDavFeedStore.cs" />
     <Compile Include="..\FurnitureService\Filter\LegacyFeedFiles.cs" Link="Linked\LegacyFeedFiles.cs" />
@@ -41,6 +42,7 @@
     <Compile Include="OrangeRestChecks.cs" />
     <Compile Include="ConfigPublisherChecks.cs" />
     <Compile Include="SynonymChecks.cs" />
+    <Compile Include="MerchantRulesChecks.cs" />
     <Compile Include="MockStoreChecks.cs" />
     <Compile Include="FeedMapperChecks.cs" />
     <Compile Include="..\BigCommerceAPI\BcApi.cs" Link="Linked\BcApi.cs" />

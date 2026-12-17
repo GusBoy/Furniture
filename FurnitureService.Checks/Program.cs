@@ -24,6 +24,7 @@ namespace FurnitureService.Checks
             InstallNotifierChecks.Run(Check);
             SynonymChecks.Run(Check);
             ConfigPublisherChecks.Run(Check);
+            MerchantRulesChecks.Run(Check);
             MockStoreChecks.Run(Check);
             FeedMapperChecks.Run(Check);
             RestCatalogChecks.Run(Check);

@@ -31,6 +31,11 @@ namespace FurnitureCommon.Filters
         // like the store's other switches. Files written before the field existed deserialize with false; the config tag carries it only when true.
         public bool SearchSuggestions { get; set; }
 
+        // The merchant's rules (redirects, pins, hides, facet options, texts ...: design arch-epic-freshclick-parity, AD-20). Too big for the config
+        // tag, so they are published as feeds/rules.json (MerchantRulesFile) and the tag carries only their version. Kept as the JSON object the
+        // storefront reads; the storefront checks every field itself. Files written before the field existed deserialize with null: no rules.
+        public Newtonsoft.Json.Linq.JObject Rules { get; set; }
+
         public IList<CheckBoxViewModel> RangesViewModels
         {
             get

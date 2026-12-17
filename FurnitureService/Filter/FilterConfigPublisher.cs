@@ -48,8 +48,10 @@ namespace FurnitureService.Filter
         /// without a facet list gets, means "hide nothing". <c>ranges</c> are only the ticked ones. <c>synonyms</c> are the merchant's
         /// search synonym groups (an array of arrays of lower-case words, empty without any); clients before 1.6.0 ignore them.
         /// <c>searchSuggestions</c> is written as <c>true</c> only when the store has the suggestions under its search box switched on, and is absent otherwise.
+        /// <c>rulesVersion</c> is the version <see cref="MerchantRulesFile.Write"/> returned for the rules file it wrote (feeds/rules.json): the host passes it
+        /// only once the file is there, so a page never asks for a file that does not exist. Absent otherwise; clients before 1.12.0 ignore it.
         /// </summary>
-        public static string BuildConfigJson(FilterSettings settings, string version, string feedsUrl = null)
+        public static string BuildConfigJson(FilterSettings settings, string version, string feedsUrl = null, string rulesVersion = null)
         {
             if (settings == null) throw new ArgumentNullException(nameof(settings));
 
@@ -61,6 +63,7 @@ namespace FurnitureService.Filter
                 Sorting = settings.SortingValue,
                 Synonyms = Synonyms(settings.SearchSynonyms),
                 SearchSuggestions = settings.SearchSuggestions ? true : (bool?)null,
+                RulesVersion = ValidRulesVersion(rulesVersion),
                 FeedsUrl = string.IsNullOrWhiteSpace(feedsUrl) ? DefaultFeedsUrl : feedsUrl.Trim(),
                 Version = version,
             };
@@ -88,9 +91,9 @@ namespace FurnitureService.Filter
             + "@keyframes of-reveal{to{visibility:visible}}@keyframes of-gone{to{opacity:0;height:0;padding:0;overflow:hidden}}';"
             + "d.head.appendChild(s);d.documentElement.classList.add('of-loading')})()";
 
-        public static string BuildConfigHtml(FilterSettings settings, string version, string feedsUrl = null)
+        public static string BuildConfigHtml(FilterSettings settings, string version, string feedsUrl = null, string rulesVersion = null)
         {
-            return "<script>window.OrangeFiltersConfig=" + BuildConfigJson(settings, version, feedsUrl) + LoadingSnippet + ";</script>";
+            return "<script>window.OrangeFiltersConfig=" + BuildConfigJson(settings, version, feedsUrl, rulesVersion) + LoadingSnippet + ";</script>";
         }
 
         /// <summary>Address of the versioned script file served by the app host.</summary>
@@ -107,9 +110,9 @@ namespace FurnitureService.Filter
         /// on the old script has a tag the app cannot see, and creating a second one would load two clients.
         /// Platform errors are thrown; the caller decides what a failed publish means.
         /// </summary>
-        public ConfigPublishResult Publish(IScriptApi api, FilterSettings settings, string version, string scriptUrl, bool createIfMissing, string feedsUrl = null)
+        public ConfigPublishResult Publish(IScriptApi api, FilterSettings settings, string version, string scriptUrl, bool createIfMissing, string feedsUrl = null, string rulesVersion = null)
         {
-            var html = BuildConfigHtml(settings, version, feedsUrl);
+            var html = BuildConfigHtml(settings, version, feedsUrl, rulesVersion);
             var result = new ConfigPublishResult();
 
             result.Config = Ensure(api, new Script
@@ -211,6 +214,14 @@ namespace FurnitureService.Filter
                 .ToList();
         }
 
+        /// <summary>12 lower-case hex characters (what the storefront accepts), else no version.</summary>
+        private static string ValidRulesVersion(string value)
+        {
+            if (value == null || value.Length != 12) return null;
+            foreach (var c in value) if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return null;
+            return value;
+        }
+
         private class ConfigDto
         {
             [JsonProperty("On")] public bool On { get; set; }
@@ -220,6 +231,8 @@ namespace FurnitureService.Filter
             [JsonProperty("synonyms")] public List<List<string>> Synonyms { get; set; }
             // only when on: a config without the field is the same as false (clients before 1.9.0 ignore it)
             [JsonProperty("searchSuggestions", NullValueHandling = NullValueHandling.Ignore)] public bool? SearchSuggestions { get; set; }
+            // only with rules: the storefront then loads feeds/rules.json?v=<this> (clients before 1.12.0 ignore it)
+            [JsonProperty("rulesVersion", NullValueHandling = NullValueHandling.Ignore)] public string RulesVersion { get; set; }
             [JsonProperty("feedsUrl")] public string FeedsUrl { get; set; }
             [JsonProperty("version")] public string Version { get; set; }
         }
