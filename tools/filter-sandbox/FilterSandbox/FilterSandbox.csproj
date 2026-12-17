@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Local stand-ins for one BigCommerce store: the REST catalog (read-only) and the store's WebDAV, the same stubs the
+       FurnitureService.Checks use. Prints the two addresses, then writes every file the store receives under out/dav/. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AnalysisLevel>none</AnalysisLevel>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS1591;SYSLIB0014;CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\..\FurnitureService.Checks\RestStub.cs" Link="Stubs\RestStub.cs" />
+    <Compile Include="..\..\..\FurnitureService.Checks\DavStub.cs" Link="Stubs\DavStub.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
+</Project>

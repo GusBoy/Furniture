@@ -12,6 +12,7 @@ Directory.SetCurrentDirectory(AppContext.BaseDirectory);
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddFurnitureWorker(FilterWorker.Parts);
+FilterWorker.UseSandboxApi(builder.Configuration);
 var app = builder.Build();
 
 if (HostCommands.RunOnceNames(args) is { } names)

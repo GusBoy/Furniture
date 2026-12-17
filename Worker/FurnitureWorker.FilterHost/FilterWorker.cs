@@ -1,3 +1,4 @@
+using BigCommerceAPI;
 using FurnitureWorker.Hosting;
 using FurnitureWorker.Infrastructure;
 
@@ -10,4 +11,20 @@ public static class FilterWorker
 
     public static WorkerHostParts Parts { get; } = new(
         "FurnitureFilterWorker", ConfigFile, services => services.AddWorkerFilterInfrastructure(), ServesBoxes: false);
+
+    /// <summary>The setting that points the BigCommerce client at a local stub (tools/filter-sandbox).</summary>
+    public const string SandboxApiSetting = "Worker:Sandbox:BigCommerceApiBaseUrl";
+
+    /// <summary>
+    /// For a local run against stub servers only: sends the BigCommerce REST calls to <see cref="SandboxApiSetting"/>.
+    /// BcApi accepts only loopback addresses there, so a store token cannot be sent anywhere else. Empty: the real API.
+    /// </summary>
+    public static void UseSandboxApi(IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        if (configuration[SandboxApiSetting] is { Length: > 0 } url)
+        {
+            BcApi.ApiBaseUrl = url;
+        }
+    }
 }
