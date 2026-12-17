@@ -18,9 +18,10 @@ public static class DependencyInjection
         services.AddSingleton<IValidateOptions<ShipperOptions>, ShipperOptionsValidator>();
         services.AddSingleton<DispatchClock>();
         services.AddSingleton<LocalDeliveryRule>();
-        services.AddSingleton<CatalogBoxShipmentBuilder>();
-        services.AddSingleton<StoreProductShipmentBuilder>();
-        services.AddSingleton<IShipmentBuilder>(sp => sp.GetRequiredService<IOptions<ShipperOptions>>().Value.Shipment switch
+        // Scoped: the catalogs behind them can be typed HttpClients, which must not be held by a singleton.
+        services.AddScoped<CatalogBoxShipmentBuilder>();
+        services.AddScoped<StoreProductShipmentBuilder>();
+        services.AddScoped<IShipmentBuilder>(sp => sp.GetRequiredService<IOptions<ShipperOptions>>().Value.Shipment switch
         {
             ShipmentSource.StoreProducts => sp.GetRequiredService<StoreProductShipmentBuilder>(),
             _ => sp.GetRequiredService<CatalogBoxShipmentBuilder>(),

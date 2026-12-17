@@ -13,7 +13,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Update="nlog.config" CopyToOutputDirectory="PreserveNewest" />
-    <Content Update="SiteData\**" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="SiteData\**" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Responses\*.json" />
     <Content Remove="Responses\*.json" />
   </ItemGroup>

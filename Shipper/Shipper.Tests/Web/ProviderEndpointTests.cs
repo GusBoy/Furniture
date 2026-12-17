@@ -174,7 +174,7 @@ public sealed partial class ProviderEndpointTests
 
         var html = await (await PostSkusAsync(client, " , \n")).Content.ReadAsStringAsync(Ct);
 
-        Assert.Contains(AppMessages.NoSkus, html, StringComparison.Ordinal);
+        Assert.Contains(AppMessages.NoSkus, WebUtility.HtmlDecode(html), StringComparison.Ordinal);
         Assert.False(factory.Products.Files.ContainsKey(ShipperFactory.Store));
     }
 

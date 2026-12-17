@@ -1,0 +1,45 @@
+@model SkusViewModel
+@* Everything here is HTML-encoded; the legacy page wrote the import errors with Html.Raw. *@
+<p>User: @Model.Email</p>
+
+<form method="post" action="/provider/index">
+    @Html.AntiForgeryToken()
+    <label for="SkusInput">Enter SKUs (comma-separated):</label><br />
+    <textarea name="SkusInput" id="SkusInput" rows="3" cols="60" placeholder="SKU1, SKU2, SKU3">@Model.SkusInput</textarea><br />
+    <button type="submit" class="btn">Load</button>
+</form>
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="error">
+        @foreach (var error in Model.Errors)
+        {
+            <p>@error</p>
+        }
+    </div>
+}
+
+<h2>Products</h2>
+<table>
+    <tr>
+        <th>Sku</th>
+        <th>Height</th>
+        <th>Width</th>
+        <th>Depth</th>
+        <th>Weight</th>
+        <th>Price</th>
+        <th>Cost_price</th>
+    </tr>
+    @foreach (var product in Model.Products)
+    {
+        <tr>
+            <td>@product.Sku</td>
+            <td>@product.Height</td>
+            <td>@product.Width</td>
+            <td>@product.Depth</td>
+            <td>@product.Weight</td>
+            <td>@product.Price</td>
+            <td>@product.CostPrice</td>
+        </tr>
+    }
+</table>

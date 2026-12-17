@@ -1,0 +1,13 @@
+{
+  "id": 24,
+  "name": "Per Order Test",
+  "type": "perorder",
+  "settings": {
+    "rate": 8.3
+  },
+  "enabled": true,
+  "handling_fees": {
+    "fixed_surcharge": 3
+  },
+  "is_fallback": false
+}

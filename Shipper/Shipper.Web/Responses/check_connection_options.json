@@ -1,0 +1,17 @@
+{
+  "valid": true,
+  "messages": [
+    {
+      "text": "adipi",
+      "type": "WARNING"
+    },
+    {
+      "text": "nu",
+      "type": "WARNING"
+    },
+    {
+      "text": "an",
+      "type": "INFO"
+    }
+  ]
+}
