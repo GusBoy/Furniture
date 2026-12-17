@@ -1,0 +1,11 @@
+<section class="of-screen" data-screen="search">
+    <ScreenHeader Title="Поиск" Store="Report.Store" Period="Report.Period" />
+    <ReportTableView Table="Report.ZeroTerms" Caption="Без результатов" Empty="Все запросы что-то нашли." CsvHref="@CsvHref?.Invoke(Report.ZeroTerms.Id)" />
+    <ReportTableView Table="Report.Terms" Caption="Все запросы" CsvHref="@CsvHref?.Invoke(Report.Terms.Id)" />
+</section>
+
+@code {
+    [Parameter, EditorRequired] public SearchReport Report { get; set; } = default!;
+
+    [Parameter] public Func<string, string>? CsvHref { get; set; }
+}

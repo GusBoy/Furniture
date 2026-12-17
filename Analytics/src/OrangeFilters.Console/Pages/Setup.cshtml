@@ -1,0 +1,7 @@
+@page "/setup"
+@model SetupModel
+@{
+    ViewData["Title"] = "Настройка магазинов";
+}
+<component type="typeof(OrangeFilters.Analytics.Reports.Components.SetupScreen)" render-mode="Static"
+           param-Report="(SetupReport)Model.Report!" param-CsvHref="(Func<string, string>)Model.CsvHref" />

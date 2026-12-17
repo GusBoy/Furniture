@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <!-- The screens of the analytics panel (design, decisions 9 and 25): queries over the rollups and the raw events, and Razor
+       components that show them. Written once, hosted by OrangeFilters.Console (task 5.2) and later by the store's Analytics tab (5.4).
+       A screen gets its data from ReportQueries and only shows it; its tables are the same objects the CSV export writes. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="OrangeFilters.Analytics.Tests" />
+    <InternalsVisibleTo Include="OrangeFilters.Analytics.Specs" />
+  </ItemGroup>
+</Project>

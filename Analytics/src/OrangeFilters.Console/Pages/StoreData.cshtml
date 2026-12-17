@@ -1,0 +1,50 @@
+@page "/stores/{id:int}/data"
+@model StoreDataModel
+@{
+    ViewData["Title"] = $"{Model.Store!.Domain} · данные";
+}
+<nav class="of-tabs" aria-label="Отчёты магазина">
+    @foreach (var (screen, title) in StoreModel.Screens)
+    {
+        <a href="/stores/@Model.Id/@screen">@title</a>
+    }
+    <a href="@Model.Self" aria-current="page">Данные</a>
+</nav>
+<h1>Данные @Model.Store.Domain</h1>
+@if (Model.Deleted == "visitor")
+{
+    <p class="of-done" data-done="visitor" role="status">Данные посетителя удалены, событий: @Model.Events.</p>
+}
+else if (Model.Deleted == "store")
+{
+    <p class="of-done" data-done="store" role="status">
+        Данные магазина удалены, событий: @Model.Events. Пока сбор включён (сейчас режим «@Model.Store.Mode»), новые события будут приходить.
+    </p>
+}
+<section class="of-delete">
+    <h2>Удалить данные посетителя</h2>
+    <p>Удаляет все события посетителя в этом магазине по его ID (of_vid). Сводки не содержат ID и остаются. В журнал действий
+        записывается, кто и сколько удалил, но не сам ID.</p>
+    <form method="post" asp-page-handler="visitor" data-form="visitor">
+        @if (Model.Error == "visitor")
+        {
+            <p class="of-error" data-error="visitor" role="alert">Это не ID посетителя. Он выглядит так: 0f8fad5b-d9cb-469f-a165-70867728950e.</p>
+        }
+        <label>ID посетителя <input name="VisitorId" value="@Model.VisitorId" required autocomplete="off" spellcheck="false" /></label>
+        <button type="submit">Удалить</button>
+    </form>
+</section>
+<section class="of-delete">
+    <h2>Удалить все данные магазина</h2>
+    <p>Удаляет события, сводки, названия категорий, действия в админке и историю настроек @Model.Store.Domain. Отменить это нельзя.
+        Запись об удалении останется в журнале действий.</p>
+    <form method="post" asp-page-handler="store" data-form="store">
+        @if (Model.Error == "confirm")
+        {
+            <p class="of-error" data-error="confirm" role="alert">Адрес не совпал, ничего не удалено.</p>
+        }
+        <label>Для подтверждения введите адрес магазина, @Model.Store.Domain <input name="Confirm" required autocomplete="off" spellcheck="false" /></label>
+        <button type="submit" class="of-danger">Удалить всё</button>
+    </form>
+</section>
+<p class="of-hint">Удаление требует входа не старше 10 минут: если вы вошли раньше, консоль попросит войти ещё раз.</p>

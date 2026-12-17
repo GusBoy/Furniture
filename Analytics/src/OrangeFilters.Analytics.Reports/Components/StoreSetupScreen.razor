@@ -1,0 +1,9 @@
+<section class="of-screen" data-screen="store-setup">
+    <ScreenHeader Title="Действия в админке" Store="Report.Store" />
+    <ReportTableView Table="Report.ChangesTable" Caption="История настроек" Empty="Настройки ещё не сохраняли." />
+    <ReportTableView Table="Report.EventsTable" Caption="Действия" />
+</section>
+
+@code {
+    [Parameter, EditorRequired] public StoreSetupReport Report { get; set; } = default!;
+}

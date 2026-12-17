@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OrangeFilters.Analytics.Data/OrangeFilters.Analytics.Data.csproj" />
+    <Project Path="src/OrangeFilters.Analytics/OrangeFilters.Analytics.csproj" />
+    <Project Path="src/OrangeFilters.Analytics.Reports/OrangeFilters.Analytics.Reports.csproj" />
+    <Project Path="src/OrangeFilters.Console/OrangeFilters.Console.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OrangeFilters.Analytics.Specs/OrangeFilters.Analytics.Specs.csproj" />
+    <Project Path="tests/OrangeFilters.Analytics.Tests/OrangeFilters.Analytics.Tests.csproj" />
+  </Folder>
+</Solution>

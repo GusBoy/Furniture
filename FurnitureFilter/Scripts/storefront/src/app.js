@@ -24,15 +24,19 @@ import { previewSlider, readHandles } from './view/slider.js';
 import { buildSidebar, isDrawerOpen, setClearVisible, setDrawerOpen } from './view/sidebar.js';
 import { addPanelStyle } from './view/style.js';
 import { ensureProductGrid, isMobileDevice, loadStylesheet, revealTheme, setSubcategoriesVisible, startLoader, stopLoader } from './view/theme.js';
+import { selString } from './track/events.js';
+import { NOOP } from './track/index.js';
+import { cardPosition, reportChange, snapshot } from './track/panel.js';
 
 /**
  * @param {{ products: object[], settings: object, searchTerm: string|null, searchPartial?: boolean, searchCorrected?: string|null, categoryTree?: object|null }} options
  *   searchTerm is null on a category page, the phrase on a search page; searchPartial: no product had every word;
  *   searchCorrected: the corrected phrase the products were found by, when the typed one found none;
- *   categoryTree: { rootId, rootName, subcategories } of a category file (the Category facet is a tree when it lists subcategories).
+ *   categoryTree: { rootId, rootName, subcategories } of a category file (the Category facet is a tree when it lists subcategories);
+ *   tracker: the filter events of track/index.js (sent to our own ingest only); NOOP when nothing is collected.
  * @returns {boolean} false when the page was left untouched
  */
-export function mountFilters({ products, settings, searchTerm, searchPartial = false, searchCorrected = null, categoryTree = null }) {
+export function mountFilters({ products, settings, searchTerm, searchPartial = false, searchCorrected = null, categoryTree = null, tracker = NOOP }) {
   if (!ensureProductGrid()) return false;
   const mobile = isMobileDevice();
   const search = searchTerm !== null;
@@ -134,12 +138,21 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
     const after = shownSlice(sorted, state.page);
     renderPagination(state.page, pages, { loadMore: true });
     renderCount(sorted.length, after.length < sorted.length ? after.length : null);
+    tracker.moreProducts({ page: state.page, shown: after.length });
     writeUrlState(state, { facetNames: known.keys(), defaultSort, urlValue });
     void loadCards(after.slice(before.length), { sort: state.sort, outOfStockLabel: oosLabel(), append: true, onLoaded: onCardsLoaded })
       .finally(() => { loadingMore = false; });
   }
 
-  const change = (apply) => { apply(); state.page = 1; render(); };
+  // every change of the products goes through here, and so to the tracker: what changed, how (via) and the counts before and after
+  const change = (apply, how = {}) => {
+    const before = snapshot(state);
+    const beforeCount = sorted.length;
+    apply();
+    state.page = 1;
+    render();
+    reportChange(tracker, before, snapshot(state), { ...how, beforeCount, count: sorted.length, bounds: boundsByName });
+  };
 
   // ---- events (delegated, so they survive every redraw)
   delegate(document, 'change', 'input[data-facet]', (_, box) => change(() => {
@@ -153,7 +166,7 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
     if (!tree) return;
     const picked = toggleNode(tree, state.selection.get('Category') || new Set(), box.dataset.treeNode);
     if (picked.size) state.selection.set('Category', picked); else state.selection.delete('Category');
-  }));
+  }, { via: 'tree' }));
 
   delegate(document, 'click', '[data-action="tree-toggle"]', (_, button) => {
     const id = button.dataset.node;
@@ -174,16 +187,16 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
     state.ranges = {};
     clearRangeInputs();
     clearKeyword();
-  }));
+  }, { via: 'clear' }));
 
   delegate(document, 'click', '[data-action="chip"]', (_, chip) => change(() => {
     const picked = state.selection.get(chip.dataset.facet);
     if (!picked) return;
     picked.delete(chip.dataset.value);
     if (picked.size === 0) state.selection.delete(chip.dataset.facet);
-  }));
+  }, { via: 'chip' }));
 
-  delegate(document, 'click', '[data-action="chip-keyword"]', (event) => { event.preventDefault(); change(clearKeyword); });
+  delegate(document, 'click', '[data-action="chip-keyword"]', (event) => { event.preventDefault(); change(clearKeyword, { via: 'chip' }); });
 
   // the keyword narrows the category as it is typed; a short pause keeps a fast typist from a redraw per letter
   let keywordTimer = null;
@@ -195,9 +208,10 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
   delegate(document, 'click', '[data-action="chip-range"]', (_, chip) => change(() => {
     delete state.ranges[chip.dataset.name];
     clearRangeInput(chip.dataset.name);
-  }));
+  }, { via: 'chip' }));
 
   delegate(document, 'input', '.of-search', (_, box) => {
+    tracker.facetSearch({ f: box.dataset.ofSearch, text: box.value });
     setFacetSearch(box.dataset.ofSearch, box.value);
     drawFacets();
   });
@@ -226,6 +240,7 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
     event.preventDefault();
     state.page = Number(el.dataset.pageindex);
     render();
+    tracker.pageChange({ page: state.page, shown: pageSlice(sorted, state.page).length });
     scrollToGrid();
   });
 
@@ -236,14 +251,20 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
     const li = link.closest('li.product');
     const id = li && cardIdOf(li);
     if (id) rememberLastProduct(id);
+    if (id) tracker.productClick({ pid: Number(id), pos: cardPosition(sorted, id), sel: selString(state.selection, state.ranges), page: state.page });
   });
 
   // "Show More" dialog
   let modalFacet = null;
   const refreshModal = () => { const facet = view.facets.find((f) => f.name === modalFacet); if (facet) renderModalList(facet); };
-  delegate(document, 'click', '[data-action="more"]', (_, button) => { modalFacet = button.dataset.facet; refreshModal(); openModal(); });
+  delegate(document, 'click', '[data-action="more"]', (_, button) => {
+    modalFacet = button.dataset.facet;
+    tracker.facetMore({ f: modalFacet });
+    refreshModal();
+    openModal();
+  });
   delegate(document, 'click', '[data-action="modal-close"]', closeModal);
-  delegate(document, 'input', '#modalSerch', refreshModal);
+  delegate(document, 'input', '#modalSerch', (_, box) => { tracker.facetSearch({ f: modalFacet, text: box.value }); refreshModal(); });
   delegate(document, 'click', '#modalUL a[data-value]', (event, link) => {
     event.preventDefault();
     closeModal();
@@ -251,7 +272,7 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
       const picked = state.selection.get(link.dataset.facet) || new Set();
       picked.add(link.dataset.value);
       state.selection.set(link.dataset.facet, picked);
-    });
+    }, { via: 'modal' });
   });
 
   // phone drawer
@@ -259,6 +280,7 @@ export function mountFilters({ products, settings, searchTerm, searchPartial = f
   delegate(document, 'click', '[data-action="drawer-close"]', () => setDrawerOpen(false));
 
   render();
+  tracker.listView({ total: products.length, sel: selString(state.selection, state.ranges), sort: state.sort, mode: settings.loadMore ? 'loadMore' : 'pages' });
   revealTheme({ search: searchTerm !== null });
   stopLoader();
   return true;

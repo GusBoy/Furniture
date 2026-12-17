@@ -1,0 +1,13 @@
+<section class="of-screen" data-screen="session">
+    <ScreenHeader Title="Путь посетителя" Store="Report.Store" />
+    <ol class="of-steps" data-list="steps">
+        @foreach (var step in Report.Steps)
+        {
+            <li><time>@Cell.Time(step.At, Report.Store.Zone)</time> <span>@step.Text</span></li>
+        }
+    </ol>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public SessionReport Report { get; set; } = default!;
+}

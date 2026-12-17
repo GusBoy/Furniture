@@ -1,0 +1,16 @@
+@page "/stores"
+@model StoresModel
+@{
+    ViewData["Title"] = "Магазины";
+}
+<component type="typeof(OrangeFilters.Analytics.Reports.Components.StoresScreen)" render-mode="Static"
+           param-Report="Model.Stores" param-CsvHref="(Func<string, string>)Model.CsvHref" />
+<nav class="of-store-links">
+    <h2>Отчёты магазина</h2>
+    <ul data-list="stores">
+        @foreach (var row in Model.Stores.Stores)
+        {
+            <li><a href="/stores/@row.Store.Id">@row.Store.Domain</a></li>
+        }
+    </ul>
+</nav>

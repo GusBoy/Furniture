@@ -1,0 +1,10 @@
+<section class="of-screen" data-screen="stores">
+    <ScreenHeader Title="Магазины" />
+    <ReportTableView Table="Report.StoresTable" CsvHref="@CsvHref?.Invoke(Report.StoresTable.Id)" />
+</section>
+
+@code {
+    [Parameter, EditorRequired] public StoresReport Report { get; set; } = default!;
+
+    [Parameter] public Func<string, string>? CsvHref { get; set; }
+}

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Schema `analytics` in PostgreSQL: EF Core migrations made of SQL (design, decision 5). The partitioned table and its
+       partitions are SQL; EF Core only keeps the migration history. -->
+  <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+</Project>

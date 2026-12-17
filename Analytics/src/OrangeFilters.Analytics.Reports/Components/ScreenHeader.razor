@@ -1,0 +1,19 @@
+<header class="of-screen-header">
+    <h1>@Title</h1>
+    @if (Store is not null)
+    {
+        <p class="of-store" data-store="@Store.Id">@Store.Domain · режим @Store.Mode</p>
+    }
+    @if (Period is { } p)
+    {
+        <p class="of-period">@Cell.Day(p.From) … @Cell.Day(p.To) (@p.Days дн.)</p>
+    }
+</header>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = default!;
+
+    [Parameter] public StoreRef? Store { get; set; }
+
+    [Parameter] public ReportPeriod? Period { get; set; }
+}

@@ -34,6 +34,24 @@ namespace FurnitureService
             get { return (ConfigurationManager.AppSettings["FilterScriptBaseUrl"] + "").Trim(); }
         }
 
+        /// <summary>
+        /// Address of the analytics ingest (<c>POST /e</c> of OrangeFilters.Analytics), https only; empty = no store page collects analytics,
+        /// whatever its mode. Not a secret: it is written to the store pages.
+        /// </summary>
+        public static string AnalyticsEndpoint
+        {
+            get { return (ConfigurationManager.AppSettings["AnalyticsEndpoint"] + "").Trim(); }
+        }
+
+        /// <summary>
+        /// Server key of the ingest's <c>POST /a</c> (admin events, design decision 23): a secret, set on the server only, never in the
+        /// repository. Empty or shorter than 16 characters = the app sends no admin events.
+        /// </summary>
+        public static string AnalyticsAdminKey
+        {
+            get { return (ConfigurationManager.AppSettings["AnalyticsAdminKey"] + "").Trim(); }
+        }
+
         /// <summary>Version of the storefront script the tags point at; empty = tags are not published.</summary>
         public static string FilterScriptVersion
         {

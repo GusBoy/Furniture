@@ -1,0 +1,39 @@
+<section class="of-screen" data-screen="filters">
+    <ScreenHeader Title="Фильтры" Store="Report.Store" Period="Report.Period" />
+    <p class="of-category" data-category="@(Report.Category?.Id)">Категория: @(Report.Category?.Name ?? "все")</p>
+    @if (CategoryHref is not null && Report.Categories.Count > 0)
+    {
+        <nav class="of-categories">
+            <a href="@CategoryHref(null)">все</a>
+            @foreach (var c in Report.Categories)
+            {
+                <a href="@CategoryHref(c.Id)" aria-current="@(c.Id == Report.Category?.Id ? "page" : null)">@c.Name</a>
+            }
+        </nav>
+    }
+    <ReportTableView Table="Report.Facets" CsvHref="@CsvHref?.Invoke(Report.Facets.Id)" />
+    <h2>Не используются</h2>
+    @if (Report.Unused.Count == 0)
+    {
+        <p class="of-empty">Все отмеченные фасеты кто-то выбирал за этот период.</p>
+    }
+    else
+    {
+        <p>Эти фасеты показаны в магазине, но за период их не выбрал никто. Их можно скрыть в настройках фильтра.</p>
+        <ul data-list="unused">
+            @foreach (var f in Report.Unused)
+            {
+                <li>@f</li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public FiltersReport Report { get; set; } = default!;
+
+    [Parameter] public Func<string, string>? CsvHref { get; set; }
+
+    /// <summary>The host's address of this screen for a category (null: all).</summary>
+    [Parameter] public Func<int?, string>? CategoryHref { get; set; }
+}

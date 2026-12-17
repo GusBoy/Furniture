@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Unit tests of the ingest (design, decision 16): written before the code they check. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CA1707;CA1515</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="OpenTelemetry.Exporter.InMemory" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\OrangeFilters.Analytics\OrangeFilters.Analytics.csproj" />
+    <ProjectReference Include="..\..\src\OrangeFilters.Analytics.Reports\OrangeFilters.Analytics.Reports.csproj" />
+    <ProjectReference Include="..\..\src\OrangeFilters.Console\OrangeFilters.Console.csproj" />
+  </ItemGroup>
+</Project>

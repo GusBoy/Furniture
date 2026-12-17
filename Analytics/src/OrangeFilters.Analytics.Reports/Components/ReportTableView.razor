@@ -1,0 +1,45 @@
+@* A screen's table, exactly as ReportCsv writes it: the same headers, rows and cells (design, decision 25). *@
+<table class="of-table" data-report="@Table.Id">
+    @if (Caption is not null)
+    {
+        <caption>@Caption</caption>
+    }
+    <thead>
+        <tr>
+            @foreach (var header in Table.Headers)
+            {
+                <th scope="col">@header</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Table.Rows)
+        {
+            <tr>
+                @foreach (var cell in row)
+                {
+                    <td>@cell</td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>
+@if (Table.Rows.Count == 0)
+{
+    <p class="of-empty" data-empty="@Table.Id">@(Empty ?? "Нет данных за этот период.")</p>
+}
+@if (CsvHref is not null)
+{
+    <p class="of-export"><a href="@CsvHref" download>Выгрузить в CSV</a></p>
+}
+
+@code {
+    [Parameter, EditorRequired] public ReportTable Table { get; set; } = default!;
+
+    [Parameter] public string? Caption { get; set; }
+
+    [Parameter] public string? Empty { get; set; }
+
+    /// <summary>The host's address of this table's CSV, or null for no link.</summary>
+    [Parameter] public string? CsvHref { get; set; }
+}

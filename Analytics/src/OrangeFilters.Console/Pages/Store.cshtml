@@ -1,0 +1,48 @@
+@page "/stores/{id:int}/{screen?}"
+@model StoreModel
+@using OrangeFilters.Analytics.Reports.Components
+@{
+    ViewData["Title"] = Model.Store!.Domain;
+    var csv = (Func<string, string>)Model.CsvHref;
+}
+<nav class="of-tabs" aria-label="Отчёты магазина">
+    @foreach (var (screen, title) in StoreModel.Screens)
+    {
+        <a href="@Model.Href(screen)" aria-current="@(screen == Model.ScreenName ? "page" : null)">@title</a>
+    }
+    <a href="/stores/@Model.Id/data">Данные</a>
+</nav>
+@if (Model.ScreenName != "admin" && Model.Report is not SessionReport)
+{
+    <form method="get" action="/stores/@Model.Id/@Model.ScreenName" class="of-period">
+        <label>с <input type="date" name="from" value="@Cell.Day(Model.Period.From)" /></label>
+        <label>по <input type="date" name="to" value="@Cell.Day(Model.Period.To)" /></label>
+        <button type="submit">Показать</button>
+    </form>
+}
+@switch (Model.Report)
+{
+    case OverviewReport r:
+        <component type="typeof(OverviewScreen)" render-mode="Static" param-Report="r" param-CsvHref="csv" />
+        break;
+    case FiltersReport r:
+        <component type="typeof(FiltersScreen)" render-mode="Static" param-Report="r" param-CsvHref="csv"
+                   param-CategoryHref="(Func<int?, string>)Model.CategoryHref" />
+        break;
+    case DeadEndsReport r:
+        <component type="typeof(DeadEndsScreen)" render-mode="Static" param-Report="r" param-CsvHref="csv" />
+        break;
+    case SearchReport r:
+        <component type="typeof(SearchScreen)" render-mode="Static" param-Report="r" param-CsvHref="csv" />
+        break;
+    case VisitorsReport r:
+        <component type="typeof(VisitorsScreen)" render-mode="Static" param-Report="r" param-CsvHref="csv"
+                   param-FilterHref="(Func<VisitorFilter, string>)Model.FilterHref" param-SessionHref="(Func<Guid, string>)Model.SessionHref" />
+        break;
+    case SessionReport r:
+        <component type="typeof(SessionScreen)" render-mode="Static" param-Report="r" />
+        break;
+    case StoreSetupReport r:
+        <component type="typeof(StoreSetupScreen)" render-mode="Static" param-Report="r" />
+        break;
+}

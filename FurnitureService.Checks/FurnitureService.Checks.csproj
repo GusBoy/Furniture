@@ -40,6 +40,10 @@
     <Compile Include="ConfigPublish.cs" />
     <Compile Include="OrangeRestChecks.cs" />
     <Compile Include="ConfigPublisherChecks.cs" />
+    <Compile Include="AnalyticsSettingsChecks.cs" />
+    <Compile Include="AdminTrackerChecks.cs" />
+    <Compile Include="..\FilterAppWeb\Helper\AdminEvents.cs" Link="Linked\AdminEvents.cs" />
+    <Compile Include="..\FilterAppWeb\Helper\AdminTracker.cs" Link="Linked\AdminTracker.cs" />
     <Compile Include="SynonymChecks.cs" />
     <Compile Include="MockStoreChecks.cs" />
     <Compile Include="FeedMapperChecks.cs" />

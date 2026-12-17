@@ -7,6 +7,7 @@
 // Prints the file name, version and size, and fails when the result does not parse as JavaScript.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
@@ -38,6 +39,19 @@ const entry = fileURLToPath(new URL('../Scripts/storefront/src/main.js', root));
 const clientBundle = fileURLToPath(new URL('dist/client.bundle.js', root));
 esbuild([entry, '--bundle', '--format=iife', '--target=es2020', `--alias:minisearch=./${miniSearchMin}`, `--outfile=${clientBundle}`]);
 
+// the filter tracker's own weight on the page (design, decision 19): 3.5 KB gzip, minified, config.js is the client's anyway
+const TRACK_BUDGET = 3584;
+const trackEntry = 'dist/track.entry.mjs';
+writeFileSync(new URL(trackEntry, root),
+  "export * from '../../Scripts/storefront/src/track/index.js';\nexport * from '../../Scripts/storefront/src/track/panel.js';\n");
+const trackBundle = 'dist/track.min.mjs';
+esbuild([trackEntry, '--bundle', '--minify', '--format=esm', '--target=es2020', '--external:*/config.js', `--outfile=${trackBundle}`]);
+const trackGzip = gzipSync(readFileSync(new URL(trackBundle, root)), { level: 9 }).length;
+if (trackGzip > TRACK_BUDGET) {
+  console.error(`the tracker is ${trackGzip} bytes gzip, over its budget of ${TRACK_BUDGET} (design, decision 19)`);
+  process.exit(1);
+}
+
 const output = [
   `/*! orange-filters ${version} | built ${new Date().toISOString()} | storefront client, data from published files */`,
   `/*! includes MiniSearch ${miniSearchVersion} | (c) Luca Ongaro | MIT License | https://github.com/lucaong/minisearch */`,
@@ -54,4 +68,4 @@ try {
 
 const out = `dist/orange-filters-${version}.js`;
 writeFileSync(new URL(out, root), output);
-console.log(`${out}: version ${version}, ${Math.round(Buffer.byteLength(output) / 1024)} KB, syntax ok`);
+console.log(`${out}: version ${version}, ${Math.round(Buffer.byteLength(output) / 1024)} KB, syntax ok; tracker ${trackGzip} of ${TRACK_BUDGET} bytes gzip`);

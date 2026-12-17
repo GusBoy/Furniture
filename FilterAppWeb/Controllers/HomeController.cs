@@ -44,6 +44,73 @@ namespace FilterAppWeb.Controllers
         private static readonly FurnitureService.Filter.FilterConfigPublisher ConfigPublisher =
             new FurnitureService.Filter.FilterConfigPublisher();
 
+        // Admin events for the analytics (openspec/changes/filter-analytics, design decision 23). Sent in the background: the admin
+        // works the same when the ingest is slow, down or not configured.
+        private static readonly AdminTracker AdminTracker = new AdminTracker(SSettings.AnalyticsEndpoint, SSettings.AnalyticsAdminKey,
+            log: m => { try { Utils.AddLog("Analytics", m, NLog.LogLevel.Warn); } catch { } });
+
+        // The store's own domain (what its pages send as Origin) changes rarely; one BigCommerce call per store every few hours.
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Tuple<string, DateTime>> StoreDomains =
+            new System.Collections.Concurrent.ConcurrentDictionary<string, Tuple<string, DateTime>>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Builds and sends admin events off the request thread. <paramref name="build"/> gets the store's shop block (domain and the
+        /// analytics settings of its settings.json as they are now), or null when the domain is not known. Never throws.
+        /// </summary>
+        private static void TrackAdmin(BigcommerceSetting setting, Func<Newtonsoft.Json.Linq.JObject, IEnumerable<Newtonsoft.Json.Linq.JObject>> build)
+        {
+            if (!AdminTracker.Enabled || setting == null || string.IsNullOrEmpty(setting.StoreId)) return;
+            Task.Run(async () =>
+            {
+                try
+                {
+                    var events = build(AdminShop(setting));
+                    if (events != null) await AdminTracker.Send(events).ConfigureAwait(false);
+                }
+                catch (Exception ex)
+                {
+                    LogError("TrackAdmin", ex);
+                }
+            });
+        }
+
+        private static Newtonsoft.Json.Linq.JObject AdminShop(BigcommerceSetting setting)
+        {
+            var domain = StoreDomain(setting);
+            if (domain == null) return null;
+            FilterSettings settings = null;
+            var path = SSettings.BigcommerceProductJsonPath + setting.StoreId + "\\settings.json";
+            if (System.IO.File.Exists(path)) settings = JsonConvert.DeserializeObject<FilterSettings>(System.IO.File.ReadAllText(path));
+            return AdminEvents.Shop(domain, settings == null ? AnalyticsModes.Off : settings.CurrentAnalyticsMode(),
+                settings == null ? null : settings.AnalyticsKey, settings == null ? null : settings.AnalyticsSample);
+        }
+
+        private static string StoreDomain(BigcommerceSetting setting)
+        {
+            Tuple<string, DateTime> cached;
+            if (StoreDomains.TryGetValue(setting.StoreId, out cached) && cached.Item2 > DateTime.UtcNow) return cached.Item1;
+            if (string.IsNullOrEmpty(setting.AccessToken)) return null;
+            try
+            {
+                var store = new BcApi(setting.ClientId, setting.StoreId, setting.AccessToken, 10000).StoreGet();
+                var domain = store == null ? null : (store.secure_url ?? "").Trim();
+                if (string.IsNullOrEmpty(domain)) return null;
+                StoreDomains[setting.StoreId] = Tuple.Create(domain, DateTime.UtcNow.AddHours(6));
+                return domain;
+            }
+            catch (Exception ex)
+            {
+                // no domain: the event still goes for a store the ingest knows, an unknown store is refused (404, logged)
+                LogError("StoreDomain", ex);
+                return null;
+            }
+        }
+
+        private string AdminUser()
+        {
+            try { return Convert.ToString(Session == null ? null : Session["user_id"]); } catch { return null; }
+        }
+
         /// <summary>
         /// Writes the store's settings and token to its page (Script Manager tags). Does nothing until a script
         /// version is configured. Tags are created only when <paramref name="createIfMissing"/> is set (install or the
@@ -66,7 +133,8 @@ namespace FilterAppWeb.Controllers
 
                 var api = new BcApi(setting.ClientId, setting.StoreId, setting.AccessToken, 30000);
                 ConfigPublisher.Publish(api, filterSettings, version,
-                    FurnitureService.Filter.FilterConfigPublisher.ScriptUrl(baseUrl, version), createIfMissing);
+                    FurnitureService.Filter.FilterConfigPublisher.ScriptUrl(baseUrl, version), createIfMissing,
+                    analyticsEndpoint: SSettings.AnalyticsEndpoint);
             }
             catch (Exception ex)
             {
@@ -115,6 +183,10 @@ namespace FilterAppWeb.Controllers
                 var api = new BcApi(setting.ClientId, setting.StoreId, setting.AccessToken, 30000);
                 var path = SSettings.BigcommerceProductJsonPath + setting.StoreId + "\\settings.json";
                 var outcome = TokenService.EnsureTokenInFile(api, setting.StoreId, path);
+                if (outcome == FurnitureService.Filter.StorefrontTokenOutcome.MissingScope)
+                {
+                    TrackAdmin(setting, shop => new[] { AdminEvents.TokenProblem(setting.StoreId, "missing_scope", shop) });
+                }
                 if (outcome == FurnitureService.Filter.StorefrontTokenOutcome.Issued)
                 {
                     // The page must carry the new token; existing tags are updated, none are created here.
@@ -125,6 +197,7 @@ namespace FilterAppWeb.Controllers
             catch (Exception ex)
             {
                 LogError("EnsureStorefrontToken", ex);
+                TrackAdmin(setting, shop => new[] { AdminEvents.TokenProblem(setting.StoreId, ex.GetType().Name, shop) });
                 return null;
             }
         }
@@ -189,6 +262,11 @@ namespace FilterAppWeb.Controllers
                     ViewBag.Message = tokenMessage;
                 }
 
+                var user = AdminUser();
+                var ready = FilterAppViewModel.WasInstalled;
+                var openedStore = FilterAppViewModel.BigcommerceSetting.StoreId;
+                TrackAdmin(FilterAppViewModel.BigcommerceSetting, shop => AdminEvents.Opened(openedStore, user, ready, shop));
+
                 return View(FilterAppViewModel);
             }
             catch (Exception ex)
@@ -228,6 +306,8 @@ namespace FilterAppWeb.Controllers
                         FilterAppViewModel.FilterSettings.On = model.FilterSettings.On;
                         FilterAppViewModel.FilterSettings.SortingValue = model.FilterSettings.SortingValue;
                         FilterAppViewModel.FilterSettings.SearchSynonyms = model.FilterSettings.SearchSynonyms;
+                        // A missing or unknown value keeps the mode; a store that starts collecting gets its ingest key here.
+                        FilterAppViewModel.FilterSettings.ApplyAnalyticsMode(model.FilterSettings.AnalyticsMode);
 
                         // Synonyms over the limits: the form comes back with what the merchant typed and the reason; nothing is saved or published.
                         List<List<string>> synonymGroups;
@@ -238,12 +318,20 @@ namespace FilterAppWeb.Controllers
                             FilterAppViewModel.WasInstalled = true;
                             ViewBag.Message = "The settings were not saved.";
                             ViewBag.SynonymsError = synonymsError;
+                            var failedUser = AdminUser();
+                            TrackAdmin(FilterAppViewModel.BigcommerceSetting,
+                                shop => new[] { AdminEvents.SaveFailed(FilterAppViewModel.BigcommerceSetting.StoreId, failedUser, "synonyms", shop) });
                             return View(FilterAppViewModel);
                         }
 
                         var json = JsonConvert.SerializeObject(FilterAppViewModel.FilterSettings);
+                        var previous = System.IO.File.ReadAllText(fileSettings);
 
                         System.IO.File.WriteAllText(fileSettings, json);
+
+                        var savedUser = AdminUser();
+                        var savedStore = FilterAppViewModel.BigcommerceSetting.StoreId;
+                        TrackAdmin(FilterAppViewModel.BigcommerceSetting, shop => AdminEvents.Saved(savedStore, savedUser, previous, json, shop));
 
                         // The page gets the new settings and the token the file already holds.
                         PublishConfig(FilterAppViewModel.BigcommerceSetting, createIfMissing: false);
@@ -253,6 +341,10 @@ namespace FilterAppWeb.Controllers
                 {
                     Utils.AddLog("Auth", ex.ToString(), NLog.LogLevel.Error);
                     ViewBag.Message = "The settings could not be saved. Please try again later.";
+                    var errorUser = AdminUser();
+                    var errorSetting = FilterAppViewModel.BigcommerceSetting;
+                    if (errorSetting != null)
+                        TrackAdmin(errorSetting, shop => new[] { AdminEvents.SaveFailed(errorSetting.StoreId, errorUser, "exception", shop) });
                     return View(FilterAppViewModel);
                 }
             }
@@ -368,6 +460,9 @@ namespace FilterAppWeb.Controllers
                             // Install is the one place that creates the page tags (when a script version is configured).
                             PublishConfig(bigcommerceSetting, createIfMissing: true);
 
+                            // The ingest learns the store, its domain and its key here, so the store's pages are counted at once.
+                            TrackAdmin(bigcommerceSetting, shop => new[] { AdminEvents.Installed(bigcommerceSetting.StoreId, bigcommerceSetting.UserId, shop) });
+
                             s = string.Format("installed: email: {0}, store_hash: {1}", oauthResponse.user.email, oauthResponse.context);
 
 
@@ -412,6 +507,32 @@ namespace FilterAppWeb.Controllers
             return View();
         }
 
+
+        /// <summary>
+        /// The settings form was changed and its tab closed without saving (the form's beacon, task 4.4). The store comes from the
+        /// app's own cookie, as for the form itself; the request carries nothing else. Always answers 204.
+        /// </summary>
+        [HttpPost]
+        public async Task<ActionResult> LeftUnsaved()
+        {
+            try
+            {
+                var cookie = Request.Cookies["UserData"];
+                var store = cookie == null ? "" : cookie["StoreId"];
+                if (!string.IsNullOrEmpty(store) && AdminTracker.Enabled)
+                {
+                    var setting = await new FurnitureDatabase.FDatabase().GetFilterAppSettingByStoreId(Utils.CleanStoreId(store));
+                    var user = AdminUser();
+                    if (setting != null) TrackAdmin(setting, shop => new[] { AdminEvents.LeftUnsaved(setting.StoreId, user, shop) });
+                }
+            }
+            catch (Exception ex)
+            {
+                LogError("LeftUnsaved", ex);
+            }
+
+            return new HttpStatusCodeResult(HttpStatusCode.NoContent);
+        }
 
         private string GetStoreId(string signed_payload)
         {
@@ -515,6 +636,9 @@ namespace FilterAppWeb.Controllers
 
                     await db.DeleteFilterAppSettings(storeId);
                     Utils.AddLog("UnInstall", storeId, NLog.LogLevel.Info);
+
+                    // The ingest stops taking the store's events and deletes its data after the retention period (design, decision 12).
+                    await AdminTracker.SendAsync(AdminEvents.Uninstalled(storeId));
                 }
             }
             catch(Exception ex)

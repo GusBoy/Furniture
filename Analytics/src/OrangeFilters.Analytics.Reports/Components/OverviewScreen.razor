@@ -1,0 +1,14 @@
+<section class="of-screen" data-screen="overview">
+    <ScreenHeader Title="Обзор" Store="Report.Store" Period="Report.Period" />
+    <ReportTableView Table="Report.Totals" />
+    <DailyChart Id="list-views" Label="Показы списков по дням" Values="@([.. Report.Days.Select(d => (d.Day, d.ListViews))])" />
+    <DailyChart Id="zero-views" Label="Тупики по дням" Values="@([.. Report.Days.Select(d => (d.Day, d.ZeroResultViews))])" />
+    <ReportTableView Table="Report.ByDay" Caption="По дням" CsvHref="@CsvHref?.Invoke(Report.ByDay.Id)" />
+</section>
+
+@code {
+    [Parameter, EditorRequired] public OverviewReport Report { get; set; } = default!;
+
+    /// <summary>The host's CSV address of a table, by its ID; null for no export links.</summary>
+    [Parameter] public Func<string, string>? CsvHref { get; set; }
+}

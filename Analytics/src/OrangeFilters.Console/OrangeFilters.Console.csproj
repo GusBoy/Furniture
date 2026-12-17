@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Gus's console (design, decisions 9, 13 and 26): sign-in with ASP.NET Core Identity and the panel's screens from
+       OrangeFilters.Analytics.Reports, rendered on the server with no scripts. The namespace is OrangeFilters.ConsoleApp, so that
+       "Console" keeps meaning System.Console in code that references this project. -->
+  <PropertyGroup>
+    <RootNamespace>OrangeFilters.ConsoleApp</RootNamespace>
+    <NoWarn>$(NoWarn);CA1515</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OrangeFilters.Analytics.Reports\OrangeFilters.Analytics.Reports.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="OrangeFilters.Analytics.Tests" />
+  </ItemGroup>
+</Project>

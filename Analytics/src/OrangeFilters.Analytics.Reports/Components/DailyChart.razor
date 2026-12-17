@@ -1,0 +1,29 @@
+@* Bars by day as plain SVG: no script and no inline style, so it passes the console's Content-Security-Policy. *@
+@if (Values.Count > 0)
+{
+    var max = Math.Max(1, Values.Max(v => v.Value));
+    var width = Values.Count * Step;
+    <figure class="of-chart" data-chart="@Id">
+        <svg viewBox="0 0 @width @Height" width="100%" height="@Height" role="img" aria-label="@Label">
+            @for (var i = 0; i < Values.Count; i++)
+            {
+                var h = Math.Max(1, (int)Math.Round((Height - 2) * (double)Values[i].Value / max));
+                <rect class="of-bar" x="@(i * Step + 1)" y="@(Height - h)" width="@(Step - 2)" height="@h">
+                    <title>@Cell.Day(Values[i].Day): @Values[i].Value</title>
+                </rect>
+            }
+        </svg>
+        <figcaption>@Label</figcaption>
+    </figure>
+}
+
+@code {
+    private const int Step = 12;
+    private const int Height = 80;
+
+    [Parameter, EditorRequired] public string Id { get; set; } = default!;
+
+    [Parameter, EditorRequired] public string Label { get; set; } = default!;
+
+    [Parameter, EditorRequired] public IReadOnlyList<(DateOnly Day, int Value)> Values { get; set; } = default!;
+}

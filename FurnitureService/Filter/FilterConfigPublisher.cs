@@ -15,13 +15,17 @@ namespace FurnitureService.Filter
         Created,
         Updated,
         /// <summary>The tag does not exist and creating it was not allowed.</summary>
-        SkippedMissing
+        SkippedMissing,
+        /// <summary>The tag existed and is not wanted any more (the consent tag of a store that left full mode).</summary>
+        Removed
     }
 
     public class ConfigPublishResult
     {
         public TagAction Config { get; set; }
         public TagAction Main { get; set; }
+        /// <summary>The consent tag <see cref="FilterConfigPublisher.ConsentTagName"/>: wanted only in full mode.</summary>
+        public TagAction Consent { get; set; }
     }
 
     /// <summary>
@@ -33,6 +37,14 @@ namespace FurnitureService.Filter
     {
         public const string ConfigTagName = "OrangeFilterConfig";
         public const string MainTagName = "OrangeFilter";
+
+        /// <summary>
+        /// Analytics consent (design decision 2): a tag in Script Manager's analytics category that only sets a flag. BigCommerce does not
+        /// load it for a shopper who refused analytics in the store's consent banner, so the client adds visitor and session IDs only
+        /// when the flag is there. Published only in full mode.
+        /// </summary>
+        public const string ConsentTagName = "OrangeFilterAnalytics";
+        public const string ConsentTagHtml = "<script>window.OrangeFiltersAnalyticsConsent=true</script>";
 
         /// <summary>
         /// Where the generator publishes the files the client reads (FeedLayout.Folder under the store's filter folder). Relative, so it is the
@@ -48,8 +60,10 @@ namespace FurnitureService.Filter
         /// without a facet list gets, means "hide nothing". <c>ranges</c> are only the ticked ones. <c>synonyms</c> are the merchant's
         /// search synonym groups (an array of arrays of lower-case words, empty without any); clients before 1.6.0 ignore them.
         /// <c>searchSuggestions</c> is written as <c>true</c> only when the store has the suggestions under its search box switched on, and is absent otherwise.
+        /// <c>analytics</c> (<c>mode</c>, <c>key</c>, <c>endpoint</c>, <c>sample</c> when set) is there only when the store's mode is counts or full, it
+        /// has a key and the server settings give an https <paramref name="analyticsEndpoint"/>; otherwise it is absent and the page collects nothing.
         /// </summary>
-        public static string BuildConfigJson(FilterSettings settings, string version, string feedsUrl = null)
+        public static string BuildConfigJson(FilterSettings settings, string version, string feedsUrl = null, string analyticsEndpoint = null)
         {
             if (settings == null) throw new ArgumentNullException(nameof(settings));
 
@@ -63,6 +77,7 @@ namespace FurnitureService.Filter
                 SearchSuggestions = settings.SearchSuggestions ? true : (bool?)null,
                 FeedsUrl = string.IsNullOrWhiteSpace(feedsUrl) ? DefaultFeedsUrl : feedsUrl.Trim(),
                 Version = version,
+                Analytics = Analytics(settings, analyticsEndpoint),
             };
 
             // The JSON goes inside <script>: nothing in it may close the tag or break a JavaScript string.
@@ -88,9 +103,16 @@ namespace FurnitureService.Filter
             + "@keyframes of-reveal{to{visibility:visible}}@keyframes of-gone{to{opacity:0;height:0;padding:0;overflow:hidden}}';"
             + "d.head.appendChild(s);d.documentElement.classList.add('of-loading')})()";
 
-        public static string BuildConfigHtml(FilterSettings settings, string version, string feedsUrl = null)
+        public static string BuildConfigHtml(FilterSettings settings, string version, string feedsUrl = null, string analyticsEndpoint = null)
         {
-            return "<script>window.OrangeFiltersConfig=" + BuildConfigJson(settings, version, feedsUrl) + LoadingSnippet + ";</script>";
+            return "<script>window.OrangeFiltersConfig=" + BuildConfigJson(settings, version, feedsUrl, analyticsEndpoint) + LoadingSnippet + ";</script>";
+        }
+
+        /// <summary>Whether the page of this store collects analytics at all with this server's endpoint.</summary>
+        public static bool CollectsAnalytics(FilterSettings settings, string analyticsEndpoint)
+        {
+            return settings != null && settings.CurrentAnalyticsMode() != AnalyticsModes.Off
+                && !string.IsNullOrWhiteSpace(settings.AnalyticsKey) && IsHttps(analyticsEndpoint);
         }
 
         /// <summary>Address of the versioned script file served by the app host.</summary>
@@ -105,11 +127,13 @@ namespace FurnitureService.Filter
         /// Brings both tags to the wanted content, config first (it must exist when the script runs). Only changed
         /// tags are written. With <paramref name="createIfMissing"/> false a missing tag is left missing: a store still
         /// on the old script has a tag the app cannot see, and creating a second one would load two clients.
+        /// The consent tag follows the analytics mode: there in full mode, removed in any other.
         /// Platform errors are thrown; the caller decides what a failed publish means.
         /// </summary>
-        public ConfigPublishResult Publish(IScriptApi api, FilterSettings settings, string version, string scriptUrl, bool createIfMissing, string feedsUrl = null)
+        public ConfigPublishResult Publish(IScriptApi api, FilterSettings settings, string version, string scriptUrl, bool createIfMissing,
+            string feedsUrl = null, string analyticsEndpoint = null)
         {
-            var html = BuildConfigHtml(settings, version, feedsUrl);
+            var html = BuildConfigHtml(settings, version, feedsUrl, analyticsEndpoint);
             var result = new ConfigPublishResult();
 
             result.Config = Ensure(api, new Script
@@ -138,11 +162,39 @@ namespace FurnitureService.Filter
                 auto_uninstall = true,
             }, existing => string.Equals(existing.src, scriptUrl, StringComparison.Ordinal), createIfMissing);
 
+            var wantConsent = CollectsAnalytics(settings, analyticsEndpoint) && settings.CurrentAnalyticsMode() == AnalyticsModes.Full;
+            if (wantConsent)
+            {
+                result.Consent = Ensure(api, new Script
+                {
+                    name = ConsentTagName,
+                    description = ConsentTagName,
+                    kind = "script_tag",
+                    html = ConsentTagHtml,
+                    location = "head",
+                    visibility = "storefront",
+                    load_method = "default",
+                    consent_category = "analytics",
+                    auto_uninstall = true,
+                }, existing => existing.html != null && existing.html.Trim() == ConsentTagHtml,
+                    // our client is on the page (its config tag is there): the mode switch may add the flag tag on a plain save
+                    createIfMissing || result.Config != TagAction.SkippedMissing);
+            }
+            else
+            {
+                var existing = api.FindScript(ConsentTagName);
+                if (existing != null)
+                {
+                    api.DeleteScriptByUuid(existing.uuid);
+                    result.Consent = TagAction.Removed;
+                }
+            }
+
             return result;
         }
 
         /// <summary>
-        /// Removes both tags the app owns (exact names, so a tag of another client with a similar name is never
+        /// Removes the tags the app owns (exact names, so a tag of another client with a similar name is never
         /// touched). Returns the names removed. A tag that is already gone is not an error; a platform error is thrown
         /// after the other tag was still tried, so one failure does not leave the second tag behind.
         /// </summary>
@@ -150,7 +202,7 @@ namespace FurnitureService.Filter
         {
             var removed = new List<string>();
             Exception first = null;
-            foreach (var name in new[] { MainTagName, ConfigTagName })
+            foreach (var name in new[] { MainTagName, ConfigTagName, ConsentTagName })
             {
                 try
                 {
@@ -195,6 +247,25 @@ namespace FurnitureService.Filter
             return SearchSynonymParser.Parse(text).Take(SearchSynonymParser.MaxGroups).ToList();
         }
 
+        private static AnalyticsDto Analytics(FilterSettings settings, string endpoint)
+        {
+            if (!CollectsAnalytics(settings, endpoint)) return null;
+            var sample = settings.AnalyticsSample;
+            return new AnalyticsDto
+            {
+                Mode = settings.CurrentAnalyticsMode(),
+                Key = settings.AnalyticsKey.Trim(),
+                Endpoint = endpoint.Trim(),
+                Sample = sample.HasValue && sample.Value >= 0 && sample.Value < 1 ? sample : null,
+            };
+        }
+
+        private static bool IsHttps(string url)
+        {
+            Uri uri;
+            return !string.IsNullOrWhiteSpace(url) && Uri.TryCreate(url.Trim(), UriKind.Absolute, out uri) && uri.Scheme == Uri.UriSchemeHttps;
+        }
+
         private static List<string> Ticked(IEnumerable<CheckBoxViewModel> items)
         {
             return (items ?? Enumerable.Empty<CheckBoxViewModel>())
@@ -222,6 +293,17 @@ namespace FurnitureService.Filter
             [JsonProperty("searchSuggestions", NullValueHandling = NullValueHandling.Ignore)] public bool? SearchSuggestions { get; set; }
             [JsonProperty("feedsUrl")] public string FeedsUrl { get; set; }
             [JsonProperty("version")] public string Version { get; set; }
+            // only when the page collects: clients before 1.9.0 ignore it
+            [JsonProperty("analytics", NullValueHandling = NullValueHandling.Ignore)] public AnalyticsDto Analytics { get; set; }
+        }
+
+        private class AnalyticsDto
+        {
+            [JsonProperty("mode")] public string Mode { get; set; }
+            [JsonProperty("key")] public string Key { get; set; }
+            [JsonProperty("endpoint")] public string Endpoint { get; set; }
+            // only below 1: the client reads a missing sample as "every page view"
+            [JsonProperty("sample", NullValueHandling = NullValueHandling.Ignore)] public double? Sample { get; set; }
         }
     }
 }
