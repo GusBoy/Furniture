@@ -1,0 +1,233 @@
+@model FurnitureCommon.CoasterProductAPI
+
+<div>
+    <h4>CoasterProductAPI</h4>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>
+            @Html.DisplayNameFor(model => model.ProductNumber)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.ProductNumber)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Name)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Name)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Description)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Description)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.StyleCode)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.StyleCode)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.CollectionCode)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.CollectionCode)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.ProductLineCode)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.ProductLineCode)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.BoxWeight)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.BoxWeight)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Cubes)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Cubes)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.GroupNumber)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.GroupNumber)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.TypeOfPackaging)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.TypeOfPackaging)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.CatalogYear)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.CatalogYear)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.SubBrand)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.SubBrand)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Upc)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Upc)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.CategoryCode)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.CategoryCode)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.SubCategoryCode)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.SubCategoryCode)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.PieceCode)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.PieceCode)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.CountryOfOrigin)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.CountryOfOrigin)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.AssemblyRequired)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.AssemblyRequired)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.IsDiscontinued)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.IsDiscontinued)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.NumImages)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.NumImages)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.NumBoxes)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.NumBoxes)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.PackQty)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.PackQty)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.CatalogPage)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.CatalogPage)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.NumHDImages)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.NumHDImages)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.NumNextGenImages)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.NumNextGenImages)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.ListNextGenImages)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.ListNextGenImages)
+        </dd>
+
+        <dt>
+            @if (!string.IsNullOrEmpty(Model.PictureFullURLs))
+            {
+                foreach (var sImage in Model.PictureFullURLs.Split(','))
+                {
+                    <img width="100" src="@sImage" />
+                }
+            }
+        </dt>
+        <dt>
+            @Html.DisplayNameFor(model => model.LGE)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.LGE)
+        </dd>
+
+    </dl>
+</div>

@@ -105,3 +105,40 @@ public sealed class LegacyShimTests
         public bool TryGetValue(string key, out byte[] value) => values.TryGetValue(key, out value!);
     }
 }
+
+public sealed class LegacyCacheTests
+{
+    [Fact]
+    public void Works_as_HttpRuntime_Cache_did()
+    {
+        using var memory = new System.Runtime.Caching.MemoryCache("t1");
+        var cache = new LegacyCache(memory);
+
+        cache.Insert("a", 1);
+        cache["b"] = "two";
+
+        Assert.Equal(1, cache["a"]);
+        Assert.Equal("two", cache["b"]);
+        Assert.Equal(1, cache.Remove("a"));
+        Assert.Null(cache["a"]);
+        Assert.Null(cache.Remove("missing"));
+    }
+
+    [Fact]
+    public void Absolute_and_sliding_expirations_are_set()
+    {
+        using var memory = new System.Runtime.Caching.MemoryCache("t2");
+        var cache = new LegacyCache(memory);
+
+        cache.Insert("gone", 1, null, DateTime.Now.AddMinutes(-1), LegacyCache.NoSlidingExpiration);
+        cache.Insert("kept", 2, null, LegacyCache.NoAbsoluteExpiration, TimeSpan.FromMinutes(20));
+
+        Assert.Null(cache["gone"]);
+        Assert.Equal(2, cache["kept"]);
+    }
+
+    [Fact]
+    public void Dependencies_are_refused() =>
+        Assert.Throws<NotSupportedException>(() =>
+            new LegacyCache(System.Runtime.Caching.MemoryCache.Default).Insert("x", 1, new object(), DateTime.MaxValue, TimeSpan.Zero));
+}

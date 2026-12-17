@@ -1,0 +1,5 @@
+@* Replaces the old Views/Web.config: the namespace it listed (the System.Web ones have no ASP.NET Core counterpart), plus the tag helpers. Microsoft.AspNetCore.Mvc.Razor resolves
+   "~/" in src and href as MVC5 did; the MVC tag helpers add an antiforgery token to plain post forms. *@
+@using ClientWeb
+@addTagHelper *, Microsoft.AspNetCore.Mvc.Razor
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers

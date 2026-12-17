@@ -18,7 +18,28 @@ public sealed class AdminLogin(ICredentialSource credentials, LoginThrottle thro
     /// <summary>The cookie lifetime: the forms timeout of the legacy file.</summary>
     public TimeSpan SessionLength => credentials.Current.Timeout;
 
-    public LoginOutcome Check(string? login, string? password) => throw new NotImplementedException();
-
     internal LoginThrottle Throttle { get; } = throttle;
+
+    public LoginOutcome Check(string? login, string? password)
+    {
+        var tracked = !string.IsNullOrWhiteSpace(login);
+        if (tracked && Throttle.IsLockedOut(login!))
+        {
+            // Not checked at all while locked, so guessing gains nothing.
+            return LoginOutcome.LockedOut;
+        }
+
+        if (credentials.Current.Verify(login, password))
+        {
+            Throttle.RecordSuccess(login!);
+            return LoginOutcome.SignedIn;
+        }
+
+        if (tracked)
+        {
+            Throttle.RecordFailure(login!);
+        }
+
+        return LoginOutcome.Invalid;
+    }
 }

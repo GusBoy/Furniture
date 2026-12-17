@@ -1,0 +1,32 @@
+@model List<FurnitureDatabase.Model.ProductShortData>
+@{
+    ViewBag.Title = "AshelyWithNoImages";
+}
+
+<h2>Ashely Products With No Images (Count=@Model.Count )</h2>
+
+@if(Model.Count > 0)
+ {
+    <table>
+        <tr>
+            <th>Sku</th>
+            <th>Description</th>
+        </tr>
+        @foreach(var product in Model)
+                {
+    <tr>
+        <td>
+            @product.Sku
+        </td>
+        <td>
+            @product.Description
+        </td>
+    </tr>
+                }
+    </table>
+
+            }
+            else
+            {
+                <font>No records.</font>
+            }

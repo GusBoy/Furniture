@@ -30,7 +30,9 @@ public sealed class AdminSite<TProgram> : WebApplicationFactory<TProgram>
 
     public string ConfigPath { get; }
 
-    public FakeTimeProvider Time { get; } = new(new DateTimeOffset(2026, 12, 17, 12, 0, 0, TimeSpan.Zero));
+    /// <summary>Starts at the real time: the sign-in cookie is persistent (as the old SetAuthCookie(name, true)), and the
+    /// test client's cookie container drops a cookie whose Expires is already past by the real clock.</summary>
+    public FakeTimeProvider Time { get; } = new(TimeProvider.System.GetUtcNow());
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {

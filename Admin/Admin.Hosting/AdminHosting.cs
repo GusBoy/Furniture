@@ -1,3 +1,4 @@
+using System.Globalization;
 using Admin.Auth;
 using Admin.Hosting.Account;
 using Admin.Hosting.Health;
@@ -38,6 +39,13 @@ public static class AdminHosting
         var legacyPath = string.IsNullOrWhiteSpace(options.LegacyConfigPath)
             ? LegacyConfigDocument.DefaultPath(app.LegacyUi.GetName().Name + ".Web.dll.config")
             : Path.GetFullPath(options.LegacyConfigPath, builder.Environment.ContentRootPath);
+        if (!string.IsNullOrWhiteSpace(options.LegacyConfigPath))
+        {
+            // The legacy code reads ConfigurationManager.AppSettings; point it at the chosen file. This works only before
+            // the first read in the process, which is why it is done here, before anything else runs.
+            AppDomain.CurrentDomain.SetData("APP_CONFIG_FILE", legacyPath);
+        }
+
         LegacyPaths.Set(options.LegacyContentRoot);
 
         services.AddSingleton(app);
@@ -93,7 +101,8 @@ public static class AdminHosting
             session.IdleTimeout = TimeSpan.FromMinutes(options.SessionIdleMinutes);
         });
 
-        services.AddControllersWithViews()
+        // MVC5 kept the "Async" ending in action names (/Home/EntitySeriesAsync); ASP.NET Core drops it by default.
+        services.AddControllersWithViews(mvc => mvc.SuppressAsyncSuffixInActionNames = false)
             .AddApplicationPart(typeof(AccountController).Assembly)
             .AddApplicationPart(app.LegacyUi)
             .AddNewtonsoftJson(json => json.SerializerSettings.ContractResolver = new DefaultContractResolver());
@@ -103,9 +112,28 @@ public static class AdminHosting
         if (options.RequireHttps)
         {
             services.AddHsts(hsts => hsts.MaxAge = TimeSpan.FromDays(180));
+
+            // The redirect needs to know the https port. IIS (ANCM_HTTPS_PORT) or HTTPS_PORT/HTTPS_PORTS give it when set;
+            // otherwise 443, so the redirect never silently turns off (it does when no port can be found).
+            var configuration = builder.Configuration;
+            services.AddHttpsRedirection(redirect => redirect.HttpsPort = HttpsPort(configuration));
         }
 
         return builder;
+    }
+
+    internal static int HttpsPort(IConfiguration configuration)
+    {
+        foreach (var key in new[] { "HTTPS_PORT", "ANCM_HTTPS_PORT", "HTTPS_PORTS" })
+        {
+            var first = configuration[key]?.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
+            if (int.TryParse(first, NumberStyles.None, CultureInfo.InvariantCulture, out var port) && port is > 0 and <= 65535)
+            {
+                return port;
+            }
+        }
+
+        return 443;
     }
 
     public static WebApplication UseAdminHost(this WebApplication app)

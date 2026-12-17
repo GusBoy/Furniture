@@ -1,6 +1,6 @@
 using System.Configuration;
-using System.Reflection;
 using System.Xml.Linq;
+using Furniture.LegacyConfig;
 using FurnitureWorker.Application.Jobs;
 
 namespace FurnitureWorker.Infrastructure.Legacy;
@@ -17,51 +17,14 @@ public static class LegacyConfigFile
     public static IReadOnlyDictionary<string, string> KeyMap { get; } = BuildKeyMap();
 
     /// <summary>The file System.Configuration reads in this process.</summary>
-    public static string DefaultPath =>
-        AppContext.GetData("APP_CONFIG_FILE") as string
-        ?? (Assembly.GetEntryAssembly()?.Location is { Length: > 0 } entry
-            ? entry + ".config"
-            : Path.Combine(AppContext.BaseDirectory, "FurnitureWorker.Host.dll.config"));
+    public static string DefaultPath => LegacyConfigDocument.DefaultPath("FurnitureWorker.Host.dll.config");
 
     /// <summary>
     /// A copy of the legacy config with a &lt;configSections&gt; entry for every section .NET 10 does not know:
     /// system.net/mailSettings/smtp → the SmtpSection shim the job code reads, every other one → IgnoreSection.
     /// appSettings, startup and runtime are left as they are; no value is changed.
     /// </summary>
-    public static XDocument Prepare(XDocument legacy)
-    {
-        ArgumentNullException.ThrowIfNull(legacy);
-        var copy = new XDocument(legacy);
-        var root = copy.Root ?? throw new FormatException("The config file has no root element.");
-        var ns = root.Name.Namespace;
-
-        var sections = root.Elements().FirstOrDefault(e => e.Name.LocalName == "configSections");
-        if (sections is null)
-        {
-            sections = new XElement(ns + "configSections");
-            root.AddFirst(sections);
-        }
-        else if (root.Elements().First() != sections)
-        {
-            sections.Remove();
-            root.AddFirst(sections);
-        }
-
-        var declared = Declared(sections);
-        foreach (var element in root.Elements().Where(e => e != sections).ToArray())
-        {
-            var name = element.Name.LocalName;
-            if (KnownSections.Contains(name) || declared.Contains(name))
-            {
-                continue;
-            }
-
-            sections.Add(name == "system.net" ? SystemNetGroup(ns, element) : Ignored(ns, name));
-            declared.Add(name);
-        }
-
-        return copy;
-    }
+    public static XDocument Prepare(XDocument legacy) => LegacyConfigDocument.Prepare(legacy, SmtpSectionType);
 
     /// <summary>The appSettings of the file that the new host reads, under their new paths (see <see cref="KeyMap"/>).</summary>
     public static IEnumerable<KeyValuePair<string, string?>> ReadWorkerSettings(string path)
@@ -96,22 +59,16 @@ public static class LegacyConfigFile
     /// <summary>What stops the job code from reading the file: missing, unreadable by System.Configuration, or no AshleySql.</summary>
     public static IReadOnlyList<string> Problems(string path)
     {
-        if (!File.Exists(path))
+        var problems = LegacyConfigDocument.Problems(path, "FurnitureService.exe.config").ToList();
+        if (!File.Exists(path) || problems.Any(p => p.StartsWith("System.Configuration cannot read", StringComparison.Ordinal)))
         {
-            return [$"The legacy config file {Path.GetFileName(path)} is missing; copy FurnitureService.exe.config there with --prepare-config."];
+            return problems;
         }
 
-        var problems = new List<string>();
         try
         {
             var config = ConfigurationManager.OpenMappedExeConfiguration(
                 new ExeConfigurationFileMap { ExeConfigFilename = path }, ConfigurationUserLevel.None);
-            CollectUndeclared(config.Sections, string.Empty, problems);
-            foreach (ConfigurationSectionGroup group in config.SectionGroups)
-            {
-                CollectUndeclared(group, problems);
-            }
-
             if (config.AppSettings.Settings["AshleySql"] is null)
             {
                 problems.Add("appSettings has no AshleySql; the job code cannot reach the database.");
@@ -119,72 +76,13 @@ public static class LegacyConfigFile
         }
         catch (ConfigurationErrorsException ex)
         {
-            problems.Add($"System.Configuration cannot read {Path.GetFileName(path)}: {ex.BareMessage}");
+            problems.Add(LegacyConfigDocument.CannotRead(path, ex));
         }
 
         return problems;
     }
 
-    /// <summary>The top-level sections .NET 10's System.Configuration knows without a declaration.</summary>
-    private static readonly HashSet<string> KnownSections = new(StringComparer.Ordinal)
-    {
-        "configSections", "appSettings", "connectionStrings", "configProtectedData", "startup", "runtime", "windows",
-        "assemblyBinding", "satelliteassemblies", "mscorlib", "system.diagnostics", "system.runtime.remoting",
-    };
-
-    private const string IgnoreSectionType = "System.Configuration.IgnoreSection, System.Configuration.ConfigurationManager";
-
     private const string SmtpSectionType = "System.Net.Configuration.SmtpSection, FurnitureWorker.LegacyJobs";
-
-    private static HashSet<string> Declared(XElement sections) =>
-        sections.Elements()
-            .Where(e => e.Name.LocalName is "section" or "sectionGroup")
-            .Select(e => (string?)e.Attribute("name"))
-            .OfType<string>()
-            .ToHashSet(StringComparer.Ordinal);
-
-    private static XElement Ignored(XNamespace ns, string name) =>
-        new(ns + "section", new XAttribute("name", name), new XAttribute("type", IgnoreSectionType));
-
-    /// <summary>system.net as .NET Framework's machine.config declared it, as far as the job code reads it.</summary>
-    private static XElement SystemNetGroup(XNamespace ns, XElement systemNet)
-    {
-        var group = new XElement(ns + "sectionGroup", new XAttribute("name", "system.net"));
-        foreach (var child in systemNet.Elements().Select(e => e.Name.LocalName).Distinct(StringComparer.Ordinal))
-        {
-            if (child == "mailSettings")
-            {
-                group.Add(new XElement(ns + "sectionGroup", new XAttribute("name", "mailSettings"),
-                    new XElement(ns + "section", new XAttribute("name", "smtp"), new XAttribute("type", SmtpSectionType))));
-            }
-            else
-            {
-                group.Add(Ignored(ns, child));
-            }
-        }
-
-        return group;
-    }
-
-    private static void CollectUndeclared(ConfigurationSectionGroup group, List<string> problems)
-    {
-        CollectUndeclared(group.Sections, group.SectionGroupName + "/", problems);
-        foreach (ConfigurationSectionGroup inner in group.SectionGroups)
-        {
-            CollectUndeclared(inner, problems);
-        }
-    }
-
-    private static void CollectUndeclared(ConfigurationSectionCollection sections, string prefix, List<string> problems)
-    {
-        foreach (string key in sections.Keys)
-        {
-            if (sections[key] is DefaultSection)
-            {
-                problems.Add($"Section {prefix}{key} is not declared, so System.Configuration cannot read the file; run --prepare-config.");
-            }
-        }
-    }
 
     private static Dictionary<string, string> BuildKeyMap()
     {

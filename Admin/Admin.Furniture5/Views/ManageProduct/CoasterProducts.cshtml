@@ -1,0 +1,150 @@
+@model Furniture5.Models.CoasterProductListViewModel
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+@{
+    ViewBag.Title = "Coaster Products List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string prevGroupName = "";
+}
+
+@if (Model.Products.Count > 0)
+{
+<h4>Coaster API products </h4>
+<p>
+    <b>Total:</b> <a href="@Url.Action("CoasterProducts", "ManageProduct")">@Model.CountOfAllProducts</a>,
+    <b>Without images:</b> <a href="@Url.Action("CoasterProducts", "ManageProduct", new { mode = "no_images" })">@Model.CountOfProductsWithoutImage</a>,
+    <b>Out of stock:</b> <a href="@Url.Action("CoasterProducts", "ManageProduct", new { mode = "out_of_stock" })">@Model.CountOfProductsOutOfStock</a>
+    <b>No weight:</b> <a href="@Url.Action("CoasterProducts", "ManageProduct", new { mode = "no_weight" })">@Model.CountOfProductsWithoutWeight</a>
+    
+</p>
+<style>
+    table td{
+        vertical-align:top !important;
+    }
+    .body-content{
+        width: 90% !important;
+    }
+    a {
+        cursor:pointer;
+    }
+</style>
+<script type="text/javascript">
+    function editNameForPorduct(sku) {
+
+        var actionUrl = "@Url.Action("UpdateCoasterProductName", "ManageProduct", new {})" + "?sku=" + sku + "&newName=" + encodeURIComponent($("#input" + sku).val());
+        $.ajax(actionUrl )
+            .done(function (data) {
+                if (data == 1) {
+                    //alert("success " + data);
+                    $("#fnt" + sku).text($("#input" + sku).val());
+                    $("#divName" + sku).show();
+                    $("#div" + sku).hide();
+                    $("#duplicate" + sku).hide();
+                } else {
+                    alert("You can not set up name wich already exists!");
+                }
+            });
+    }
+</script>
+<table width="100%">
+    <tr>
+        <th></th>
+        <th></th>
+        <th>SKU</th>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Collection</th>
+        <th>Price</th>
+        <th>Inventory</th>
+        <th style="padding-left:10px;">Json</th>
+    </tr>
+    @foreach (var product in Model.Products)
+    {
+<tr style="border-bottom: 1px solid lightgray;">
+    
+        <td colspan="2">
+            @if (string.IsNullOrEmpty(product.MainImageURL))
+            {
+                <img src="~/Images/image-coming-soon.jpg" width="100" />
+            }
+            else
+            {
+                <img src="@product.MainImageURL.Replace("HD.jpg", "900.jpg")" width="100" />
+            }
+        </td>
+    
+    @if (prevGroupName != product.Product.FieldForGrouping)
+    {
+        prevGroupName = product.Product.FieldForGrouping;
+
+<td>
+    @product.Sku
+    <br />    
+    <font style="font-size:10px;">Group: @product.Product.GroupNumber</font>
+    
+</td>
+    }
+    else
+    {
+<td style="background:lightgray;">
+    @product.Sku
+    <br />
+    <font style="font-size:10px;">Group: @product.Product.GroupNumber</font>    
+</td>
+    }
+    
+<td>
+    @{ 
+        string fntName = "fnt" + product.Product.Sku;
+        string divName = "divName" + product.Product.Sku;
+        string inputName = "input" + product.Product.Sku;
+        string divEditName = "div" + product.Product.Sku;
+        string duplicateName = "duplicate" + product.Product.Sku;
+    }
+    <span id="@divName">
+        <font id="@fntName">@product.Product.ProductName</font>
+        <a onclick=" $('#@divName').hide();$('#@divEditName').show(); ">edit</a>
+    </span>
+    <span id="@divEditName" style="display:none;">
+        <input id="@inputName" value="@product.Product.ProductName" style="width:300px;" />
+        <a onclick="editNameForPorduct('@product.Product.Sku');">update</a>
+        <a onclick=" $('#@divName').show();$('#@divEditName').hide();">cancel</a>
+    </span>
+    @if (product.Product.isDuplicatedName)
+    {
+        <b id="@duplicateName" style="color:red;padding-left:25px;">DUPLICATED</b>
+    }
+    <br />
+    <b>Description:</b>
+    @Html.Raw(product.Description)
+
+</td>
+<td>
+    @product.Product.Category
+    <br />
+    <b>Style: </b> @product.Product.Style
+    <br />
+    <b>Color:</b> @product.ProductFromAPI.MainColor <br />
+    @product.ProductFromAPI.MainFinish
+</td>
+    <td>
+        @product.Product.Collection
+    </td>
+    <td>
+        $@product.Product.Price
+    </td>
+    <td>
+        @product.Product.InventoryCount
+    </td>
+    <td style="padding-left:10px;">
+        <a target="_blank" href="@Url.Action("JsonForCoasterProducts", "ManageProduct", new { productNumber = product.Product.Sku })">json</a>
+    </td>
+</tr>
+    }
+
+</table>
+}
+else
+{
+    <h4>There are not any Coaster Products</h4>
+}

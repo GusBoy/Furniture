@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/shared/">
+    <Project Path="../Shared/Furniture.LegacyConfig/Furniture.LegacyConfig.csproj" />
+  </Folder>
   <Folder Name="/legacy/">
     <Project Path="FurnitureWorker.LegacyJobs/FurnitureWorker.LegacyJobs.csproj" />
   </Folder>

@@ -72,7 +72,9 @@ public abstract class AdminSiteTests<TProgram>(AdminSite<TProgram> site) : IClas
         Assert.Equal(SameSiteMode.Lax, cookie.SameSite);
         Assert.Equal("/", cookie.Path.Value);
         Assert.Null(cookie.Domain.Value);
-        Assert.Equal(Site.Time.GetUtcNow().AddMinutes(45), cookie.Expires);
+        // The Expires header has whole seconds.
+        var expected = Site.Time.GetUtcNow().AddMinutes(45);
+        Assert.Equal(expected.AddTicks(-(expected.Ticks % TimeSpan.TicksPerSecond)), cookie.Expires);
     }
 
     [Fact]
@@ -124,10 +126,19 @@ public abstract class AdminSiteTests<TProgram>(AdminSite<TProgram> site) : IClas
     [Fact]
     public async Task Registration_is_gone()
     {
-        var client = Site.CreateClient();
+        // A stranger is sent to the sign-in page (the fallback policy covers unknown addresses too), and gets no cookie.
+        var stranger = Site.CreateClient();
+        var post = await stranger.PostAsync("/Account/Register", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Login"] = "someone",
+        }), Ct);
+        Assert.Equal(HttpStatusCode.Redirect, post.StatusCode);
+        Assert.Contains("/Account/Login", post.Headers.Location!.ToString(), StringComparison.Ordinal);
+        Assert.False(post.Headers.Contains("Set-Cookie") && post.Headers.GetValues("Set-Cookie").Any(c => c.Contains(".auth", StringComparison.Ordinal)));
 
+        // Signed in, the address does not exist.
+        var client = await Site.SignedInClientAsync();
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/Account/Register", Ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsync("/Account/Register", new StringContent(""), Ct)).StatusCode);
     }
 
     [Fact]

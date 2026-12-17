@@ -1,0 +1,167 @@
+
+@model Furniture5.Models.EntityListViewModel
+
+@{
+    ViewData["Title"] = "View";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var m = new Furniture5.Models.Entity();
+    int cnt = 0;
+}
+@if (ViewBag.id == "itemClass")
+{
+    <text><h1>View by  Serialid and Itemclass, Status:New, Current, with Images</h1>  </text>
+}
+else
+{
+    <text><h1>View by serialid , Status:New, Current, with Images</h1> </text>
+
+}
+
+<p>
+    @*<a asp-action="Create">Create New</a>*@
+    Products qty: @Model.EntityList.Count  qty all: @Model.EntityList.Sum(c => c.Entities.Count)
+</p>
+
+
+@*@if (Model.PageViewModel.HasPreviousPage)
+    {
+        <a class="btn btn-default btn" href="/home/EntityList/@(+Model.PageViewModel.PageNumber - 1)">Back <i class="glyphicon glyphicon-chevron-left"></i></a>
+    }
+
+    @if (Model.PageViewModel.HasNextPage)
+    {
+        <a class="btn btn-default btn" href="/home/EntityList/@(+Model.PageViewModel.PageNumber + 1)">Forward <i class="glyphicon glyphicon-chevron-right"></i></a>
+    }*@
+
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => m.status)
+            </th>
+
+            <th>
+                @Html.DisplayNameFor(model => m.itemName)
+            </th>
+
+            <th>
+                @Html.DisplayNameFor(model => m.brandName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.sku)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => m.seriesId)
+            </th>
+
+            <th>
+                @Html.DisplayNameFor(model => m.itemRoomImage)
+            </th>
+
+
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.EntityList)
+        {
+            <tr>
+                <td>
+                    @if (item.Info.status.Contains("Discontinued"))
+                    {
+                        <text><span class="bg-danger text-white">
+                                @Html.DisplayFor(modelItem => item.Info.status)
+                            </span>
+                        </text>
+                    }
+                    else
+                    {<text>
+                            @Html.DisplayFor(modelItem => item.Info.status)
+                    </text>
+                }
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Info.itemName)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Info.brandName)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Info.sku)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Info.seriesId)
+                </td>
+                <td nowrap>
+                    <table class="intdetail">
+                        <tr>
+                            <th>ItemName</th>
+                            <th>ItemClass</th>
+                            <th>Status</th>
+                            <th>Color/<br />colorSwatch</th>
+
+
+                            <th>SKU</th>
+                        </tr>
+                        @foreach (var it in item.Entities)
+                        {
+                            <text>
+                                <tr>
+                                    <td alt="itemName">
+                                        @it.itemName<br />
+                                        @if (String.IsNullOrEmpty(it.mediumImageUrl))
+                                        {
+                                            <text><img width="200" height="100" src="@it.knockout" /></text>
+                                        }
+                                        else
+                                        {<text>
+                                                @if (it.mediumImageUrl.Contains("NOIMAGEAVAILABLE"))
+                                                {
+                                                    <img width="200" height="100" src="~/Content/noimage.jpg" />
+                                                }
+                                                else
+                                                {
+                                                    <img width="200" height="100" src="@it.mediumImageUrl" />
+                                                }
+                                        </text>}
+                                    </td>
+                                    <td alt="itemClass">@it.itemClass</td>
+                                    <td alt="status">@it.status</td>
+                                    <td alt="Color">@it.color <img width="15" height="15" src="@it.colorSwatch" /></td>
+                                    <td>@Html.ActionLink(it.sku, "EntityProductsApiDetails", "Home", new { id = cnt++ }, new { target = "_blank" })</td>
+                                </tr>
+
+
+
+
+
+
+
+                            </text>
+                        }
+                    </table>
+
+                </td>
+
+                @*<td>
+                        @Html.ActionLink("Details", "EntityListDetails", "Home", new { id= item.Info.sku },null)
+
+                    </td>*@
+
+
+
+            </tr>
+        }
+    </tbody>
+</table>
+
+@*@if (Model.PageViewModel.HasPreviousPage)
+    {
+        <a class="btn btn-default btn" href="/home/EntityList/@(+Model.PageViewModel.PageNumber - 1)">Back <i class="glyphicon glyphicon-chevron-left"></i></a>
+    }
+
+    @if (Model.PageViewModel.HasNextPage)
+    {
+        <a class="btn btn-default btn" href="/home/EntityList/@(+Model.PageViewModel.PageNumber + 1)">Forward <i class="glyphicon glyphicon-chevron-right"></i></a>
+    }*@

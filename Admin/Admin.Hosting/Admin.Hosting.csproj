@@ -13,7 +13,10 @@
     <PackageReference Include="NLog.Web.AspNetCore" />
     <!-- MVC 5's Json() wrote PascalCase names and public fields, which the legacy views' scripts read. -->
     <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" />
-    <PackageReference Include="System.Configuration.ConfigurationManager" />
+    <!-- 10.0.x to match System.Runtime.Caching 10.0.16 (the central 8.0.0 is the net48 pin). -->
+    <PackageReference Include="System.Configuration.ConfigurationManager" VersionOverride="10.0.16" />
+    <!-- HttpRuntime.Cache of the legacy code (LegacyCache). -->
+    <PackageReference Include="System.Runtime.Caching" />
     <!-- The readiness check opens the same database as the legacy code (AshleySql). -->
     <PackageReference Include="Microsoft.Data.SqlClient" />
     <!-- Security pins, as in the worker: Azure.Identity/MSAL (GHSA-m5vv-6r4h-3vj9) under Microsoft.Data.SqlClient. -->

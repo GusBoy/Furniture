@@ -1,0 +1,116 @@
+@model IEnumerable<FurnitureCommon.SeriesEntity>
+
+@{
+    ViewBag.Title = "EntitySeriesAsync";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>EntityDirect Series  @Model.Count()</h2>
+
+ 
+<table class="table sortable">
+    <tr>
+        <th>
+            @Html.DisplayNameFor(model => model.name)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.color)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.division)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.features)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.lifestyle)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.mainImage)
+        </th>
+
+        <th>
+            @Html.DisplayNameFor(model => model.seriesIntroDate)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.showroom)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.status)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.seriesGroupingDescription)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.seriesGroupingDescriptionKey)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.lastModifiedDateTime)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.resources)
+        </th>
+    </tr>
+
+@foreach (var item in Model) {
+<tr>
+    <td>
+        @Html.DisplayFor(modelItem => item.name)
+    </td>
+    <td>
+        @foreach(var it in item.color)
+                {
+                    @it <text><br/></text>
+                }
+    </td>
+    <td>
+        @Html.DisplayFor(modelItem => item.division)
+    </td>
+    <td>
+        @Html.DisplayFor(modelItem => item.features)
+    </td>
+    <td>
+        @Html.DisplayFor(modelItem => item.lifestyle)
+    </td>
+    <td>
+        <img width="100" height="100" src="@item.mainImage" />
+    </td>
+
+    <td>
+        @Html.DisplayFor(modelItem => item.seriesIntroDate)
+    </td>
+    <td>
+        @Html.DisplayFor(modelItem => item.showroom)
+    </td>
+    <td>
+        @Html.DisplayFor(modelItem => item.status)
+    </td>
+    <td>
+        @Html.DisplayFor(modelItem => item.seriesGroupingDescription)
+    </td>
+    <td>
+        @Html.DisplayFor(modelItem => item.seriesGroupingDescriptionKey)
+    </td>
+    <td>
+        @Html.DisplayFor(modelItem => item.lastModifiedDateTime)
+    </td>
+
+    <td>
+        @foreach (var im in item.resources.images)
+        {
+            <img width="100" height="100" src="@im.href" />
+            <table>
+                @foreach (var h in im.hotspots)
+                {
+                <tr>
+                    <td>@Html.ActionLink(h.sku, "EntityDirect", "Home", new { id = h.sku }, new { target = "_blank" })</td>
+                </tr>
+                }
+            </table>
+                }
+            </td>
+</tr>
+}
+
+</table>
+<script type="text/javascript" src="~/Scripts/site.js"></script>

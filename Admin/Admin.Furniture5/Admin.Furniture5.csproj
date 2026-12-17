@@ -18,5 +18,23 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Admin.Hosting\Admin.Hosting.csproj" />
+    <ProjectReference Include="..\..\FurnitureCommon\FurnitureCommon.csproj" />
+    <ProjectReference Include="..\..\FurnitureDatabase\FurnitureDatabase.csproj" />
+    <ProjectReference Include="..\..\AshleyApi\AshleyApi.csproj" />
+    <ProjectReference Include="..\..\BigCommerceAPI\BigCommerceAPI.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CsvHelper" />
+    <PackageReference Include="CSVLibraryAK" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" />
+    <PackageReference Include="Newtonsoft.Json" />
+    <PackageReference Include="NLog.Web.AspNetCore" />
+    <!-- 10.0.x to match System.Runtime.Caching 10.0.16 (the central 8.0.0 is the net48 pin). -->
+    <PackageReference Include="System.Configuration.ConfigurationManager" VersionOverride="10.0.16" />
+    <PackageReference Include="System.Runtime.Caching" />
+    <!-- Security pins (same as the worker): Azure.Identity/MSAL under Microsoft.Data.SqlClient. -->
+    <PackageReference Include="Azure.Identity" VersionOverride="1.21.0" />
+    <PackageReference Include="Microsoft.Identity.Client" VersionOverride="4.94.0" />
+    <PackageReference Include="Microsoft.Identity.Client.Extensions.Msal" VersionOverride="4.94.0" />
   </ItemGroup>
 </Project>

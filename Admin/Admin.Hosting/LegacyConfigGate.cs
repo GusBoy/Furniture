@@ -1,4 +1,5 @@
 using System.Configuration;
+using Admin.Auth;
 using Furniture.LegacyConfig;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -36,9 +37,7 @@ internal sealed partial class LegacyConfigGate(
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
-    internal static List<string> Problems(string path, string sourceName) => throw new NotImplementedException();
-
-    private static List<string> ProblemsOld(string path, string sourceName, Admin.Auth.ICredentialSource credentials)
+    internal static List<string> Problems(string path, string sourceName)
     {
         var problems = LegacyConfigDocument.Problems(path, sourceName).ToList();
         if (problems.Count > 0)
@@ -57,12 +56,12 @@ internal sealed partial class LegacyConfigGate(
         }
         catch (ConfigurationErrorsException ex)
         {
-            problems.Add($"System.Configuration cannot read {Path.GetFileName(path)}: {ex.BareMessage}");
+            problems.Add(LegacyConfigDocument.CannotRead(path, ex));
         }
 
         try
         {
-            if (credentials.Current.Count == 0)
+            if (FormsCredentials.Load(path).Count == 0)
             {
                 problems.Add("system.web/authentication/forms/credentials has no user; nobody could sign in.");
             }

@@ -1,0 +1,113 @@
+@{
+    ViewBag.Title = "Home Page";
+}
+<font style="float:right;">Last Updated from Ashley: @ViewBag.GetLastAshelyUpdateDate &nbsp;</font>
+<div class="jumbotron">
+
+    <h3>Using Ashley API</h3>
+
+
+    <p><a href="/HOME/EntityProductsApi" class="btn btn-primary btn-lg">API Product Not grouped  -  Status:New,Current, with Images</a></p><br />
+
+    <p><a href="/HOME/EntityProductsApiBySerial" class="btn btn-primary btn-lg">API Product Group By SerialId - Status:New,Current, with Images</a></p><br />
+
+    <p><a href="/HOME/EntityProductsApiBySerial/itemClass" class="btn btn-primary btn-lg">API Product Group By SerialId and ItemClass -  Status:New,Current, with Images</a></p>
+    <br />
+    <p><a href="/HOME/EntitySeriesAsync" class="btn btn-primary btn-lg"> API Series List (Realtime)</a></p>
+
+    <p><a href="/HOME/EntityPackageApi" class="btn btn-primary btn-lg">Packages API</a></p>
+
+    <p><a href="/HOME/AshelyWithNoImages" class="btn bg-danger btn-lg">Ashely Products With No Images</a></p><br />
+
+    <h3>Using Ashley Direct data</h3>
+
+
+    <p><a href="/HOME/EntityProductDirect/by3All" class="btn btn-primary btn-lg">Entity Product  Direct Group by Short SerialId (3 symbols) -  All Products</a></p>
+    <br />
+    <p><a href="/HOME/EntityProductDirect/by3Real" class="btn btn-primary btn-lg">Entity Product  Direct Group by Short SerialId (3 symbols) - Available now </a></p>
+    <br />
+    <p>
+        <a href="/HOME/CategoryHierarchy" class="btn btn-primary btn-lg">Category Hierarchy</a> <a href="/HOME/CategoryHierarchyV2" class="btn btn-primary btn-lg">Category Hierarchy v2</a>
+        <a href="/HOME/AllColors" class="btn btn-primary btn-lg">All Colors</a>
+    </p>
+
+
+
+    <h3>Using Wondersign data </h3>
+
+    @*<p><a href="/HOME/EntityWondersignBySerialIdAndTypeProduct" class="btn btn-primary btn-lg">Entity Wondersign Group By SerialId And TypeProduct</a></p>*@
+
+    <p><a href="/HOME/EntityWondersign" class="btn btn-primary btn-lg">Entity Wondersign Group By SerialId </a></p>
+
+    <h3>BigCommerce Classic Database</h3>
+    <p>
+        <a href="/HOME/BigCommerceList" class="btn btn-primary btn-lg">BigCommerce List</a>
+        <a href="/ManageProduct/Duplicate" class="btn btn-primary btn-lg">Duplicate List</a>
+        <a href="/MapCategory/List" class="btn btn-primary btn-lg">Mapping Category List</a>
+        <a href="/HOME/BigCommerceList?express=true" class="btn btn-primary btn-lg">BigCommerce List(Express only)</a>
+    </p>
+    <h3>BigCommerce Modern Database (Customer)</h3>
+    <p>
+        <a href="/HOME/BigCommerceList" class="btn btn-primary btn-lg">BigCommerce List - not implemented</a>
+        <a href="/ManageProduct/Duplicate" class="btn btn-primary btn-lg">Duplicate List - not implemented</a>
+        <a href="/MapCategoryCustomer/List" class="btn btn-primary btn-lg">Mapping Category List by Customer</a>
+    </p>
+    <br />    <br />
+    @if (Furniture5.Code.SSettings.UseNewVersion)
+    {
+        <h3 class="disabled">BigCommerce Modern Database divided by Customer settings</h3>
+        <p>
+            <a href="/HOME/BigCommerceList" class="btn btn-primary btn-lg disabled">BigCommerce List</a>
+            <a href="/ManageProductCustomer/Duplicate" class="btn btn-primary btn-lg disabled">Duplicate List</a>
+            <a href="/MapCategoryCustomer/List" class="btn btn-primary btn-lg disabled">Mapping Category List</a>
+        </p>
+    }
+
+    <hr />   <h3>Inventory </h3>
+
+
+    <p>
+        <a href="/HOME/EntityInventory" class="btn btn-primary btn-lg">Ashley In Stock</a>
+        <a href="/HOME/OutOfStockReport" class="btn btn-primary btn-lg">Ashley Out of Stoсk</a>
+        <a href="/HOME/OutOfStockReportSubscribedToday" class="btn btn-primary btn-lg">Ashley Out of Stoсk Subscribed Today</a>
+    </p>
+
+    <p>
+        <a href="/HOME/OutOfStockReportToday" class="btn btn-primary btn-lg">Send All Report Today</a>
+        <a href="/HOME/NewProducts" class="btn btn-primary btn-lg">New Products</a>
+        <a href="/HOME/SendSubscribedToday" class="btn btn-primary btn-lg">Send Subscribed</a>
+        <a href="/HOME/GetSubscribed" class="btn btn-primary btn-lg">Subscribed</a>
+    </p>
+    @*<p><a href="/HOME/GregImport" class="btn btn-primary btn-lg">Greg Import</a></p>*@
+
+    <hr />   <h3>Coaster API</h3>
+
+    <p>
+        <a href="/ManageProduct/CoasterProducts" class="btn btn-primary btn-lg">Products from API</a>
+        <a href="/ManageProduct/CoasterAdditionalFieldsList" class="btn btn-primary btn-lg">Additional Fields</a>
+        <a href="/MapCategory/List?mode=coaster" class="btn btn-primary btn-lg">Mapping Category List</a>
+        <a href="/ManageProduct/CoasterProducts?mode=duplicated" class="btn btn-primary btn-lg">Duplicated Names</a>
+
+        <a href="/HOME/BigCommerceCoasterList" class="btn btn-primary btn-lg">BigCommerce Coaster List</a>
+    </p>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <h2>JSON templates</h2>
+        <p>
+            <a href="/Home/GetFullProductJSONAshleyDirect">Ashley Direct common json schema</a>
+        </p>
+        <p> <a href="/Home/GetFullProductJSONAshleyDirect/api">Ashley API common json schema</a></p>
+    </div>
+    <div class="col-md-4">
+        <h2>Get more libraries</h2>
+        <p>NuGet is a free Visual Studio extension that makes it easy to add, remove, and update libraries and tools in Visual Studio projects.</p>
+        <p><a class="btn btn-default" href="https://go.microsoft.com/fwlink/?LinkId=301866">Learn more &raquo;</a></p>
+    </div>
+    <div class="col-md-4">
+        <h2>Web Hosting</h2>
+        <p>You can easily find a web hosting company that offers the right mix of features and price for your applications.</p>
+        <p><a class="btn btn-default" href="https://go.microsoft.com/fwlink/?LinkId=301867">Learn more &raquo;</a></p>
+    </div>
+</div>

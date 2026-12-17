@@ -1,0 +1,22 @@
+@model FurnitureDatabase.Model.ProductImportedDTO
+@{
+    ViewBag.Title = "GetFullProductJSONAshleyDirect";
+}
+
+@if (ViewBag.id == "api")
+{
+    <h2>Full Product JSON Ashley API</h2>
+}
+else
+{
+    <h2>Full Product JSON AshleyDirect</h2>
+}
+
+@*@Html.ActionLink("Only Packages", "GetFullProductJSONAshleyDirect", "Home", new { id = "pkg" },null)
+    |
+    @Html.ActionLink("Without Packages", "GetFullProductJSONAshleyDirect", "Home", new { id = "" },null)*@
+
+<textarea rows="30" style="width: 100% !important; max-width:1500px !important;">
+@Html.Raw( Model.FullData )
+</textarea>
+

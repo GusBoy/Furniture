@@ -2,9 +2,9 @@ ClientWeb Account Login ANY anonymous
 ClientWeb Account Login POST anonymous
 ClientWeb Account Logout ANY
 ClientWeb Account Register ANY anonymous
-ClientWeb Home AshleyLogin ANY
+ClientWeb Home AshleyLogin GET
 ClientWeb Home AshleyLogin POST
-ClientWeb Home AshleyLoginUpdated ANY
+ClientWeb Home AshleyLoginUpdated GET
 ClientWeb Home Index ANY
 ClientWeb Home Start ANY
 Furniture5 Account Login ANY anonymous
