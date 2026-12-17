@@ -37,6 +37,7 @@ public static class Database
             CREATE ROLE of_jobs LOGIN PASSWORD '{Password}' IN ROLE analytics_jobs;
             CREATE ROLE of_read LOGIN PASSWORD '{Password}' IN ROLE analytics_read;
             CREATE ROLE of_console LOGIN PASSWORD '{Password}' IN ROLE analytics_admin;
+            CREATE ROLE of_modes LOGIN PASSWORD '{Password}' IN ROLE analytics_modes;
             """);
     }
 
@@ -56,7 +57,7 @@ public static class Database
               LOOP EXECUTE format('DROP TABLE analytics.%I', p); END LOOP;
             END $$;
             TRUNCATE analytics.event, analytics.store, analytics.job_run, analytics.daily_store, analytics.daily_facet, analytics.daily_search,
-              analytics.daily_zero, analytics.admin_event, analytics.settings_history, analytics.audit_log, analytics.category, analytics.client_note, analytics.client_tag,
+              analytics.daily_zero, analytics.admin_event, analytics.settings_history, analytics.audit_log, analytics.category, analytics.client_note, analytics.client_tag, analytics.mode_request,
               analytics.console_users, analytics.console_roles, analytics.console_userroles, analytics.console_userclaims,
               analytics.console_roleclaims, analytics.console_userlogins, analytics.console_usertokens, analytics.console_userpasskeys RESTART IDENTITY CASCADE;
             """);

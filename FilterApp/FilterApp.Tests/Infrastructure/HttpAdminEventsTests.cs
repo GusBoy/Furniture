@@ -83,6 +83,27 @@ public sealed class HttpAdminEventsTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task A_console_mode_change_goes_without_a_user_and_with_the_new_mode_and_sample_in_shop()
+    {
+        var current = FilterSettings.ForNewStore("abc123");
+        current.ApplyAnalyticsMode("full");
+        current.AnalyticsSample = 0.5;
+        settings.Put("abc123", current);
+        var sut = await StartAsync();
+
+        sut.ModeChanged(Record, "counts", "full", "console");
+        var sent = await handler.WaitForAsync(1);
+
+        Assert.Equal("analytics_mode_changed", (string?)sent[0].Body["name"]);
+        Assert.Null(sent[0].Body["user"]);
+        Assert.Equal("counts", (string?)sent[0].Body["props"]!["from"]);
+        Assert.Equal("full", (string?)sent[0].Body["props"]!["to"]);
+        Assert.Equal("console", (string?)sent[0].Body["props"]!["by"]);
+        Assert.Equal("full", (string?)sent[0].Body["shop"]!["mode"]);
+        Assert.Equal(0.5, (double?)sent[0].Body["shop"]!["sample"]);
+    }
+
+    [Fact]
     public async Task The_snapshot_is_taken_when_the_event_is_reported()
     {
         var after = FilterSettings.ForNewStore("abc123");

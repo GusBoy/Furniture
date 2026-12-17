@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddScoped<SaveSettings>();
         services.AddScoped<UninstallApp>();
         services.AddScoped<ReportLeftUnsaved>();
+        services.AddScoped<ApplyModeRequest>();
         return services;
     }
 }

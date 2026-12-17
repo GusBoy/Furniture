@@ -36,6 +36,8 @@ public sealed class HandlerFixture
 
     public SaveSettings Save() => new(Stores, Settings, Storefront, NullLogger<SaveSettings>.Instance, Admin);
 
+    public ApplyModeRequest ApplyMode() => new(Stores, Settings, Storefront, Admin, NullLogger<ApplyModeRequest>.Instance);
+
     public UninstallApp Uninstall() => new(Stores, Storefront, NullLogger<UninstallApp>.Instance, Admin);
 
     public void Installed(string token = "token-1") =>

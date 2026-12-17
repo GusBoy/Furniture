@@ -79,6 +79,9 @@ public sealed partial class HttpAdminEvents : BackgroundService, IAdminEvents
     public void LeftUnsaved(StoreRecord store, string? user) =>
         Report(store, shop => [AdminEvents.LeftUnsaved(store.Store.Value, user, shop)]);
 
+    public void ModeChanged(StoreRecord store, string fromMode, string toMode, string by) =>
+        Report(store, shop => [AdminEvents.ModeChanged(store.Store.Value, fromMode, toMode, by, shop)]);
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         await foreach (var pending in queue.Reader.ReadAllAsync(stoppingToken).ConfigureAwait(false))

@@ -32,7 +32,8 @@ public static partial class AdminParse
         ["token_problem"] = p => Keep(p, ("reason", v => v.GetValueKind() == JsonValueKind.String && ((string?)v)?.Length <= 60)),
         ["analytics_mode_changed"] = p => Keep(p,
             ("from", v => v.GetValueKind() == JsonValueKind.String && Modes.Contains((string)v!)),
-            ("to", v => v.GetValueKind() == JsonValueKind.String && Modes.Contains((string)v!))),
+            ("to", v => v.GetValueKind() == JsonValueKind.String && Modes.Contains((string)v!)),
+            ("by", v => v.GetValueKind() == JsonValueKind.String && (string?)v == "console")),
         ["settings_left_unsaved"] = _ => [],
     };
 

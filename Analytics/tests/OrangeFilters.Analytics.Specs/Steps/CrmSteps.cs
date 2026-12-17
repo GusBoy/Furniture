@@ -286,6 +286,100 @@ public sealed class CrmSteps(IngestWorld ingest, ScreenWorld screens, ConsoleWor
         Assert.DoesNotContain(text, Encoding.UTF8.GetString(ReportCsv.ToUtf8(table)), StringComparison.Ordinal);
     }
 
+    // ---------- Mode change from the console (task 5.3.1) ----------
+
+    [Given(@"^Гас вошёл в консоль заново$")]
+    public async Task ГасВошёлЗаново()
+    {
+        if (!console.AuthenticatorKeys.ContainsKey("gus")) await console.CreateAdminAsync("gus");
+        await console.SignInAsync("gus");
+    }
+
+    [Given(@"^с его входа прошло (\d+) минут$")]
+    public void СВходаПрошло(int minutes) => console.Clock.Advance(TimeSpan.FromMinutes(minutes));
+
+    [Given(@"^у ""([^""]*)"" есть неприменённый запрос режима ""([^""]*)""$")]
+    public async Task ЕстьНеприменённыйЗапрос(string store, string mode)
+    {
+        await ГасВошёлЗаново();
+        await ПроситРежим(store, mode, null);
+        Assert.True(ConsoleWorld.IsRedirect(console.LastResponse));
+    }
+
+    [When(@"^он просит для ""([^""]*)"" режим ""([^""]*)"" с долей выборки ([\d.]+)$")]
+    public Task ПроситРежимСДолей(string store, string mode, string sample) => ПроситРежим(store, mode, sample);
+
+    [When(@"^Гас просит для ""([^""]*)"" режим ""([^""]*)""$")]
+    [When(@"^он просит для ""([^""]*)"" режим ""([^""]*)""$")]
+    public Task ПроситРежимБезДоли(string store, string mode) => ПроситРежим(store, mode, null);
+
+    private async Task ПроситРежим(string store, string mode, string? sample)
+    {
+        await EnsureStoreAsync(store);
+        var fields = new Dictionary<string, string> { ["mode"] = mode };
+        if (sample is not null) fields["sample"] = sample;
+        await console.SubmitAsync(await CardAsync(store), fields, form: "form[data-form='mode']");
+    }
+
+    /// <summary>
+    /// What FilterApp.Web's worker does (FilterApp.Tests checks the use case against fakes): it reads the waiting requests under a
+    /// login in analytics_modes, applies each to the store's settings and tags, reports analytics_mode_changed by "console" with
+    /// the new mode in "shop" through the real admin ingest, and marks the request.
+    /// </summary>
+    [When(@"^приложение применяет запросы режима$")]
+    public async Task ПриложениеПрименяет()
+    {
+        await using var source = Npgsql.NpgsqlDataSource.Create(Database.As("of_modes"));
+        var inbox = new ModeRequestInbox(source);
+        foreach (var request in await inbox.PendingAsync(10))
+        {
+            var from = await Database.ScalarAsync<string>($"SELECT mode FROM analytics.store WHERE store_hash = '{request.StoreHash}'");
+            await SendAsync(AdminEvents.ModeChanged(request.StoreHash, from, request.Mode, "console",
+                AdminEvents.Shop(Domain(request.StoreHash), request.Mode, $"k-{request.StoreHash}", request.SampleRate)));
+            Assert.True(await inbox.MarkAsync(request.Id, ModeRequestResults.Applied, Now));
+            Assert.False(await inbox.MarkAsync(request.Id, ModeRequestResults.Failed, Now), "a request is marked once");
+        }
+    }
+
+    [Then(@"^в карточке ""([^""]*)"" видно «([^»]*)»$")]
+    public async Task ВКарточкеВидно(string store, string text)
+    {
+        await console.GetAsync(await CardAsync(store));
+        Assert.Equal(System.Net.HttpStatusCode.OK, console.LastResponse.StatusCode);
+        var row = console.LastPage.QuerySelectorAll("table[data-report='client-summary'] tr")
+            .Single(tr => tr.QuerySelector("th, td")?.TextContent.Trim() == "Запрос режима");
+        Assert.Contains(text, row.TextContent, StringComparison.Ordinal);
+    }
+
+    [Then(@"^у ""([^""]*)"" режим ""([^""]*)"" и доля выборки ([\d.]+)$")]
+    public static async Task РежимИДоля(string store, string mode, string sample)
+    {
+        Assert.Equal(mode, await Database.ScalarAsync<string>($"SELECT mode FROM analytics.store WHERE store_hash = '{store}'"));
+        Assert.Equal(double.Parse(sample, System.Globalization.CultureInfo.InvariantCulture),
+            await Database.ScalarAsync<double>($"SELECT round(sample_rate::numeric, 4)::float8 FROM analytics.store WHERE store_hash = '{store}'"));
+        Assert.Equal(0L, await Database.ScalarAsync<long>("SELECT count(*) FROM analytics.mode_request WHERE applied_at IS NULL"));
+        Assert.Equal(1L, await Database.ScalarAsync<long>("SELECT count(*) FROM analytics.audit_log WHERE action = 'mode_requested' AND actor = 'gus'"));
+        Assert.Equal(0L, await Database.ScalarAsync<long>("SELECT count(*) FROM analytics.admin_event WHERE name = 'analytics_mode_changed' AND user_hash IS NOT NULL"));
+    }
+
+    [Then(@"^у ""([^""]*)"" один неприменённый запрос, и это ""([^""]*)""$")]
+    public static async Task ОдинНеприменённый(string store, string mode)
+    {
+        var waiting = await Database.ColumnAsync(
+            $"SELECT r.mode FROM analytics.mode_request r JOIN analytics.store s USING (store_id) WHERE s.store_hash = '{store}' AND r.applied_at IS NULL");
+        Assert.Equal([mode], waiting);
+        Assert.Equal(1L, await Database.ScalarAsync<long>(
+            "SELECT count(*) FROM analytics.audit_log WHERE action = 'mode_requested' AND (details->>'replaced')::boolean"));
+    }
+
+    [Then(@"^запроса режима нет, и консоль просит войти заново$")]
+    public async Task ЗапросаНет()
+    {
+        Assert.Equal(0L, await Database.ScalarAsync<long>("SELECT count(*) FROM analytics.mode_request"));
+        Assert.True(ConsoleWorld.IsRedirect(console.LastResponse));
+        Assert.Contains("reason=fresh", console.LastResponse.Headers.Location!.OriginalString, StringComparison.Ordinal);
+    }
+
     private sealed class FixedContacts(Dictionary<string, string> emails) : OrangeFilters.ConsoleApp.Clients.IStoreContacts
     {
         public Task<StoreContact> ContactAsync(string storeHash, CancellationToken ct) => Task.FromResult(new StoreContact(emails.GetValueOrDefault(storeHash)));

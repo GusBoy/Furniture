@@ -36,6 +36,19 @@
         </datalist>
         <button type="submit">Добавить метку</button>
     </form>
+    <h2>Режим аналитики</h2>
+    <form method="post" asp-page-handler="mode" data-form="mode">
+        <label>Режим
+            <select name="mode">
+                @foreach (var mode in ModeRequests.Modes)
+                {
+                    <option value="@mode" selected="@(mode == card.Store.Mode)">@mode</option>
+                }
+            </select>
+        </label>
+        <label>Доля выборки <input name="sample" inputmode="decimal" placeholder="не менять" /></label>
+        <button type="submit">Попросить приложение сменить режим</button>
+    </form>
     <h2>Новая заметка</h2>
     <form method="post" asp-page-handler="note" data-form="note">
         <textarea name="text" rows="3" maxlength="@ClientNotes.MaxNote" required aria-label="Текст заметки"></textarea>

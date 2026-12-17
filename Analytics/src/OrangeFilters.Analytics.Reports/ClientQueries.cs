@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Npgsql;
@@ -71,7 +72,12 @@ public sealed class ClientQueries(NpgsqlDataSource dataSource)
             SELECT at, author, text FROM analytics.client_note WHERE store_id = @store ORDER BY at DESC, id DESC LIMIT {ReportQueries.TopRows}
             """, [("store", storeId)], r => new ClientNote(r.GetFieldValue<DateTimeOffset>(0), r.GetString(1), r.GetString(2)), ct)
             .ConfigureAwait(false);
-        return new ClientCardReport(client, hash.Single(), timeline, notes);
+        var request = await _db.ListAsync("""
+            SELECT mode, sample_rate, requested_by, requested_at, result FROM analytics.mode_request
+            WHERE store_id = @store ORDER BY requested_at DESC, id DESC LIMIT 1
+            """, [("store", storeId)], r => new ModeRequestStatus(r.GetString(0), r.IsDBNull(1) ? null : Math.Round(r.GetFloat(1), 4),
+                r.GetString(2), r.GetFieldValue<DateTimeOffset>(3), ReportQueries.Text(r, 4)), ct).ConfigureAwait(false);
+        return new ClientCardReport(client, hash.Single(), timeline, notes, request.SingleOrDefault());
     }
 
     private async Task<List<ClientRow>> RowsAsync(int? storeId, DateTimeOffset now, CancellationToken ct) =>
@@ -144,6 +150,21 @@ public sealed class CrmOverviewReport(DateTimeOffset now, IReadOnlyList<ClientRo
 
 public sealed record ClientNote(DateTimeOffset At, string Author, string Text);
 
+/// <summary>The console's latest mode request for a store (task 5.3.1); a null result means it still waits for the app.</summary>
+public sealed record ModeRequestStatus(string Mode, double? SampleRate, string RequestedBy, DateTimeOffset RequestedAt, string? Result)
+{
+    public string Text => $"{Mode}{(SampleRate is { } s ? ", доля " + s.ToString("0.####", CultureInfo.InvariantCulture) : "")} — {State}";
+
+    public string State => Result switch
+    {
+        null => "ждёт применения",
+        ModeRequestResults.Applied => "применено",
+        ModeRequestResults.NotInstalled => "не применено: приложение удалено",
+        ModeRequestResults.NotReady => "не применено: магазин ещё не настроен",
+        _ => "ошибка: приложение не смогло применить",
+    };
+}
+
 public sealed record ClientTimelineRow(DateTimeOffset At, string Name, string? User, JsonObject Props, IReadOnlyList<string> Changed);
 
 /// <summary>
@@ -151,7 +172,7 @@ public sealed record ClientTimelineRow(DateTimeOffset At, string Name, string? U
 /// fields' names and a few plain details are shown, never settings values, keys or tokens.
 /// </summary>
 public sealed class ClientCardReport(ClientRow client, string storeHash, IReadOnlyList<ClientTimelineRow> timeline,
-    IReadOnlyList<ClientNote>? notes = null) : Report
+    IReadOnlyList<ClientNote>? notes = null, ModeRequestStatus? modeRequest = null) : Report
 {
     /// <summary>Event props shown on the card; anything else in props stays out of it.</summary>
     private static readonly string[] ShownProps = ["reason", "ready", "mode", "sample_rate", "by"];
@@ -168,6 +189,9 @@ public sealed class ClientCardReport(ClientRow client, string storeHash, IReadOn
     /// <summary>Gus's notes on the client, newest first.</summary>
     public IReadOnlyList<ClientNote> Notes { get; } = notes ?? [];
 
+    /// <summary>The console's latest request to change the mode, if any.</summary>
+    public ModeRequestStatus? ModeRequest { get; } = modeRequest;
+
     public ReportTable NotesTable => new("client-notes", ["Время", "Автор", "Заметка"],
         [.. Notes.Select(n => (IReadOnlyList<string>)[Cell.Time(n.At, Store.Zone), n.Author, n.Text])]);
 
@@ -177,6 +201,7 @@ public sealed class ClientCardReport(ClientRow client, string storeHash, IReadOn
         ["Метки", Client.Tags.Count == 0 ? "—" : string.Join(", ", Client.Tags)],
         ["Здоровье", Client.HealthText],
         ["Режим", Store.Mode],
+        ["Запрос режима", ModeRequest is { } m ? $"{m.Text} ({m.RequestedBy}, {Cell.Time(m.RequestedAt, Store.Zone)})" : "—"],
         ["Установлен", Cell.Time(Client.Facts.Setup.InstalledAt, Store.Zone)],
         ["Удалён", Cell.Time(Client.Facts.Setup.UninstalledAt, Store.Zone)],
         ["Сохранений настроек", Cell.Number(Client.Facts.Setup.Saves)],

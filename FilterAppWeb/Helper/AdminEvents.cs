@@ -67,6 +67,17 @@ namespace FilterAppWeb.Helper
             return events;
         }
 
+        /// <summary>
+        /// The mode was changed by a request from the console (task 5.3.1), not by the settings form: analytics_mode_changed with
+        /// by = <paramref name="by"/>. The shop carries the new mode and sample, so the ingest updates the store.
+        /// </summary>
+        public static JObject ModeChanged(string store, string from, string to, string by, JObject shop)
+        {
+            var changed = Event("analytics_mode_changed", store, null, shop);
+            changed["props"] = new JObject { ["from"] = from, ["to"] = to, ["by"] = by };
+            return changed;
+        }
+
         /// <summary>A save that did not go through; <paramref name="reason"/> is "synonyms" or "exception".</summary>
         public static JObject SaveFailed(string store, string user, string reason, JObject shop)
         {

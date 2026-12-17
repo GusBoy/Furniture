@@ -29,4 +29,6 @@ public sealed class RecordingAdminEvents : IAdminEvents
     public void TokenProblem(StoreRecord store, string reason) => Events.Add($"token_problem:{store.Store.Value}:{reason}");
 
     public void LeftUnsaved(StoreRecord store, string? user) => Events.Add($"left_unsaved:{store.Store.Value}:{user}");
+
+    public void ModeChanged(StoreRecord store, string fromMode, string toMode, string by) => Events.Add($"mode_changed:{store.Store.Value}:{fromMode}>{toMode}:{by}");
 }

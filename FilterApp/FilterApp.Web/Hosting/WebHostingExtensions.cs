@@ -54,6 +54,7 @@ public static class WebHostingExtensions
         }
 
         services.AddOwnerAnalytics(configuration);
+        services.AddModeRequests(configuration);
 
         services.Configure<ForwardedHeadersOptions>(o =>
             o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);

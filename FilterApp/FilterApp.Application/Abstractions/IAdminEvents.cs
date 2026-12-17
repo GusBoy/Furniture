@@ -26,6 +26,10 @@ public interface IAdminEvents
     void TokenProblem(StoreRecord store, string reason);
 
     void LeftUnsaved(StoreRecord store, string? user);
+
+    /// <summary>The analytics mode changed without a save in the app, e.g. on Gus's request from the console.</summary>
+    /// <param name="by">Who asked: "console".</param>
+    void ModeChanged(StoreRecord store, string fromMode, string toMode, string by);
 }
 
 /// <summary>No ingest configured: nothing is sent.</summary>
@@ -56,6 +60,10 @@ public sealed class NoAdminEvents : IAdminEvents
     }
 
     public void LeftUnsaved(StoreRecord store, string? user)
+    {
+    }
+
+    public void ModeChanged(StoreRecord store, string fromMode, string toMode, string by)
     {
     }
 }

@@ -1,14 +1,16 @@
 using Microsoft.AspNetCore.Mvc;
 using OrangeFilters.Analytics.Reports;
+using OrangeFilters.ConsoleApp.Accounts;
 using OrangeFilters.ConsoleApp.Clients;
 
 namespace OrangeFilters.ConsoleApp.Pages;
 
 /// <summary>
 /// One client's card: stage, health, its whole admin history, and the owner's e-mail read live from the app database. If the app
-/// database cannot be read, the card still opens and says "контакт недоступен".
+/// database cannot be read, the card still opens and says "контакт недоступен". Asking for another analytics mode changes what
+/// live stores send, so, like a deletion, it needs a sign-in no older than 10 minutes (<see cref="FreshSignIn"/>).
 /// </summary>
-public sealed partial class ClientModel(ClientQueries clients, IStoreContacts contacts, ClientNotes notes, TimeProvider time,
+public sealed partial class ClientModel(ClientQueries clients, IStoreContacts contacts, ClientNotes notes, ModeRequests modes, TimeProvider time,
     ILogger<ClientModel> log) : ReportPage
 {
     [FromRoute]
@@ -30,6 +32,17 @@ public sealed partial class ClientModel(ClientQueries clients, IStoreContacts co
 
     public Task<IActionResult> OnPostUntagAsync(string? tag, CancellationToken ct) =>
         ChangeAsync(() => notes.RemoveTagAsync(Id, Actor, tag, ct), "Метка снята.", "Такой метки у клиента нет.");
+
+    public async Task<IActionResult> OnPostModeAsync(string? mode, string? sample, CancellationToken ct)
+    {
+        if (await clients.ClientAsync(Id, time.GetUtcNow(), ct).ConfigureAwait(false) is null) return NotFound();
+        if (!await FreshSignIn.IsFreshAsync(HttpContext, time).ConfigureAwait(false))
+            return Redirect($"/account/login?ReturnUrl={Uri.EscapeDataString($"/clients/{Id}")}&reason=fresh");
+        Message = ModeRequests.TryParseSample(sample, out var rate) && await modes.RequestAsync(Id, Actor, mode, rate, ct).ConfigureAwait(false)
+            ? "Запрос режима записан: приложение применит его в течение минуты."
+            : "Запрос режима не записан: режим off, counts или full, доля выборки больше 0 и не больше 1.";
+        return RedirectToPage(new { id = Id });
+    }
 
     private string Actor => User.Identity?.Name ?? throw new InvalidOperationException("the console page has no signed-in user");
 
