@@ -25,5 +25,8 @@ public sealed class AnalyticsMetrics : IDisposable
     public Counter<long> EventsDropped { get; }
     public Counter<long> WriteFailures { get; }
 
+    /// <summary>For the specs, which listen to this instance only.</summary>
+    internal Meter Meter => _meter;
+
     public void Dispose() => _meter.Dispose();
 }

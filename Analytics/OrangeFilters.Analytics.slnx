@@ -4,6 +4,7 @@
     <Project Path="src/OrangeFilters.Analytics/OrangeFilters.Analytics.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/OrangeFilters.Analytics.Specs/OrangeFilters.Analytics.Specs.csproj" />
     <Project Path="tests/OrangeFilters.Analytics.Tests/OrangeFilters.Analytics.Tests.csproj" />
   </Folder>
 </Solution>

@@ -22,14 +22,26 @@ public sealed partial class EventWriter(EventQueue queue, IEventSink sink, Analy
         {
             while (!stoppingToken.IsCancellationRequested)
             {
-                if (_inHand.Count == 0) _inHand = await TakeAsync(stoppingToken).ConfigureAwait(false);
+                if (_inHand.Count == 0) await TakeAsync(stoppingToken).ConfigureAwait(false);
                 await WriteWithRetryAsync(stoppingToken).ConfigureAwait(false);
             }
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
     }
 
-    public override async Task StopAsync(CancellationToken cancellationToken)
+    private readonly Lock _stopLock = new();
+    private Task? _stopping;
+
+    /// <summary>
+    /// Stops once, however many times it is called: under WebApplication the host can be stopped twice at the same moment (by the
+    /// application's own run loop and by whoever disposes it), and two drains of the same batch would write it twice.
+    /// </summary>
+    public override Task StopAsync(CancellationToken cancellationToken)
+    {
+        lock (_stopLock) return _stopping ??= StopOnceAsync(cancellationToken);
+    }
+
+    private async Task StopOnceAsync(CancellationToken cancellationToken)
     {
         await base.StopAsync(cancellationToken).ConfigureAwait(false);
         // the server stopped first, so nothing new comes in: write what is in hand and in the queue
@@ -54,23 +66,25 @@ public sealed partial class EventWriter(EventQueue queue, IEventSink sink, Analy
         if (_inHand.Count + queue.Count > 0) LogLostOnStop(logger, _inHand.Count + queue.Count);
     }
 
-    private async Task<List<EventRow>> TakeAsync(CancellationToken ct)
+    /// <summary>
+    /// Moves rows from the queue into the batch in hand, until the batch is full or the write interval is over. The rows go straight
+    /// into the field, so a stop in the middle loses none: StopAsync writes what is in hand.
+    /// </summary>
+    private async Task TakeAsync(CancellationToken ct)
     {
-        var rows = new List<EventRow>();
-        if (!await queue.Reader.WaitToReadAsync(ct).ConfigureAwait(false)) return rows;
+        if (!await queue.Reader.WaitToReadAsync(ct).ConfigureAwait(false)) return;
         using var window = CancellationTokenSource.CreateLinkedTokenSource(ct);
         window.CancelAfter(_options.WriteInterval);
         try
         {
-            while (rows.Count < _options.WriteBatchSize)
+            while (_inHand.Count < _options.WriteBatchSize)
             {
-                while (rows.Count < _options.WriteBatchSize && queue.Reader.TryRead(out var row)) rows.Add(row);
-                if (rows.Count >= _options.WriteBatchSize) break;
+                while (_inHand.Count < _options.WriteBatchSize && queue.Reader.TryRead(out var row)) _inHand.Add(row);
+                if (_inHand.Count >= _options.WriteBatchSize) break;
                 if (!await queue.Reader.WaitToReadAsync(window.Token).ConfigureAwait(false)) break;
             }
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested) { /* the interval is over: write what we have */ }
-        return rows;
     }
 
     private async Task WriteWithRetryAsync(CancellationToken ct)
@@ -80,11 +94,13 @@ public sealed partial class EventWriter(EventQueue queue, IEventSink sink, Analy
         {
             try
             {
-                await sink.WriteAsync(_inHand, ct).ConfigureAwait(false);
+                // a write that started is not cancelled by the stop: cancelled after PostgreSQL took the rows, it would look failed and
+                // the stop would write them twice. Its length is bounded by the command timeout of the connection string.
+                await sink.WriteAsync(_inHand, CancellationToken.None).ConfigureAwait(false);
                 metrics.EventsWritten.Add(_inHand.Count);
                 _inHand = [];
             }
-            catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested)
+            catch (Exception e) when (e is not OperationCanceledException)
             {
                 metrics.WriteFailures.Add(1);
                 LogWriteFailed(logger, e, _inHand.Count);
