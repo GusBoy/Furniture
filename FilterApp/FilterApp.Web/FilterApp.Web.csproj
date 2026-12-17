@@ -7,6 +7,8 @@
   <ItemGroup>
     <ProjectReference Include="..\FilterApp.Application\FilterApp.Application.csproj" />
     <ProjectReference Include="..\FilterApp.Infrastructure\FilterApp.Infrastructure.csproj" />
+    <!-- The analytics screens for the owner tab (task 5.4). -->
+    <ProjectReference Include="..\..\Analytics\src\OrangeFilters.Analytics.Reports\OrangeFilters.Analytics.Reports.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NLog.Web.AspNetCore" />

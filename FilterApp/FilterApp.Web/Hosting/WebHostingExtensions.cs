@@ -1,5 +1,6 @@
 using System.Text;
 using FilterApp.Application;
+using FilterApp.Web.Analytics;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -51,6 +52,8 @@ public static class WebHostingExtensions
             // Keys must outlive a restart and be shared by every instance, or sessions and form tokens break on deploy.
             dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keysPath));
         }
+
+        services.AddOwnerAnalytics(configuration);
 
         services.Configure<ForwardedHeadersOptions>(o =>
             o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);

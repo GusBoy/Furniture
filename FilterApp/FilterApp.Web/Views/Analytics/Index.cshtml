@@ -1,0 +1,26 @@
+@model AnalyticsTabViewModel
+@using OrangeFilters.Analytics.Reports
+@using OrangeFilters.Analytics.Reports.Components
+<link rel="stylesheet" href="~/_content/OrangeFilters.Analytics.Reports/reports.css" asp-append-version="true" />
+<p><a href="/home/index">&larr; Filter settings</a></p>
+<nav class="of-tabs" aria-label="Analytics">
+    @foreach (var (screen, title) in AnalyticsTabViewModel.Tabs)
+    {
+        <a href="@Model.Href(screen)" aria-current="@(screen == Model.Screen ? "page" : null)">@title</a>
+    }
+</nav>
+@if (Model.Page is { } page)
+{
+    <form method="get" action="/analytics/@Model.Screen" class="of-period">
+        <label>From <input type="date" name="from" value="@Cell.Day(page.Period.From)" /></label>
+        <label>To <input type="date" name="to" value="@Cell.Day(page.Period.To)" /></label>
+        <button type="submit" class="btn">Show</button>
+    </form>
+    <component type="typeof(OwnerScreen)" render-mode="Static" param-Report="page.Report" param-Text="ReportText.English"
+               param-CategoryHref="(Func<int?, string>)(c => Model.Href(OwnerReports.Filters, c))" />
+}
+else
+{
+    <h1>Analytics</h1>
+    <p class="message">@Model.Message</p>
+}

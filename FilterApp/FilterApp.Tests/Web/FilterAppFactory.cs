@@ -30,6 +30,8 @@ public sealed class FilterAppFactory : WebApplicationFactory<Program>
 
     public RecordingAdminEvents Admin { get; } = new();
 
+    public FakeOwnerAnalytics Analytics { get; } = new();
+
     public string SettingsPath => Path.Combine(root, "settings", Store, "settings.json");
 
     public FilterAppFactory()
@@ -79,6 +81,8 @@ public sealed class FilterAppFactory : WebApplicationFactory<Program>
             services.AddSingleton<IAppInstalledNotifier>(Notifier);
             services.RemoveAll<IAdminEvents>();
             services.AddSingleton<IAdminEvents>(Admin);
+            services.RemoveAll<FilterApp.Web.Analytics.IOwnerAnalytics>();
+            services.AddSingleton<FilterApp.Web.Analytics.IOwnerAnalytics>(Analytics);
         });
     }
 
