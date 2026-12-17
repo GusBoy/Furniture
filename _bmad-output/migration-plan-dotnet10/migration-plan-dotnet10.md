@@ -1,7 +1,7 @@
 ---
 title: "Furniture: переход с .NET Framework 4.8 на .NET 10"
 template: migration-plan
-version: 1.3.0
+version: 1.4.0
 category: risk-and-ops
 status: draft
 created: "2026-12-17"
@@ -187,7 +187,7 @@ sequenceDiagram
 | **2 Генератор фильтров** | FurnitureFeed и FurnitureService.Checks → `net48;net10.0`; CI в GitHub Actions на `ubuntu-latest` (`dotnet build -f net10.0`, `dotnet run -f net10.0` для Checks без LocalDB, `npm test`) | фаза 1 | PV-2 обе цели, PV-3 | revert | владелец |
 | **3 FilterAppWeb** | Новый проект ASP.NET Core MVC, перенос контроллеров Home/Install/Load и 9 представлений; проверка подписи BigCommerce (`BCVerifiedSignedRequest`). **Код готов 2026-12-17**, см. [phase-3-filterapp.md](phase-3-filterapp.md); не выложен | фаза 2; Hosting Bundle 10 стоит на сервере | PV-6 на тестовом магазине | путь IIS | владелец |
 | **4 Shipper** | Один ASP.NET Core хост вместо двух (AD-6; MVC-контроллеры, а не minimal API: у лодок есть страница с формой). **Код готов 2026-12-17**, см. [phase-4-shipper.md](phase-4-shipper.md); не выложен. Выкладка на временный поддомен, затем переключение shipper и boats-shipper | фаза 2 | PV-5 по всем сохранённым запросам | путь IIS | владелец |
-| **5 FurnitureService** | Worker Service (AD-4): ~20 задач → `BackgroundService`; `WorkController` на Kestrel; режим `--run-once <task>`; регистрация второй службы | фазы 3–4 стабильны 7 дней | PV-7 по каждой задаче, PV-3 на живых файлах | `sc stop/start` | владелец |
+| **5 FurnitureService** | Worker Service (AD-4): 37 задач `RunIt` на таймерах одного `BackgroundService`; `WorkController` на Kestrel; режим `--run-once <task>`; регистрация второй службы `FurnitureWorker`. **Код готов 2026-12-17**, см. [phase-5-worker.md](phase-5-worker.md); не выложен | фазы 3–4 стабильны 7 дней | PV-7 по каждой задаче, PV-3 на живых файлах | `sc stop/start` | владелец |
 | **6 Админки на стенде** | Furniture5 и ClientWeb → ASP.NET Core MVC + Core Identity; запуск только на стенде с копией БД, где уже применён скрипт колонок Identity; в старом хосте отключить проверку модели EF6 и выложить эту правку | фаза 5 | ручной обход 58 + 22 представлений на стенде; старый хост работает с копией БД после скрипта | revert; на прод выкладывается только правка старого хоста | владелец |
 | **7 Identity** | Снимок БД; скрипт колонок Identity; выкладка; вход контрольными учётками | фаза 6, репетиция отката | PV-8 | см. точку невозврата | владелец |
 | **8 Завершение** | Удалить `net48` из библиотек, старые проекты и `FurnitureWebApp.sln`; вынести секреты из `appsettings.json` в user-secrets (разработка) и переменные окружения / Azure Key Vault (сервер); сменить ключи BigCommerce, Ashley, SQL; убрать из git файл с ключами BigCommerce и `AshleyPwdStore.sql` | все хосты на net10 ≥ 30 дней | PV-1, PV-2, PV-4 | — | владелец |
@@ -272,7 +272,7 @@ sequenceDiagram
 | Нет модульных тестов на библиотеки; паритет держится только на `FurnitureService.Checks` (311 проверок) и тестах JS | FurnitureCommon, FurnitureDatabase, BigCommerceAPI, FurnitureFeed | тесты пишутся на каждую часть, которую трогает фаза 3–5 (так сделано для подписи и окна уведомлений в фазе 3) |
 | Длинный `NoWarn` (устаревшие API, платформенные предупреждения) | `Directory.Build.props` | фаза 8 |
 | Транзитивные пакеты с известными уязвимостями (NU1902/NU1903) закреплены, а не обновлены, чтобы не менять поведение net48 | `Directory.Packages.props` | по мере ухода net48; новый код (FilterApp) закрепление выключает и берёт исправленные версии, например `Microsoft.Bcl.Cryptography` 10.0.16 |
-| Синхронный `BcApi`, `ConfigurationManager` внутри старых классов | BigCommerceAPI, FurnitureService | фаза 5 |
+| Синхронный `BcApi`, `ConfigurationManager` внутри старых классов | BigCommerceAPI, FurnitureService | в фазе 5 код задач сознательно оставлен в карантине без правок и читает подготовленный старый конфиг; переписывание — фаза 8 вместе с выносом секретов |
 
 ## Communication and decommission
 
@@ -291,12 +291,13 @@ sequenceDiagram
 | **Q-3 — MotorStateDistr** | Библиотека на net8 никем не подключена — оставить (поднять до net10) или удалить? | владелец | фаза 1 |
 | **Q-4 — Админки вместе или по очереди** | Переключать Furniture5 и ClientWeb в фазе 7 одновременно (одна схема Identity, если БД общая) или по очереди? Зависит от того, общая ли у них БД | владелец | фаза 6 |
 | **Q-5 — Сервер** | Есть ли права поставить .NET 10 Hosting Bundle на сервер IIS и зарегистрировать вторую службу? | владелец | фаза 3 |
-| **Q-6 — Печать** | Где используется печать из `WorkController` (`System.Drawing.Printing`)? Если не используется — удалить | владелец | фаза 5 |
+| **Q-6 — Печать** | Закрыт по коду 2026-12-17: в `WorkController` только `using System.Drawing.Printing`, вызовов печати нет; в новую службу не перенесена | — | — |
 | **Q-8 — Где PostgreSQL** | Тот же Windows-сервер, отдельная Linux-машина или управляемый сервис (Azure Database for PostgreSQL)? От этого зависят бэкапы и доступ для аналитики | владелец | фаза 10 |
 | **Q-9 — Простой при переходе на PostgreSQL** | Сколько можно держать сайты и службу выключенными в фазе 12? | владелец | фаза 10 |
 | **Q-10 — Кто ещё читает БД** | Есть ли отчёты, Excel, другие программы или задания SQL Agent, которые ходят в БД напрямую? | владелец | фаза 9 |
 | **Q-11 — Скрипты в корне** | Какие из 10 файлов `*.sql` (например `ErrorStats.sql`) ещё запускают люди? | владелец | фаза 9 |
 | **Q-12…Q-14 — Shipper** | Формат даты забора для FreightClub, самовывоз мебели, показ остальных перевозчиков лодок; подробно в [phase-4-shipper.md](phase-4-shipper.md#открытые-вопросы-фазы-4) | владелец | переключение фазы 4 |
+| **Q-15…Q-17 — Служба** | Разовые `DirectByCustomer`/`DirectDetails`, адреса вызывающих Work API для брандмауэра, задачи, которые `RunIt` не запускал; подробно в [phase-5-worker.md](phase-5-worker.md#открытые-вопросы-фазы-5) | владелец | переключение фазы 5 |
 | **Q-7 — Открытые изменения OpenSpec** | 12 незакрытых изменений фильтров. Закрывать до фазы 3 (меньше движущихся частей) или параллельно? | владелец | фаза 3 |
 
 ## Assumptions

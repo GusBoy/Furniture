@@ -17,8 +17,11 @@ public sealed class WorkerOptions
     /// <summary>Comma list of jobs to run at start instead of the normal schedule (legacy RunActionOnStart).</summary>
     public string RunOnStart { get; set; } = "";
 
-    /// <summary>Windows service name; the legacy one by default, so the new service can replace it under the same name.</summary>
-    public string ServiceName { get; set; } = "ServicePrintBarcode";
+    /// <summary>
+    /// Windows service name. Its own name, so the old service stays registered (Manual) next to it for the rollback
+    /// (sc stop FurnitureWorker, sc start the old one); use the name given to sc create.
+    /// </summary>
+    public string ServiceName { get; set; } = "FurnitureWorker";
 
     /// <summary>Fail at start when the legacy config file (FurnitureWorker.Host.dll.config) is missing or unreadable.</summary>
     public bool RequireLegacyConfig { get; set; } = true;

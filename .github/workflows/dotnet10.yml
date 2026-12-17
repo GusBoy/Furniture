@@ -2,8 +2,8 @@ name: net10 build and checks
 
 # .NET 10 migration: builds the SDK-style libraries for net10.0, runs the filter checks and the storefront
 # adapter tests (phase 2), and builds and tests the new FilterApp (phase 3: unit, characterization,
-# HTTP integration tests and Reqnroll scenarios), and builds and tests the merged shipping-rate host Shipper
-# (phase 4). The net48 IIS/Windows-service hosts are not built here.
+# HTTP integration tests and Reqnroll scenarios), builds and tests the merged shipping-rate host Shipper
+# (phase 4) and the FurnitureService worker (phase 5). The net48 IIS/Windows-service hosts are not built here.
 on:
   push:
     branches: [ "feature/dotnet10-*" ]
@@ -63,6 +63,19 @@ jobs:
         env:
           REQNROLL_TELEMETRY_ENABLED: "0"
         run: dotnet test --project Shipper.Specs -c Release --no-build
+      - name: Worker build (warnings are errors, analyzers on)
+        working-directory: Worker
+        run: dotnet build FurnitureWorker.slnx -c Release
+      - name: Worker unit, characterization and integration tests
+        working-directory: Worker
+        env:
+          REQNROLL_TELEMETRY_ENABLED: "0"
+        run: dotnet test --project FurnitureWorker.Tests -c Release --no-build
+      - name: Worker BDD scenarios (Reqnroll)
+        working-directory: Worker
+        env:
+          REQNROLL_TELEMETRY_ENABLED: "0"
+        run: dotnet test --project FurnitureWorker.Specs -c Release --no-build
       - name: Filter checks on .NET 10 (database and live checks skip themselves)
         working-directory: FurnitureService.Checks
         run: dotnet run -c Release -f net10.0 --no-build
