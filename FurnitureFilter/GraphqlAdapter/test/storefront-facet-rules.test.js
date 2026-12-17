@@ -99,3 +99,26 @@ test('prepareProducts: merge then virtual facets, once, from the parsed rules', 
   assert.deepEqual(out[0].CustomField.map((x) => [x.Name, x.Value]), [['Color', 'Gray'], [ON_SALE_FACET, 'On Sale']]);
   assert.equal(prepareProducts(products, parseRules(null)), products);
 });
+
+test('hiddenFacetsFor: the store hidden facets plus those the merchant hides in this category and below', async () => {
+  const { hiddenFacetsFor } = await import('../../Scripts/storefront/src/engine/facetrules.js');
+  const f = facets({ hideIn: { Size: ['/rugs/'], Brand: ['/sale/'] } });
+  const base = new Set(['Material']);
+  assert.deepEqual([...hiddenFacetsFor('/rugs/round/', f.hideIn, base)].sort(), ['Material', 'Size']);
+  assert.deepEqual([...hiddenFacetsFor('/Rugs', f.hideIn, base)].sort(), ['Material', 'Size'], 'case and the missing slash do not matter');
+  assert.deepEqual([...hiddenFacetsFor('/rugsandmore/', f.hideIn, base)], ['Material']);
+  assert.equal(hiddenFacetsFor('/x/', new Map(), base), base, 'nothing to hide: the same set');
+});
+
+test('excludeFromCategory: the merchant excluded products leave a category page; none excluded is the same list', async () => {
+  const { excludeFromCategory } = await import('../../Scripts/storefront/src/engine/facetrules.js');
+  const products = [p(1, []), p(2, []), p(3, [])];
+  assert.deepEqual(excludeFromCategory(products, [2]).map((x) => x.ID), [1, 3]);
+  assert.equal(excludeFromCategory(products, []), products);
+});
+
+test('computeView: a facet carries capitalize from its option', () => {
+  const f = facets({ options: { Color: { capitalize: true } } });
+  assert.equal(view([p(1, [['Color', 'sea mist']])], new Map(), f.options).facets[0].capitalize, true);
+  assert.equal(view([p(1, [['Color', 'sea mist']])]).facets[0].capitalize, false);
+});

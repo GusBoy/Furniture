@@ -3,7 +3,7 @@ import { KEYWORD_DELAY_MS, PAGE_SIZE, RANGES } from './config.js';
 import { afterCardsLoaded } from './integrations.js';
 import { activeChips } from './engine/chips.js';
 import { computeView, displayName, knownValues, productsWithout } from './engine/facets.js';
-import { prepareProducts } from './engine/facetrules.js';
+import { hiddenFacetsFor, prepareProducts } from './engine/facetrules.js';
 import { buildTree, hasTree, nodeName, nodesForUrl, normalizeSelection, toggleNode, urlKeyOf } from './engine/tree.js';
 import { clampPage, pageCount, pageSlice, shownSlice } from './engine/paginate.js';
 import { hasRanges, rangeBounds, rangeFromInputs } from './engine/ranges.js';
@@ -35,7 +35,7 @@ import { EMPTY_RULES } from './rules.js';
  *   categoryTree: { rootId, rootName, subcategories } of a category file (the Category facet is a tree when it lists subcategories).
  * @returns {boolean} false when the page was left untouched
  */
-export function mountFilters({ products: loadedProducts, settings, searchTerm, searchPartial = false, searchCorrected = null, searchPopular = false, categoryTree = null, rules = EMPTY_RULES }) {
+export function mountFilters({ products: loadedProducts, settings, searchTerm, searchPartial = false, searchCorrected = null, searchPopular = false, categoryTree = null, rules = EMPTY_RULES, pathname = '' }) {
   if (!ensureProductGrid()) return false;
   // the merchant's merged values and the On Sale / In Stock facets are made once, before the URL values, the tree and the counts
   const products = prepareProducts(loadedProducts, rules);
@@ -45,6 +45,9 @@ export function mountFilters({ products: loadedProducts, settings, searchTerm, s
   const isSingle = (facet) => facetOptions.get(facet)?.select === 'single';
   const mobile = isMobileDevice();
   const search = searchTerm !== null;
+  // the store's hidden facets, plus those the merchant hides in this category and below (never on the search page)
+  const hiddenFacets = search ? settings.hiddenFacets : hiddenFacetsFor(pathname, rules.facets.hideIn, settings.hiddenFacets);
+  const display = { hideCounts: rules.facets.hideCounts, swatches: rules.facets.swatches };
   // the search page starts on "Relevance", a category on the merchant's sort; a sort in the address wins when the page offers it
   const defaultSort = defaultSortFor(search, settings.sort);
   const saved = readUrlState();
@@ -62,10 +65,10 @@ export function mountFilters({ products: loadedProducts, settings, searchTerm, s
   buildModal();
 
   // the Category facet as a tree when the file lists subcategories (never on the search page: its file has no tree)
-  const tree = !search && categoryTree && hasTree(categoryTree.subcategories) && !settings.hiddenFacets.has('Category') ? buildTree(categoryTree, products) : null;
+  const tree = !search && categoryTree && hasTree(categoryTree.subcategories) && !hiddenFacets.has('Category') ? buildTree(categoryTree, products) : null;
 
   // ---- state: everything the page shows follows from this
-  const known = knownValues(products, settings.hiddenFacets, tree);
+  const known = knownValues(products, hiddenFacets, tree);
   const selection = new Map();
   for (const [facet, values] of saved.facetParams) {
     // the address carries node names (or addresses); the tree's values are node ids
@@ -90,7 +93,7 @@ export function mountFilters({ products: loadedProducts, settings, searchTerm, s
     closed: new Set(), // and shut (a branch with a picked node opens by itself until it is shut)
   };
   const treeView = () => (tree ? { tree, picked: state.selection.get('Category') || new Set(), expanded: state.expanded, closed: state.closed } : null);
-  const drawFacets = () => renderFacets(view.facets, state.collapsed, treeView());
+  const drawFacets = () => renderFacets(view.facets, state.collapsed, treeView(), display);
   const chipLabel = (facet, value) => (tree && facet === 'Category' ? nodeName(tree, value) : displayName(facet, value));
   const urlValue = (facet, value) => (tree && facet === 'Category' ? urlKeyOf(tree, value) : value);
   // the products that have the keyword's words (strict; the index is built when the first word is typed); all of them without a keyword
@@ -108,7 +111,7 @@ export function mountFilters({ products: loadedProducts, settings, searchTerm, s
   function render() {
     const base = state.keyword ? keywordFilter(state.keyword) : products;
     const stocked = applyStock(base, settings.outOfStock);
-    view = computeView(stocked, { selection: state.selection, ranges: state.ranges, hiddenFacets: settings.hiddenFacets, tree, options: facetOptions, order: facetOrder });
+    view = computeView(stocked, { selection: state.selection, ranges: state.ranges, hiddenFacets, tree, options: facetOptions, order: facetOrder });
     sorted = orderStock(sortProducts(view.products, state.sort), settings.outOfStock);
     pages = pageCount(sorted.length, perPage);
     state.page = clampPage(state.page, sorted.length, perPage);
@@ -117,7 +120,7 @@ export function mountFilters({ products: loadedProducts, settings, searchTerm, s
     renderChips(activeChips(state.selection, state.ranges, state.keyword, chipLabel));
     // a range's own bounds ignore that range, so its slider keeps its extent once it is set
     boundsByName = {};
-    const filters = { selection: state.selection, ranges: state.ranges, hiddenFacets: settings.hiddenFacets, tree, options: facetOptions };
+    const filters = { selection: state.selection, ranges: state.ranges, hiddenFacets, tree, options: facetOptions };
     for (const def of RANGES) boundsByName[def.name] = rangeBounds(productsWithout(stocked, filters, def.name), def);
     updateRangeBounds(boundsByName, settings.tickedRanges, state.ranges);
     const filtered = state.selection.size > 0 || hasRanges(state.ranges) || state.keyword !== '';

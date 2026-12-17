@@ -10,6 +10,7 @@ export const RULES_LIMITS = {
   redirects: 500, terms: 20, pins: 500, hides: 500, products: 50, excludeProducts: 2000, excludeCategories: 200,
   oneWaySynonyms: 200, synonymTargets: 20, ignoreWords: 200, wordLength: 50, emptyPopular: 24,
   facets: 100, values: 100, mergePerFacet: 500, texts: 300, textLength: 200, tooltip: 200,
+  popularSearches: 10, links: 100, linkTitle: 80, swatches: 500, hideInPaths: 200, css: 20000,
 };
 
 const PER_PAGE_MIN = 4;
@@ -68,6 +69,16 @@ function searchRules(s) {
     hides: termProducts(src.hides, RULES_LIMITS.hides),
     emptyPage: safeUrl(src.emptyPage),
     emptyPopular: productIds(src.emptyPopular, RULES_LIMITS.emptyPopular),
+    // shown under the search box before anything is typed, in this order
+    popularSearches: words(src.popularSearches, RULES_LIMITS.popularSearches),
+    // a link of the merchant's at the top of the suggestions when the typed phrase has one of its terms (a page that is not a product)
+    links: list(src.links)
+      .filter(isObject)
+      .map((l) => ({ terms: words(l.terms, RULES_LIMITS.terms), title: plainText(l.title, RULES_LIMITS.linkTitle), url: safeUrl(l.url) }))
+      .filter((l) => l.terms.length && l.title && l.url)
+      .slice(0, RULES_LIMITS.links),
+    recentSearches: src.recentSearches === true,
+    exactSkuFirst: src.exactSkuFirst === true,
   };
 }
 
@@ -93,6 +104,7 @@ function facetOption(o) {
     sort: SORTS.has(o.sort) ? o.sort : 'default',
     values: [...new Set(list(o.values).filter((v) => typeof v === 'string' && v.length > 0))].slice(0, RULES_LIMITS.values),
     tooltip: plainText(o.tooltip, RULES_LIMITS.tooltip),
+    capitalize: o.capitalize === true,
   };
 }
 
@@ -116,8 +128,39 @@ function facetRules(f) {
     merge,
     onSale: src.onSale === true,
     inStock: src.inStock === true,
+    hideCounts: src.hideCounts === true,
+    swatches: swatches(src.swatches),
+    hideIn: hideIn(src.hideIn),
+    // left out of category pages (the search has its own exclusions)
+    excludeProducts: productIds(src.excludeProducts, RULES_LIMITS.excludeProducts),
   };
 }
+
+const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+/** value name -> a hex colour of the merchant's for the Color facet's circle; only #rgb / #rrggbb, so nothing else reaches the style. */
+function swatches(v) {
+  const map = new Map();
+  if (!isObject(v)) return map;
+  for (const [name, color] of Object.entries(v).slice(0, RULES_LIMITS.swatches)) {
+    if (name && typeof color === 'string' && HEX_COLOR.test(color.trim())) map.set(name, color.trim().toLowerCase());
+  }
+  return map;
+}
+
+/** facet -> category paths where the merchant hides it (the category and everything under it). */
+function hideIn(v) {
+  const map = new Map();
+  if (!isObject(v)) return map;
+  for (const [name, paths] of Object.entries(v).slice(0, RULES_LIMITS.facets)) {
+    const clean = [...new Set(list(paths).map(categoryPath).filter(Boolean))].slice(0, RULES_LIMITS.hideInPaths);
+    if (name && clean.length) map.set(name, clean);
+  }
+  return map;
+}
+
+/** The merchant's own CSS for the panel, put in a <style> as text: no < at all, so it can never close the element. */
+const cssText = (v) => (typeof v === 'string' ? v.replace(/</g, '').slice(0, RULES_LIMITS.css) : '');
 
 function gridRules(g) {
   const perPage = isObject(g) ? g.perPage : null;
@@ -133,11 +176,11 @@ function texts(t) {
   return map;
 }
 
-/** @returns {{ search: ReturnType<typeof searchRules>, facets: ReturnType<typeof facetRules>, grid: { perPage: number|null }, texts: Map<string, string> }} */
+/** @returns {{ search: ReturnType<typeof searchRules>, facets: ReturnType<typeof facetRules>, grid: { perPage: number|null }, texts: Map<string, string>, css: string }} */
 export function parseRules(raw) {
   const ok = isObject(raw) && raw.format === RULES_FORMAT;
   const src = ok ? raw : {};
-  return { search: searchRules(src.search), facets: facetRules(src.facets), grid: gridRules(src.grid), texts: texts(src.texts) };
+  return { search: searchRules(src.search), facets: facetRules(src.facets), grid: gridRules(src.grid), texts: texts(src.texts), css: cssText(src.css) };
 }
 
 export const EMPTY_RULES = Object.freeze(parseRules(null));

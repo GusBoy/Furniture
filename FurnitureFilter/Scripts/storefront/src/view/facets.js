@@ -16,36 +16,46 @@ const SIZE_BUTTON_MAX_LENGTH = 6;
 // a single-choice facet (rules.json select: "single") is a radio group named after the facet
 const inputHtml = (facet, value, extra = '') => `<input type="${facet.select === 'single' ? 'radio' : 'checkbox'}"${value.checked ? ' checked' : ''} class="${esc(facet.name)}" name="${esc(facet.select === 'single' ? `of-${facet.name}` : value.name)}" data-facet="${esc(facet.name)}" data-value="${esc(value.name)}"${extra}>`;
 
-const rowHtml = (facet, value) => `<label class="of-row">${inputHtml(facet, value)}<span class="of-name">${esc(displayName(facet.name, value.name))}</span><span class="of-count">${value.count}</span></label>`;
+// rules.json facets.options[].capitalize: each word of the shown name starts with a capital; the value itself (URL, data-value) is unchanged
+const capitalized = (text) => text.replace(/(^|[\s\-/(])(\p{Ll})/gu, (m, before, letter) => before + letter.toUpperCase());
+const shownName = (facet, value) => (facet.capitalize ? capitalized(displayName(facet.name, value.name)) : displayName(facet.name, value.name));
 
-const sizeHtml = (facet, value) => `<label class="of-size" title="${esc(displayName(facet.name, value.name))} (${value.count})">${inputHtml(facet, value)}<span class="of-face">${esc(displayName(facet.name, value.name))}</span></label>`;
+const rowHtml = (facet, value, hideCounts) => `<label class="of-row">${inputHtml(facet, value)}<span class="of-name">${esc(shownName(facet, value))}</span>${hideCounts ? '' : `<span class="of-count">${value.count}</span>`}</label>`;
 
-const swatchHtml = (facet, value, colors) => `<label class="of-swatch" title="${esc(value.name)} (${value.count})">${inputHtml(facet, value)}<span class="of-face" style="background:${esc(swatchBackground(colors))}"></span></label>`;
+const sizeHtml = (facet, value, hideCounts) => `<label class="of-size" title="${esc(shownName(facet, value))}${hideCounts ? '' : ` (${value.count})`}">${inputHtml(facet, value)}<span class="of-face">${esc(shownName(facet, value))}</span></label>`;
+
+const swatchHtml = (facet, value, colors, hideCounts) => `<label class="of-swatch" title="${esc(shownName(facet, value))}${hideCounts ? '' : ` (${value.count})`}">${inputHtml(facet, value)}<span class="of-face" style="background:${esc(swatchBackground(colors))}"></span></label>`;
 
 /**
  * The markup of one facet, or '' when it has nothing to list. Pure (no DOM): see tests.
  * @param {{ name: string, values: { name: string, count: number, checked: boolean }[] }} facet
- * @param {{ collapsed?: boolean, search?: string, supports?: Function }} [options]
+ * @param {{ collapsed?: boolean, search?: string, supports?: Function, hideCounts?: boolean, swatches?: Map<string, string> }} [options]
+ *   hideCounts and swatches (value -> hex colour) are the merchant's display options (rules.json facets)
  */
-export function facetHtml(facet, { collapsed = false, search = '', supports } = {}) {
+export function facetHtml(facet, { collapsed = false, search = '', supports, hideCounts = false, swatches: merchantColors = null } = {}) {
   const available = facet.values.filter((v) => v.count > 0 || v.checked);
   if (available.length === 0) return '';
 
   const asSizes = facet.name === 'Size' && available.every((v) => v.name.length <= SIZE_BUTTON_MAX_LENGTH);
-  const colorsOf = (value) => (facet.name === 'Color' ? (supports ? colorOf(value.name, supports) : colorOf(value.name)) : null);
+  const colorsOf = (value) => {
+    if (facet.name !== 'Color') return null;
+    const own = merchantColors?.get(value.name);
+    if (own) return [own];
+    return supports ? colorOf(value.name, supports) : colorOf(value.name);
+  };
   // a search box for every facet whose values are written out (rows or size buttons); colour circles alone have nothing to type
   const searchable = asSizes || available.some((v) => !colorsOf(v));
   const scrolling = available.length > FACET_SCROLL_MIN;
   const needle = searchable ? search.trim().toLowerCase() : '';
-  const listed = needle ? available.filter((v) => displayName(facet.name, v.name).toLowerCase().includes(needle)) : available;
+  const listed = needle ? available.filter((v) => shownName(facet, v).toLowerCase().includes(needle)) : available;
 
   const shownValues = listed.filter((v, i) => i < FACET_VISIBLE_LIMIT || v.checked);
   const swatches = [];
   const rows = [];
   for (const value of shownValues) {
-    if (asSizes) { swatches.push(sizeHtml(facet, value)); continue; }
+    if (asSizes) { swatches.push(sizeHtml(facet, value, hideCounts)); continue; }
     const colors = colorsOf(value);
-    if (colors) swatches.push(swatchHtml(facet, value, colors)); else rows.push(rowHtml(facet, value));
+    if (colors) swatches.push(swatchHtml(facet, value, colors, hideCounts)); else rows.push(rowHtml(facet, value, hideCounts));
   }
 
   const body = [
@@ -61,9 +71,9 @@ export function facetHtml(facet, { collapsed = false, search = '', supports } = 
 
 /**
  * Redraws the facet list from `facets` (see computeView); `collapsed` is a Set of facet names. With `treeView` ({ tree, picked, expanded,
- * closed }, see view/tree.js) the Category facet is drawn as a tree.
+ * closed }, see view/tree.js) the Category facet is drawn as a tree. `display` carries the merchant's hideCounts and swatches.
  */
-export function renderFacets(facets, collapsed, treeView = null) {
+export function renderFacets(facets, collapsed, treeView = null, display = {}) {
   const root = qs('#filterDiv');
   if (!root) return;
 
@@ -73,7 +83,7 @@ export function renderFacets(facets, collapsed, treeView = null) {
     ? { facet: active.dataset.ofSearch, start: active.selectionStart, end: active.selectionEnd } : null;
 
   root.innerHTML = facets.map((f) => {
-    const options = { collapsed: collapsed.has(f.name), search: searches.get(f.name) || '' };
+    const options = { collapsed: collapsed.has(f.name), search: searches.get(f.name) || '', hideCounts: display.hideCounts === true, swatches: display.swatches || null };
     return treeView && f.name === 'Category' ? treeFacetHtml(f, treeView, options) : facetHtml(f, options);
   }).join('');
   // a parent with some picked children shows a dash: a property, it cannot be written in the markup

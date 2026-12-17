@@ -83,3 +83,26 @@ export function sortFacetValues(values, option, facet = '') {
   }
   return values;
 }
+
+const folder = (path) => {
+  const text = String(path ?? '').trim().toLowerCase();
+  return text.endsWith('/') ? text : `${text}/`;
+};
+
+/**
+ * The facets hidden on this page: the store's hidden facets plus each facet the merchant hides in a category path (rules.json
+ * facets.hideIn, facet -> paths) that this page is or is under. Case and a missing end slash do not matter. Nothing to add: `base` itself.
+ */
+export function hiddenFacetsFor(pathname, hideIn, base = new Set()) {
+  if (!(hideIn instanceof Map) || hideIn.size === 0) return base;
+  const here = folder(pathname);
+  const extra = [...hideIn].filter(([, paths]) => paths.some((p) => here.startsWith(folder(p)))).map(([name]) => name);
+  return extra.length ? new Set([...base, ...extra]) : base;
+}
+
+/** A category page without the products the merchant excluded (rules.json facets.excludeProducts). None excluded: the same list. */
+export function excludeFromCategory(products, ids) {
+  if (!Array.isArray(ids) || ids.length === 0) return products;
+  const out = new Set(ids);
+  return products.filter((p) => !out.has(p?.ID));
+}

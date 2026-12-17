@@ -214,3 +214,16 @@ test('facet heading: a virtual facet shows its label, a tooltip is a title and a
   assert.ok(tip.includes('class="of-tip" title="Pick &quot;one&quot; &lt;b&gt;colour&lt;/b&gt;"'));
   assert.ok(!html({ name: 'Color', values: [{ name: 'Red', count: 1, checked: false }] }).includes('of-tip'));
 });
+
+test('display options: counts hidden, values capitalised, the merchant swatch colour before the guessed one', async () => {
+  const { facetHtml: html } = await import('../../Scripts/storefront/src/view/facets.js');
+  const brand = { name: 'Brand', capitalize: true, values: [{ name: 'acme home', count: 3, checked: false }] };
+  assert.ok(!html(brand, { hideCounts: true }).includes('of-count'));
+  assert.ok(html(brand).includes('<span class="of-count">3</span>'));
+  assert.ok(html(brand).includes('>Acme Home</span>'));
+  assert.ok(html(brand).includes('data-value="acme home"'), 'the value itself is unchanged');
+  const color = { name: 'Color', values: [{ name: 'Sea Mist', count: 1, checked: false }] };
+  const out = html(color, { swatches: new Map([['Sea Mist', '#9fd3c7']]), supports: () => false });
+  assert.ok(out.includes('of-swatch') && out.includes('#9fd3c7'));
+  assert.ok(!html(color, { supports: () => false }).includes('of-swatch'), 'without the merchant colour an unknown name is a row');
+});

@@ -98,7 +98,7 @@ function removedFor(term, rules) {
  */
 export function applySearchRules(found, phrase, rules, catalog) {
   const s = rules.search;
-  if (!s.excludeProducts.length && !s.excludeCategories.length && !s.hides.length && !s.pins.length) return found;
+  if (!s.excludeProducts.length && !s.excludeCategories.length && !s.hides.length && !s.pins.length && !s.exactSkuFirst) return found;
   const term = normalizeTerm(phrase);
   const removed = removedFor(term, rules);
   const keep = (p) => p && !removed.has(p.ID) && !inCategories(p, s.excludeCategories);
@@ -111,7 +111,11 @@ export function applySearchRules(found, phrase, rules, catalog) {
     const product = byId.get(id);
     if (product && !seen.has(id) && keep(product)) { pinned.push(product); seen.add(id); }
   }
-  return [...pinned, ...found.filter((p) => keep(p) && !seen.has(p.ID))];
+  const rest = found.filter((p) => keep(p) && !seen.has(p.ID));
+  // rules.json search.exactSkuFirst: the product whose SKU is the phrase (spaces, dashes, case ignored) leads, right after the pins
+  const sku = s.exactSkuFirst ? normalizeSku(phrase) : '';
+  const exact = sku ? rest.filter((p) => normalizeSku(p.Sku) === sku) : [];
+  return [...pinned, ...exact, ...rest.filter((p) => !exact.includes(p))];
 }
 
 /**

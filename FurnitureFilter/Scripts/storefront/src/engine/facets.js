@@ -47,13 +47,13 @@ const matches = (row, selection, skip, options = NO_OPTIONS) => {
  *  - the count of a value is the number of range-passing products with it that pass every OTHER facet,
  *    so the sibling values of a facet being chosen stay countable; selected values are always listed;
  *  - the merchant's options (rules.json facets.options, by facet name): match "all" needs every picked value, and its counts include its
- *    own picks (picking narrows); sort orders the values; select, collapsed, collapsedMobile and tooltip are handed to the view.
+ *    own picks (picking narrows); sort orders the values; select, collapsed, collapsedMobile, tooltip and capitalize are handed to the view.
  *    `order` puts the merchant's facets first. Without options the result is that of 1.11.0.
  *
  * @param {object[]} products
  * @param {{ selection: Map<string, Set<string>>, ranges: object, hiddenFacets: Set<string>, tree?: object|null, options?: Map, order?: string[] }} filters
  * @returns {{ products: object[], facets: { name: string, values: { name: string, count: number, checked: boolean }[], select: string,
- *   collapsed: boolean, collapsedMobile: boolean, tooltip: string }[] }}
+ *   collapsed: boolean, collapsedMobile: boolean, tooltip: string, capitalize: boolean }[] }}
  */
 export function computeView(products, { selection, ranges, hiddenFacets, tree = null, options = NO_OPTIONS, order = [] }) {
   const rows = products.filter((p) => inRanges(p, ranges)).map((product) => ({ product, fields: fieldsOf(product, hiddenFacets, tree) }));
@@ -81,6 +81,7 @@ export function computeView(products, { selection, ranges, hiddenFacets, tree = 
       collapsed: option?.collapsed ?? false,
       collapsedMobile: option?.collapsedMobile ?? false,
       tooltip: option?.tooltip ?? '',
+      capitalize: option?.capitalize ?? false,
     };
   });
 

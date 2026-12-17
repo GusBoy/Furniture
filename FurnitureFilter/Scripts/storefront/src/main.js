@@ -15,6 +15,8 @@ import { installErrorReporting, reportError } from './report.js';
 import { reportSearch } from './search/analytics.js';
 import { runSearch } from './search/page.js';
 import { searchRedirect } from './search/rules.js';
+import { excludeFromCategory } from './engine/facetrules.js';
+import { addMerchantStyle } from './view/style.js';
 import { startSuggestions } from './suggestions.js';
 import { setTexts } from './view/text.js';
 import { createFeedCache } from '../../../GraphqlAdapter/src/cache.js';
@@ -54,7 +56,8 @@ async function start(config, settings) {
     : null;
   // nothing matched and the merchant set a page for that: go there
   if (search?.empty?.kind === 'page') { window.location.replace(search.empty.url); return; }
-  const products = search ? search.products : result.feed?.ProductsView;
+  // a category page drops the products the merchant excluded (rules.json facets.excludeProducts)
+  const products = search ? search.products : excludeFromCategory(result.feed?.ProductsView, rules.facets.excludeProducts);
   // once per page, with the count before any filter
   if (search) {
     // a corrected search reports what was typed, with 0 results, and the phrase shown instead
@@ -89,8 +92,9 @@ async function start(config, settings) {
     : null;
   mountFilters({
     products, settings, searchTerm, searchPartial: Boolean(search?.partial), searchCorrected: search?.corrected ?? null,
-    searchPopular: search?.empty?.kind === 'popular', categoryTree, rules,
+    searchPopular: search?.empty?.kind === 'popular', categoryTree, rules, pathname: window.location.pathname,
   });
+  addMerchantStyle(rules.css);
 }
 
 // The config tag hides the theme's own facets behind "Loading filters…" (class of-loading on <html>) while the data

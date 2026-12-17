@@ -109,3 +109,18 @@ export function addSuggestStyle() {
   suggestAdded = true;
   addStyle(SUGGEST_CSS);
 }
+
+/**
+ * The merchant's own CSS (rules.json css, already stripped of "<" by the parser), after the panel styles so it can override them.
+ * Set as text, never as markup; once per page, a second call replaces the first.
+ */
+export function addMerchantStyle(css) {
+  if (typeof css !== 'string' || !css) return;
+  let style = document.getElementById('of-merchant-css');
+  if (!style) {
+    style = document.createElement('style');
+    style.id = 'of-merchant-css';
+    document.head.appendChild(style);
+  }
+  style.textContent = css;
+}

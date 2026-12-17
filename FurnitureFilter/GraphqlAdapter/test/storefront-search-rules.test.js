@@ -134,3 +134,12 @@ test('searchRedirect: no target leaves the session untouched; no rules, no redir
   assert.equal(session.getItem('of-redirect'), null);
   assert.equal(searchRedirect('', rules({ redirects: [{ terms: ['x'], url: '/x/' }] }), {}, session, 1), null);
 });
+
+test('applySearchRules: exact SKU first (spaces, dashes and case ignored) when switched on; a pin still comes before it', () => {
+  const found = [p(1, { Sku: 'AB-100' }), p(2, { Sku: 'ab 35' }), p(3, { Sku: 'AB35X' })];
+  const on = rules({ exactSkuFirst: true });
+  assert.deepEqual(applySearchRules(found, 'AB-35', on, found).map((x) => x.ID), [2, 1, 3]);
+  assert.deepEqual(applySearchRules(found, 'AB-35', rules({}), found).map((x) => x.ID), [1, 2, 3], 'off: as found');
+  const pinned = rules({ exactSkuFirst: true, pins: [{ term: 'ab-35', products: [3] }] });
+  assert.deepEqual(applySearchRules(found, 'AB-35', pinned, found).map((x) => x.ID), [3, 2, 1]);
+});
