@@ -30,7 +30,7 @@ public sealed class HandlerFixture
     public InstallApp Install() => new(OAuth, Stores, Settings, Storefront, Notifier,
         new InstallNotificationService(Clock), NullLogger<InstallApp>.Instance);
 
-    public OpenSettings Open() => new(Stores, Settings, Storefront, NullLogger<OpenSettings>.Instance);
+    public OpenSettings Open() => new(Stores, Settings, Storefront);
 
     public SaveSettings Save() => new(Stores, Settings, Storefront, NullLogger<SaveSettings>.Instance);
 

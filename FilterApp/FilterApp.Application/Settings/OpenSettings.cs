@@ -1,7 +1,6 @@
 using FilterApp.Application.Abstractions;
 using FilterApp.Application.Stores;
 using FurnitureCommon.Filters;
-using Microsoft.Extensions.Logging;
 
 namespace FilterApp.Application.Settings;
 
@@ -21,15 +20,36 @@ public sealed record SettingsPage(SettingsPageState State, FilterSettings? Setti
 
 /// <summary>
 /// Opening the app: the store record must exist; the Storefront token is issued or renewed when needed (and the page
-/// config republished, without creating tags); the form shows what the settings file holds.
+/// config republished, without creating tags); the form shows what the settings file holds. The page never depends on
+/// the update service, only on the record and the file.
 /// </summary>
-public sealed class OpenSettings
+public sealed class OpenSettings(IStoreRepository stores, IStoreSettingsStore settings, IStorefrontSetup storefront)
 {
-    public OpenSettings(IStoreRepository stores, IStoreSettingsStore settings, IStorefrontSetup storefront, ILogger<OpenSettings> logger)
+    public async Task<SettingsPage> HandleAsync(StoreHash store, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
-    }
+        var record = await stores.FindAsync(store, cancellationToken).ConfigureAwait(false);
+        if (record is null)
+        {
+            return new SettingsPage(SettingsPageState.NotInstalled, null, AppMessages.NotInstalled);
+        }
 
-    public Task<SettingsPage> HandleAsync(StoreHash store, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        string? tokenMessage = null;
+        if (record.CanCallApi)
+        {
+            var token = await storefront.EnsureTokenAsync(record, cancellationToken).ConfigureAwait(false);
+            if (token == TokenCheck.Issued)
+            {
+                await storefront.PublishConfigAsync(record, createIfMissing: false, cancellationToken).ConfigureAwait(false);
+            }
+            else if (token == TokenCheck.MissingScope)
+            {
+                tokenMessage = AppMessages.MissingScope;
+            }
+        }
+
+        var current = await settings.ReadAsync(store, cancellationToken).ConfigureAwait(false);
+        return current is null
+            ? new SettingsPage(SettingsPageState.NotReady, null, tokenMessage ?? AppMessages.NotReady)
+            : new SettingsPage(SettingsPageState.Ready, current, tokenMessage);
+    }
 }
