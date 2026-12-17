@@ -3,15 +3,20 @@
     <Project Path="../Shared/Furniture.LegacyConfig/Furniture.LegacyConfig.csproj" />
   </Folder>
   <Folder Name="/legacy/">
+    <Project Path="FurnitureWorker.LegacyFilter/FurnitureWorker.LegacyFilter.csproj" />
     <Project Path="FurnitureWorker.LegacyJobs/FurnitureWorker.LegacyJobs.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="FurnitureWorker.Application/FurnitureWorker.Application.csproj" />
+    <Project Path="FurnitureWorker.Infrastructure.Filters/FurnitureWorker.Infrastructure.Filters.csproj" />
     <Project Path="FurnitureWorker.Infrastructure/FurnitureWorker.Infrastructure.csproj" />
+    <Project Path="FurnitureWorker.Hosting/FurnitureWorker.Hosting.csproj" />
     <Project Path="FurnitureWorker.Host/FurnitureWorker.Host.csproj" />
+    <Project Path="FurnitureWorker.FilterHost/FurnitureWorker.FilterHost.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="FurnitureWorker.Tests/FurnitureWorker.Tests.csproj" />
     <Project Path="FurnitureWorker.Specs/FurnitureWorker.Specs.csproj" />
+    <Project Path="FurnitureWorker.Filters.Tests/FurnitureWorker.Filters.Tests.csproj" />
   </Folder>
 </Solution>

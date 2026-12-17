@@ -1,7 +1,7 @@
 using FurnitureWorker.Application.Work;
 using Newtonsoft.Json;
 
-namespace FurnitureWorker.Host.Hosting;
+namespace FurnitureWorker.Hosting;
 
 /// <summary>
 /// The legacy Web API routes (api/{controller}/{action}/{id}) of WorkController, answered like the Web API JSON formatter
@@ -13,15 +13,19 @@ public static class WorkEndpoints
     public const string ClientIdHeader = "Client_Id";
     public const string LoginHeader = "login";
 
-    public static IEndpointRouteBuilder MapWorkApi(this IEndpointRouteBuilder endpoints)
+    /// <param name="boxes">Map GetBoxes (the furniture route); the filter-only service leaves it out.</param>
+    public static IEndpointRouteBuilder MapWorkApi(this IEndpointRouteBuilder endpoints, bool boxes = true)
     {
         var work = endpoints.MapGroup("/api/Work");
 
-        work.MapPost("/GetBoxes", async (HttpRequest request, WorkApi api) =>
+        if (boxes)
         {
-            var skus = await ReadSkusAsync(request).ConfigureAwait(false);
-            return Json(api.GetBoxes(Header(request, ClientIdHeader), skus));
-        });
+            work.MapPost("/GetBoxes", async (HttpRequest request, WorkApi api) =>
+            {
+                var skus = await ReadSkusAsync(request).ConfigureAwait(false);
+                return Json(api.GetBoxes(Header(request, ClientIdHeader), skus));
+            });
+        }
 
         work.MapGet("/RunFilter/{id?}", async (HttpRequest request, string? id, WorkApi api, IHostApplicationLifetime lifetime) =>
             Json(await api.RunFilterAsync(

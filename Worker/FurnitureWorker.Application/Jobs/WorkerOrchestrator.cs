@@ -18,7 +18,7 @@ public sealed partial class WorkerOrchestrator(
 
     public async Task RunAsync(CancellationToken cancellationToken)
     {
-        var plan = StartupPlan.Create(options.Value.RunOnStart);
+        var plan = StartupPlan.Create(options.Value.RunOnStart, bodies.Names);
         foreach (var name in plan.Unknown)
         {
             LogUnknown(name);
@@ -48,7 +48,7 @@ public sealed partial class WorkerOrchestrator(
     /// </summary>
     public async Task<RunNowResult> RunNowAsync(string? names, CancellationToken cancellationToken)
     {
-        var plan = StartupPlan.Create(names);
+        var plan = StartupPlan.Create(names, bodies.Names);
         if (plan.Unknown.Count > 0 || plan.RunFirst.Count == 0)
         {
             foreach (var name in plan.Unknown)

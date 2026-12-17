@@ -10,5 +10,5 @@ dotnet_diagnostic.CA1303.severity = none
 csharp_style_namespace_declarations = file_scoped:warning
 
 # Test names read as sentences.
-[{FurnitureWorker.Tests,FurnitureWorker.Specs}/**.cs]
+[{FurnitureWorker.Tests,FurnitureWorker.Specs,FurnitureWorker.Filters.Tests}/**.cs]
 dotnet_diagnostic.CA1707.severity = none

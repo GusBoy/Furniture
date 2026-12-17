@@ -1,4 +1,5 @@
-using FurnitureWorker.Host.Hosting;
+using FurnitureWorker.Host;
+using FurnitureWorker.Hosting;
 
 // --prepare-config does its work and exits; it runs first so relative paths mean the folder it was typed in.
 if (HostCommands.PrepareConfig(args, Console.Out, Console.Error) is { } prepared)
@@ -12,7 +13,7 @@ Directory.SetCurrentDirectory(AppContext.BaseDirectory);
 // --run-once does its work and exits; anything else runs the service.
 
 var builder = WebApplication.CreateBuilder(args);
-builder.AddFurnitureWorker();
+builder.AddFurnitureWorker(FullWorker.Parts);
 var app = builder.Build();
 
 if (HostCommands.RunOnceNames(args) is { } names)

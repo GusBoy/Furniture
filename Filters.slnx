@@ -1,0 +1,37 @@
+<Solution>
+  <!-- Scope "filters only" (docs/migration plan v2): everything the filter chain needs, and nothing of the furniture part.
+       FilterApp (the BigCommerce app), the filter-only service (StartFilter: build + WebDAV upload; Work API filter routes),
+       the ClientWeb status panel, and the shared libraries they read. Build: dotnet build Filters.slnx -c Release -->
+  <Folder Name="/shared/">
+    <Project Path="Shared/BigCommerce.Apps/BigCommerce.Apps.csproj" />
+    <Project Path="Shared/Furniture.LegacyConfig/Furniture.LegacyConfig.csproj" />
+    <Project Path="BigCommerceAPI/BigCommerceAPI.csproj" />
+    <Project Path="FurnitureCommon/FurnitureCommon.csproj" />
+    <Project Path="FurnitureDatabase/FurnitureDatabase.csproj" />
+    <Project Path="FurnitureFeed/FurnitureFeed.csproj" />
+    <Project Path="FurnitureFilter/FurnitureFilter.csproj" />
+  </Folder>
+  <Folder Name="/filterapp/">
+    <Project Path="FilterApp/FilterApp.Application/FilterApp.Application.csproj" />
+    <Project Path="FilterApp/FilterApp.Infrastructure/FilterApp.Infrastructure.csproj" />
+    <Project Path="FilterApp/FilterApp.LegacyFilter/FilterApp.LegacyFilter.csproj" />
+    <Project Path="FilterApp/FilterApp.Web/FilterApp.Web.csproj" />
+    <Project Path="FilterApp/FilterApp.Tests/FilterApp.Tests.csproj" />
+    <Project Path="FilterApp/FilterApp.Specs/FilterApp.Specs.csproj" />
+    <Project Path="FilterApp/FilterApp.Tests.Legacy/FilterApp.Tests.Legacy.csproj" />
+  </Folder>
+  <Folder Name="/filter-service/">
+    <Project Path="Worker/FurnitureWorker.Application/FurnitureWorker.Application.csproj" />
+    <Project Path="Worker/FurnitureWorker.LegacyFilter/FurnitureWorker.LegacyFilter.csproj" />
+    <Project Path="Worker/FurnitureWorker.Infrastructure.Filters/FurnitureWorker.Infrastructure.Filters.csproj" />
+    <Project Path="Worker/FurnitureWorker.Hosting/FurnitureWorker.Hosting.csproj" />
+    <Project Path="Worker/FurnitureWorker.FilterHost/FurnitureWorker.FilterHost.csproj" />
+    <Project Path="Worker/FurnitureWorker.Filters.Tests/FurnitureWorker.Filters.Tests.csproj" />
+  </Folder>
+  <Folder Name="/status-panel/">
+    <Project Path="Admin/Admin.Auth/Admin.Auth.csproj" />
+    <Project Path="Admin/Admin.Hosting/Admin.Hosting.csproj" />
+    <Project Path="Admin/Admin.ClientWeb/Admin.ClientWeb.csproj" />
+    <Project Path="Admin/Admin.ClientWeb.Web/Admin.ClientWeb.Web.csproj" />
+  </Folder>
+</Solution>

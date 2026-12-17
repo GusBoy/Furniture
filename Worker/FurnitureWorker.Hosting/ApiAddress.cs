@@ -1,4 +1,4 @@
-namespace FurnitureWorker.Host.Hosting;
+namespace FurnitureWorker.Hosting;
 
 /// <summary>
 /// Where Kestrel listens, from Worker:ApiUrl (the legacy ServiceApiUrl). The legacy HttpSelfHostServer used the default

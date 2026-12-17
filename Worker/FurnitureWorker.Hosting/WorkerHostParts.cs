@@ -1,0 +1,10 @@
+namespace FurnitureWorker.Hosting;
+
+/// <summary>
+/// What a worker host is made of. <see cref="AddJobs"/> registers the job bodies, the box source and the filter ports;
+/// <see cref="ServesBoxes"/> maps GetBoxes and the box-cache readiness check (the furniture part of the Work API).
+/// </summary>
+/// <param name="DefaultServiceName">The Windows service name when Worker:ServiceName is empty.</param>
+/// <param name="ConfigFileName">The file the job code reads its legacy settings from ("{host}.dll.config").</param>
+public sealed record WorkerHostParts(
+    string DefaultServiceName, string ConfigFileName, Action<IServiceCollection> AddJobs, bool ServesBoxes);

@@ -1,21 +1,22 @@
 using FurnitureWorker.Application;
 using FurnitureWorker.Application.Boxes;
 using FurnitureWorker.Application.Options;
-using FurnitureWorker.Infrastructure;
 using FurnitureWorker.Infrastructure.Legacy;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using NLog.Web;
 
-namespace FurnitureWorker.Host.Hosting;
+namespace FurnitureWorker.Hosting;
 
 /// <summary>The wiring of the worker host: settings, logging, Windows service, Kestrel address, jobs, Work API, health.</summary>
 public static class WorkerHosting
 {
-    public static WebApplicationBuilder AddFurnitureWorker(this WebApplicationBuilder builder)
+    public static WebApplicationBuilder AddFurnitureWorker(this WebApplicationBuilder builder, WorkerHostParts parts)
     {
         ArgumentNullException.ThrowIfNull(builder);
+        ArgumentNullException.ThrowIfNull(parts);
+        builder.Services.AddSingleton(parts);
 
         // The old app.config keys (ServiceApiUrl, SecretKeyToRunFurnitureService, RunActionOnStart, the job times) count
         // as settings, above appsettings*.json and below environment variables and the command line.
@@ -25,7 +26,7 @@ public static class WorkerHosting
         builder.Host.UseNLog();
 
         var workerSection = builder.Configuration.GetSection(WorkerOptions.Section);
-        builder.Services.AddWindowsService(o => o.ServiceName = workerSection["ServiceName"] is { Length: > 0 } name ? name : "FurnitureWorker");
+        builder.Services.AddWindowsService(o => o.ServiceName = workerSection["ServiceName"] is { Length: > 0 } name ? name : parts.DefaultServiceName);
 
         // Kestrel listens where the legacy self-host did (see ApiAddress).
         if (ApiAddress.ListenUrl(workerSection["ApiUrl"]) is { } listen)
@@ -34,17 +35,20 @@ public static class WorkerHosting
         }
 
         builder.Services.AddOptions<WorkerOptions>().Bind(workerSection).ValidateOnStart();
-        builder.Services
-            .AddWorkerApplication()
-            .AddWorkerInfrastructure();
+        builder.Services.AddWorkerApplication();
+        parts.AddJobs(builder.Services);
 
         // Order matters: the config check runs (and can stop the start) before any job.
         builder.Services.AddHostedService<LegacyConfigGate>();
         builder.Services.AddHostedService<WorkerService>();
 
-        builder.Services.AddHealthChecks()
-            .AddCheck<LegacyConfigHealthCheck>("legacy-config", tags: ["ready"])
-            .AddCheck<BoxCacheHealthCheck>("box-cache", tags: ["ready"]);
+        var health = builder.Services.AddHealthChecks()
+            .AddCheck<LegacyConfigHealthCheck>("legacy-config", tags: ["ready"]);
+        if (parts.ServesBoxes)
+        {
+            health.AddCheck<BoxCacheHealthCheck>("box-cache", tags: ["ready"]);
+        }
+
         return builder;
     }
 
@@ -61,7 +65,7 @@ public static class WorkerHosting
 
         app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false });
         app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = c => c.Tags.Contains("ready") });
-        app.MapWorkApi();
+        app.MapWorkApi(app.Services.GetRequiredService<WorkerHostParts>().ServesBoxes);
         return app;
     }
 }

@@ -2,7 +2,7 @@ using Furniture.LegacyConfig;
 using FurnitureWorker.Application.Jobs;
 using FurnitureWorker.Infrastructure.Legacy;
 
-namespace FurnitureWorker.Host.Hosting;
+namespace FurnitureWorker.Hosting;
 
 /// <summary>
 /// The two commands of the host:
@@ -14,12 +14,22 @@ public static partial class HostCommands
 {
     /// <summary>Runs --prepare-config when it is in <paramref name="args"/>; returns the exit code, or null for other commands.</summary>
     public static int? PrepareConfig(string[] args, TextWriter output, TextWriter error) =>
-        PrepareConfigCommand.Run(args, PrepareSpec, output, error);
+        PrepareConfig(args, FullWorkerConfigFile, output, error);
 
-    /// <summary>What --prepare-config does for the worker: FurnitureService.exe.config → FurnitureWorker.Host.dll.config.</summary>
-    public static PrepareConfigSpec PrepareSpec { get; } = new(
+    /// <summary>Runs --prepare-config for a host whose legacy settings file is <paramref name="configFileName"/>.</summary>
+    public static int? PrepareConfig(string[] args, string configFileName, TextWriter output, TextWriter error) =>
+        PrepareConfigCommand.Run(args, PrepareSpecFor(configFileName), output, error);
+
+    /// <summary>The settings file of the full worker host.</summary>
+    public const string FullWorkerConfigFile = "FurnitureWorker.Host.dll.config";
+
+    /// <summary>What --prepare-config does for the full worker: FurnitureService.exe.config → FurnitureWorker.Host.dll.config.</summary>
+    public static PrepareConfigSpec PrepareSpec { get; } = PrepareSpecFor(FullWorkerConfigFile);
+
+    /// <summary>What --prepare-config does for a host: FurnitureService.exe.config → <paramref name="configFileName"/> next to it.</summary>
+    public static PrepareConfigSpec PrepareSpecFor(string configFileName) => new(
         "FurnitureService.exe.config",
-        Path.Combine(AppContext.BaseDirectory, "FurnitureWorker.Host.dll.config"),
+        Path.Combine(AppContext.BaseDirectory, configFileName),
         LegacyConfigFile.Prepare);
 
     /// <summary>The job names after --run-once, or null when the command is not given.</summary>

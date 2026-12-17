@@ -82,7 +82,7 @@ public static class LegacyConfigFile
         return problems;
     }
 
-    private const string SmtpSectionType = "System.Net.Configuration.SmtpSection, FurnitureWorker.LegacyJobs";
+    private const string SmtpSectionType = "System.Net.Configuration.SmtpSection, FurnitureWorker.LegacyFilter";
 
     private static Dictionary<string, string> BuildKeyMap()
     {

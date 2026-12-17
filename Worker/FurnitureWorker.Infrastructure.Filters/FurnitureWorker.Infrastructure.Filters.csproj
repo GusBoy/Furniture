@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Adapters for the filter part only (FurnitureWorker.LegacyFilter): the store list of FDatabase, the filter feed, the
+       StartFilter job body, the legacy config file and the Program.LogIt → ILogger bridge. The filter-only host uses this
+       project alone; the full worker adds FurnitureWorker.Infrastructure (furniture jobs, boxes) on top. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FurnitureWorker.Application\FurnitureWorker.Application.csproj" />
+    <ProjectReference Include="..\FurnitureWorker.LegacyFilter\FurnitureWorker.LegacyFilter.csproj" />
+    <ProjectReference Include="..\..\Shared\Furniture.LegacyConfig\Furniture.LegacyConfig.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Configuration.ConfigurationManager" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="FurnitureWorker.Tests" />
+    <InternalsVisibleTo Include="FurnitureWorker.Filters.Tests" />
+  </ItemGroup>
+</Project>

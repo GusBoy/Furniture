@@ -89,7 +89,7 @@ public sealed class LegacyConfigFileTests : IDisposable
             root.Elements().Skip(1).Select(e => e.ToString()));
         var sections = root.Element("configSections")!;
         Assert.Equal(
-            "System.Net.Configuration.SmtpSection, FurnitureWorker.LegacyJobs",
+            "System.Net.Configuration.SmtpSection, FurnitureWorker.LegacyFilter",
             sections.Element("sectionGroup")!.Element("sectionGroup")!.Element("section")!.Attribute("type")!.Value);
         Assert.Contains(sections.Elements("section"), s => (string?)s.Attribute("name") == "system.web");
     }

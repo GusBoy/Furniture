@@ -2,7 +2,7 @@
   <!-- Quarantine for the FurnitureService job code (import, export, filters, stock mails): about 14 000 lines with no
        tests, against live Ashley, Coaster, BigCommerce and Shopify accounts. The files are linked unchanged from
        FurnitureService, so both hosts run the same code until the old service is retired. Only the host shell
-       (Program.LogIt, RunIt, FSTask timers, WorkController) is replaced, see Bridge/. Legacy style: nullable off, analyzers
+       (Program.LogIt, RunIt, FSTask timers, WorkController) is replaced, see FurnitureWorker.LegacyFilter/Bridge. Legacy style: nullable off, analyzers
        relaxed, warnings are not errors. -->
   <PropertyGroup>
     <Nullable>disable</Nullable>
@@ -14,15 +14,15 @@
     <NoWarn>$(NoWarn);CS0168;CS0219;CS0414;CS0649;CS1998;CS0162;CS4014;CS0618;SYSLIB0014;CA1416</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\..\FurnitureService\Code\*.cs" Link="Linked\Code\%(Filename)%(Extension)" />
-    <Compile Include="..\..\FurnitureService\Filter\*.cs" Link="Linked\Filter\%(Filename)%(Extension)" />
-    <Compile Include="..\..\FurnitureService\Helper\*.cs" Link="Linked\Helper\%(Filename)%(Extension)" />
+    <!-- Filter/, Helper/ and the three Code helpers the filters need are in FurnitureWorker.LegacyFilter (referenced below). -->
+    <Compile Include="..\..\FurnitureService\Code\*.cs" Exclude="..\..\FurnitureService\Code\NotifyLog.cs;..\..\FurnitureService\Code\HTMLHelper.cs;..\..\FurnitureService\Code\Utils.cs" Link="Linked\Code\%(Filename)%(Extension)" />
     <Compile Include="..\..\FurnitureService\Stock\*.cs" Link="Linked\Stock\%(Filename)%(Extension)" />
     <!-- Not used by the worker (it schedules with JobScheduler). Linked only so FurnitureWorker.Tests can compare the new
          next-run calculation with the old FSTask timer (characterization). -->
     <Compile Include="..\..\FurnitureService\Task.cs" Link="Linked\Task.cs" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\FurnitureWorker.LegacyFilter\FurnitureWorker.LegacyFilter.csproj" />
     <ProjectReference Include="..\..\AshleyApi\AshleyApi.csproj" />
     <ProjectReference Include="..\..\BigCommerceAPI\BigCommerceAPI.csproj" />
     <ProjectReference Include="..\..\CoasterAPI\CoasterApi.csproj" />

@@ -1,5 +1,5 @@
 using System.Xml.Linq;
-using FurnitureWorker.Host.Hosting;
+using FurnitureWorker.Hosting;
 using FurnitureWorker.Infrastructure.Legacy;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;

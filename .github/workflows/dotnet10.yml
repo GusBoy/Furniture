@@ -37,6 +37,12 @@ jobs:
                    FurnitureFeed/FurnitureFeed.csproj FurnitureService.Checks/FurnitureService.Checks.csproj; do
             dotnet build "$p" -c Release
           done
+      - name: Filters-only solution build (scope v2, no furniture code)
+        run: dotnet build Filters.slnx -c Release
+      - name: Filters-only solution tests (FilterApp, BDD, filter service)
+        env:
+          REQNROLL_TELEMETRY_ENABLED: "0"
+        run: dotnet test --solution Filters.slnx -c Release --no-build
       - name: FilterApp build (warnings are errors, analyzers on)
         working-directory: FilterApp
         run: dotnet build FilterApp.slnx -c Release

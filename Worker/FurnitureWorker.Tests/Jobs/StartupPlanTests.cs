@@ -65,4 +65,23 @@ public sealed class StartupPlanTests
         Assert.Equal(["ApiPage"], Names(plan.RunFirst));
         Assert.Equal(["ApiPage"], Names(plan.Schedule));
     }
+
+    [Fact]
+    public void A_worker_that_has_only_the_filter_job_schedules_only_the_filter_job()
+    {
+        var plan = StartupPlan.Create(null, ["StartFilter"]);
+
+        Assert.Empty(plan.RunFirst);
+        Assert.Equal(["StartFilter"], plan.Schedule.Select(j => j.Name));
+        Assert.Empty(plan.Unknown);
+    }
+
+    [Fact]
+    public void A_job_this_worker_cannot_run_counts_as_unknown()
+    {
+        var plan = StartupPlan.Create("FillComplexSku,StartFilter", ["StartFilter"]);
+
+        Assert.Equal(["StartFilter"], plan.RunFirst.Select(j => j.Name));
+        Assert.Equal(["FillComplexSku"], plan.Unknown);
+    }
 }

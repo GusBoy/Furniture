@@ -1,11 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Adapters to the legacy job code (FurnitureWorker.LegacyJobs): the job bodies exactly as RunIt called them, the box
-       and store queries of FDatabase, the filter feed, the legacy config file and the Program.LogIt → ILogger bridge. -->
+  <!-- Adapters to the legacy furniture job code (FurnitureWorker.LegacyJobs): the job bodies exactly as RunIt called them
+       and the box query of FDatabase. The filter adapters, the legacy config file and the log bridge are in
+       FurnitureWorker.Infrastructure.Filters. -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\FurnitureWorker.Application\FurnitureWorker.Application.csproj" />
+    <ProjectReference Include="..\FurnitureWorker.Infrastructure.Filters\FurnitureWorker.Infrastructure.Filters.csproj" />
     <ProjectReference Include="..\FurnitureWorker.LegacyJobs\FurnitureWorker.LegacyJobs.csproj" />
     <ProjectReference Include="..\..\Shared\Furniture.LegacyConfig\Furniture.LegacyConfig.csproj" />
   </ItemGroup>

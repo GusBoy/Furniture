@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Quarantine for the filter part of FurnitureService: the generator (Filter/), the settings it reads (SSettings), the three
+       helpers the old builder calls (NotifyLog, HTMLHelper, Utils) and the bridges for Program.LogIt and SmtpSection. Linked unchanged,
+       so the filter-only host and the full worker run the same code. Split out of FurnitureWorker.LegacyJobs so the filters
+       build without the furniture import code. Legacy style: nullable off, analyzers relaxed, warnings are not errors. -->
+  <PropertyGroup>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AnalysisLevel>none</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <RootNamespace>FurnitureService</RootNamespace>
+    <NoWarn>$(NoWarn);CS0168;CS0219;CS0414;CS0649;CS1998;CS0162;CS4014;CS0618;SYSLIB0014;CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\FurnitureService\Filter\*.cs" Link="Linked\Filter\%(Filename)%(Extension)" />
+    <Compile Include="..\..\FurnitureService\Helper\*.cs" Link="Linked\Helper\%(Filename)%(Extension)" />
+    <Compile Include="..\..\FurnitureService\Code\NotifyLog.cs" Link="Linked\Code\NotifyLog.cs" />
+    <Compile Include="..\..\FurnitureService\Code\HTMLHelper.cs" Link="Linked\Code\HTMLHelper.cs" />
+    <Compile Include="..\..\FurnitureService\Code\Utils.cs" Link="Linked\Code\Utils.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\BigCommerceAPI\BigCommerceAPI.csproj" />
+    <ProjectReference Include="..\..\FurnitureCommon\FurnitureCommon.csproj" />
+    <ProjectReference Include="..\..\FurnitureDatabase\FurnitureDatabase.csproj" />
+    <ProjectReference Include="..\..\FurnitureFeed\FurnitureFeed.csproj" />
+    <ProjectReference Include="..\..\FurnitureFilter\FurnitureFilter.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MailKit" VersionOverride="4.18.2" />
+    <PackageReference Include="Azure.Identity" VersionOverride="1.21.0" />
+    <PackageReference Include="Microsoft.Identity.Client" VersionOverride="4.94.0" />
+    <PackageReference Include="Microsoft.Identity.Client.Extensions.Msal" VersionOverride="4.94.0" />
+    <PackageReference Include="MimeKit" VersionOverride="4.18.2" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" VersionOverride="10.0.16" />
+    <PackageReference Include="Newtonsoft.Json" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The legacy sources are linked unchanged; some helpers the furniture jobs use are internal (Helper/Extensions.cs). -->
+    <InternalsVisibleTo Include="FurnitureWorker.LegacyJobs" />
+    <InternalsVisibleTo Include="FurnitureWorker.Infrastructure.Filters" />
+    <InternalsVisibleTo Include="FurnitureWorker.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,6 +1,6 @@
 using FurnitureWorker.Application.Jobs;
 
-namespace FurnitureWorker.Host.Hosting;
+namespace FurnitureWorker.Hosting;
 
 /// <summary>The jobs as a BackgroundService: the orchestrator until the host stops, then the running filter runs drain.</summary>
 internal sealed class WorkerService(WorkerOrchestrator orchestrator, JobRunner runner) : BackgroundService

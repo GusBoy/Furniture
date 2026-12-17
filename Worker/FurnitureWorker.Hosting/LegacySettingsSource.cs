@@ -2,7 +2,7 @@ using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.Configuration.Memory;
 using FurnitureWorker.Infrastructure.Legacy;
 
-namespace FurnitureWorker.Host.Hosting;
+namespace FurnitureWorker.Hosting;
 
 /// <summary>Adds the mapped legacy appSettings (LegacyConfigFile.ReadWorkerSettings) to the host's configuration.</summary>
 public static class LegacySettingsSource
