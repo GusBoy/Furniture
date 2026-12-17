@@ -66,7 +66,8 @@ namespace FilterAppWeb.Controllers
 
                 var api = new BcApi(setting.ClientId, setting.StoreId, setting.AccessToken, 30000);
                 ConfigPublisher.Publish(api, filterSettings, version,
-                    FurnitureService.Filter.FilterConfigPublisher.ScriptUrl(baseUrl, version), createIfMissing);
+                    FurnitureService.Filter.FilterConfigPublisher.ScriptUrl(baseUrl, version), createIfMissing,
+                    analyticsEndpoint: SSettings.AnalyticsEndpoint);
             }
             catch (Exception ex)
             {

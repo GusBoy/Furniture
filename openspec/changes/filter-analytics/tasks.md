@@ -36,8 +36,8 @@
 
 ## 4. Админка и публикация (FilterAppWeb, FurnitureService, net48)
 
-- [ ] 4.1 `FilterSettings`: `AnalyticsMode`, `AnalyticsKey`, `AnalyticsSample`; `BuildConfigJson` с блоком `analytics`. Тесты первыми в `FurnitureService.Checks` и сценарии (consent-modes: «Конфиг и теги по режиму», «Старые настройки читаются как off», «Новая установка получает counts»)
-- [ ] 4.2 Тег `OrangeFilterAnalytics` (`consent_category = "analytics"`): ставится при `full`, снимается при `off`/`counts` и при удалении приложения. Тесты первыми: (consent-modes: «Повторная публикация ничего не меняет», «Удаление приложения снимает тег согласия»)
+- [x] 4.1 `FilterSettings`: `AnalyticsMode`, `AnalyticsKey`, `AnalyticsSample`; `BuildConfigJson` с блоком `analytics`. Тесты первыми в `FurnitureService.Checks` и сценарии (consent-modes: «Конфиг и теги по режиму», «Старые настройки читаются как off», «Новая установка получает counts»). **Сделано 2026-12-17:** поля в `FilterSettings`, старый файл читается как `off`, новая установка — `counts` и свой ключ из 22 символов; блок `analytics` только при `counts`/`full`, ключе и https-адресе приёма из настройки сервера `AnalyticsEndpoint`. Проверки `AnalyticsSettingsChecks` (запуск под mono на Linux: 341 проверка зелёная)
+- [x] 4.2 Тег `OrangeFilterAnalytics` (`consent_category = "analytics"`): ставится при `full`, снимается при `off`/`counts` и при удалении приложения. Тесты первыми: (consent-modes: «Повторная публикация ничего не меняет», «Удаление приложения снимает тег согласия»). **Сделано 2026-12-17:** тег ставится при `full` (и при обычном сохранении, если наш тег конфига уже на странице), снимается при `off`/`counts`, удаление приложения снимает все три тега. Проверки там же
 - [ ] 4.3 `AdminTracker` → `POST /a` (серверный ключ), история настроек без токена, `settings_left_unsaved`. Сценарии первыми: весь `admin-setup.feature`
 - [ ] 4.4 Переключатель режима в текущей форме `Index.cshtml` с пояснением про согласие. Сценарии первыми: (consent-modes: «Смена режима записывается»)
 

@@ -41,6 +41,7 @@
     <Compile Include="ConfigPublish.cs" />
     <Compile Include="OrangeRestChecks.cs" />
     <Compile Include="ConfigPublisherChecks.cs" />
+    <Compile Include="AnalyticsSettingsChecks.cs" />
     <Compile Include="SynonymChecks.cs" />
     <Compile Include="MockStoreChecks.cs" />
     <Compile Include="FeedMapperChecks.cs" />

@@ -34,6 +34,15 @@ namespace FurnitureService
             get { return (ConfigurationManager.AppSettings["FilterScriptBaseUrl"] + "").Trim(); }
         }
 
+        /// <summary>
+        /// Address of the analytics ingest (<c>POST /e</c> of OrangeFilters.Analytics), https only; empty = no store page collects analytics,
+        /// whatever its mode. Not a secret: it is written to the store pages.
+        /// </summary>
+        public static string AnalyticsEndpoint
+        {
+            get { return (ConfigurationManager.AppSettings["AnalyticsEndpoint"] + "").Trim(); }
+        }
+
         /// <summary>Version of the storefront script the tags point at; empty = tags are not published.</summary>
         public static string FilterScriptVersion
         {

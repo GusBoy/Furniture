@@ -27,6 +27,35 @@ namespace FurnitureCommon.Filters
         // like the store's other switches. Files written before the field existed deserialize with false; the config tag carries it only when true.
         public bool SearchSuggestions { get; set; }
 
+        // Filter analytics (openspec/changes/filter-analytics, decision 2): "off", "counts" or "full". Files written before the field
+        // existed deserialize with null, which reads as off (CurrentAnalyticsMode); a new install gets counts (ForNewStore).
+        public string AnalyticsMode { get; set; }
+
+        // The store's ingest key: 22 random URL-safe characters, written to the page, not a secret (it only names the store to the ingest).
+        public string AnalyticsKey { get; set; }
+
+        // Share of page views that send events, 0..1; null means all of them.
+        public double? AnalyticsSample { get; set; }
+
+        /// <summary>The analytics mode as the app uses it: "counts" or "full" when set so, "off" for anything else (null, empty, unknown).</summary>
+        public string CurrentAnalyticsMode()
+        {
+            var mode = (AnalyticsMode ?? "").Trim().ToLowerInvariant();
+            return mode == AnalyticsModes.Counts || mode == AnalyticsModes.Full ? mode : AnalyticsModes.Off;
+        }
+
+        /// <summary>A new ingest key: 16 random bytes, base64url without padding (22 characters).</summary>
+        public static string NewAnalyticsKey()
+        {
+            var bytes = new byte[16];
+            using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(bytes);
+            }
+
+            return System.Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        }
+
         public IList<CheckBoxViewModel> RangesViewModels
         {
             get
@@ -77,6 +106,8 @@ namespace FurnitureCommon.Filters
                 StoreId = storeId,
                 SortingValue = "featured",
                 FiltersViewModels = new List<CheckBoxViewModel>(),
+                AnalyticsMode = AnalyticsModes.Counts,
+                AnalyticsKey = NewAnalyticsKey(),
             };
             settings.Init();
             return settings;
@@ -114,5 +145,13 @@ namespace FurnitureCommon.Filters
                 new SelectListItem { Text = "Price: Descending", Value = "pricedesc" }
             };
         }
+    }
+
+    /// <summary>The analytics modes of a store (design decision 2).</summary>
+    public static class AnalyticsModes
+    {
+        public const string Off = "off";
+        public const string Counts = "counts";
+        public const string Full = "full";
     }
 }
