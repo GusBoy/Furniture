@@ -1,7 +1,7 @@
 ---
 title: "Furniture: переход с .NET Framework 4.8 на .NET 10"
 template: migration-plan
-version: 1.1.0
+version: 1.2.0
 category: risk-and-ops
 status: draft
 created: "2026-12-17"
@@ -28,6 +28,7 @@ sources:
 - [Coexistence and backfill](#coexistence-and-backfill) — как старое и новое живут рядом
 - [Cutover sequence](#cutover-sequence) — фазы 0–8, runbook
 - [Переход на PostgreSQL](#переход-на-postgresql) — фазы 9–12, решения AD-11…AD-14, риски
+- [Качество кода: best practice, TDD и BDD](#качество-кода-best-practice-tdd-и-bdd) — решения AD-15…AD-19, недочёты фаз 0–2
 - [Communication and decommission](#communication-and-decommission) — когда удаляем старое
 - [Open questions](#open-questions)
 - [Assumptions](#assumptions)
@@ -184,7 +185,7 @@ sequenceDiagram
 | **0 Чистка** | Удалить FurnitureWebApp, Load, ConsoleTest, ShopifyDeleteAllProducts (AD-9); удалить `ObjectCopier`/BinaryFormatter; добавить `Directory.Build.props`, `Directory.Packages.props`; новое решение `Furniture.sln` (старое `FurnitureWebApp.sln` остаётся до фазы 8) | ветка от `feature/storefront-graphql` | PV-1 (net48), PV-4 | revert | владелец |
 | **1 Библиотеки** | FurnitureCommon, BigCommerceAPI, FurnitureDatabase, AshleyApi, CoasterAPI, FreightClubAPI, ShopifyApi, FurnitureFilter → SDK-style, `net48;net10.0`; убрать `System.Web*`; `ConfigurationManager` → параметры | фаза 0 зелёная | PV-1 обе цели, PV-2 net48 | revert | владелец |
 | **2 Генератор фильтров** | FurnitureFeed и FurnitureService.Checks → `net48;net10.0`; CI в GitHub Actions на `ubuntu-latest` (`dotnet build -f net10.0`, `dotnet run -f net10.0` для Checks без LocalDB, `npm test`) | фаза 1 | PV-2 обе цели, PV-3 | revert | владелец |
-| **3 FilterAppWeb** | Новый проект ASP.NET Core MVC, перенос контроллеров Home/Install/Load и 9 представлений; проверка подписи BigCommerce (`BCVerifiedSignedRequest`) | фаза 2; Hosting Bundle 10 стоит на сервере | PV-6 на тестовом магазине | путь IIS | владелец |
+| **3 FilterAppWeb** | Новый проект ASP.NET Core MVC, перенос контроллеров Home/Install/Load и 9 представлений; проверка подписи BigCommerce (`BCVerifiedSignedRequest`). **Код готов 2026-12-17**, см. [phase-3-filterapp.md](phase-3-filterapp.md); не выложен | фаза 2; Hosting Bundle 10 стоит на сервере | PV-6 на тестовом магазине | путь IIS | владелец |
 | **4 Shipper** | Один ASP.NET Core minimal API вместо двух (AD-6); выкладка на временный поддомен, затем переключение shipper и boats-shipper | фаза 2 | PV-5 по всем сохранённым запросам | путь IIS | владелец |
 | **5 FurnitureService** | Worker Service (AD-4): ~20 задач → `BackgroundService`; `WorkController` на Kestrel; режим `--run-once <task>`; регистрация второй службы | фазы 3–4 стабильны 7 дней | PV-7 по каждой задаче, PV-3 на живых файлах | `sc stop/start` | владелец |
 | **6 Админки на стенде** | Furniture5 и ClientWeb → ASP.NET Core MVC + Core Identity; запуск только на стенде с копией БД, где уже применён скрипт колонок Identity; в старом хосте отключить проверку модели EF6 и выложить эту правку | фаза 5 | ручной обход 58 + 22 представлений на стенде; старый хост работает с копией БД после скрипта | revert; на прод выкладывается только правка старого хоста | владелец |
@@ -248,6 +249,30 @@ sequenceDiagram
 5. **Наложение с Identity.** Фаза 7 (новые хеши паролей) и фаза 12 не делаются в одном окне: у каждой своя точка невозврата.
 6. **Окно простоя.** Время финального переноса неизвестно до репетиции в фазе 10; если оно больше допустимого (Q-9), нужен перенос с догрузкой изменений, а это заметно сложнее.
 7. **Аналитика в той же БД.** Нагрузка от записи событий не должна мешать задачам службы; разные схемы и роли (AD-11), при росте — вынести аналитику на реплику или отдельный экземпляр.
+
+## Качество кода: best practice, TDD и BDD
+
+Решение владельца от 2026-12-17: всё делать по best practice, с TDD и BDD. Действует для нового кода с фазы 3; где best practice спорит с малым риском, выбор и причина записываются в файле фазы.
+
+### Решения
+
+- **AD-15 — Чистая архитектура для каждого нового хоста.** Binds: FilterApp (фаза 3), Shipper (4), FurnitureService (5), админки (6). Prevents: бизнес-логику в контроллерах и прямые вызовы БД из представлений. Rule: проекты `*.Application` (сценарии, порты, без ASP.NET), `*.Infrastructure` (адаптеры), `*.Web`/`*.Worker` (хост); старый код, который ещё нужен, подключается ссылкой на исходник в отдельный проект-карантин и не правится.
+- **AD-16 — Строгий компилятор в новом коде.** Binds: всё под `FilterApp/` и последующие хосты. Prevents: тихие null и забытые предупреждения. Rule: `Nullable=enable`, `AnalysisLevel=latest-recommended`, `EnforceCodeStyleInBuild`, `TreatWarningsAsErrors`; исключения анализаторов только в `.editorconfig` с причиной. Библиотеки `net48;net10.0` из фаз 0–2 остаются на нестрогих настройках до фазы 8 (AD-10).
+- **AD-17 — DI, options, async, логирование, health checks.** Binds: все новые хосты. Prevents: `ConfigurationManager`, статические синглтоны, блокирующие вызовы. Rule: настройки только через `IOptions<T>` с `ValidateOnStart`; ввод-вывод `async` с `CancellationToken`; логи через `ILogger` и `LoggerMessage`; `TimeProvider` вместо `DateTime.Now`; `/health` (все проверки) и `/health/live` (без зависимостей).
+- **AD-18 — TDD.** Binds: весь новый и переносимый код. Prevents: перенос без доказательства паритета. Rule: сначала тест, коммит «red», затем код, коммит «green»; перед заменой старого кода — характеризационные тесты, которые гоняют старую реализацию (net48-исходник, собранный под net10 без правок) и новую на одних входах; намеренные отличия фиксируются отдельными тестами и таблицей в файле фазы. Стек: xUnit v3 + Microsoft.Testing.Platform, `WebApplicationFactory` для HTTP.
+- **AD-19 — BDD для ключевых сценариев.** Binds: установка, загрузка, настройки, удаление приложения; позже тарифы доставки (фаза 4) и таймерные задачи (фаза 5). Prevents: расхождение понимания «как должно работать». Rule: сценарии Gherkin в `*.Specs` на Reqnroll (`Reqnroll.xunit.v3`), шаги работают через сценарии Application с подменёнными портами; сценарии запускаются в CI. Сценарии витрины (фильтры на странице магазина) — с фазой 5, когда генератор фильтров на net10.
+
+### Недочёты фаз 0–2 относительно этих правил
+
+Фазы 0–2 делались до решения о best practice и сознательно с минимальными правками, чтобы библиотеки собирались и для net48. Что не соответствует и когда исправляется:
+
+| Недочёт | Где | Когда |
+|---|---|---|
+| `Nullable` выключен, анализаторы не обязательны, предупреждения не ошибки | `Directory.Build.props` для библиотек `net48;net10.0` | фаза 8, после ухода net48 (тогда же включить AD-16 для всех) |
+| Нет модульных тестов на библиотеки; паритет держится только на `FurnitureService.Checks` (311 проверок) и тестах JS | FurnitureCommon, FurnitureDatabase, BigCommerceAPI, FurnitureFeed | тесты пишутся на каждую часть, которую трогает фаза 3–5 (так сделано для подписи и окна уведомлений в фазе 3) |
+| Длинный `NoWarn` (устаревшие API, платформенные предупреждения) | `Directory.Build.props` | фаза 8 |
+| Транзитивные пакеты с известными уязвимостями (NU1902/NU1903) закреплены, а не обновлены, чтобы не менять поведение net48 | `Directory.Packages.props` | по мере ухода net48; новый код (FilterApp) закрепление выключает и берёт исправленные версии, например `Microsoft.Bcl.Cryptography` 10.0.16 |
+| Синхронный `BcApi`, `ConfigurationManager` внутри старых классов | BigCommerceAPI, FurnitureService | фаза 5 |
 
 ## Communication and decommission
 

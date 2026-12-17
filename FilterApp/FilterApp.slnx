@@ -8,5 +8,6 @@
   <Folder Name="/tests/">
     <Project Path="FilterApp.Tests/FilterApp.Tests.csproj" />
     <Project Path="FilterApp.Specs/FilterApp.Specs.csproj" />
+    <Project Path="FilterApp.Tests.Legacy/FilterApp.Tests.Legacy.csproj" />
   </Folder>
 </Solution>
