@@ -1,22 +1,56 @@
 @inherits ReportComponent
 <section class="of-screen" data-screen="crm-summary">
     <ScreenHeader Title="CRM: сводка по всем магазинам" Period="Report.Period" />
-    <ReportTableView Table="Report.Totals" Caption="Итого" CsvHref="@CsvHref?.Invoke(Report.Totals.Id)" />
-    <ReportTableView Table="Report.FunnelTable" Caption="Воронка клиентов" CsvHref="@CsvHref?.Invoke(Report.FunnelTable.Id)" />
-    <ReportTableView Table="Report.ClientsTable" Caption="Клиенты: путь, тариф, риск ухода, каталог" Empty="Клиентов пока нет."
-                     CsvHref="@CsvHref?.Invoke(Report.ClientsTable.Id)" />
-    <ReportTableView Table="Report.StoresTable" Caption="Активность по магазинам" Empty="За этот период активности нет."
-                     CsvHref="@CsvHref?.Invoke(Report.StoresTable.Id)" />
-    <ReportTableView Table="Report.FacetsTable" Caption="Самые используемые фильтры" Empty="Фильтрами за этот период не пользовались."
-                     CsvHref="@CsvHref?.Invoke(Report.FacetsTable.Id)" />
-    <ReportTableView Table="Report.ZeroTermsTable" Caption="Поиски без результата" Empty="Все запросы что-то нашли."
-                     CsvHref="@CsvHref?.Invoke(Report.ZeroTermsTable.Id)" />
-    <ReportTableView Table="Report.DeadEndsTable" Caption="Тупики: выбор без товаров" Empty="Тупиков за этот период нет."
-                     CsvHref="@CsvHref?.Invoke(Report.DeadEndsTable.Id)" />
+
+    <ReportTableView Table="Report.Totals" Caption="Итого за период" Variant="tiles" CsvHref="@CsvHref?.Invoke(Report.Totals.Id)" />
+
+    <div class="of-grid of-grid-2">
+        <Card Title="Воронка клиентов" Hint="Весь путь клиентов, не только за период">
+            <MeterList Id="funnel" Items="FunnelItems" Max="Math.Max(1, Report.Funnel.Count)" />
+            <details class="of-more">
+                <summary>Таблица</summary>
+                <ReportTableView Table="Report.FunnelTable" CsvHref="@CsvHref?.Invoke(Report.FunnelTable.Id)" />
+            </details>
+        </Card>
+        <Card Title="Активность покупателей по дням" Hint="Все магазины вместе">
+            <AreaChart Id="views-by-day" Label="Показов списка" Values="@(Report.ByDay.Select(d => (d.Day, d.ListViews)).ToList())" />
+            <AreaChart Id="clicks-by-day" Label="Кликов по товарам" Values="@(Report.ByDay.Select(d => (d.Day, d.ProductClicks)).ToList())" />
+        </Card>
+    </div>
+
+    <Card Title="Клиенты: путь, тариф, риск ухода, каталог">
+        <ReportTableView Table="Report.ClientsTable" Empty="Клиентов пока нет." RowHref="ClientRowHref"
+                         CsvHref="@CsvHref?.Invoke(Report.ClientsTable.Id)" />
+    </Card>
+
+    <Card Title="Активность по магазинам">
+        <ReportTableView Table="Report.StoresTable" Empty="За этот период активности нет." CsvHref="@CsvHref?.Invoke(Report.StoresTable.Id)" />
+    </Card>
+
+    <div class="of-grid of-grid-3">
+        <Card Title="Самые используемые фильтры">
+            <ReportTableView Table="Report.FacetsTable" Empty="Фильтрами за этот период не пользовались."
+                             CsvHref="@CsvHref?.Invoke(Report.FacetsTable.Id)" />
+        </Card>
+        <Card Title="Поиски без результата">
+            <ReportTableView Table="Report.ZeroTermsTable" Empty="Все запросы что-то нашли." CsvHref="@CsvHref?.Invoke(Report.ZeroTermsTable.Id)" />
+        </Card>
+        <Card Title="Тупики: выбор без товаров">
+            <ReportTableView Table="Report.DeadEndsTable" Empty="Тупиков за этот период нет." CsvHref="@CsvHref?.Invoke(Report.DeadEndsTable.Id)" />
+        </Card>
+    </div>
 </section>
 
 @code {
     [Parameter, EditorRequired] public AllStoresReport Report { get; set; } = default!;
 
     [Parameter] public Func<string, string>? CsvHref { get; set; }
+
+    /// <summary>The host's address of a client's card, or null for no links.</summary>
+    [Parameter] public Func<int, string>? ClientHref { get; set; }
+
+    private string? ClientRowHref(int row) => ClientHref is null ? null : ClientHref(Report.Funnel[row].Client.Store.Id);
+
+    private List<MeterList.Item> FunnelItems => [.. Report.FunnelSteps.Select((s, i) => new MeterList.Item(s.Step, s.Count, s.Share,
+        i switch { 3 => CellTone.Muted, 4 => CellTone.Bad, 2 => CellTone.Good, _ => null }))];
 }

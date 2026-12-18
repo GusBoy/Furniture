@@ -1,34 +1,62 @@
+@{
+    var path = Context.Request.Path.Value ?? "/";
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    string? Current(string href, bool exact = false) =>
+        (exact ? path == href : path == href || path.StartsWith(href + "/", StringComparison.Ordinal)) ? "page" : null;
+    (string Href, string Label, string Icon, bool Exact)[] links =
+    [
+        ("/crm", "Обзор", "M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10", true),
+        ("/crm/summary", "Сводка", "M4 20V10m6 10V4m6 16v-7m4 7H2", false),
+        ("/clients", "Клиенты", "M16 19v-1a4 4 0 00-4-4H6a4 4 0 00-4 4v1M9 10a3 3 0 100-6 3 3 0 000 6m13 9v-1a4 4 0 00-3-3.9M16 4.1a3 3 0 010 5.8", false),
+        ("/stores", "Магазины", "M3 9l1.5-5h15L21 9M3 9h18M3 9v11h18V9M9 20v-6h6v6", false),
+        ("/setup", "Настройка магазинов", "M12 15a3 3 0 100-6 3 3 0 000 6zm7.4-3a7.4 7.4 0 00-.1-1.3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 00-2.2-1.3L14.4 3h-4l-.4 2.5a7.6 7.6 0 00-2.2 1.3l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 000 2.6l-2 1.6 2 3.4 2.4-1c.7.6 1.4 1 2.2 1.3l.4 2.5h4l.4-2.5c.8-.3 1.5-.7 2.2-1.3l2.4 1 2-3.4-2-1.6c.1-.4.1-.9.1-1.3z", false),
+        ("/state", "Состояние", "M22 12h-4l-3 9L9 3l-3 9H2", false),
+        ("/account/passkeys", "Ключи доступа", "M15 7a4 4 0 11-3.9 4.9L3 20v-3l2-2h2v-2h2l1.1-1.1A4 4 0 0115 7z", false),
+    ];
+}
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light dark" />
     <title>@ViewData["Title"] · Orange Filters</title>
-    <link rel="stylesheet" href="~/_content/OrangeFilters.Analytics.Reports/reports.css" />
-    <link rel="stylesheet" href="~/console.css" />
+    <link rel="stylesheet" href="~/console.css" asp-append-version="true" />
 </head>
-<body>
-    <header class="of-top">
-        <span class="of-brand">Orange Filters · аналитика</span>
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <nav class="of-nav">
-                <a href="/crm">CRM</a>
-                <a href="/crm/summary">Сводка</a>
-                <a href="/clients">Клиенты</a>
-                <a href="/stores">Магазины</a>
-                <a href="/setup">Настройка магазинов</a>
-                <a href="/state">Состояние</a>
-                <a href="/account/passkeys">Ключи доступа</a>
+<body class="@(signedIn ? "of-app" : "of-plain")">
+    @if (signedIn)
+    {
+        <aside class="of-side">
+            <a class="of-brand" href="/crm">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="8" class="of-brand-fruit" /><path d="M12 5c0-2 1.5-3 3.5-3" class="of-brand-stem" /></svg>
+                <span>Orange Filters</span>
+            </a>
+            <nav class="of-nav" aria-label="Разделы">
+                @foreach (var link in links)
+                {
+                    <a href="@link.Href" aria-current="@Current(link.Href, link.Exact)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="@link.Icon" /></svg>
+                        <span>@link.Label</span>
+                    </a>
+                }
             </nav>
             <form method="post" action="/account/logout" class="of-logout" asp-antiforgery="true">
-                <span>@User.Identity.Name</span>
-                <button type="submit">Выйти</button>
+                <span class="of-user" title="@User.Identity!.Name">@User.Identity!.Name</span>
+                <button type="submit" class="of-button-quiet">Выйти</button>
             </form>
-        }
-    </header>
-    <main>
+        </aside>
+    }
+    else
+    {
+        <header class="of-top">
+            <span class="of-brand">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="8" class="of-brand-fruit" /><path d="M12 5c0-2 1.5-3 3.5-3" class="of-brand-stem" /></svg>
+                <span>Orange Filters · аналитика</span>
+            </span>
+        </header>
+    }
+    <main class="of-main">
         @RenderBody()
     </main>
 </body>

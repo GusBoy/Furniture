@@ -107,7 +107,11 @@ public sealed class ClientQueries(NpgsqlDataSource dataSource)
             JOIN analytics.store s ON s.store_id = z.store_id
             ORDER BY z.views DESC, s.domain, z.sel LIMIT {AllStoresReport.Top}
             """, window, r => new AllDeadEndRow(r.GetString(0), r.GetString(1), r.GetInt64(2)), ct).ConfigureAwait(false);
-        return new AllStoresReport(period, now, funnel, stores, facets, terms, deadEnds);
+        var byDay = await _db.ListAsync("""
+            SELECT day, sum(list_views)::bigint, sum(product_clicks)::bigint, sum(searches)::bigint
+            FROM analytics.daily_store WHERE day BETWEEN @from AND @to GROUP BY day ORDER BY day
+            """, window, r => new DayTotal(r.GetFieldValue<DateOnly>(0), r.GetInt64(1), r.GetInt64(2), r.GetInt64(3)), ct).ConfigureAwait(false);
+        return new AllStoresReport(period, now, funnel, stores, facets, terms, deadEnds, byDay);
     }
 
     private const string ProfileColumns = "p.plan, p.monthly_price, p.uninstall_reason, p.updated_by, p.updated_at";

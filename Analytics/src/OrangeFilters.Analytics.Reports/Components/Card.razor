@@ -1,0 +1,26 @@
+@* A panel of a screen: a heading, an optional line under it, and its content. *@
+<section class="of-card @Class" aria-labelledby="@HeadingId">
+    @if (Title is not null)
+    {
+        <header class="of-card-head">
+            <h2 id="@HeadingId">@Title</h2>
+            @if (Hint is not null)
+            {
+                <p>@Hint</p>
+            }
+        </header>
+    }
+    @ChildContent
+</section>
+
+@code {
+    [Parameter] public string? Title { get; set; }
+
+    [Parameter] public string? Hint { get; set; }
+
+    [Parameter] public string? Class { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string? HeadingId => Title is null ? null : "of-h-" + Math.Abs(StringComparer.Ordinal.GetHashCode(Title)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+}

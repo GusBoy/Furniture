@@ -1,0 +1,264 @@
+/* The console's look (design, decision 35). Tailwind 4 input: `npm run build` here writes ../wwwroot/console.css, which is
+   committed, so the console needs no Node to build or run. Pages and the report components keep their of-* classes and data-*
+   attributes; colours are variables so light and dark follow the system. No inline styles anywhere: the CSP has no 'unsafe-inline'. */
+@import "tailwindcss";
+
+@source "../Pages";
+@source "../../OrangeFilters.Analytics.Reports/Components";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-brand-50: #fff7ed;
+  --color-brand-100: #ffedd5;
+  --color-brand-400: #fb923c;
+  --color-brand-500: #f97316;
+  --color-brand-600: #ea580c;
+  --color-brand-700: #c2410c;
+}
+
+@layer base {
+  :root {
+    --of-bg: var(--color-slate-50);
+    --of-panel: #fff;
+    --of-panel-2: var(--color-slate-50);
+    --of-line: var(--color-slate-200);
+    --of-line-soft: var(--color-slate-100);
+    --of-text: var(--color-slate-900);
+    --of-muted: var(--color-slate-500);
+    --of-accent: var(--color-brand-600);
+    --of-accent-soft: var(--color-brand-50);
+    --of-good: var(--color-emerald-700);  --of-good-bg: var(--color-emerald-50);  --of-good-bar: var(--color-emerald-500);
+    --of-info: var(--color-sky-700);      --of-info-bg: var(--color-sky-50);      --of-info-bar: var(--color-sky-500);
+    --of-warn: var(--color-amber-700);    --of-warn-bg: var(--color-amber-50);    --of-warn-bar: var(--color-amber-500);
+    --of-bad: var(--color-rose-700);      --of-bad-bg: var(--color-rose-50);      --of-bad-bar: var(--color-rose-500);
+    --of-mute: var(--color-slate-600);    --of-mute-bg: var(--color-slate-100);   --of-mute-bar: var(--color-slate-400);
+    --of-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 1px 3px rgb(15 23 42 / .06);
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --of-bg: #0b0f17;
+      --of-panel: #121826;
+      --of-panel-2: #182032;
+      --of-line: #243047;
+      --of-line-soft: #1b2436;
+      --of-text: var(--color-slate-100);
+      --of-muted: var(--color-slate-400);
+      --of-accent: var(--color-brand-400);
+      --of-accent-soft: rgb(249 115 22 / .12);
+      --of-good: var(--color-emerald-300);  --of-good-bg: rgb(16 185 129 / .14);  --of-good-bar: var(--color-emerald-400);
+      --of-info: var(--color-sky-300);      --of-info-bg: rgb(14 165 233 / .14);  --of-info-bar: var(--color-sky-400);
+      --of-warn: var(--color-amber-300);    --of-warn-bg: rgb(245 158 11 / .14);  --of-warn-bar: var(--color-amber-400);
+      --of-bad: var(--color-rose-300);      --of-bad-bg: rgb(244 63 94 / .15);    --of-bad-bar: var(--color-rose-400);
+      --of-mute: var(--color-slate-300);    --of-mute-bg: rgb(148 163 184 / .14); --of-mute-bar: var(--color-slate-500);
+      --of-shadow: 0 1px 2px rgb(0 0 0 / .4);
+      color-scheme: dark;
+    }
+  }
+
+  body { @apply min-h-screen font-sans text-[14px] leading-relaxed antialiased; background: var(--of-bg); color: var(--of-text); }
+  a { color: var(--of-accent); @apply underline-offset-2 hover:underline; }
+  h1 { @apply text-2xl font-semibold tracking-tight; }
+  h2 { @apply text-base font-semibold; }
+  :focus-visible { @apply outline-2 outline-offset-2; outline-color: var(--of-accent); }
+  input, select, textarea {
+    @apply rounded-lg border px-3 py-2 text-sm shadow-xs transition;
+    background: var(--of-panel); border-color: var(--of-line); color: var(--of-text);
+  }
+  input:focus, select:focus, textarea:focus { @apply outline-none ring-4; border-color: var(--of-accent); --tw-ring-color: var(--of-accent-soft); }
+  button {
+    @apply inline-flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium text-white shadow-xs transition;
+    background: var(--color-brand-600);
+  }
+  button:hover { background: var(--color-brand-700); }
+  label { @apply grid gap-1 text-sm font-medium; color: var(--of-muted); }
+}
+
+@layer components {
+  /* ---------- frame ---------- */
+  .of-app { @apply lg:grid lg:grid-cols-[248px_1fr]; }
+  @media (width >= 64rem) {
+    .of-app { background: linear-gradient(to right, var(--of-panel) 247px, var(--of-line) 247px 248px, var(--of-bg) 248px); }
+  }
+  .of-side {
+    @apply flex flex-col gap-6 border-b p-4 lg:sticky lg:top-0 lg:h-screen lg:border-r lg:border-b-0 lg:p-5;
+    background: var(--of-panel); border-color: var(--of-line);
+  }
+  .of-brand { @apply flex items-center gap-2.5 text-[15px] font-semibold no-underline hover:no-underline; color: var(--of-text); }
+  .of-brand svg { @apply size-7; }
+  .of-brand-fruit { fill: var(--color-brand-500); }
+  .of-brand-stem { @apply fill-none; stroke: var(--color-emerald-600); stroke-width: 2.2; stroke-linecap: round; }
+  .of-nav { @apply flex flex-wrap gap-1 lg:flex-1 lg:flex-col lg:flex-nowrap; }
+  .of-nav a {
+    @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium no-underline transition hover:no-underline;
+    color: var(--of-muted);
+  }
+  .of-nav a:hover { background: var(--of-panel-2); color: var(--of-text); }
+  .of-nav a[aria-current="page"] { background: var(--of-accent-soft); color: var(--of-accent); }
+  .of-nav svg { @apply size-[18px] shrink-0 fill-none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .of-logout { @apply flex items-center justify-between gap-2 border-t pt-4 text-sm; border-color: var(--of-line); color: var(--of-muted); }
+  .of-user { @apply truncate; }
+  .of-button-quiet, .of-logout button { @apply bg-transparent px-2.5 py-1.5 shadow-none; color: var(--of-muted); border: 1px solid var(--of-line); }
+  .of-button-quiet:hover, .of-logout button:hover { background: var(--of-panel-2); color: var(--of-text); }
+  .of-top { @apply flex items-center border-b px-6 py-3; background: var(--of-panel); border-color: var(--of-line); }
+  .of-main { @apply mx-auto w-full min-w-0 max-w-[1280px] px-4 py-6 sm:px-8 sm:py-8; }
+
+  /* ---------- screen ---------- */
+  .of-screen { @apply flex flex-col gap-6; }
+  .of-screen-header { @apply flex flex-wrap items-baseline gap-x-4 gap-y-1; }
+  .of-screen-header h1 { @apply mr-auto; }
+  .of-store, .of-screen-header .of-period, .of-category { @apply m-0 text-sm; color: var(--of-muted); }
+  form.of-period, .of-period:is(form) { @apply mb-6 flex flex-wrap items-end gap-3; }
+  .of-grid { @apply grid gap-6; }
+  .of-grid-2 { @apply xl:grid-cols-2; }
+  .of-grid-3 { @apply lg:grid-cols-3; }
+  .of-card, .of-client-edit, .of-delete, .of-sign-in, .of-notice {
+    @apply min-w-0 rounded-2xl border p-5; background: var(--of-panel); border-color: var(--of-line); box-shadow: var(--of-shadow);
+  }
+  .of-card-head { @apply mb-4; }
+  .of-card-head h2 { @apply m-0; }
+  .of-card-head p { @apply m-0 mt-0.5 text-[13px]; color: var(--of-muted); }
+  .of-card > .of-table-wrap:last-child .of-table, .of-card .of-table-wrap { @apply my-0; }
+  .of-more { @apply mt-4 text-sm; }
+  .of-more summary { @apply cursor-pointer font-medium select-none; color: var(--of-accent); }
+  .of-more[open] summary { @apply mb-3; }
+
+  /* ---------- tables ---------- */
+  .of-table-wrap { @apply -mx-1 overflow-x-auto px-1; }
+  .of-table { @apply w-full border-collapse text-left text-[13px]; }
+  .of-table caption { @apply pb-3 text-left text-base font-semibold; }
+  .of-table th {
+    @apply border-b px-3 py-2.5 align-bottom text-[11px] leading-snug font-semibold tracking-wider uppercase;
+    color: var(--of-muted); border-color: var(--of-line);
+  }
+  .of-table td { @apply border-b px-3 py-2.5 align-middle whitespace-nowrap; border-color: var(--of-line-soft); }
+  .of-table td:not(:first-child) { @apply tabular-nums; }
+  .of-table td:last-child:not(:first-child) { @apply min-w-48 whitespace-normal; }
+  .of-table tbody tr { @apply transition-colors; }
+  .of-table tbody tr:hover { background: var(--of-panel-2); }
+  .of-table tbody tr:last-child td { @apply border-b-0; }
+  .of-row-link { @apply font-medium no-underline; color: var(--of-text); }
+  .of-row-link:hover { color: var(--of-accent); }
+
+  /* KPI tiles: a two-column table drawn as figures; the cells stay a table for readers and the CSV */
+  .of-table[data-variant="tiles"] thead, .of-table-wrap[data-variant="tiles"] + .of-empty { @apply sr-only; }
+  .of-table[data-variant="tiles"] tbody { @apply grid grid-cols-2 gap-4 sm:grid-cols-[repeat(auto-fit,minmax(8.25rem,1fr))]; }
+  .of-table[data-variant="tiles"] tr {
+    @apply relative flex flex-col-reverse justify-end gap-1 overflow-hidden rounded-2xl border p-4;
+    background: var(--of-panel); border-color: var(--of-line); box-shadow: var(--of-shadow);
+  }
+  .of-table[data-variant="tiles"] tr::before { @apply absolute inset-x-0 top-0 h-1 content-['']; background: var(--color-brand-500); }
+  .of-table[data-variant="tiles"] tr:hover { background: var(--of-panel); }
+  .of-table[data-variant="tiles"] td { @apply min-w-0 border-0 p-0 whitespace-normal; }
+  .of-table[data-variant="tiles"] td:first-child { @apply text-[12px] font-medium; color: var(--of-muted); }
+  .of-table[data-variant="tiles"] td:last-child { @apply text-[26px] leading-tight font-semibold tracking-tight; }
+  .of-table[data-variant="tiles"] .of-badge { @apply text-base; }
+  .of-table-wrap[data-variant="tiles"] { @apply m-0 overflow-visible p-0; }
+
+  /* facts: name and value */
+  .of-table[data-variant="facts"] thead { @apply sr-only; }
+  .of-table[data-variant="facts"] td:first-child { @apply w-[45%] pl-0 whitespace-normal; color: var(--of-muted); }
+  .of-table[data-variant="facts"] td:last-child { @apply pr-0 font-medium whitespace-normal; }
+
+  .of-badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-medium whitespace-nowrap;
+    color: var(--of-mute); background: var(--of-mute-bg);
+  }
+  .of-badge::before { @apply size-1.5 rounded-full content-['']; background: currentColor; }
+  .of-badge[data-tone="good"] { color: var(--of-good); background: var(--of-good-bg); }
+  .of-badge[data-tone="info"] { color: var(--of-info); background: var(--of-info-bg); }
+  .of-badge[data-tone="warn"] { color: var(--of-warn); background: var(--of-warn-bg); }
+  .of-badge[data-tone="bad"] { color: var(--of-bad); background: var(--of-bad-bg); }
+  td > .of-badge[data-tone="bad"] { @apply w-max max-w-64 items-start rounded-lg py-1 leading-snug whitespace-normal; }
+  td > .of-badge[data-tone="bad"]::before { @apply mt-1.5 shrink-0; }
+  .of-tag { @apply inline-flex rounded-md border px-2 py-0.5 text-[12px]; border-color: var(--of-line); color: var(--of-muted); }
+
+  .of-empty {
+    @apply m-0 flex items-center gap-3 rounded-xl border border-dashed px-4 py-6 text-sm;
+    border-color: var(--of-line); color: var(--of-muted); background: var(--of-panel-2);
+  }
+  .of-empty::before { @apply size-2 shrink-0 rounded-full content-['']; background: var(--of-mute-bar); }
+  .of-table-wrap:has(tbody:empty) { @apply hidden; }
+  .of-export { @apply m-0 mt-3 text-[13px]; }
+  .of-export a { @apply inline-flex items-center gap-1.5 font-medium no-underline; color: var(--of-muted); }
+  .of-export a::before { content: "↓"; }
+  .of-export a:hover { color: var(--of-accent); }
+
+  /* ---------- charts ---------- */
+  .of-meters { @apply m-0; }
+  .of-meters figcaption { @apply mb-3 text-sm font-semibold; }
+  .of-meters ol { @apply m-0 grid list-none gap-3 p-0; }
+  .of-meters li { @apply grid grid-cols-[minmax(7rem,11rem)_1fr_auto] items-center gap-3 text-[13px]; }
+  .of-meter-label { @apply truncate; }
+  .of-meter { @apply block h-2.5 w-full overflow-hidden rounded-full; }
+  .of-meter-track { fill: var(--of-line-soft); }
+  .of-meter-fill { fill: var(--color-brand-500); }
+  .of-meter-fill[data-tone="good"] { fill: var(--of-good-bar); }
+  .of-meter-fill[data-tone="info"] { fill: var(--of-info-bar); }
+  .of-meter-fill[data-tone="warn"] { fill: var(--of-warn-bar); }
+  .of-meter-fill[data-tone="bad"] { fill: var(--of-bad-bar); }
+  .of-meter-fill[data-tone="muted"] { fill: var(--of-mute-bar); }
+  .of-meter-value { @apply min-w-16 text-right font-semibold tabular-nums; }
+  .of-meter-value small { @apply ml-1.5 text-[12px] font-normal; color: var(--of-muted); }
+  [data-screen="clients"] > .of-meters { @apply rounded-2xl border p-5; background: var(--of-panel); border-color: var(--of-line); box-shadow: var(--of-shadow); }
+
+  .of-area { @apply m-0 mb-5 last:mb-0; }
+  .of-area figcaption { @apply mb-2 flex items-baseline justify-between text-[13px]; color: var(--of-muted); }
+  .of-area figcaption strong { @apply text-xl font-semibold tracking-tight; color: var(--of-text); }
+  .of-area svg { @apply block h-28 w-full; }
+  .of-area-fill { fill: var(--color-brand-500); fill-opacity: .14; }
+  .of-area-line { @apply fill-none; stroke: var(--color-brand-500); stroke-width: 2; stroke-linejoin: round; }
+  .of-area-grid { stroke: var(--of-line-soft); stroke-width: 1; }
+  .of-area[data-chart="clicks-by-day"] .of-area-fill { fill: var(--color-sky-500); }
+  .of-area[data-chart="clicks-by-day"] .of-area-line { stroke: var(--color-sky-500); }
+  .of-area-axis { @apply m-0 mt-1.5 flex justify-between text-[11px] tabular-nums; color: var(--of-muted); }
+  .of-chart { @apply my-3; }
+  .of-bar { fill: var(--color-brand-500); }
+
+  /* ---------- client card ---------- */
+  .of-hero {
+    @apply flex flex-wrap items-center gap-x-8 gap-y-3 rounded-2xl border p-5;
+    background: linear-gradient(135deg, var(--of-accent-soft), var(--of-panel) 60%); border-color: var(--of-line); box-shadow: var(--of-shadow);
+  }
+  .of-hero-main { @apply mr-auto flex items-center gap-4; }
+  .of-avatar { @apply grid size-12 place-items-center rounded-xl text-xl font-semibold text-white; background: var(--color-brand-500); }
+  .of-hero-domain { @apply m-0 text-lg font-semibold; }
+  .of-hero-meta { @apply m-0 mt-1 flex flex-wrap gap-1.5; }
+  .of-contact, .of-hero-link { @apply m-0 text-sm; color: var(--of-muted); }
+  .of-client-edit { @apply mt-6 grid gap-4 md:grid-cols-2; }
+  .of-client-edit h2 { @apply m-0 md:col-span-2; }
+  .of-client-edit form { @apply flex flex-wrap items-end gap-3; }
+  .of-client-edit textarea { @apply w-full; }
+  .of-tags { @apply m-0 flex list-none flex-wrap gap-2 p-0 md:col-span-2; }
+  .of-tags li { @apply flex items-center gap-1 rounded-full border py-0.5 pr-1 pl-3 text-[13px]; border-color: var(--of-line); }
+  .of-tags .of-inline button { @apply size-6 justify-center rounded-full bg-transparent p-0 shadow-none; color: var(--of-muted); }
+  .of-tags .of-inline button:hover { background: var(--of-bad-bg); color: var(--of-bad); }
+  .of-message { @apply m-0 rounded-lg px-3 py-2 text-sm md:col-span-2; background: var(--of-good-bg); color: var(--of-good); }
+
+  /* ---------- other screens and forms ---------- */
+  .of-tabs { @apply mb-6 flex flex-wrap gap-1 border-b; border-color: var(--of-line); }
+  .of-tabs a { @apply -mb-px border-b-2 border-transparent px-3 py-2 text-sm font-medium no-underline; color: var(--of-muted); }
+  .of-tabs a:hover { color: var(--of-text); }
+  .of-tabs a[aria-current="page"] { border-color: var(--of-accent); color: var(--of-accent); }
+  .of-categories, .of-filters, .of-store-links, .of-session-links { @apply flex flex-wrap gap-2; }
+  .of-categories a, .of-filters a { @apply rounded-full border px-3 py-1 text-[13px] no-underline; border-color: var(--of-line); color: var(--of-muted); }
+  .of-categories a[aria-current], .of-filters a[aria-current] { background: var(--of-accent-soft); border-color: transparent; color: var(--of-accent); }
+  .of-steps { @apply grid gap-2 pl-5; }
+  .of-steps time { @apply mr-2 tabular-nums; color: var(--of-muted); }
+  .of-notice { background: var(--of-warn-bg); color: var(--of-warn); border-color: transparent; }
+  .of-plain .of-main { @apply max-w-md; }
+  .of-sign-in { @apply mx-auto mt-16 max-w-sm; }
+  .of-sign-in form { @apply grid gap-3; }
+  .of-error { @apply text-sm; color: var(--of-bad); }
+  .of-done { color: var(--of-good); }
+  .of-note { color: var(--of-warn); }
+  .of-hint { @apply text-[13px]; color: var(--of-muted); }
+  .of-delete label { @apply my-2 flex items-center gap-2; }
+  .of-danger, button.of-danger { background: var(--color-rose-600); }
+  .of-danger:hover { background: var(--color-rose-700); }
+  .of-keys { @apply grid list-none gap-0 p-0; }
+  .of-keys li { @apply flex items-center gap-4 border-b py-2.5; border-color: var(--of-line-soft); }
+  .of-keys form { @apply ml-auto; }
+  .of-passkey { @apply mt-4; }
+}

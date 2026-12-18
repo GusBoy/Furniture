@@ -166,6 +166,10 @@ public sealed partial class CrmSteps
         Assert.Equal(zero, rows[0][headers.IndexOf("Без результата")]);
     }
 
+    [Then(@"^на графике сводки за день (\d+) показов списка$")]
+    public void НаГрафике(string views) =>
+        Assert.Equal(views, screens.Page.QuerySelector("figure[data-chart='views-by-day'] figcaption strong")?.TextContent);
+
     [Then(@"^фильтр ""([^""]*)"" в сводке: (\d+) применений в (\d+) магазинах$")]
     public void ФильтрВСводке(string facet, string applies, string stores)
     {

@@ -1,15 +1,10 @@
 <section class="of-screen" data-screen="clients">
     <ScreenHeader Title="Все клиенты" />
-    @if (ClientHref is not null)
-    {
-        <ul class="of-client-links">
-            @foreach (var client in Report.Clients)
-            {
-                <li><a href="@ClientHref(client.Store.Id)">@client.Store.Domain</a> · @client.StageName</li>
-            }
-        </ul>
-    }
-    <ReportTableView Table="Report.ClientsTable" Empty="Клиентов пока нет." CsvHref="@CsvHref?.Invoke(Report.ClientsTable.Id)" />
+    <MeterList Id="stages" Label="Клиенты по этапам" Items="StageItems" Max="Math.Max(1, Report.Clients.Count)" />
+    <Card>
+        <ReportTableView Table="Report.ClientsTable" Empty="Клиентов пока нет." RowHref="ClientRowHref"
+                         CsvHref="@CsvHref?.Invoke(Report.ClientsTable.Id)" />
+    </Card>
 </section>
 
 @code {
@@ -19,4 +14,10 @@
 
     /// <summary>The host's address of a client's card, or null for no links.</summary>
     [Parameter] public Func<int, string>? ClientHref { get; set; }
+
+    private string? ClientRowHref(int row) => ClientHref is null ? null : ClientHref(Report.Clients[row].Store.Id);
+
+    private List<MeterList.Item> StageItems => [.. Enum.GetValues<ClientStage>()
+        .Select(s => new MeterList.Item(ClientFacts.StageName(s), Report.Clients.Count(c => c.Stage == s), null, CellTone.Of("Этап", ClientFacts.StageName(s))))
+        .Where(i => i.Value > 0)];
 }

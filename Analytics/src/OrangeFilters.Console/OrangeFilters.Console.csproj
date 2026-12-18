@@ -5,6 +5,8 @@
   <PropertyGroup>
     <RootNamespace>OrangeFilters.ConsoleApp</RootNamespace>
     <NoWarn>$(NoWarn);CA1515</NoWarn>
+    <!-- Styles/ is the Tailwind source and its dev-only npm tools (decision 35); only the built wwwroot/console.css ships -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);Styles/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />

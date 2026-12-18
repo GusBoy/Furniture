@@ -1,6 +1,9 @@
 @inherits ReportComponent
-@* A screen's table, exactly as ReportCsv writes it: the same headers, rows and cells (design, decision 25). *@
-<table class="of-table" data-report="@Table.Id">
+@* A screen's table, exactly as ReportCsv writes it: the same headers, rows and cells (design, decision 25). The look is the host's:
+   Variant "tiles" draws a two-column table as figure tiles and "facts" as a list of name and value; status cells get a badge
+   (CellTone), with the same text inside, so what a reader and the CSV get stays one table. *@
+<div class="of-table-wrap" data-variant="@Variant">
+<table class="of-table" data-report="@Table.Id" data-variant="@Variant">
     @if (Caption is not null)
     {
         <caption>@T(Caption)</caption>
@@ -14,17 +17,34 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var row in Table.Rows)
+        @for (var r = 0; r < Table.Rows.Count; r++)
         {
+            var row = Table.Rows[r];
+            var href = RowHref?.Invoke(r);
             <tr>
-                @foreach (var cell in row)
+                @for (var i = 0; i < row.Count; i++)
                 {
-                    <td>@cell</td>
+                    var cell = row[i];
+                    var key = Variant == "facts" || Variant == "tiles" ? (i == 0 ? null : row[0]) : Table.Headers[i];
+                    var tone = key is null ? null : CellTone.Of(key, cell);
+                    if (i == 0 && href is not null)
+                    {
+                        <td><a class="of-row-link" href="@href">@cell</a></td>
+                    }
+                    else if (tone is null)
+                    {
+                        <td>@cell</td>
+                    }
+                    else
+                    {
+                        <td><span class="of-badge" data-tone="@tone">@cell</span></td>
+                    }
                 }
             </tr>
         }
     </tbody>
 </table>
+</div>
 @if (Table.Rows.Count == 0)
 {
     <p class="of-empty" data-empty="@Table.Id">@T(Empty ?? "Нет данных за этот период.")</p>
@@ -43,4 +63,10 @@
 
     /// <summary>The host's address of this table's CSV, or null for no link.</summary>
     [Parameter] public string? CsvHref { get; set; }
+
+    /// <summary>The address the first cell of a row links to, by row index; null for plain text.</summary>
+    [Parameter] public Func<int, string?>? RowHref { get; set; }
+
+    /// <summary>"table" (the default), "tiles" or "facts"; only the look changes.</summary>
+    [Parameter] public string Variant { get; set; } = "table";
 }

@@ -1,30 +1,78 @@
 <section class="of-screen" data-screen="client">
     <ScreenHeader Title="Карточка клиента" Store="Report.Store" />
-    <p class="of-contact">Контакт владельца:
-        @if (Contact?.Email is { Length: > 0 } email)
+    <div class="of-hero">
+        <div class="of-hero-main">
+            <span class="of-avatar" aria-hidden="true">@Initial</span>
+            <div>
+                <p class="of-hero-domain">@Report.Store.Domain</p>
+                <p class="of-hero-meta">
+                    <span class="of-badge" data-tone="@CellTone.Of("Этап", Report.Client.StageName)">@Report.Client.StageName</span>
+                    <span class="of-badge" data-tone="@CellTone.Of("Здоровье", Report.Client.HealthText)">@Report.Client.HealthText</span>
+                    @foreach (var tag in Report.Client.Tags)
+                    {
+                        <span class="of-tag">@tag</span>
+                    }
+                </p>
+            </div>
+        </div>
+        <p class="of-contact">Контакт владельца:
+            @if (Contact?.Email is { Length: > 0 } email)
+            {
+                <a href="mailto:@email">@email</a>
+            }
+            else
+            {
+                <span>контакт недоступен</span>
+            }
+        </p>
+        @if (SetupHref is not null)
         {
-            <a href="mailto:@email">@email</a>
+            <p class="of-hero-link"><a href="@SetupHref">История настроек (было → стало)</a></p>
         }
-        else
-        {
-            <span>контакт недоступен</span>
-        }
-    </p>
-    @if (SetupHref is not null)
-    {
-        <p><a href="@SetupHref">История настроек (было → стало)</a></p>
-    }
-    <ReportTableView Table="Report.Summary" />
-    <ReportTableView Table="Report.CatalogTable" Caption="Каталог: категории и товары" Empty="Магазин ещё не прислал каталог." />
-    <ReportTableView Table="Report.NotesTable" Caption="Заметки" Empty="Заметок пока нет." />
-    <ReportTableView Table="Report.TimelineTable" Caption="Все действия" Empty="Действий пока нет." />
+    </div>
+
+    <div class="of-grid of-grid-2">
+        <Card Title="Сводка">
+            <ReportTableView Table="Report.Summary" Variant="facts" />
+        </Card>
+        <Card Title="Каталог: категории и товары" Hint="@CatalogHint">
+            <MeterList Id="catalog" Items="CategoryItems" />
+            @if (Report.Extras.Categories.Count > TopCategories)
+            {
+                <details class="of-more">
+                    <summary>Все категории (@Report.Extras.Categories.Count)</summary>
+                    <ReportTableView Table="Report.CatalogTable" />
+                </details>
+            }
+            else
+            {
+                <ReportTableView Table="Report.CatalogTable" Empty="Магазин ещё не прислал каталог." />
+            }
+        </Card>
+    </div>
+
+    <Card Title="Заметки">
+        <ReportTableView Table="Report.NotesTable" Empty="Заметок пока нет." />
+    </Card>
+    <Card Title="Все действия">
+        <ReportTableView Table="Report.TimelineTable" Empty="Действий пока нет." />
+    </Card>
 </section>
 
 @code {
+    private const int TopCategories = 8;
+
     [Parameter, EditorRequired] public ClientCardReport Report { get; set; } = default!;
 
     /// <summary>The owner's contact from the app database, read live by the host; null or no e-mail shows "контакт недоступен".</summary>
     [Parameter] public StoreContact? Contact { get; set; }
 
     [Parameter] public string? SetupHref { get; set; }
+
+    private string Initial => Report.Store.Domain.Length == 0 ? "?" : char.ToUpperInvariant(Report.Store.Domain[0]).ToString();
+
+    private string? CatalogHint => Report.Extras.Catalog is { } c ? $"{Cell.Number(c.Products)} товаров в {Cell.Number(c.Categories)} категориях" : null;
+
+    private List<MeterList.Item> CategoryItems => [.. Report.Extras.Categories.OrderByDescending(c => c.Products).Take(TopCategories)
+        .Select(c => new MeterList.Item(c.Name, c.Products))];
 }

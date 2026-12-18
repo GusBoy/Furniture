@@ -1,0 +1,13 @@
+{
+  "name": "orangefilters-console-styles",
+  "private": true,
+  "description": "Builds wwwroot/console.css with Tailwind CSS. Only for changing the styles: the built file is committed, so the console needs no Node.",
+  "scripts": {
+    "build": "tailwindcss -i ./console.css -o ../wwwroot/console.css --minify",
+    "watch": "tailwindcss -i ./console.css -o ../wwwroot/console.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5"
+  }
+}

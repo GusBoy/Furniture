@@ -46,6 +46,9 @@ public sealed record FunnelRow(ClientRow Client, DateOnly? FirstShopperDay, Date
     public string RiskText(DateTimeOffset now) => Risk(now) is { Count: > 0 } r ? string.Join("; ", r) : "нет";
 }
 
+/// <summary>All stores together on one day.</summary>
+public sealed record DayTotal(DateOnly Day, long ListViews, long ProductClicks, long Searches);
+
 public sealed record AllStoreRow(StoreRef Store, long ListViews, long SessionsWithFilter, long ProductClicks, long Searches,
     long ZeroResultSearches, long ZeroResultViews);
 
@@ -63,7 +66,8 @@ public sealed record AllDeadEndRow(string Domain, string Selection, long Views);
 /// like the CSV export; a store's own screens stay the place for its details.
 /// </summary>
 public sealed class AllStoresReport(ReportPeriod period, DateTimeOffset now, IReadOnlyList<FunnelRow> funnel, IReadOnlyList<AllStoreRow> stores,
-    IReadOnlyList<AllFacetRow> facets, IReadOnlyList<AllTermRow> zeroTerms, IReadOnlyList<AllDeadEndRow> deadEnds) : Report
+    IReadOnlyList<AllFacetRow> facets, IReadOnlyList<AllTermRow> zeroTerms, IReadOnlyList<AllDeadEndRow> deadEnds,
+    IReadOnlyList<DayTotal>? byDay = null) : Report
 {
     public const int Top = 20;
 
@@ -82,6 +86,34 @@ public sealed class AllStoresReport(ReportPeriod period, DateTimeOffset now, IRe
     public IReadOnlyList<AllTermRow> ZeroTerms { get; } = zeroTerms;
 
     public IReadOnlyList<AllDeadEndRow> DeadEnds { get; } = deadEnds;
+
+    /// <summary>Every day of the period, all stores together; days without activity are 0.</summary>
+    public IReadOnlyList<DayTotal> ByDay { get; } = Fill(period, byDay ?? []);
+
+    private static List<DayTotal> Fill(ReportPeriod period, IReadOnlyList<DayTotal> days)
+    {
+        var known = days.ToDictionary(d => d.Day);
+        return [.. Enumerable.Range(0, period.Days).Select(i => period.From.AddDays(i))
+            .Select(d => known.TryGetValue(d, out var t) ? t : new DayTotal(d, 0, 0, 0))];
+    }
+
+    /// <summary>The funnel's steps as the chart draws them: each with its share of all installations.</summary>
+    public IReadOnlyList<(string Step, int Count, string Share)> FunnelSteps
+    {
+        get
+        {
+            var total = Funnel.Count;
+            (string, int, string) Step(string name, int count) => (name, count, Cell.Share(count, total));
+            return
+            [
+                Step("Установили", total),
+                Step("Дошли до первого клика", Funnel.Count(f => f.FirstShopperDay is not null)),
+                Step("Работают сейчас", Funnel.Count(f => f.Client.Stage == ClientStage.Live)),
+                Step("Удалили", Funnel.Count(f => f.Client.Stage == ClientStage.Uninstalled)),
+                Step("Под риском ухода", Funnel.Count(f => f.Risk(Now).Count > 0)),
+            ];
+        }
+    }
 
     public ReportTable Totals
     {
@@ -102,13 +134,7 @@ public sealed class AllStoresReport(ReportPeriod period, DateTimeOffset now, IRe
     }
 
     public ReportTable FunnelTable => new("all-funnel", ["Этап", "Магазинов"],
-    [
-        ["Установили", Cell.Number(Funnel.Count)],
-        ["Дошли до первого клика", Cell.Number(Funnel.Count(f => f.FirstShopperDay is not null))],
-        ["Работают сейчас", Cell.Number(Funnel.Count(f => f.Client.Stage == ClientStage.Live))],
-        ["Удалили", Cell.Number(Funnel.Count(f => f.Client.Stage == ClientStage.Uninstalled))],
-        ["Под риском ухода", Cell.Number(Funnel.Count(f => f.Risk(Now).Count > 0))],
-    ]);
+        [.. FunnelSteps.Select(s => (IReadOnlyList<string>)[s.Step, Cell.Number(s.Count)])]);
 
     public ReportTable ClientsTable => new("all-clients",
         ["Магазин", "Этап", "Установлен", "Первый день с покупателями", "Дней до первого клика", "Последний вход владельца", "Риск ухода",

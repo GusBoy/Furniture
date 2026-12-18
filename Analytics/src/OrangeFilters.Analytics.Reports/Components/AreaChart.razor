@@ -1,0 +1,60 @@
+@inherits ReportComponent
+@* A day series as a smooth area with its line, SVG only (no script, no inline style). The figures are in the caption for readers. *@
+@if (Values.Count > 1)
+{
+    var max = Math.Max(1, Values.Max(v => v.Value));
+    var step = (double)Width / (Values.Count - 1);
+    var points = Values.Select((v, i) => (X: i * step, Y: Height - 4 - (Height - 8) * (double)v.Value / max)).ToList();
+    var line = Path(points);
+    var area = $"{line} L {F(points[^1].X)} {Height} L 0 {Height} Z";
+    <figure class="of-area" data-chart="@Id">
+        <figcaption>
+            <span>@T(Label)</span>
+            <strong>@Cell.Number(Values.Sum(v => v.Value))</strong>
+        </figcaption>
+        <svg viewBox="0 0 @Width @Height" preserveAspectRatio="none" role="img"
+             aria-label="@($"{T(Label)}: {Cell.Day(Values[0].Day)} … {Cell.Day(Values[^1].Day)}, {T("максимум")} {Cell.Number(max)}")">
+            @foreach (var y in new[] { Height / 4, Height / 2, Height * 3 / 4 })
+            {
+                <line class="of-area-grid" x1="0" x2="@Width" y1="@y" y2="@y" vector-effect="non-scaling-stroke" />
+            }
+            <path class="of-area-fill" d="@area" />
+            <path class="of-area-line" d="@line" vector-effect="non-scaling-stroke" />
+        </svg>
+        <p class="of-area-axis"><span>@Cell.Day(Values[0].Day)</span><span>@T("максимум") @Cell.Number(max)</span><span>@Cell.Day(Values[^1].Day)</span></p>
+    </figure>
+}
+else if (Values.Count == 1)
+{
+    <figure class="of-area" data-chart="@Id">
+        <figcaption>
+            <span>@T(Label) (@Cell.Day(Values[0].Day))</span>
+            <strong>@Cell.Number(Values[0].Value)</strong>
+        </figcaption>
+    </figure>
+}
+
+@code {
+    private const int Width = 600;
+    private const int Height = 120;
+
+    [Parameter, EditorRequired] public string Id { get; set; } = default!;
+
+    [Parameter, EditorRequired] public string Label { get; set; } = default!;
+
+    [Parameter, EditorRequired] public IReadOnlyList<(DateOnly Day, long Value)> Values { get; set; } = default!;
+
+    private static string F(double v) => v.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>A line through the points with cubic curves whose handles sit halfway along x: smooth and never above the peaks.</summary>
+    internal static string Path(IReadOnlyList<(double X, double Y)> p)
+    {
+        var sb = new System.Text.StringBuilder($"M {F(p[0].X)} {F(p[0].Y)}");
+        for (var i = 1; i < p.Count; i++)
+        {
+            var mid = (p[i - 1].X + p[i].X) / 2;
+            sb.Append($" C {F(mid)} {F(p[i - 1].Y)} {F(mid)} {F(p[i].Y)} {F(p[i].X)} {F(p[i].Y)}");
+        }
+        return sb.ToString();
+    }
+}
