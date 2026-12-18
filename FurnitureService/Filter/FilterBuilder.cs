@@ -153,7 +153,7 @@ namespace FurnitureFilter
                 var service = new StorefrontTokenService(message => Program.LogIt(Program.LogType.Info, message, logName));
                 var api = new BcApi(setting.ClientId, setting.StoreId, setting.AccessToken, SSettings.ExportBigCommercePause);
 
-                var localSettings = SSettings.BigcommerceProductJsonPath + setting.StoreId + "\\settings.json";
+                var localSettings = Path.Combine(SSettings.BigcommerceProductJsonPath + setting.StoreId, "settings.json");
                 var remoteSettings = setting.WebDavPath + SSettings.BigcommerceSettingsTopFolderName + "/Category/settings.json";
 
                 var outcome = service.PublishToken(api, setting.StoreId, localSettings, remoteSettings,
@@ -194,7 +194,7 @@ namespace FurnitureFilter
 
             try
             {
-                string pathFile = path + "\\produtsWithCategories.json";
+                string pathFile = Path.Combine(path, "produtsWithCategories.json");
 
                 var products = GetAllProductWithCategoriesFromBitcomerceApi(bigcommerceSettiing);
 
@@ -497,7 +497,7 @@ namespace FurnitureFilter
                         categoryWithProductAndCustom.Updated = DateTime.Now.ToString();
 
                         var jsonCategory = JsonConvert.SerializeObject(categoryWithProductAndCustom/*, settings*/);
-                        var categoryPuth = path + "\\Categories\\";
+                        var categoryPuth = Path.Combine(path, "Categories") + Path.DirectorySeparatorChar;
 
 
                         if(categoryWithProductAndCustom.CategoryUrl == "/bedroom")
@@ -546,7 +546,7 @@ namespace FurnitureFilter
                 if (settings.LastSync == null)
                {
                     InstallFolderAndScripts(bigcommerceSettiing);
-                    var bigcommerceFiltersSettingsPath = path + "\\settings.json";
+                    var bigcommerceFiltersSettingsPath = Path.Combine(path, "settings.json");
                     File.WriteAllText(bigcommerceFiltersSettingsPath, json1);
 
                     UploadFileToWebDavAsync2(webDavPath + "/settings.json",
@@ -556,7 +556,7 @@ namespace FurnitureFilter
                 }
 
                 var jsonCat = System.Text.Json.JsonSerializer.Serialize(categoryWithProductAndCustomFields);
-                File.WriteAllText(path + "\\produtsApiAll.json", jsonCat);
+                File.WriteAllText(Path.Combine(path, "produtsApiAll.json"), jsonCat);
             }
             catch (Exception ex)
             {
@@ -575,7 +575,7 @@ namespace FurnitureFilter
         {
             var json = System.Text.Json.JsonSerializer.Serialize(categories);
 
-            string path = globalPath + "\\filter\\produtsApiCategories" + siteName + "All.json";
+            string path = Path.Combine(globalPath, "filter", "produtsApiCategories" + siteName + "All.json");
             File.WriteAllText(path, json);
         }
 
@@ -1243,7 +1243,7 @@ namespace FurnitureFilter
                 var bigCategories = bcapi.CategoryGetAll().data.Where(b => b.is_visible).ToList();
 
                 var categoriesWithProductAndCustomFields = new List<CategoryWithProductAndCustomFields>();
-                using (StreamReader r = new StreamReader(globalPath + "\\produtsApiAll.json"))
+                using (StreamReader r = new StreamReader(Path.Combine(globalPath, "produtsApiAll.json")))
                 {
                     string json4 = r.ReadToEnd();
                     categoriesWithProductAndCustomFields = JsonConvert.DeserializeObject<List<CategoryWithProductAndCustomFields>>(json4);
@@ -1267,7 +1267,7 @@ namespace FurnitureFilter
                 }
                
                 var jsonProductsAll = System.Text.Json.JsonSerializer.Serialize(products);
-                var filePath = globalPath + "\\ProductsViewAll.json";
+                var filePath = Path.Combine(globalPath, "ProductsViewAll.json");
 
                 File.WriteAllText(filePath,jsonProductsAll);
 
@@ -1276,7 +1276,7 @@ namespace FurnitureFilter
 
                 Program.LogIt(Program.LogType.Info, "Count of All products - " + products.Count, log);
 
-                filePath = globalPath + "\\stats.json";
+                filePath = Path.Combine(globalPath, "stats.json");
                 
                 File.WriteAllText(filePath,System.Text.Json.JsonSerializer.Serialize(new FurnitureCommon.Stats() { Updated=DateTime.Now}));
                 
@@ -1336,7 +1336,7 @@ namespace FurnitureFilter
                 brandWithProductAndCustomFields.Updated = DateTime.Now.ToString();
 
                 var jsonCategory = JsonConvert.SerializeObject(brandWithProductAndCustomFields/*, settings*/);
-                var categoryPuth = path + "\\Brands\\";
+                var categoryPuth = Path.Combine(path, "Brands") + Path.DirectorySeparatorChar;
 
 
                 Directory.CreateDirectory(categoryPuth);

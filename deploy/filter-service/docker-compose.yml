@@ -1,0 +1,25 @@
+# The filter service on the Linux server, beside the old Windows service (plan: scope-filters-only.md, F1).
+#   docker compose -f deploy/filter-service/docker-compose.yml up -d --build
+# Before the first start: put the prepared legacy settings file at ./config/FurnitureWorker.FilterHost.dll.config
+# (made from the old FurnitureService.exe.config with --prepare-config, see README.md). It is mounted read-only and
+# never copied into the image. Keep StartFilter's timer empty in the old service before giving it a time here.
+services:
+  filter-service:
+    build:
+      context: ../..
+      dockerfile: deploy/filter-service/Dockerfile
+    image: orange5/filter-service:latest
+    restart: unless-stopped
+    # The Work API key and the job times come from the mounted settings file (SecretKeyToRunFurnitureService,
+    # StartFilter); Worker__* environment variables override them when set.
+    environment:
+      Worker__RequireLegacyConfig: "true"
+    volumes:
+      - ./config/FurnitureWorker.FilterHost.dll.config:/app/FurnitureWorker.FilterHost.dll.config:ro
+      - filter-logs:/app/logs
+    ports:
+      - "${FILTER_PORT:-8080}:8080"
+    stop_grace_period: 60s
+
+volumes:
+  filter-logs:

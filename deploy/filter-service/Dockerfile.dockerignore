@@ -1,0 +1,27 @@
+# Allow-list: only what the filter service build needs. Everything else of the repository (old sites, SQL scripts,
+# credential files, Web.config/app.config files) stays out of the build context and the image.
+*
+!Directory.Build.props
+!Directory.Packages.props
+!global.json
+!eng/
+!BigCommerceAPI/
+!FurnitureCommon/
+!FurnitureDatabase/
+!FurnitureFeed/
+!FurnitureFilter/
+!Shared/
+!Worker/
+!FurnitureService/Filter/
+!FurnitureService/Helper/
+!FurnitureService/Code/HTMLHelper.cs
+!FurnitureService/Code/NotifyLog.cs
+!FurnitureService/Code/Utils.cs
+**/bin/
+**/obj/
+**/*.config
+**/*.txt
+**/*.user
+**/*.pfx
+!Worker/FurnitureWorker.FilterHost/nlog.config
+!Worker/FurnitureWorker.Host/nlog.config

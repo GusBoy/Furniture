@@ -1,0 +1,26 @@
+# The filter service in Docker against nothing real (run-docker.sh drives it; don't start it by hand):
+# SQL Server with a throwaway password, the stub BigCommerce + WebDAV ("fakes"), and the filter service image from
+# deploy/filter-service/Dockerfile. The service shares the fakes' network namespace, so the stubs are on its loopback
+# (the BigCommerce client accepts only loopback addresses for a sandbox API) and its port 8080 is published by "fakes".
+name: filter-sandbox
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SANDBOX_SA_PASSWORD:?run run-docker.sh}
+  fakes:
+    image: orange5/filter-sandbox-fakes:local
+    volumes:
+      - ./out:/out
+    ports:
+      - "127.0.0.1:${PORT:-5080}:8080"
+  filter-service:
+    image: orange5/filter-service:sandbox
+    network_mode: "service:fakes"
+    depends_on: [sql, fakes]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Worker__Sandbox__BigCommerceApiBaseUrl: ${SANDBOX_REST_URL:-}
+    volumes:
+      - ./out/config/FurnitureWorker.FilterHost.dll.config:/app/FurnitureWorker.FilterHost.dll.config:ro

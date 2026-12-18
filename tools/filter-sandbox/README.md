@@ -17,3 +17,9 @@ database and lists the files the store's WebDAV received (`out/dav/content/Orang
 `AllProducts/stats.json` and `Category/settings.json`; no write to the store's REST API; `GetBoxes` answers 404.
 
 No connection string, WebDAV account, BigCommerce token or script manager from the repository is used.
+
+## In Docker (the Linux image)
+
+`./run-docker.sh` does the same with the service in its Linux container (`deploy/filter-service/Dockerfile`): SQL Server,
+the stubs and the service all run in Docker (`docker-compose.yml`), the settings file is mounted read-only, and at the end
+the service is stopped with SIGTERM. Behind a TLS-inspecting proxy set `CA_BUNDLE=<proxy CA file>`.

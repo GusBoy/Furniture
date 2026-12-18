@@ -1,0 +1,10 @@
+*
+!Directory.Build.props
+!Directory.Packages.props
+!global.json
+!eng/
+!tools/filter-sandbox/FilterSandbox/
+!FurnitureService.Checks/RestStub.cs
+!FurnitureService.Checks/DavStub.cs
+**/bin/
+**/obj/

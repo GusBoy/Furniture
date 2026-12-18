@@ -39,13 +39,17 @@ public sealed class FilterHostTests(FilterHostFactory factory) : IClassFixture<F
         Assert.Equal(["FillComplexSku"], StartupPlan.Create("FillComplexSku", factory.Services.GetRequiredService<IJobBodies>().Names).Unknown);
 
     [Fact]
-    public void It_is_its_own_Windows_service_with_its_own_settings_file()
+    public void It_is_its_own_host_with_its_own_settings_file()
     {
         var parts = factory.Services.GetRequiredService<WorkerHostParts>();
         Assert.Equal("FurnitureFilterWorker", parts.DefaultServiceName);
         Assert.Equal("FurnitureWorker.FilterHost.dll.config", parts.ConfigFileName);
         Assert.False(parts.ServesBoxes);
     }
+
+    [Fact]
+    public void It_is_a_plain_host_for_Linux_and_Docker_not_a_Windows_service() =>
+        Assert.False(factory.Services.GetRequiredService<WorkerHostParts>().WindowsService);
 
     [Fact]
     public async Task Health_is_up_and_ready_without_a_box_cache()

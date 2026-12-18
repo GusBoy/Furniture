@@ -120,12 +120,12 @@ namespace FurnitureDatabase
             {
                 if (rentalProductItem == null && consumableProduct == null) return;
                 if (quantity == 0) return;
-                string rootPath = Directory.GetParent(System.Reflection.Assembly.GetExecutingAssembly().Location).FullName + "\\Logs\\ProductMoveLog";
+                string rootPath = Path.Combine(Directory.GetParent(System.Reflection.Assembly.GetExecutingAssembly().Location).FullName, "Logs", "ProductMoveLog");
                 if (!Directory.Exists(rootPath))
                 {
                     Directory.CreateDirectory(rootPath);
                 }
-                var fileName = rootPath + "\\";
+                var fileName = rootPath + Path.DirectorySeparatorChar;
                 var fileShortName = "";
                 if (rentalProductItem != null)
                 {

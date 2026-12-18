@@ -26,7 +26,10 @@ public static class WorkerHosting
         builder.Host.UseNLog();
 
         var workerSection = builder.Configuration.GetSection(WorkerOptions.Section);
-        builder.Services.AddWindowsService(o => o.ServiceName = workerSection["ServiceName"] is { Length: > 0 } name ? name : parts.DefaultServiceName);
+        if (parts.WindowsService)
+        {
+            builder.Services.AddWindowsService(o => o.ServiceName = workerSection["ServiceName"] is { Length: > 0 } name ? name : parts.DefaultServiceName);
+        }
 
         // Kestrel listens where the legacy self-host did (see ApiAddress).
         if (ApiAddress.ListenUrl(workerSection["ApiUrl"]) is { } listen)
