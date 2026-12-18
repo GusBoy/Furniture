@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Adapters behind the Application interfaces: SQL Server, the settings files, BigCommerce, SMTP, health checks. -->
+  <!-- Adapters behind the Application interfaces: PostgreSQL (schema filters) or SQL Server until the cutover, the settings files, BigCommerce, SMTP, health checks. -->
   <ItemGroup>
     <ProjectReference Include="..\FilterApp.Application\FilterApp.Application.csproj" />
     <ProjectReference Include="..\FilterApp.LegacyFilter\FilterApp.LegacyFilter.csproj" />
+    <ProjectReference Include="..\..\Shared\Furniture.FilterStore\Furniture.FilterStore.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- The central versions of these two are the net48 pins; the new app takes current releases. -->

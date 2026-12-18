@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Copies the filter store records from SQL Server (FilterAppSettingsBigCommerce) to PostgreSQL (filters.store). Dry run by
+       default; repeatable, so it can run again and again until the old FilterAppWeb is switched off. See README.md. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>filter-store-transfer</AssemblyName>
+    <RootNamespace>FilterStoreTransfer</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" VersionOverride="8.0.0" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
+    <PackageReference Include="Npgsql" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Shared\Furniture.FilterStore\Furniture.FilterStore.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The exact SQL the filter code runs on SQL Server (one row per store, the same row the generator used). -->
+    <Compile Include="..\..\..\FurnitureDatabase\FilterAppSettingsSql.cs" Link="Linked\FilterAppSettingsSql.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="FilterStoreTransfer.Tests" />
+  </ItemGroup>
+</Project>

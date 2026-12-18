@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Schema `filters` in PostgreSQL (AD-F6): the store records the filter service reads and the BigCommerce app writes.
+       Same server and conventions as schema `analytics` (feature/filter-analytics-net10): Npgsql 10, EF Core migrations made of
+       SQL with the history table in the schema itself, NOLOGIN group roles, snake_case names. Queries are plain SQL (FilterStoreSql). -->
+  <ItemGroup>
+    <PackageReference Include="Npgsql" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\FurnitureCommon\FurnitureCommon.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Furniture.FilterStore.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,14 +1,19 @@
 # The filter service in Docker against nothing real (run-docker.sh drives it; don't start it by hand):
-# SQL Server with a throwaway password, the stub BigCommerce + WebDAV ("fakes"), and the filter service image from
-# deploy/filter-service/Dockerfile. The service shares the fakes' network namespace, so the stubs are on its loopback
-# (the BigCommerce client accepts only loopback addresses for a sandbox API) and its port 8080 is published by "fakes".
+# PostgreSQL with a throwaway password (the same instance kind the analytics schema uses; filters live in schema
+# "filters"), the stub BigCommerce + WebDAV ("fakes"), and the filter service image from deploy/filter-service/Dockerfile.
+# The service shares the fakes' network namespace, so the stubs are on its loopback (the BigCommerce client accepts only
+# loopback addresses for a sandbox API) and its port 8080 is published by "fakes". Compose DNS still resolves "postgres".
 name: filter-sandbox
 services:
-  sql:
-    image: mcr.microsoft.com/mssql/server:2022-latest
+  postgres:
+    image: postgres:17-alpine
     environment:
-      ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: ${SANDBOX_SA_PASSWORD:?run run-docker.sh}
+      POSTGRES_DB: orange5
+      POSTGRES_PASSWORD: ${SANDBOX_PG_PASSWORD:?run run-docker.sh}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d orange5"]
+      interval: 2s
+      retries: 30
   fakes:
     image: orange5/filter-sandbox-fakes:local
     volumes:
@@ -18,9 +23,15 @@ services:
   filter-service:
     image: orange5/filter-service:sandbox
     network_mode: "service:fakes"
-    depends_on: [sql, fakes]
+    depends_on:
+      postgres: { condition: service_healthy }
+      fakes: { condition: service_started }
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       Worker__Sandbox__BigCommerceApiBaseUrl: ${SANDBOX_REST_URL:-}
+      # Runtime login: member of filters_worker only (reads stores, writes run results).
+      ConnectionStrings__Filters: Host=postgres;Database=orange5;Username=of_filter_worker;Password=${SANDBOX_WORKER_PASSWORD:-};Gss Encryption Mode=Disable
+      # "Gss Encryption Mode=Disable": no Kerberos here, and the aspnet image has no libgssapi (Npgsql would warn).
+      # Only the one-off "migrate" run uses the owner connection; run-docker.sh passes it with -e for that run.
     volumes:
       - ./out/config/FurnitureWorker.FilterHost.dll.config:/app/FurnitureWorker.FilterHost.dll.config:ro

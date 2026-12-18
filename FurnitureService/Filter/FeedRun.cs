@@ -14,17 +14,22 @@ namespace FurnitureService.Filter
     /// </summary>
     public static class FeedRun
     {
-        public static List<RunReport> Start(string storeId = "", string log = "filter")
+        /// <summary>The old Windows hosts: the store records in SQL Server.</summary>
+        public static List<RunReport> Start(string storeId = "", string log = "filter") =>
+            Start(new FurnitureDatabase.SqlServerFilterSettingsStore(), storeId, log);
+
+        /// <summary>The store records from <paramref name="records"/> (PostgreSQL in the filter service on Linux, AD-F6).</summary>
+        public static List<RunReport> Start(IFilterSettingsStore records, string storeId = "", string log = "filter")
         {
-            var db = new FurnitureDatabase.FDatabase();
-            IEnumerable<BigcommerceSetting> settings = db.GetAllFilterAppSetting();
+            if (records == null) throw new ArgumentNullException(nameof(records));
+            IEnumerable<BigcommerceSetting> settings = records.GetAllAsync().GetAwaiter().GetResult();
             if (!string.IsNullOrEmpty(storeId)) settings = settings.Where(s => s.StoreId == storeId);
 
             return FeedRunner.Run(settings.ToList(), setting => Open(setting, log),
                 (setting, report) =>
                 {
                     var status = report.Ok ? "" : "Filter data: " + (report.Error ?? report.Failed.Count + " categories were not collected");
-                    db.UpdateFilterAppFeedRun(setting.SettingsId, status, report.ToJson(), report.Ok, DateTime.Now).GetAwaiter().GetResult();
+                    records.UpdateFeedRunAsync(setting.SettingsId, status, report.ToJson(), report.Ok, DateTime.Now).GetAwaiter().GetResult();
                 },
                 message => Program.LogIt(Program.LogType.Info, message, log));
         }

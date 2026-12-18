@@ -8,6 +8,8 @@ using FilterApp.Infrastructure.Storage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Furniture.FilterStore;
+using Npgsql;
 
 namespace FilterApp.Infrastructure;
 
@@ -21,12 +23,21 @@ public static class DependencyInjection
         services.AddOptions<SmtpOptions>().Bind(configuration.GetSection(SmtpOptions.Section)).ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<FilterScriptOptions>().Bind(configuration.GetSection(FilterScriptOptions.Section));
         services.AddOptions<DatabaseOptions>()
-            .Configure(o => o.ConnectionString = configuration.GetConnectionString("FilterApp") ?? string.Empty)
+            .Configure(o =>
+            {
+                o.PostgresConnectionString = configuration.GetConnectionString("Filters") ?? string.Empty;
+                o.ConnectionString = configuration.GetConnectionString("FilterApp") ?? string.Empty;
+            })
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
+        // PostgreSQL (schema filters, AD-F6) when ConnectionStrings:Filters is set; SQL Server only until the cutover.
+        services.AddSingleton(sp => NpgsqlDataSource.Create(sp.GetRequiredService<IOptions<DatabaseOptions>>().Value.PostgresConnectionString));
+        services.AddSingleton(sp => new PostgresFilterStore(sp.GetRequiredService<NpgsqlDataSource>()));
         services.AddSingleton(sp => new SqlConnectionFactory(sp.GetRequiredService<IOptions<DatabaseOptions>>().Value.ConnectionString));
-        services.AddSingleton<IStoreRepository, SqlStoreRepository>();
+        services.AddSingleton<IStoreRepository>(sp => sp.GetRequiredService<IOptions<DatabaseOptions>>().Value.UsesPostgres
+            ? new PostgresStoreRepository(sp.GetRequiredService<PostgresFilterStore>())
+            : new SqlStoreRepository(sp.GetRequiredService<SqlConnectionFactory>()));
         services.AddSingleton<FileStoreSettingsStore>();
         services.AddSingleton<IStoreSettingsStore>(sp => sp.GetRequiredService<FileStoreSettingsStore>());
         services.AddSingleton<IStorefrontSetup, BigCommerceStorefrontSetup>();

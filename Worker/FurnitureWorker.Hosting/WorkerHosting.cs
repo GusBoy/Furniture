@@ -74,7 +74,7 @@ public static class WorkerHosting
 }
 
 /// <summary>Ready once the legacy config file can be read by the job code.</summary>
-internal sealed class LegacyConfigHealthCheck(IOptions<WorkerOptions> options) : IHealthCheck
+internal sealed class LegacyConfigHealthCheck(IOptions<WorkerOptions> options, WorkerHostParts parts) : IHealthCheck
 {
     public Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {
@@ -83,7 +83,7 @@ internal sealed class LegacyConfigHealthCheck(IOptions<WorkerOptions> options) :
             return Task.FromResult(HealthCheckResult.Healthy("Legacy config not required"));
         }
 
-        var problems = LegacyConfigFile.Problems(LegacyConfigFile.DefaultPath);
+        var problems = LegacyConfigFile.Problems(LegacyConfigFile.DefaultPath, parts.UsesLegacyDatabase);
         return Task.FromResult(problems.Count == 0
             ? HealthCheckResult.Healthy()
             : HealthCheckResult.Unhealthy(string.Join("; ", problems)));

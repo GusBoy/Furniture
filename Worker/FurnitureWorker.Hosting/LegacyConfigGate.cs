@@ -19,7 +19,7 @@ internal sealed partial class LegacyConfigGate(
         }
 
         var path = LegacyConfigFile.DefaultPath;
-        var problems = LegacyConfigFile.Problems(path);
+        var problems = LegacyConfigFile.Problems(path, parts.UsesLegacyDatabase);
         if (problems.Count == 0)
         {
             return Task.CompletedTask;

@@ -10,6 +10,10 @@ namespace FurnitureWorker.Hosting;
 /// True: the host can run as a Windows service (the full worker, beside the old service on Windows). False: a plain
 /// generic host for Linux and Docker, stopped by SIGTERM (the filter-only worker).
 /// </param>
+/// <param name="UsesLegacyDatabase">
+/// True: the jobs read the SQL Server database, so the legacy config file must have AshleySql. False: the filter-only worker,
+/// whose store records are in PostgreSQL (ConnectionStrings:Filters, AD-F6).
+/// </param>
 public sealed record WorkerHostParts(
     string DefaultServiceName, string ConfigFileName, Action<IServiceCollection> AddJobs, bool ServesBoxes,
-    bool WindowsService = true);
+    bool WindowsService = true, bool UsesLegacyDatabase = true);

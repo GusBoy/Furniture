@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The same end-to-end run as run.sh, with the filter service in its Linux container (deploy/filter-service/Dockerfile):
-# SQL Server, stub BigCommerce + WebDAV and the service all in Docker. Nothing real is used: a throwaway SA password
-# (never printed), one sample store, stub endpoints. Needs: docker with compose, curl, python3.
+# PostgreSQL (schema "filters", migrated by the service's own "migrate" command), stub BigCommerce + WebDAV and the service
+# all in Docker. Nothing real is used: throwaway passwords (never printed), one sample store, stub endpoints.
+# Needs: docker with compose, curl, python3.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/../.." && pwd)"
@@ -12,7 +13,8 @@ dc() { docker compose -f "$here/docker-compose.yml" "$@"; }
 
 if curl -s -o /dev/null "http://127.0.0.1:$PORT/"; then echo "port $PORT is in use; set PORT=..." >&2; exit 1; fi
 rm -rf "$out" && mkdir -p "$out/config"
-export SANDBOX_SA_PASSWORD="Sbx-$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n')"   # throwaway, never printed
+rnd() { head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
+export SANDBOX_PG_PASSWORD="Sbx-$(rnd)" SANDBOX_WORKER_PASSWORD="Sbw-$(rnd)"   # throwaway, never printed
 
 echo "== images"
 build() {   # behind a TLS-inspecting proxy, HTTPS_PROXY and CA_BUNDLE (the proxy's CA file) are passed to the build
@@ -28,25 +30,11 @@ cleanup() { dc down -v --remove-orphans >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 cleanup
 
-echo "== SQL Server + stubs (docker)"
-dc up -d sql fakes >/dev/null 2>&1
-sql() { dc exec -T sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$SANDBOX_SA_PASSWORD" -b "$@"; }
-for i in $(seq 1 60); do sql -Q "SELECT 1" >/dev/null 2>&1 && break; sleep 2; done
-sql < "$here/schema.sql" >/dev/null
-sql -d FilterSandbox < "$repo/FilterAppSettingsFeedColumns.sql" >/dev/null
-for i in $(seq 1 30); do [ -f "$out/endpoints.json" ] && break; sleep 1; done
-j() { python3 -c "import json;print(json.load(open('$out/endpoints.json'))['$1'])"; }
-export SANDBOX_REST_URL="$(j restBaseUrl)"
-sql -d FilterSandbox -Q "INSERT INTO FilterAppSettingsBigCommerce (SettingsId, Name, Domain, ClientId, StoreId, AccessToken,
-  WebDavUser, WebDavToken, WebDavPath, Logins, UserEmail) VALUES (NEWID(), N'Sandbox Store', N'sandbox.example.test', N'',
-  N'$store', N'sandbox-token', N'$(j webDavUser)', N'$(j webDavPassword)', N'$(j webDavPath)', N'$login', N'$login')" >/dev/null
-
 echo "== settings file for the legacy filter code (sandbox values only), mounted read-only"
 cat > "$out/config/FurnitureWorker.FilterHost.dll.config" <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <configuration>
   <appSettings>
-    <add key="AshleySql" value="Server=sql,1433;Database=FilterSandbox;User Id=sa;Password=$SANDBOX_SA_PASSWORD;TrustServerCertificate=True;Encrypt=False" />
     <add key="ExportBigCommercePause" value="0" />
     <add key="BigcommerceSettingsTopFolderName" value="OrangeFilters" />
     <add key="Orange5FilterAPI" value="" />
@@ -56,6 +44,24 @@ cat > "$out/config/FurnitureWorker.FilterHost.dll.config" <<XML
 </configuration>
 XML
 chmod 644 "$out/config/FurnitureWorker.FilterHost.dll.config"
+
+echo "== PostgreSQL + stubs (docker)"
+dc up -d --wait postgres >/dev/null 2>&1
+dc up -d fakes >/dev/null 2>&1
+psql() { dc exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -d orange5 -qAt "$@"; }
+echo "== migrate (the service image's own command, owner connection for this run only)"
+dc run --rm --no-deps -e "ConnectionStrings__FiltersOwner=Host=postgres;Database=orange5;Username=postgres;Password=$SANDBOX_PG_PASSWORD;Gss Encryption Mode=Disable" \
+  filter-service migrate 2>&1 | grep -v -i password
+echo "migrations again (must be up to date):"
+dc run --rm --no-deps -e "ConnectionStrings__FiltersOwner=Host=postgres;Database=orange5;Username=postgres;Password=$SANDBOX_PG_PASSWORD;Gss Encryption Mode=Disable" \
+  filter-service migrate --dry-run 2>&1 | grep -v -i password
+psql -c "CREATE ROLE of_filter_worker LOGIN PASSWORD '$SANDBOX_WORKER_PASSWORD' IN ROLE filters_worker"
+for i in $(seq 1 30); do [ -f "$out/endpoints.json" ] && break; sleep 1; done
+j() { python3 -c "import json;print(json.load(open('$out/endpoints.json'))['$1'])"; }
+export SANDBOX_REST_URL="$(j restBaseUrl)"
+psql -c "INSERT INTO filters.store (settings_id, store_id, name, domain, client_id, access_token, web_dav_user, web_dav_token,
+  web_dav_path, logins, user_email) VALUES (gen_random_uuid(), '$store', 'Sandbox Store', 'sandbox.example.test', '',
+  'sandbox-token', '$(j webDavUser)', '$(j webDavPassword)', '$(j webDavPath)', '$login', '$login')"
 
 echo "== filter service (container)"
 dc up -d filter-service >/dev/null 2>&1
@@ -72,8 +78,11 @@ echo "StatusFilter during: $(call "StatusFilter/$store")"
 for i in $(seq 1 60); do call "StatusFilter/$store" | grep -q "Not running" && break; sleep 1; done
 sleep 2
 echo "StatusFilter after: $(call "StatusFilter/$store")"
-echo "== run result in the database"
-sql -d FilterSandbox -h -1 -W -Q "SET NOCOUNT ON; SELECT CONCAT('LastSync=', LastSync, ' CurrentStatus=[', CurrentStatus, '] LastRunReport=', LEFT(LastRunReport, 400)) FROM FilterAppSettingsBigCommerce"
+echo "== run result in PostgreSQL (filters.store)"
+psql -c "SELECT concat('last_sync=', last_sync, ' current_status=[', current_status, '] last_run_report=', left(last_run_report, 400)) FROM filters.store"
+echo "== the worker login may not touch the token (must be denied)"
+dc exec -T -e "PGPASSWORD=$SANDBOX_WORKER_PASSWORD" postgres psql -h 127.0.0.1 -U of_filter_worker -d orange5 -qAt \
+  -c "UPDATE filters.store SET access_token = 'x'" 2>&1 | sed 's/^/  /' || true
 echo "== files on the store's WebDAV"
 ( cd "$out/dav" 2>/dev/null && find . -type f -printf '%s\t%p\n' | sort -k2 ) || echo "(none)"
 echo "== writes to the store's REST API (must be empty)"

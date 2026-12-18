@@ -56,11 +56,14 @@ public static class LegacyConfigFile
         return values;
     }
 
-    /// <summary>What stops the job code from reading the file: missing, unreadable by System.Configuration, or no AshleySql.</summary>
-    public static IReadOnlyList<string> Problems(string path)
+    /// <summary>
+    /// What stops the job code from reading the file: missing, unreadable by System.Configuration, or no AshleySql when the host's
+    /// jobs use the SQL Server database (<paramref name="requireDatabase"/>; the filter service reads PostgreSQL, AD-F6).
+    /// </summary>
+    public static IReadOnlyList<string> Problems(string path, bool requireDatabase = true)
     {
         var problems = LegacyConfigDocument.Problems(path, "FurnitureService.exe.config").ToList();
-        if (!File.Exists(path) || problems.Any(p => p.StartsWith("System.Configuration cannot read", StringComparison.Ordinal)))
+        if (!requireDatabase || !File.Exists(path) || problems.Any(p => p.StartsWith("System.Configuration cannot read", StringComparison.Ordinal)))
         {
             return problems;
         }

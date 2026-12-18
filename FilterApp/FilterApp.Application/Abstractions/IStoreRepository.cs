@@ -2,7 +2,7 @@ using FilterApp.Application.Stores;
 
 namespace FilterApp.Application.Abstractions;
 
-/// <summary>The store records (FilterAppSettingsBigCommerce on SQL Server until phase 11).</summary>
+/// <summary>The store records: PostgreSQL schema filters (AD-F6), FilterAppSettingsBigCommerce on SQL Server until the cutover.</summary>
 public interface IStoreRepository
 {
     Task<StoreRecord?> FindAsync(StoreHash store, CancellationToken cancellationToken);

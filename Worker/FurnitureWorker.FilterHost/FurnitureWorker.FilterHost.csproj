@@ -2,7 +2,8 @@
   <!-- The filter-only service (scope "filters only", plan v2): the StartFilter job (filter build of every store and the
        WebDAV upload) on its old timer (Orange5FilterAPI) and the filter routes of the old Work API (RunFilter, StatusFilter,
        GetFilterDomains) for FilterAppWeb and ClientWeb. No furniture job, no GetBoxes, no reference to the furniture code.
-       Commands: prepare-config (writes FurnitureWorker.FilterHost.dll.config) and run-once StartFilter. -->
+       Store records in PostgreSQL, schema filters (AD-F6). Commands: prepare-config (writes FurnitureWorker.FilterHost.dll.config),
+       migrate (schema filters, owner login) and run-once StartFilter. -->
   <PropertyGroup>
     <UserSecretsId>furniture-filter-worker-3b91f6a2</UserSecretsId>
   </PropertyGroup>
@@ -10,6 +11,7 @@
     <ProjectReference Include="..\FurnitureWorker.Application\FurnitureWorker.Application.csproj" />
     <ProjectReference Include="..\FurnitureWorker.Hosting\FurnitureWorker.Hosting.csproj" />
     <ProjectReference Include="..\FurnitureWorker.Infrastructure.Filters\FurnitureWorker.Infrastructure.Filters.csproj" />
+    <ProjectReference Include="..\..\Shared\Furniture.FilterStore\Furniture.FilterStore.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Content Update="nlog.config" CopyToOutputDirectory="PreserveNewest" />

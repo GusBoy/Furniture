@@ -1,19 +1,56 @@
-# The filter service on the Linux server, beside the old Windows service (plan: scope-filters-only.md, F1).
-#   docker compose -f deploy/filter-service/docker-compose.yml up -d --build
+# The filter service on the Linux server, beside the old Windows service (plan: scope-filters-only.md, F1), and the one
+# PostgreSQL instance shared with filter analytics (schema "filters" here, schema "analytics" from its own migrations).
+#   cp deploy/filter-service/.env.example deploy/filter-service/.env   # fill in passwords; .env is never committed
+#   docker compose -f deploy/filter-service/docker-compose.yml up -d postgres
+#   docker compose -f deploy/filter-service/docker-compose.yml run --rm migrate      # once per release
+#   psql ... -f deploy/filter-service/postgres/create-logins.sql                       # once, see README.md
+#   docker compose -f deploy/filter-service/docker-compose.yml up -d --build filter-service
 # Before the first start: put the prepared legacy settings file at ./config/FurnitureWorker.FilterHost.dll.config
 # (made from the old FurnitureService.exe.config with --prepare-config, see README.md). It is mounted read-only and
 # never copied into the image. Keep StartFilter's timer empty in the old service before giving it a time here.
+name: orange5
 services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: orange5
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Loopback only by default; FilterApp or the analytics console on another host need PG_BIND and TLS (README.md).
+    ports:
+      - "${PG_BIND:-127.0.0.1}:${PG_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d orange5"]
+      interval: 5s
+      retries: 20
+
+  # One-off: applies the filters schema migrations with the owner connection, then exits. The running service never
+  # gets the owner connection.
+  migrate:
+    image: orange5/filter-service:latest
+    profiles: [tools]
+    depends_on:
+      postgres: { condition: service_healthy }
+    command: ["migrate"]
+    environment:
+      ConnectionStrings__FiltersOwner: Host=postgres;Database=orange5;Username=postgres;Password=${POSTGRES_PASSWORD:?};Gss Encryption Mode=Disable
+
   filter-service:
     build:
       context: ../..
       dockerfile: deploy/filter-service/Dockerfile
     image: orange5/filter-service:latest
     restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
     # The Work API key and the job times come from the mounted settings file (SecretKeyToRunFurnitureService,
     # StartFilter); Worker__* environment variables override them when set.
     environment:
       Worker__RequireLegacyConfig: "true"
+      # Login in role filters_worker only: reads stores, writes run results, never tokens.
+      ConnectionStrings__Filters: Host=postgres;Database=orange5;Username=of_filter_worker;Password=${FILTER_WORKER_PASSWORD:?set it in .env};Gss Encryption Mode=Disable
     volumes:
       - ./config/FurnitureWorker.FilterHost.dll.config:/app/FurnitureWorker.FilterHost.dll.config:ro
       - filter-logs:/app/logs
@@ -22,4 +59,5 @@ services:
     stop_grace_period: 60s
 
 volumes:
+  pgdata:
   filter-logs:

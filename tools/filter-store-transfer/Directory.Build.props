@@ -1,0 +1,5 @@
+<Project>
+  <!-- The one-off transfer of the filter store records from SQL Server to PostgreSQL (AD-F6). Same strict settings as Shared/. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <Import Project="$(MSBuildThisFileDirectory)../../eng/Net10Strict.props" />
+</Project>
