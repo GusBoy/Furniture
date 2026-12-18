@@ -93,6 +93,23 @@ namespace FilterAppWeb.Helper
             return problem;
         }
 
+        /// <summary>
+        /// The store's catalog as the feed generator counted it (task 5.7): catalog_reported with the products in all and, per visible
+        /// category, its ID, name and visible products. No shop: the generator does not know the analytics settings, and the ingest
+        /// writes it only for a store it already has.
+        /// </summary>
+        public static JObject CatalogReported(string store, int products, IEnumerable<CategoryCount> categories)
+        {
+            var reported = Event("catalog_reported", store, null, null);
+            reported["catalog"] = new JObject
+            {
+                ["products"] = products,
+                ["categories"] = new JArray((categories ?? Enumerable.Empty<CategoryCount>())
+                    .Select(c => new JObject { ["id"] = c.Id, ["name"] = c.Name, ["products"] = c.Products })),
+            };
+            return reported;
+        }
+
         /// <summary>The settings form was changed and its tab closed without saving (sent by the form through the app).</summary>
         public static JObject LeftUnsaved(string store, string user, JObject shop) { return Event("settings_left_unsaved", store, user, shop); }
 
@@ -139,5 +156,13 @@ namespace FilterAppWeb.Helper
             var a = token as JArray;
             return a != null ? new JArray(a.Select(Clean)) : token.DeepClone();
         }
+    }
+
+    /// <summary>One category of a catalog report: its BigCommerce ID, its name and how many visible products it has.</summary>
+    public sealed class CategoryCount
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public int Products { get; set; }
     }
 }

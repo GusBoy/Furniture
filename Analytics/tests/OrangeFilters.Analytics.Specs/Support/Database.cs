@@ -29,7 +29,9 @@ public static class Database
     [BeforeTestRun]
     public static async Task StartAsync()
     {
-        _container = new PostgreSqlBuilder(Environment.GetEnvironmentVariable("ANALYTICS_SPECS_PG_IMAGE") ?? "postgres:17-alpine").Build();
+        _container = new PostgreSqlBuilder(Environment.GetEnvironmentVariable("ANALYTICS_SPECS_PG_IMAGE") ?? "postgres:17-alpine")
+            .WithCommand("-c", "max_connections=300") // every world keeps its own pools
+            .Build();
         await _container.StartAsync();
         await AnalyticsMigrator.MigrateAsync(Superuser);
         await ExecAsync($"""
@@ -57,7 +59,7 @@ public static class Database
               LOOP EXECUTE format('DROP TABLE analytics.%I', p); END LOOP;
             END $$;
             TRUNCATE analytics.event, analytics.store, analytics.job_run, analytics.daily_store, analytics.daily_facet, analytics.daily_search,
-              analytics.daily_zero, analytics.admin_event, analytics.settings_history, analytics.audit_log, analytics.category, analytics.client_note, analytics.client_tag, analytics.mode_request,
+              analytics.daily_zero, analytics.admin_event, analytics.settings_history, analytics.audit_log, analytics.category, analytics.client_note, analytics.client_tag, analytics.mode_request, analytics.catalog, analytics.client_profile,
               analytics.console_users, analytics.console_roles, analytics.console_userroles, analytics.console_userclaims,
               analytics.console_roleclaims, analytics.console_userlogins, analytics.console_usertokens, analytics.console_userpasskeys RESTART IDENTITY CASCADE;
             """);

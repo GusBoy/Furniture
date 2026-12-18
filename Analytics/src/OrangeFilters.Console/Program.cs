@@ -58,7 +58,8 @@ internal static class Program
             ?? throw new InvalidOperationException("ConnectionStrings:AnalyticsRead is not set")));
         builder.Services.AddSingleton(sp => new ReportQueries(sp.GetRequiredKeyedService<NpgsqlDataSource>(ReadSource)));
         builder.Services.AddSingleton(sp => new ClientQueries(sp.GetRequiredKeyedService<NpgsqlDataSource>(ReadSource)));
-        builder.Services.TryAddSingleton<IStoreContacts, NoStoreContacts>();
+        // the owner's e-mail from the filter app's database, read-only, only when the server sets ConnectionStrings:AppDatabase
+        builder.Services.TryAddSingleton(_ => SqlStoreContacts.From(config.GetConnectionString("AppDatabase")));
         builder.Services.AddDbContext<ConsoleIdentityDb>((sp, o) => o.UseNpgsql(sp.GetRequiredService<ConsoleDataSource>().Source));
         builder.Services.TryAddSingleton(TimeProvider.System);
 
@@ -115,6 +116,7 @@ internal static class Program
         builder.Services.AddScoped<StoreData>();
         builder.Services.AddScoped<ClientNotes>();
         builder.Services.AddScoped<ModeRequests>();
+builder.Services.AddScoped<ClientProfiles>();
         builder.Services.AddHsts(o => o.MaxAge = TimeSpan.FromDays(365));
     }
 

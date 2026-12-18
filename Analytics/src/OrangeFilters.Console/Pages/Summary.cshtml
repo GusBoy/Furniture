@@ -1,0 +1,12 @@
+@page "/crm/summary"
+@model SummaryModel
+@{
+    ViewData["Title"] = "CRM: сводка по всем магазинам";
+}
+<form method="get" action="/crm/summary" class="of-period">
+    <label>с <input type="date" name="from" value="@Cell.Day(Model.Period.From)" /></label>
+    <label>по <input type="date" name="to" value="@Cell.Day(Model.Period.To)" /></label>
+    <button type="submit">Показать</button>
+</form>
+<component type="typeof(OrangeFilters.Analytics.Reports.Components.AllStoresScreen)" render-mode="Static"
+           param-Report="(AllStoresReport)Model.Report!" param-CsvHref="(Func<string, string>)Model.CsvHref" />

@@ -19,6 +19,14 @@ namespace FurnitureFeed
         public bool KeptPrevious { get; set; }
     }
 
+    /// <summary>One visible category of the store with the number of its own visible products (on a sales channel).</summary>
+    public class CategoryProducts
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public int Products { get; set; }
+    }
+
     /// <summary>What one run did for one store; saved in the store's record (LastRunReport) as JSON.</summary>
     public class RunReport
     {
@@ -47,6 +55,17 @@ namespace FurnitureFeed
         /// <summary>The first few, named; the count above is complete.</summary>
         public List<ProductWithoutSku> ProductsWithoutSku { get; set; } = new List<ProductWithoutSku>();
         public List<string> Warnings { get; set; } = new List<string>();
+
+        /// <summary>
+        /// The store's catalog counted for the CRM (task 5.7), sent to the analytics as catalog_reported. Null when a category could
+        /// not be read: a part of a catalog would look like a smaller shop. Not saved in the store's record.
+        /// </summary>
+        [JsonIgnore]
+        public List<CategoryProducts> Catalog { get; set; }
+
+        /// <summary>Visible products of the whole catalog, each once.</summary>
+        [JsonIgnore]
+        public int CatalogProducts { get; set; }
 
         public const int MaxListed = 100;
 

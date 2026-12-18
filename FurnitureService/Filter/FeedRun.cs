@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using BigCommerceAPI;
+using FilterAppWeb.Helper;
 using FurnitureCommon;
 using FurnitureFeed;
 
@@ -17,6 +18,8 @@ namespace FurnitureService.Filter
         public static List<RunReport> Start(string storeId = "", string log = "filter")
         {
             var db = new FurnitureDatabase.FDatabase();
+            var analytics = new AdminTracker(SSettings.AnalyticsEndpoint, SSettings.AnalyticsAdminKey,
+                log: message => Program.LogIt(Program.LogType.Info, "analytics: " + message, log));
             IEnumerable<BigcommerceSetting> settings = db.GetAllFilterAppSetting();
             if (!string.IsNullOrEmpty(storeId)) settings = settings.Where(s => s.StoreId == storeId);
 
@@ -25,6 +28,9 @@ namespace FurnitureService.Filter
                 {
                     var status = report.Ok ? "" : "Filter data: " + (report.Error ?? report.Failed.Count + " categories were not collected");
                     db.UpdateFilterAppFeedRun(setting.SettingsId, status, report.ToJson(), report.Ok, DateTime.Now).GetAwaiter().GetResult();
+                    // the catalog for the CRM (task 5.7); the tracker never throws and gives up after a short timeout
+                    var catalog = FeedCatalogReport.Body(setting.StoreId, report);
+                    if (catalog != null && analytics.Enabled) analytics.SendAsync(catalog).GetAwaiter().GetResult();
                 },
                 message => Program.LogIt(Program.LogType.Info, message, log));
         }

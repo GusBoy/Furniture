@@ -16,7 +16,7 @@ namespace OrangeFilters.Analytics.Specs.Steps;
 /// analytics.event. The screens are read by ClientQueries under of_read and rendered like the console renders them.
 /// </summary>
 [Binding]
-public sealed class CrmSteps(IngestWorld ingest, ScreenWorld screens, ConsoleWorld console)
+public sealed partial class CrmSteps(IngestWorld ingest, ScreenWorld screens, ConsoleWorld console)
 {
     /// <summary>The owner e-mails of the app database (FilterAppSettingsBigCommerce.UserEmail), as the console's contact reader gives them.</summary>
     private readonly Dictionary<string, string> _contacts = new(StringComparer.Ordinal);

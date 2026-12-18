@@ -36,6 +36,13 @@
         </datalist>
         <button type="submit">Добавить метку</button>
     </form>
+    <h2>Тариф и причина удаления</h2>
+    <form method="post" asp-page-handler="profile" data-form="profile">
+        <label>Тариф <input name="plan" value="@card.Extras.Profile?.Plan" maxlength="@ClientProfiles.MaxPlan" /></label>
+        <label>В месяц <input name="price" inputmode="decimal" value="@card.Extras.Profile?.MonthlyPrice?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" /></label>
+        <label>Причина удаления <input name="reason" value="@card.Extras.Profile?.UninstallReason" maxlength="@ClientProfiles.MaxReason" /></label>
+        <button type="submit">Сохранить</button>
+    </form>
     <h2>Режим аналитики</h2>
     <form method="post" asp-page-handler="mode" data-form="mode">
         <label>Режим

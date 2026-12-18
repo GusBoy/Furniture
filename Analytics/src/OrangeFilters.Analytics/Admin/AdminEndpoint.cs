@@ -134,10 +134,12 @@ public sealed partial class AdminEndpoint(NpgsqlDataSource dataSource, StoreDire
             props["changed"] = new JsonArray([.. changed.Select(c => (JsonNode)c)]);
         }
 
-        await using (var insert = new NpgsqlCommand("""
-            INSERT INTO analytics.admin_event (store_id, user_hash, at, name, props) VALUES (@store, @user, @at, @name, @props)
-            """, connection, tx))
+        // a catalog report is the feed generator's, not an action in the admin: it goes to analytics.catalog only
+        if (request.Catalog is null)
         {
+            await using var insert = new NpgsqlCommand("""
+                INSERT INTO analytics.admin_event (store_id, user_hash, at, name, props) VALUES (@store, @user, @at, @name, @props)
+                """, connection, tx);
             insert.Parameters.AddWithValue("store", id);
             insert.Parameters.AddWithValue("user", (object?)userHash ?? DBNull.Value);
             insert.Parameters.AddWithValue("at", now);
@@ -160,8 +162,36 @@ public sealed partial class AdminEndpoint(NpgsqlDataSource dataSource, StoreDire
             await history.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
         }
 
+        if (request.Catalog is { } catalog) await WriteCatalogAsync(connection, tx, id, catalog, now, ct).ConfigureAwait(false);
+
         await tx.CommitAsync(ct).ConfigureAwait(false);
         return storeChanged ? Outcome.StoreChanged : Outcome.Written;
+    }
+
+    /// <summary>
+    /// The catalog report replaces the store's counts: every reported category gets its name and count, a category that is no longer
+    /// reported keeps its name (older reports show it) with no count, and analytics.catalog holds the store's size.
+    /// </summary>
+    private static async Task WriteCatalogAsync(NpgsqlConnection connection, NpgsqlTransaction tx, int storeId, AdminCatalog catalog, DateTimeOffset now,
+        CancellationToken ct)
+    {
+        await using var cmd = new NpgsqlCommand("""
+            UPDATE analytics.category SET products = NULL, updated_at = @at
+            WHERE store_id = @store AND products IS NOT NULL AND NOT (category_id = ANY(@ids));
+            INSERT INTO analytics.category AS c (store_id, category_id, name, products, updated_at)
+            SELECT @store, r.id, r.name, r.products, @at FROM unnest(@ids, @names, @counts) AS r (id, name, products)
+            ON CONFLICT (store_id, category_id) DO UPDATE SET name = EXCLUDED.name, products = EXCLUDED.products, updated_at = EXCLUDED.updated_at;
+            INSERT INTO analytics.catalog (store_id, products, categories, reported_at) VALUES (@store, @products, @categories, @at)
+            ON CONFLICT (store_id) DO UPDATE SET products = EXCLUDED.products, categories = EXCLUDED.categories, reported_at = EXCLUDED.reported_at;
+            """, connection, tx);
+        cmd.Parameters.AddWithValue("store", storeId);
+        cmd.Parameters.AddWithValue("at", now);
+        cmd.Parameters.AddWithValue("ids", catalog.Categories.Select(c => c.Id).ToArray());
+        cmd.Parameters.AddWithValue("names", catalog.Categories.Select(c => c.Name).ToArray());
+        cmd.Parameters.AddWithValue("counts", catalog.Categories.Select(c => c.Products).ToArray());
+        cmd.Parameters.AddWithValue("products", catalog.Products);
+        cmd.Parameters.AddWithValue("categories", catalog.Categories.Count);
+        await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
     }
 
     private static async Task<int?> ScalarAsync(NpgsqlConnection connection, NpgsqlTransaction tx, string sql, CancellationToken ct,

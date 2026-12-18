@@ -75,6 +75,7 @@ namespace FurnitureService.Checks
                 Failing(check, store);
                 Several(check, store);
                 OverRest(check, store);
+                CatalogCounts(check, store);
             }
             finally
             {
@@ -112,6 +113,33 @@ namespace FurnitureService.Checks
             var empty = Catalog(); empty.Categories.Clear();
             var emptyReport = FeedJob.Run(Setting("empty"), new FeedTarget { Source = empty, Store = emptyStore });
             check("job: an answer with no categories publishes nothing (it must not wipe the filters)", !emptyReport.Ok && emptyReport.Error != null && emptyStore.Read("feeds/index.json") == null);
+        }
+
+        /// <summary>Task 5.7: the run counts the store's catalog for the CRM, and the service reports it to the analytics as catalog_reported.</summary>
+        private static void CatalogCounts(Action<string, bool> check, Func<LocalFeedStore> newStore)
+        {
+            var report = FeedJob.Run(Setting("cat"), new FeedTarget { Source = Catalog(), Store = newStore() });
+            check("catalog: every visible category is counted by its own products, an empty one with 0",
+                report.Catalog != null && string.Join(",", report.Catalog.Select(c => c.Id + ":" + c.Name + "=" + c.Products)) == "1:Bedroom=0,2:Beds=2,3:Sofas=1,4:Furniture=1,5:No page=0");
+            check("catalog: the store's size counts each product once", report.CatalogProducts == 4);
+            check("catalog: the counts are not saved in the store's record", !report.ToJson().Contains("Catalog") && RunReport.FromJson(report.ToJson()).Catalog == null);
+
+            var channels = Catalog();
+            channels.Sellable = new HashSet<int> { 10, 11, 20 };
+            var sellable = FeedJob.Run(Setting("cat2"), new FeedTarget { Source = channels, Store = newStore() });
+            check("catalog: a product on no sales channel is not counted", sellable.CatalogProducts == 3 && sellable.Catalog.Single(c => c.Id == 4).Products == 0);
+
+            var broken = Catalog();
+            broken.Broken.Add(5);
+            var partial = FeedJob.Run(Setting("cat3"), new FeedTarget { Source = broken, Store = newStore() });
+            check("catalog: a category that could not be read leaves the catalog uncounted (a part would look like a smaller shop)", partial.Catalog == null);
+
+            var body = FeedCatalogReport.Body("ABC123", report);
+            check("catalog: the report goes to the analytics as catalog_reported with the counts",
+                (string)body["name"] == "catalog_reported" && (string)body["store"] == "abc123" && (int)body["catalog"]["products"] == 4
+                && body["catalog"]["categories"].Count() == 5 && (string)body["catalog"]["categories"][1]["name"] == "Beds" && (int)body["catalog"]["categories"][1]["products"] == 2
+                && body["shop"] == null && body["user"] == null);
+            check("catalog: nothing is reported for a run that did not count it", FeedCatalogReport.Body("abc123", partial) == null && FeedCatalogReport.Body("", report) == null);
         }
 
         private static void Channels(Action<string, bool> check, Func<LocalFeedStore> newStore)

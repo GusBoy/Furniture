@@ -10,7 +10,8 @@ namespace OrangeFilters.ConsoleApp.Pages;
 /// database cannot be read, the card still opens and says "контакт недоступен". Asking for another analytics mode changes what
 /// live stores send, so, like a deletion, it needs a sign-in no older than 10 minutes (<see cref="FreshSignIn"/>).
 /// </summary>
-public sealed partial class ClientModel(ClientQueries clients, IStoreContacts contacts, ClientNotes notes, ModeRequests modes, TimeProvider time,
+public sealed partial class ClientModel(ClientQueries clients, IStoreContacts contacts, ClientNotes notes, ModeRequests modes, ClientProfiles profiles,
+    TimeProvider time,
     ILogger<ClientModel> log) : ReportPage
 {
     [FromRoute]
@@ -32,6 +33,12 @@ public sealed partial class ClientModel(ClientQueries clients, IStoreContacts co
 
     public Task<IActionResult> OnPostUntagAsync(string? tag, CancellationToken ct) =>
         ChangeAsync(() => notes.RemoveTagAsync(Id, Actor, tag, ct), "Метка снята.", "Такой метки у клиента нет.");
+
+    public Task<IActionResult> OnPostProfileAsync(string? plan, string? price, string? reason, CancellationToken ct) =>
+        ClientProfiles.TryParse(plan, price, reason, out var input)
+            ? ChangeAsync(() => profiles.SaveAsync(Id, Actor, input, ct), "Тариф и причина удаления сохранены.", "Клиент не найден.")
+            : ChangeAsync(() => Task.FromResult(false), "",
+                $"Не сохранено: тариф до {ClientProfiles.MaxPlan} знаков, цена — число от 0, причина до {ClientProfiles.MaxReason} знаков.");
 
     public async Task<IActionResult> OnPostModeAsync(string? mode, string? sample, CancellationToken ct)
     {

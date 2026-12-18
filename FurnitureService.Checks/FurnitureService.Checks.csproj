@@ -29,6 +29,7 @@
     <Compile Include="..\FurnitureService\Filter\LegacyFeedFiles.cs" Link="Linked\LegacyFeedFiles.cs" />
     <Compile Include="..\FurnitureService\Filter\FeedJob.cs" Link="Linked\FeedJob.cs" />
     <Compile Include="..\FurnitureService\Filter\FeedRunner.cs" Link="Linked\FeedRunner.cs" />
+    <Compile Include="..\FurnitureService\Filter\FeedCatalogReport.cs" Link="Linked\FeedCatalogReport.cs" />
     <Compile Include="FeedPublisherChecks.cs" />
     <Compile Include="SuggestFileChecks.cs" />
     <Compile Include="FeedJobChecks.cs" />

@@ -325,6 +325,13 @@
     <Compile Include="Filter\FeedJob.cs" />
     <Compile Include="Filter\FeedRunner.cs" />
     <Compile Include="Filter\FeedRun.cs" />
+    <Compile Include="Filter\FeedCatalogReport.cs" />
+    <Compile Include="..\FilterAppWeb\Helper\AdminEvents.cs">
+      <Link>Linked\AdminEvents.cs</Link>
+    </Compile>
+    <Compile Include="..\FilterAppWeb\Helper\AdminTracker.cs">
+      <Link>Linked\AdminTracker.cs</Link>
+    </Compile>
     <Compile Include="Helper\Extensions.cs" />
     <Compile Include="Helper\SSettings.cs" />
     <Compile Include="Program.cs" />

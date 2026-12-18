@@ -13,6 +13,14 @@ namespace FurnitureService
 {
     public static class SSettings
     {
+        /// <summary>
+        /// The analytics ingest's /e address and the server key of its POST /a, as in FilterAppWeb: the feed run reports each store's
+        /// catalog there (task 5.7). The key is a secret set on the server only; empty or short = nothing is sent.
+        /// </summary>
+        public static string AnalyticsEndpoint { get { return (ConfigurationManager.AppSettings["AnalyticsEndpoint"] + "").Trim(); } }
+
+        public static string AnalyticsAdminKey { get { return (ConfigurationManager.AppSettings["AnalyticsAdminKey"] + "").Trim(); } }
+
         private static string secretKeyToRunFurnitureService;
         public static string SecretKeyToRunFurnitureService
         {

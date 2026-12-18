@@ -141,6 +141,7 @@ Feature: Отчёты панели
       | /state                                                      | health-jobs     |
       | /clients                                                    | clients         |
       | /crm                                                        | crm-attention   |
+      | /crm/summary?from=2027-01-10&to=2027-01-10                  | all-funnel      |
       | /clients/{orange5}                                          | client-timeline |
 
   Scenario: Выгрузка CSV из консоли

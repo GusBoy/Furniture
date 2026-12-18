@@ -104,6 +104,7 @@ namespace FurnitureService.Filter
             }
 
             report.NotOnAnyChannel = leftOut.Count;
+            if (failedIds.Count == 0) CountCatalog(categories, products, report);
             var mapper = new FeedMapper(mapperSettings, brands);
             var built = new List<BuiltCategory>();
             var set = new FeedSet { UtcNow = started };
@@ -153,6 +154,21 @@ namespace FurnitureService.Filter
                     throw new InvalidOperationException("the new files are published, but the old client's files failed: " + Describe(ex), ex);
                 }
             }
+        }
+
+        /// <summary>Every visible category with its own products, and the whole catalog with each product once (for the CRM).</summary>
+        private static void CountCatalog(IList<CatalogCategory> categories, Dictionary<int, IList<CatalogProduct>> products, RunReport report)
+        {
+            var all = new HashSet<int>();
+            report.Catalog = new List<CategoryProducts>();
+            foreach (var category in categories.OrderBy(c => c.Id))
+            {
+                IList<CatalogProduct> own;
+                if (!products.TryGetValue(category.Id, out own)) own = new List<CatalogProduct>();
+                foreach (var p in own) all.Add(p.Id);
+                report.Catalog.Add(new CategoryProducts { Id = category.Id, Name = category.Name, Products = own.Select(p => p.Id).Distinct().Count() });
+            }
+            report.CatalogProducts = all.Count;
         }
 
         internal static List<string> SplitList(string text)

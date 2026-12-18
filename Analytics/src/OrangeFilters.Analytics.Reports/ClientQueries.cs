@@ -18,6 +18,9 @@ public sealed class ClientQueries(NpgsqlDataSource dataSource)
 
     public const int RecentActions = 30;
 
+    /// <summary>Categories shown on a card, the biggest first; the CSV of the card's catalog has the same rows.</summary>
+    public const int CatalogRows = 1000;
+
     private readonly ReportQueries _db = new(dataSource);
 
     private static readonly string ClientColumns = $"""
@@ -50,7 +53,71 @@ public sealed class ClientQueries(NpgsqlDataSource dataSource)
         return new CrmOverviewReport(now, clients, recent);
     }
 
+    /// <summary>The summary over all stores: the funnel of every client now, and the activity of the period by UTC day (<see cref="AllStoresReport"/>).</summary>
+    public async Task<AllStoresReport> SummaryAsync(ReportPeriod period, DateTimeOffset now, CancellationToken ct = default)
+    {
+        var clients = await RowsAsync(null, now, ct).ConfigureAwait(false);
+        var extras = (await _db.ListAsync($"""
+            SELECT s.store_id,
+              least((SELECT min(d.day) FROM analytics.daily_store d
+                     WHERE d.store_id = s.store_id AND (d.list_views > 0 OR d.searches > 0 OR d.events > 0)),
+                    (SELECT min(e.received_at AT TIME ZONE 'UTC')::date FROM analytics.event e
+                     WHERE e.store_id = s.store_id AND e.received_at > @now - @lookback AND e.received_at <= @now)),
+              (SELECT max(a.at) FROM analytics.admin_event a WHERE a.store_id = s.store_id AND a.user_hash IS NOT NULL AND a.at <= @now),
+              {ProfileColumns}, c.products, c.categories, c.reported_at
+            FROM analytics.store s
+            LEFT JOIN analytics.client_profile p ON p.store_id = s.store_id
+            LEFT JOIN analytics.catalog c ON c.store_id = s.store_id
+            """, [("now", now), ("lookback", EventLookback)], r => (Id: r.GetInt32(0), First: r.IsDBNull(1) ? (DateOnly?)null : r.GetFieldValue<DateOnly>(1),
+                Visit: ReportQueries.Moment(r, 2), Profile: ReadProfile(r, 3),
+                Catalog: r.IsDBNull(8) ? null : new CatalogSize(r.GetInt32(8), r.GetInt32(9), r.GetFieldValue<DateTimeOffset>(10))), ct).ConfigureAwait(false))
+            .ToDictionary(x => x.Id);
+        var funnel = clients.Select(c => extras.TryGetValue(c.Store.Id, out var x)
+            ? new FunnelRow(c, x.First, x.Visit, x.Profile, x.Catalog)
+            : new FunnelRow(c, null, null, null, null)).ToList();
+
+        (string, object?)[] window = [("from", period.From), ("to", period.To)];
+        var stores = await _db.ListAsync($"""
+            SELECT {ReportQueries.StoreColumns}, d.views, d.filtered, d.clicks, d.searches, d.zero_searches, d.zero_views
+            FROM (SELECT store_id, sum(list_views)::bigint AS views, sum(sessions_with_filter)::bigint AS filtered,
+                         sum(product_clicks)::bigint AS clicks, sum(searches)::bigint AS searches,
+                         sum(zero_result_searches)::bigint AS zero_searches, sum(zero_result_views)::bigint AS zero_views
+                  FROM analytics.daily_store WHERE day BETWEEN @from AND @to GROUP BY store_id) d
+            JOIN analytics.store s ON s.store_id = d.store_id
+            WHERE d.views + d.searches + d.clicks > 0
+            ORDER BY d.views DESC, d.searches DESC, s.domain, s.store_id
+            """, window, r => new AllStoreRow(ReportQueries.ReadStore(r), r.GetInt64(4), r.GetInt64(5), r.GetInt64(6), r.GetInt64(7),
+                r.GetInt64(8), r.GetInt64(9)), ct).ConfigureAwait(false);
+        var facets = await _db.ListAsync($"""
+            SELECT min(btrim(facet)), sum(applies)::bigint, count(DISTINCT store_id)::int, sum(zero_results)::bigint
+            FROM analytics.daily_facet WHERE day BETWEEN @from AND @to AND btrim(facet) <> ''
+            GROUP BY lower(btrim(facet)) HAVING sum(applies) > 0
+            ORDER BY 2 DESC, 3 DESC, 1 LIMIT {AllStoresReport.Top}
+            """, window, r => new AllFacetRow(r.GetString(0), r.GetInt64(1), r.GetInt32(2), r.GetInt64(3)), ct).ConfigureAwait(false);
+        var terms = await _db.ListAsync($"""
+            SELECT min(btrim(term)), sum(zero_results)::bigint, count(DISTINCT store_id)::int
+            FROM analytics.daily_search WHERE day BETWEEN @from AND @to AND zero_results > 0 AND btrim(term) <> ''
+            GROUP BY lower(btrim(term))
+            ORDER BY 2 DESC, 3 DESC, 1 LIMIT {AllStoresReport.Top}
+            """, window, r => new AllTermRow(r.GetString(0), r.GetInt64(1), r.GetInt32(2)), ct).ConfigureAwait(false);
+        var deadEnds = await _db.ListAsync($"""
+            SELECT s.domain, z.sel, z.views FROM
+              (SELECT store_id, sel, sum(views)::bigint AS views FROM analytics.daily_zero
+               WHERE day BETWEEN @from AND @to GROUP BY store_id, sel HAVING sum(views) > 0) z
+            JOIN analytics.store s ON s.store_id = z.store_id
+            ORDER BY z.views DESC, s.domain, z.sel LIMIT {AllStoresReport.Top}
+            """, window, r => new AllDeadEndRow(r.GetString(0), r.GetString(1), r.GetInt64(2)), ct).ConfigureAwait(false);
+        return new AllStoresReport(period, now, funnel, stores, facets, terms, deadEnds);
+    }
+
+    private const string ProfileColumns = "p.plan, p.monthly_price, p.uninstall_reason, p.updated_by, p.updated_at";
+
+    private static ClientProfile? ReadProfile(NpgsqlDataReader r, int first) => r.IsDBNull(first + 3) ? null
+        : new ClientProfile(ReportQueries.Text(r, first), r.IsDBNull(first + 1) ? null : r.GetDecimal(first + 1), ReportQueries.Text(r, first + 2),
+            r.GetString(first + 3), r.GetFieldValue<DateTimeOffset>(first + 4));
+
     /// <summary>One client's card: its row and its admin actions oldest first (the last <see cref="ReportQueries.TopRows"/>).</summary>
+
     public async Task<ClientCardReport?> ClientAsync(int storeId, DateTimeOffset now, CancellationToken ct = default)
     {
         if ((await RowsAsync(storeId, now, ct).ConfigureAwait(false)).SingleOrDefault() is not { } client) return null;
@@ -77,7 +144,18 @@ public sealed class ClientQueries(NpgsqlDataSource dataSource)
             WHERE store_id = @store ORDER BY requested_at DESC, id DESC LIMIT 1
             """, [("store", storeId)], r => new ModeRequestStatus(r.GetString(0), r.IsDBNull(1) ? null : Math.Round(r.GetFloat(1), 4),
                 r.GetString(2), r.GetFieldValue<DateTimeOffset>(3), ReportQueries.Text(r, 4)), ct).ConfigureAwait(false);
-        return new ClientCardReport(client, hash.Single(), timeline, notes, request.SingleOrDefault());
+        var profile = await _db.ListAsync($"""
+            SELECT {ProfileColumns} FROM analytics.client_profile p WHERE p.store_id = @store
+            """, [("store", storeId)], r => ReadProfile(r, 0), ct).ConfigureAwait(false);
+        var size = await _db.ListAsync("SELECT products, categories, reported_at FROM analytics.catalog WHERE store_id = @store", [("store", storeId)],
+            r => new CatalogSize(r.GetInt32(0), r.GetInt32(1), r.GetFieldValue<DateTimeOffset>(2)), ct).ConfigureAwait(false);
+        var categories = await _db.ListAsync($"""
+            SELECT category_id, name, products FROM analytics.category
+            WHERE store_id = @store AND products IS NOT NULL
+            ORDER BY products DESC, name, category_id LIMIT {CatalogRows}
+            """, [("store", storeId)], r => new CategorySize(r.GetInt32(0), r.GetString(1), r.GetInt32(2)), ct).ConfigureAwait(false);
+        return new ClientCardReport(client, hash.Single(), timeline, notes, request.SingleOrDefault(),
+            new ClientExtras(profile.SingleOrDefault(), size.SingleOrDefault(), categories));
     }
 
     private async Task<List<ClientRow>> RowsAsync(int? storeId, DateTimeOffset now, CancellationToken ct) =>
@@ -171,8 +249,11 @@ public sealed record ClientTimelineRow(DateTimeOffset At, string Name, string? U
 /// One client's card: stage, health and its admin actions oldest first, a save with the settings fields it changed. Only the
 /// fields' names and a few plain details are shown, never settings values, keys or tokens.
 /// </summary>
+/// <summary>What the card shows beside the events (task 5.7): Gus's profile of the client and the catalog.</summary>
+public sealed record ClientExtras(ClientProfile? Profile, CatalogSize? Catalog, IReadOnlyList<CategorySize> Categories);
+
 public sealed class ClientCardReport(ClientRow client, string storeHash, IReadOnlyList<ClientTimelineRow> timeline,
-    IReadOnlyList<ClientNote>? notes = null, ModeRequestStatus? modeRequest = null) : Report
+    IReadOnlyList<ClientNote>? notes = null, ModeRequestStatus? modeRequest = null, ClientExtras? extras = null) : Report
 {
     /// <summary>Event props shown on the card; anything else in props stays out of it.</summary>
     private static readonly string[] ShownProps = ["reason", "ready", "mode", "sample_rate", "by"];
@@ -192,6 +273,11 @@ public sealed class ClientCardReport(ClientRow client, string storeHash, IReadOn
     /// <summary>The console's latest request to change the mode, if any.</summary>
     public ModeRequestStatus? ModeRequest { get; } = modeRequest;
 
+    public ClientExtras Extras { get; } = extras ?? new ClientExtras(null, null, []);
+
+    public ReportTable CatalogTable => new("client-catalog", ["Категория", "Товаров"],
+        [.. Extras.Categories.Select(c => (IReadOnlyList<string>)[c.Name, Cell.Number(c.Products)])]);
+
     public ReportTable NotesTable => new("client-notes", ["Время", "Автор", "Заметка"],
         [.. Notes.Select(n => (IReadOnlyList<string>)[Cell.Time(n.At, Store.Zone), n.Author, n.Text])]);
 
@@ -208,13 +294,19 @@ public sealed class ClientCardReport(ClientRow client, string storeHash, IReadOn
         ["Событий за 7 дней", Cell.Number(Client.Facts.Events7)],
         ["Тренд к прошлой неделе", Client.Facts.Trend],
         ["Последнее событие покупателя", Cell.Time(Client.Facts.LastShopperEvent, Store.Zone)],
+        ["Тариф", Extras.Profile?.Plan ?? "—"],
+        ["В месяц", Extras.Profile?.PriceText ?? "—"],
+        ["Причина удаления", Extras.Profile?.UninstallReason ?? "—"],
+        ["Каталог", Extras.Catalog is { } c
+            ? $"{c.Products} товаров в {c.Categories} категориях (на {Cell.Time(c.ReportedAt, Store.Zone)})"
+            : "—"],
     ]);
 
     public ReportTable TimelineTable => new("client-timeline", ["Время", "Действие", "Пользователь", "Изменено", "Подробности"],
         [.. Timeline.Select(t => (IReadOnlyList<string>)[Cell.Time(t.At, Store.Zone), ActionName(t.Name), t.User ?? "—",
             string.Join(", ", t.Changed), Details(t.Props)])]);
 
-    public override IReadOnlyList<ReportTable> Tables => [Summary, NotesTable, TimelineTable];
+    public override IReadOnlyList<ReportTable> Tables => [Summary, CatalogTable, NotesTable, TimelineTable];
 
     public static string ActionName(string name) => name switch
     {

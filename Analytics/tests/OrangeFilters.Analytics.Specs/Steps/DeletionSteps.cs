@@ -14,7 +14,7 @@ namespace OrangeFilters.Analytics.Specs.Steps;
 [Binding]
 public sealed class DeletionSteps(IngestWorld ingest, JobsWorld jobs, ConsoleWorld console)
 {
-    private const string StoreTables = "event daily_store daily_facet daily_search daily_zero admin_event settings_history category client_note client_tag";
+    private const string StoreTables = "event daily_store daily_facet daily_search daily_zero admin_event settings_history category client_note client_tag client_profile catalog mode_request";
     private string? _rollupsBefore;
     private NightlyJob[] _copies = [];
 
@@ -38,6 +38,9 @@ public sealed class DeletionSteps(IngestWorld ingest, JobsWorld jobs, ConsoleWor
             INSERT INTO analytics.category (store_id, category_id, name) VALUES ({id}, {jobs.Category("Sofas")}, 'Sofas');
             INSERT INTO analytics.client_note (store_id, at, author, text) VALUES ({id}, now(), 'gus', 'Позвонить');
             INSERT INTO analytics.client_tag (store_id, tag, at, author) VALUES ({id}, 'VIP', now(), 'gus');
+            INSERT INTO analytics.client_profile (store_id, plan, updated_by, updated_at) VALUES ({id}, 'Pro', 'gus', now());
+            INSERT INTO analytics.catalog (store_id, products, categories, reported_at) VALUES ({id}, 10, 1, now());
+            INSERT INTO analytics.mode_request (store_id, mode, requested_by, requested_at) VALUES ({id}, 'full', 'gus', now());
             """);
         return id;
     }
