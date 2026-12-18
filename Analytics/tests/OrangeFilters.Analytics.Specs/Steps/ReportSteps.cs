@@ -15,7 +15,7 @@ using Xunit;
 namespace OrangeFilters.Analytics.Specs.Steps;
 
 /// <summary>
-/// Steps of features/console-reports.feature: the nightly rollups (task 3.4) and the panel's screens (task 5.1). "Гас открывает"
+/// Steps of features/console-reports.feature: the nightly rollups (task 3.4) and the panel's screens (task 5.1). "Гус открывает"
 /// reads the data as the console will (ReportQueries, login of_read) and renders the screen; the Then steps read the rendered page.
 /// Sign-in and the store's tab (tasks 5.2, 5.4) are not here yet, so their scenarios show as skipped.
 /// </summary>
@@ -117,8 +117,8 @@ public sealed partial class ReportSteps(IngestWorld ingest, JobsWorld jobs, Scre
 
     private int StoreId(string store) => ingest.StoreIds[store];
 
-    [When(@"^Гас открывает ""Обзор"" магазина ""([^""]*)"" за ""([^""]*)""$")]
-    public async Task ГасОткрываетОбзор(string store, string day) =>
+    [When(@"^Гус открывает ""Обзор"" магазина ""([^""]*)"" за ""([^""]*)""$")]
+    public async Task ГусОткрываетОбзор(string store, string day) =>
         await screens.ShowAsync<OverviewScreen>(await screens.Queries.OverviewAsync(StoreId(store), ReportPeriod.Create(Day(day), Day(day))));
 
     [Then(@"^показы списков (\d+), сессий с фильтром (\d+), тупиков с нулём (\d+), уходов без перехода после фильтра (\d+), переходов в товар (\d+)$")]
@@ -130,12 +130,12 @@ public sealed partial class ReportSteps(IngestWorld ingest, JobsWorld jobs, Scre
             total["Уходы без перехода после фильтра"], total["Переходы в товар"]]);
     }
 
-    [When(@"^Гас открывает ""Фильтры"" магазина ""([^""]*)"" категории ""([^""]*)""$")]
-    public async Task ГасОткрываетФильтры(string store, string category) =>
+    [When(@"^Гус открывает ""Фильтры"" магазина ""([^""]*)"" категории ""([^""]*)""$")]
+    public async Task ГусОткрываетФильтры(string store, string category) =>
         await screens.ShowAsync<FiltersScreen>(await screens.Queries.FiltersAsync(StoreId(store), Last30, jobs.Category(category)));
 
-    [When(@"^Гас открывает ""Фильтры"" магазина ""([^""]*)"" категории ""([^""]*)"" за (\d+) дней$")]
-    public async Task ГасОткрываетФильтрыЗа(string store, string category, int days) =>
+    [When(@"^Гус открывает ""Фильтры"" магазина ""([^""]*)"" категории ""([^""]*)"" за (\d+) дней$")]
+    public async Task ГусОткрываетФильтрыЗа(string store, string category, int days) =>
         await screens.ShowAsync<FiltersScreen>(await screens.Queries.FiltersAsync(StoreId(store), ReportPeriod.Last(days, _day), jobs.Category(category)));
 
     [Then(@"^у ""([^""]*)=([^""]*)"" выборов (\d+), снятий (\d+), быстрых снятий (\d+), переходов в товар после выбора (\d+)$")]
@@ -173,8 +173,8 @@ public sealed partial class ReportSteps(IngestWorld ingest, JobsWorld jobs, Scre
     public void ВСпискеНеИспользуются(string facet) =>
         Assert.Equal([facet], screens.Page.QuerySelectorAll("ul[data-list='unused'] li").Select(li => li.TextContent));
 
-    [When(@"^Гас открывает ""Тупики"" магазина ""([^""]*)""$")]
-    public async Task ГасОткрываетТупики(string store) =>
+    [When(@"^Гус открывает ""Тупики"" магазина ""([^""]*)""$")]
+    public async Task ГусОткрываетТупики(string store) =>
         await screens.ShowAsync<DeadEndsScreen>(await screens.Queries.DeadEndsAsync(StoreId(store), Last30));
 
     [Then(@"^первая строка ""([^""]*)"" с числом (\d+)$")]
@@ -188,8 +188,8 @@ public sealed partial class ReportSteps(IngestWorld ingest, JobsWorld jobs, Scre
         await Database.ExecAsync($"UPDATE analytics.event SET visitor_id = '{IngestWorld.Id("visitor-" + session)}' WHERE session_id = '{IngestWorld.Id(session)}'");
     }
 
-    [When(@"^Гас открывает сессию (\S+) на экране ""Посетители""$")]
-    public async Task ГасОткрываетСессию(string session) =>
+    [When(@"^Гус открывает сессию (\S+) на экране ""Посетители""$")]
+    public async Task ГусОткрываетСессию(string session) =>
         await screens.ShowAsync<SessionScreen>(await screens.Queries.SessionAsync(StoreId("orange5"), Guid.Parse(IngestWorld.Id(session))));
 
     [Then(@"^шаги по порядку: (.+)$")]
@@ -197,8 +197,8 @@ public sealed partial class ReportSteps(IngestWorld ingest, JobsWorld jobs, Scre
         Assert.Equal(Quoted().Matches(list).Select(m => m.Groups[1].Value),
             screens.Page.QuerySelectorAll("ol[data-list='steps'] li span").Select(li => li.TextContent));
 
-    [When(@"^Гас открывает ""Посетители"" магазина ""([^""]*)""$")]
-    public async Task ГасОткрываетПосетителей(string store) =>
+    [When(@"^Гус открывает ""Посетители"" магазина ""([^""]*)""$")]
+    public async Task ГусОткрываетПосетителей(string store) =>
         await screens.ShowAsync<VisitorsScreen>(await screens.Queries.VisitorsAsync(StoreId(store), Last30, VisitorFilter.All));
 
     [Then(@"^экран сообщает, что пути не собираются, и предлагает режим ""([^""]*)""$")]
@@ -209,8 +209,8 @@ public sealed partial class ReportSteps(IngestWorld ingest, JobsWorld jobs, Scre
         Assert.Contains($"«{mode}»", notice.TextContent, StringComparison.Ordinal);
     }
 
-    [When(@"^Гас выгружает ""Фильтры"" магазина ""([^""]*)"" в CSV$")]
-    public async Task ГасВыгружаетФильтры(string store)
+    [When(@"^Гус выгружает ""Фильтры"" магазина ""([^""]*)"" в CSV$")]
+    public async Task ГусВыгружаетФильтры(string store)
     {
         await screens.ShowAsync<FiltersScreen>(await screens.Queries.FiltersAsync(StoreId(store), Last30, null));
         _csv = ReportCsv.ToUtf8(screens.Shown!.Table("filters")!);
@@ -237,8 +237,8 @@ public sealed partial class ReportSteps(IngestWorld ingest, JobsWorld jobs, Scre
         ingest.Clock.Advance(TimeSpan.FromDays(days));
     }
 
-    [When(@"^Гас открывает ""Настройка магазинов""$")]
-    public async Task ГасОткрываетНастройкуМагазинов() =>
+    [When(@"^Гус открывает ""Настройка магазинов""$")]
+    public async Task ГусОткрываетНастройкуМагазинов() =>
         await screens.ShowAsync<SetupScreen>(await screens.Queries.SetupAsync(ingest.Clock.GetUtcNow()));
 
     [Then(@"^""([^""]*)"" в списке ""застряли"" с причиной ""([^""]*)""$")]
@@ -255,8 +255,8 @@ public sealed partial class ReportSteps(IngestWorld ingest, JobsWorld jobs, Scre
         await СводкиЗа(day);
     }
 
-    [When(@"^Гас открывает ""Поиск"" магазина ""([^""]*)""$")]
-    public async Task ГасОткрываетПоиск(string store) =>
+    [When(@"^Гус открывает ""Поиск"" магазина ""([^""]*)""$")]
+    public async Task ГусОткрываетПоиск(string store) =>
         await screens.ShowAsync<SearchScreen>(await screens.Queries.SearchAsync(StoreId(store), Last30));
 
     [Then(@"^""([^""]*)"" в списке ""без результатов"" с числом (\d+)$")]
@@ -269,8 +269,8 @@ public sealed partial class ReportSteps(IngestWorld ingest, JobsWorld jobs, Scre
         foreach (var session in sessions.Split(", ")) await УСессииЕстьVisitorId(store, session);
     }
 
-    [When(@"^Гас открывает ""Посетители"" магазина ""([^""]*)"" с отбором ""([^""]*)""$")]
-    public async Task ГасОткрываетПосетителейСОтбором(string store, string filter) =>
+    [When(@"^Гус открывает ""Посетители"" магазина ""([^""]*)"" с отбором ""([^""]*)""$")]
+    public async Task ГусОткрываетПосетителейСОтбором(string store, string filter) =>
         await screens.ShowAsync<VisitorsScreen>(await screens.Queries.VisitorsAsync(StoreId(store), Last30, filter switch
         {
             "закончились тупиком" => VisitorFilter.DeadEnd,
@@ -293,15 +293,15 @@ public sealed partial class ReportSteps(IngestWorld ingest, JobsWorld jobs, Scre
         ingest.Clock.SetUtcNow(new DateTimeOffset(DateOnly.FromDateTime(latest).AddDays(1).ToDateTime(new TimeOnly(6, 0)), TimeSpan.Zero));
     }
 
-    [When(@"^Гас открывает список магазинов$")]
-    public async Task ГасОткрываетСписокМагазинов() =>
+    [When(@"^Гус открывает список магазинов$")]
+    public async Task ГусОткрываетСписокМагазинов() =>
         await screens.ShowAsync<StoresScreen>(await screens.Queries.StoresStatusAsync(ingest.Clock.GetUtcNow()));
 
     [Then(@"^""([^""]*)"" отмечен как ""([^""]*)""$")]
     public void ОтмеченКак(string store, string state) => Assert.Equal(state, screens.Row("stores", $"{store}.com")["Состояние"]);
 
-    [When(@"^Гас открывает ""Состояние""$")]
-    public async Task ГасОткрываетСостояние() =>
+    [When(@"^Гус открывает ""Состояние""$")]
+    public async Task ГусОткрываетСостояние() =>
         await screens.ShowAsync<HealthScreen>(await screens.Queries.HealthAsync(ingest.Clock.GetUtcNow()));
 
     [Then(@"^""([^""]*)"" равно (\d+)$")]
@@ -320,8 +320,8 @@ public sealed partial class ReportSteps(IngestWorld ingest, JobsWorld jobs, Scre
             Assert.Equal(HttpStatusCode.NoContent, (await ingest.PostAdminAsync(body.ToString(Formatting.None))).StatusCode);
     }
 
-    [When(@"^Гас открывает ""Действия в админке"" магазина ""([^""]*)""$")]
-    public async Task ГасОткрываетДействия(string store) =>
+    [When(@"^Гус открывает ""Действия в админке"" магазина ""([^""]*)""$")]
+    public async Task ГусОткрываетДействия(string store) =>
         await screens.ShowAsync<StoreSetupScreen>(await screens.Queries.StoreSetupAsync(StoreId(store)));
 
     [Then(@"^в истории настроек (\d+) изменени[еяй] поля ""([^""]*)""$")]

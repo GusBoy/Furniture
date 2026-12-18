@@ -41,12 +41,20 @@ public sealed class ConsoleWorld : IAsyncDisposable
 
     public IDocument LastPage { get; private set; } = default!;
 
-    /// <summary>What the console's reader of the app database answers; a spec may swap it at any time.</summary>
-    public IStoreContacts Contacts { get; set; } = new NoStoreContacts();
+    /// <summary>
+    /// What the card's reader of owner contacts answers; a spec may swap it at any time. Null means the console's own reader as
+    /// Program wires it (filters.store in the shared PostgreSQL); the default answers nothing, so other specs never touch filters.
+    /// </summary>
+    public IStoreContacts? Contacts { get; set; } = new NoStoreContacts();
 
-    private sealed class ForwardContacts(ConsoleWorld world) : IStoreContacts
+    /// <summary>The reader exactly as Program registers it, under the console's own configuration.</summary>
+    public IStoreContacts OwnContacts => ((ForwardContacts)Factory.Services.GetRequiredService<IStoreContacts>()).Own;
+
+    private sealed class ForwardContacts(ConsoleWorld world, IStoreContacts own) : IStoreContacts
     {
-        public Task<StoreContact> ContactAsync(string storeHash, CancellationToken ct) => world.Contacts.ContactAsync(storeHash, ct);
+        public IStoreContacts Own => own;
+
+        public Task<StoreContact> ContactAsync(string storeHash, CancellationToken ct) => (world.Contacts ?? own).ContactAsync(storeHash, ct);
     }
 
     private WebApplicationFactory<ConsoleEntry> Start()
@@ -59,7 +67,10 @@ public sealed class ConsoleWorld : IAsyncDisposable
             web.ConfigureTestServices(services =>
             {
                 services.AddSingleton<TimeProvider>(Clock);
-                services.AddSingleton<IStoreContacts>(new ForwardContacts(this));
+                // keep Program's own registration behind the spec's switch, so the specs read through the console's real wiring
+                var wired = services.Single(d => d.ServiceType == typeof(IStoreContacts));
+                services.Remove(wired);
+                services.AddSingleton<IStoreContacts>(sp => new ForwardContacts(this, (IStoreContacts)wired.ImplementationFactory!(sp)));
             });
         });
         NewBrowser(factory);

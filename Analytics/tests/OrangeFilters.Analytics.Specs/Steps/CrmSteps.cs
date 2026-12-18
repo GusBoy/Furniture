@@ -116,15 +116,15 @@ public sealed partial class CrmSteps(IngestWorld ingest, ScreenWorld screens, Co
         await SendAsync([.. AdminEvents.Saved(store, "1", Settings(on: true, material: false), Settings(on: true, material: true), Shop(store))]);
     }
 
-    [Given(@"^в базе приложения у магазина ""([^""]*)"" e-mail владельца ""([^""]*)""$")]
+    [Given(@"^в базе фильтров у магазина ""([^""]*)"" e-mail владельца ""([^""]*)""$")]
     public async Task EmailВБазеПриложения(string store, string email)
     {
         await SendAsync(AdminEvents.Installed(store, "1", Shop(store)));
         _contacts[store] = email;
     }
 
-    [Given(@"^Гас вошёл в консоль$")]
-    public Task ГасВошёл() => SignInAsync();
+    [Given(@"^Гус вошёл в консоль$")]
+    public Task ГусВошёл() => SignInAsync();
 
     [Given(@"^у ""([^""]*)"" метка ""([^""]*)""$")]
     public async Task УМетка(string store, string tag)
@@ -133,12 +133,12 @@ public sealed partial class CrmSteps(IngestWorld ingest, ScreenWorld screens, Co
         await console.SubmitAsync(await CardAsync(store), new Dictionary<string, string> { ["tag"] = tag }, form: "form[data-form='tag']");
     }
 
-    [Given(@"^база приложения недоступна$")]
+    [Given(@"^база фильтров недоступна$")]
     public void БазаПриложенияНедоступна() => console.Contacts = new FailingContacts();
 
     // ---------- When ----------
 
-    [When(@"^Гас открывает карточку ""([^""]*)"" в консоли$")]
+    [When(@"^Гус открывает карточку ""([^""]*)"" в консоли$")]
     public async Task ОткрываетКарточкуВКонсоли(string store)
     {
         if (_contacts.Count > 0) console.Contacts = new FixedContacts(_contacts);
@@ -168,13 +168,13 @@ public sealed partial class CrmSteps(IngestWorld ingest, ScreenWorld screens, Co
         Assert.True(ConsoleWorld.IsRedirect(console.LastResponse), $"untag answered {(int)console.LastResponse.StatusCode}");
     }
 
-    [When(@"^Гас открывает «Все клиенты»$")]
+    [When(@"^Гус открывает «Все клиенты»$")]
     public async Task ОткрываетВсеКлиенты() => await screens.ShowAsync<ClientsScreen>(await Clients.ClientsAsync(Now));
 
-    [When(@"^Гас открывает обзор CRM$")]
+    [When(@"^Гус открывает обзор CRM$")]
     public async Task ОткрываетОбзорCrm() => await screens.ShowAsync<CrmOverviewScreen>(await Clients.OverviewAsync(Now));
 
-    [When(@"^Гас открывает карточку ""([^""]*)""$")]
+    [When(@"^Гус открывает карточку ""([^""]*)""$")]
     public async Task ОткрываетКарточку(string store)
     {
         var card = await Clients.ClientAsync(await StoreIdAsync(store), Now);
@@ -288,8 +288,8 @@ public sealed partial class CrmSteps(IngestWorld ingest, ScreenWorld screens, Co
 
     // ---------- Mode change from the console (task 5.3.1) ----------
 
-    [Given(@"^Гас вошёл в консоль заново$")]
-    public async Task ГасВошёлЗаново()
+    [Given(@"^Гус вошёл в консоль заново$")]
+    public async Task ГусВошёлЗаново()
     {
         if (!console.AuthenticatorKeys.ContainsKey("gus")) await console.CreateAdminAsync("gus");
         await console.SignInAsync("gus");
@@ -301,7 +301,7 @@ public sealed partial class CrmSteps(IngestWorld ingest, ScreenWorld screens, Co
     [Given(@"^у ""([^""]*)"" есть неприменённый запрос режима ""([^""]*)""$")]
     public async Task ЕстьНеприменённыйЗапрос(string store, string mode)
     {
-        await ГасВошёлЗаново();
+        await ГусВошёлЗаново();
         await ПроситРежим(store, mode, null);
         Assert.True(ConsoleWorld.IsRedirect(console.LastResponse));
     }
@@ -309,7 +309,7 @@ public sealed partial class CrmSteps(IngestWorld ingest, ScreenWorld screens, Co
     [When(@"^он просит для ""([^""]*)"" режим ""([^""]*)"" с долей выборки ([\d.]+)$")]
     public Task ПроситРежимСДолей(string store, string mode, string sample) => ПроситРежим(store, mode, sample);
 
-    [When(@"^Гас просит для ""([^""]*)"" режим ""([^""]*)""$")]
+    [When(@"^Гус просит для ""([^""]*)"" режим ""([^""]*)""$")]
     [When(@"^он просит для ""([^""]*)"" режим ""([^""]*)""$")]
     public Task ПроситРежимБезДоли(string store, string mode) => ПроситРежим(store, mode, null);
 

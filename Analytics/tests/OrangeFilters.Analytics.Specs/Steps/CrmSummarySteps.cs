@@ -1,4 +1,3 @@
-using System.Data.Common;
 using FilterAppWeb.Helper;
 using Npgsql;
 using OrangeFilters.Analytics.Reports;
@@ -13,7 +12,7 @@ namespace OrangeFilters.Analytics.Specs.Steps;
 /// <summary>
 /// Steps of features/client-crm.feature for the cross-client summary (task 5.7): the funnel with days to the first shopper and the
 /// risk of leaving, the period tables from the nightly daily_* tables, the catalog the feed generator reports through the real
-/// admin ingest, Gus's profile of a client typed in the console, and the owner's e-mail read by the console's SQL reader.
+/// admin ingest, Gus's profile of a client typed in the console, and the owner's e-mail the console reads from filters.store.
 /// </summary>
 public sealed partial class CrmSteps
 {
@@ -78,33 +77,55 @@ public sealed partial class CrmSteps
     public Task ВчераТупик(string store, string selection, int views) => DailyAsync(store,
         $"INSERT INTO analytics.daily_zero (store_id, day, sel, views) VALUES (:store:, ':day:', '{selection}', {views})");
 
-    [Given(@"^в базе приложения таблица FilterAppSettingsBigCommerce, где у ""([^""]*)"" три строки: без e-mail, с пробелами и с ""([^""]*)""$")]
-    public async Task ТаблицаБазыПриложения(string store, string email)
+    /// <summary>
+    /// The filter service's schema in the shared instance, as feature/dotnet10-bmad's migration 20261218090000_Initial makes it (its
+    /// group roles, filters.store and its grants; the port owns and migrates it, this branch only reads it), and the one grant its
+    /// deploy/filter-service/postgres/create-logins.sql gives the console: filters_contacts to analytics_admin.
+    /// </summary>
+    internal const string FiltersSchema = """
+        DO $$ BEGIN
+          IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'filters_owner')    THEN CREATE ROLE filters_owner NOLOGIN; END IF;
+          IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'filters_worker')   THEN CREATE ROLE filters_worker NOLOGIN; END IF;
+          IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'filters_app')      THEN CREATE ROLE filters_app NOLOGIN; END IF;
+          IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'filters_contacts') THEN CREATE ROLE filters_contacts NOLOGIN; END IF;
+        END $$;
+        DROP SCHEMA IF EXISTS filters CASCADE;
+        CREATE SCHEMA filters AUTHORIZATION filters_owner;
+        CREATE TABLE filters.store (
+          settings_id uuid PRIMARY KEY, store_id text UNIQUE, name text, domain text, client_id text, access_token text,
+          web_dav_user text, web_dav_token text, web_dav_path text,
+          dont_load_products_from_sub_cats boolean NOT NULL DEFAULT false, dont_add_cats_to_filter boolean NOT NULL DEFAULT false,
+          logins text, filter_list text, user_id text, user_email text, current_status text, last_sync timestamp,
+          skip_categories text, legacy_files boolean NOT NULL DEFAULT true, last_run_report text);
+        ALTER TABLE filters.store OWNER TO filters_owner;
+        GRANT USAGE ON SCHEMA filters TO filters_worker, filters_app, filters_contacts;
+        GRANT SELECT ON filters.store TO filters_worker;
+        GRANT SELECT, INSERT, DELETE ON filters.store TO filters_app;
+        GRANT SELECT (store_id, name, domain, user_email) ON filters.store TO filters_contacts;
+        GRANT filters_contacts TO analytics_admin;
+        """;
+
+    [Given(@"^в общей базе схема filters сервиса фильтров, где у ""([^""]*)"" e-mail ""([^""]*)"" и токен ""([^""]*)""$")]
+    public async Task СхемаFilters(string store, string email, string token)
     {
         await EnsureStoreAsync(store);
-        // the app database's table, in a schema of its own in the test container: unquoted names fold to lower case, like the
-        // reader's portable SQL, and the reader logs in as a role that can read this one table and nothing else
-        await Database.ExecAsync($"""
-            DROP SCHEMA IF EXISTS app CASCADE;
-            CREATE SCHEMA app;
-            CREATE TABLE app.FilterAppSettingsBigCommerce (SettingsId int PRIMARY KEY, StoreId text, UserEmail text, LastSync timestamp);
-            INSERT INTO app.FilterAppSettingsBigCommerce VALUES (1, '{store}', NULL, '2027-01-09'), (4, '{store}', '  ', '2027-01-08'),
-              (2, '{store}', '{email}', NULL), (5, '{store}', 'stale@acme.test', NULL), (3, 'other', 'x@other.test', '2027-01-10');
-            DO $$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'of_app_reader') THEN
-              CREATE ROLE of_app_reader LOGIN PASSWORD 'reader'; END IF; END $$;
-            GRANT USAGE ON SCHEMA app TO of_app_reader;
-            GRANT SELECT ON app.FilterAppSettingsBigCommerce TO of_app_reader;
-            ALTER ROLE of_app_reader SET search_path = app;
+        await Database.ExecAsync(FiltersSchema + $"""
+            INSERT INTO filters.store (settings_id, store_id, name, domain, access_token, web_dav_token, user_email) VALUES
+              (gen_random_uuid(), '{store}', 'Acme', '{store}.example', '{token}', '{token}-dav', '  {email} '),
+              (gen_random_uuid(), 'blank', 'Blank', 'blank.example', 'tok-blank', NULL, '   '),
+              (gen_random_uuid(), 'other', 'Other', 'other.example', 'tok-other', NULL, 'x@other.test');
             """);
-        var reader = new NpgsqlConnectionStringBuilder(Database.Superuser) { Username = "of_app_reader", Password = "reader" }.ConnectionString;
-        _appReader = new SqlStoreContacts(() => new NpgsqlConnection(reader));
     }
 
-    private SqlStoreContacts? _appReader;
+    [Given(@"^в общей базе ещё нет схемы filters$")]
+    public static Task НетСхемыFilters() => Database.ExecAsync("DROP SCHEMA IF EXISTS filters CASCADE;");
+
+    /// <summary>The reader the console builds itself, on its own analytics_admin login (Program.AddServices).</summary>
+    private IStoreContacts ConsoleReader => console.OwnContacts;
 
     // ---------- When ----------
 
-    [When(@"^Гас открывает сводку CRM за вчера$")]
+    [When(@"^Гус открывает сводку CRM за вчера$")]
     public async Task ОткрываетСводку() => await screens.ShowAsync<AllStoresScreen>(await Clients.SummaryAsync(Yesterday, Now));
 
     [When(@"^генератор фида присылает каталог ""([^""]*)"": (\d+) товаров, (.+)$")]
@@ -128,10 +149,10 @@ public sealed partial class CrmSteps
         Assert.True(ConsoleWorld.IsRedirect(console.LastResponse), $"the profile answered {(int)console.LastResponse.StatusCode}");
     }
 
-    [When(@"^Гас открывает карточку ""([^""]*)"" в консоли с читателем базы приложения$")]
-    public async Task ОткрываетКарточкуСЧитателем(string store)
+    [When(@"^Гус открывает карточку ""([^""]*)"" в консоли со своим читателем базы фильтров$")]
+    public async Task ОткрываетКарточкуСоСвоимЧитателем(string store)
     {
-        console.Contacts = _appReader ?? throw new InvalidOperationException("the app table is not set up");
+        console.Contacts = null; // the console's own reader, as wired in Program
         await SignInAsync();
         await console.GetAsync(await CardAsync(store));
     }
@@ -221,7 +242,29 @@ public sealed partial class CrmSteps
         Assert.Equal(0L, await Database.ScalarAsync<long>(
             $"SELECT count(*) FROM analytics.client_profile p JOIN analytics.store s USING (store_id) WHERE s.store_hash = '{store}'"));
 
-    [Then(@"^читатель базы приложения не нашёл e-mail для ""([^""]*)""$")]
-    public async Task НеНашёлEmail(string store) =>
-        Assert.Equal(StoreContact.Unknown, await (_appReader ?? throw new InvalidOperationException("no reader")).ContactAsync(store, CancellationToken.None));
+    [Then(@"^читатель базы фильтров отдаёт для ""([^""]*)"" ровно ""([^""]*)"", а для ""([^""]*)"" и ""([^""]*)"" ничего$")]
+    public async Task ЧитательОтдаёт(string store, string email, string blank, string missing)
+    {
+        Assert.Equal(new StoreContact(email), await ConsoleReader.ContactAsync(store, CancellationToken.None));
+        Assert.Equal(StoreContact.Unknown, await ConsoleReader.ContactAsync(blank, CancellationToken.None));
+        Assert.Equal(StoreContact.Unknown, await ConsoleReader.ContactAsync(missing, CancellationToken.None));
+    }
+
+    [Then(@"^на странице карточки нет ""([^""]*)""$")]
+    public void НаСтраницеНет(string text) =>
+        Assert.DoesNotContain(text, console.LastPage.DocumentElement.OuterHtml, StringComparison.Ordinal);
+
+    [Then(@"^роль filters_contacts не может прочитать токены магазинов$")]
+    public static async Task РольНеВидитТокены()
+    {
+        // the console's login, switched to the role the reader uses: e-mail yes, the store's tokens no
+        await using var connection = new NpgsqlConnection(Database.As("of_console"));
+        await connection.OpenAsync();
+        foreach (var column in new[] { "access_token", "web_dav_token", "web_dav_user", "client_id" })
+        {
+            await using var command = new NpgsqlCommand($"SET ROLE filters_contacts; SELECT {column} FROM filters.store", connection);
+            var e = await Assert.ThrowsAsync<PostgresException>(() => command.ExecuteScalarAsync());
+            Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, e.SqlState);
+        }
+    }
 }

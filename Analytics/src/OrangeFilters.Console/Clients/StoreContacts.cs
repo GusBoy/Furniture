@@ -1,11 +1,10 @@
-using System.Data.Common;
-using Microsoft.Data.SqlClient;
+using Npgsql;
 using OrangeFilters.Analytics.Reports;
 
 namespace OrangeFilters.ConsoleApp.Clients;
 
 /// <summary>
-/// The owner's contact for a client card, read live from the app database (FilterAppSettingsBigCommerce.UserEmail by StoreId, the
+/// The owner's contact for a client card, read live from the filter service's database (filters.store.user_email by store_id, the
 /// store hash). Never copied into the analytics database or a CSV (Gus's decision, 2026-12-17). An implementation answers
 /// <see cref="StoreContact.Unknown"/> when it does not know the store.
 /// </summary>
@@ -15,7 +14,7 @@ public interface IStoreContacts
 }
 
 /// <summary>
-/// The default when ConnectionStrings:AppDatabase is not set: every card says "контакт недоступен".
+/// A reader that knows no contacts: every card says "контакт недоступен" (the specs' default).
 /// </summary>
 public sealed class NoStoreContacts : IStoreContacts
 {
@@ -23,23 +22,24 @@ public sealed class NoStoreContacts : IStoreContacts
 }
 
 /// <summary>
-/// Reads the owner's e-mail from the filter app's database with one SELECT and nothing else (design, decision 34). The SQL is
-/// portable on purpose: unquoted names and an @ parameter, so the specs run this very class against a Postgres table of the same
-/// shape, and production opens a read-only SQL Server connection (<see cref="ForSqlServer"/>). Several rows for one store are
-/// legacy duplicates; the first non-blank e-mail in the app's order wins.
+/// Reads the owner's e-mail from the filter service's own table, filters.store in the shared PostgreSQL (design, decision 36; the
+/// schema belongs to the filter service, which creates and migrates it). The console's analytics_admin login is granted the group
+/// role filters_contacts, and every read switches to that role for one read-only transaction: SELECT on store_id, name, domain and
+/// user_email and nothing else, so the console can never read a store's tokens, even through a bug in this SQL. When the schema is
+/// not there yet the read fails and the card shows "контакт недоступен", as for any failure of this reader.
 /// </summary>
-public sealed class SqlStoreContacts(Func<DbConnection> open) : IStoreContacts
+public sealed class FilterStoreContacts(NpgsqlDataSource source) : IStoreContacts
 {
-    /// <summary>
-    /// The rows in the app's own order of preference (FilterAppSettingsSql.PreferredRowOrder: last synchronised first, never synchronised
-    /// last, then SettingsId), with the NULLs placed explicitly because SQL Server and Postgres sort them differently.
-    /// </summary>
-    internal const string Sql = """
-        SELECT UserEmail FROM FilterAppSettingsBigCommerce WHERE StoreId = @store
-        ORDER BY CASE WHEN LastSync IS NULL THEN 1 ELSE 0 END, LastSync DESC, SettingsId
-        """;
+    /// <summary>The filter service's role that sees owner contacts and never tokens (its migration 20261218090000_Initial).</summary>
+    internal const string Role = "filters_contacts";
 
-    /// <summary>The card waits at most this long for the app database; a slow database leaves the contact out, not the card.</summary>
+    internal const string Sql = "SELECT user_email FROM filters.store WHERE store_id = @store";
+
+    /// <summary>Run before <see cref="Sql"/> in the same transaction; each SET LOCAL ends with it.</summary>
+    internal static readonly string[] Setup =
+        ["SET TRANSACTION READ ONLY", $"SET LOCAL ROLE {Role}", $"SET LOCAL statement_timeout = {TimeoutSeconds * 1000}"];
+
+    /// <summary>The card waits at most this long for the read; a slow database leaves the contact out, not the card.</summary>
     internal const int TimeoutSeconds = 3;
 
     internal const int MaxStoreHash = 64;
@@ -48,45 +48,14 @@ public sealed class SqlStoreContacts(Func<DbConnection> open) : IStoreContacts
     {
         if (string.IsNullOrWhiteSpace(storeHash) || storeHash.Length > MaxStoreHash)
             return StoreContact.Unknown;
-        await using var connection = open();
-        await connection.OpenAsync(ct);
-        await using var command = connection.CreateCommand();
-        command.CommandText = Sql;
-        command.CommandTimeout = TimeoutSeconds;
-        var store = command.CreateParameter();
-        store.ParameterName = "store";
-        store.Value = storeHash;
-        command.Parameters.Add(store);
-        await using var reader = await command.ExecuteReaderAsync(ct);
-        while (await reader.ReadAsync(ct))
-        {
-            if (reader.IsDBNull(0))
-                continue;
-            var email = reader.GetString(0).Trim();
-            if (email.Length > 0)
-                return new StoreContact(email);
-        }
-        return StoreContact.Unknown;
+        await using var connection = await source.OpenConnectionAsync(ct).ConfigureAwait(false);
+        // never committed: SET LOCAL ends with the transaction, so the pooled connection goes back as analytics_admin
+        await using var transaction = await connection.BeginTransactionAsync(ct).ConfigureAwait(false);
+        await using var batch = new NpgsqlBatch(connection, transaction) { Timeout = TimeoutSeconds };
+        foreach (var setup in Setup)
+            batch.BatchCommands.Add(new NpgsqlBatchCommand(setup));
+        batch.BatchCommands.Add(new NpgsqlBatchCommand(Sql) { Parameters = { new NpgsqlParameter("store", storeHash) } });
+        var email = await batch.ExecuteScalarAsync(ct).ConfigureAwait(false) as string;
+        return string.IsNullOrWhiteSpace(email) ? StoreContact.Unknown : new StoreContact(email.Trim());
     }
-
-    /// <summary>
-    /// The production reader: the connection string from the server's configuration, forced to read-only intent and a short connect
-    /// timeout. The login itself should have SELECT on that one table only; this is the second fence, not the first.
-    /// </summary>
-    public static SqlStoreContacts ForSqlServer(string connectionString, Func<string, DbConnection>? connect = null)
-    {
-        connect ??= cs => new SqlConnection(cs);
-        var builder = new SqlConnectionStringBuilder(connectionString)
-        {
-            ApplicationIntent = ApplicationIntent.ReadOnly,
-            ConnectTimeout = TimeoutSeconds,
-            ApplicationName = "OrangeFilters.Console",
-        };
-        var readOnly = builder.ConnectionString;
-        return new SqlStoreContacts(() => connect(readOnly));
-    }
-
-    /// <summary>Which reader the console uses: the SQL Server one when ConnectionStrings:AppDatabase is set, otherwise none.</summary>
-    public static IStoreContacts From(string? connectionString) =>
-        string.IsNullOrWhiteSpace(connectionString) ? new NoStoreContacts() : ForSqlServer(connectionString);
 }

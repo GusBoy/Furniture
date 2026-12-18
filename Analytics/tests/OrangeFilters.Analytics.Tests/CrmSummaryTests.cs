@@ -169,40 +169,28 @@ public sealed class CrmSummaryTests
 
     // ---------- the owner's e-mail ----------
 
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("   ")]
-    public void Without_a_connection_string_the_console_reads_no_contacts(string? connectionString) =>
-        Assert.IsType<NoStoreContacts>(SqlStoreContacts.From(connectionString));
-
     [Fact]
-    public void With_a_connection_string_the_console_reads_the_app_database() =>
-        Assert.IsType<SqlStoreContacts>(SqlStoreContacts.From("Server=app.example.invalid;Database=Furniture;User ID=reader;Password=x"));
-
-    [Fact]
-    public async Task The_sql_server_reader_opens_read_only_and_gives_up_quickly()
+    public void The_reader_asks_for_the_e_mail_alone_by_store_id()
     {
-        string? opened = null;
-        var reader = SqlStoreContacts.ForSqlServer("Server=app.example.invalid;Database=Furniture;User ID=reader;Password=x", cs =>
-        {
-            opened = cs;
-            throw new InvalidOperationException("no server in a unit test");
-        });
-        await Assert.ThrowsAsync<InvalidOperationException>(() => reader.ContactAsync("abc", CancellationToken.None));
-        var builder = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(opened);
-        Assert.Equal(Microsoft.Data.SqlClient.ApplicationIntent.ReadOnly, builder.ApplicationIntent);
-        Assert.Equal(SqlStoreContacts.TimeoutSeconds, builder.ConnectTimeout);
-        Assert.Equal("Furniture", builder.InitialCatalog);
+        Assert.Equal("SELECT user_email FROM filters.store WHERE store_id = @store", FilterStoreContacts.Sql);
+        Assert.Equal("filters_contacts", FilterStoreContacts.Role);
+        Assert.DoesNotContain("token", FilterStoreContacts.Sql, StringComparison.OrdinalIgnoreCase);
     }
+
+    [Fact]
+    public void The_reader_reads_as_filters_contacts_in_a_read_only_transaction_with_a_time_limit() =>
+        Assert.Equal(["SET TRANSACTION READ ONLY", "SET LOCAL ROLE filters_contacts", "SET LOCAL statement_timeout = 3000"],
+            FilterStoreContacts.Setup);
 
     [Theory]
     [InlineData("")]
     [InlineData(" ")]
     public async Task A_blank_or_too_long_store_hash_is_not_looked_up(string hash)
     {
-        var reader = new SqlStoreContacts(() => throw new InvalidOperationException("must not open"));
+        // an unreachable host: any attempt to open would fail the test instead of answering Unknown
+        await using var source = Npgsql.NpgsqlDataSource.Create("Host=filters.example.invalid;Username=x;Password=x;Timeout=1");
+        var reader = new FilterStoreContacts(source);
         Assert.Equal(StoreContact.Unknown, await reader.ContactAsync(hash, CancellationToken.None));
-        Assert.Equal(StoreContact.Unknown, await reader.ContactAsync(new string('a', SqlStoreContacts.MaxStoreHash + 1), CancellationToken.None));
+        Assert.Equal(StoreContact.Unknown, await reader.ContactAsync(new string('a', FilterStoreContacts.MaxStoreHash + 1), CancellationToken.None));
     }
 }
