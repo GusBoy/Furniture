@@ -2,7 +2,8 @@
 # The same end-to-end run as run.sh, with the filter service in its Linux container (deploy/filter-service/Dockerfile):
 # PostgreSQL (schema "filters", migrated by the service's own "migrate" command), stub BigCommerce + WebDAV and the service
 # all in Docker. Nothing real is used: throwaway passwords (never printed), one sample store, stub endpoints.
-# Needs: docker with compose, curl, python3.
+# Needs: docker with compose, curl, python3. Linux and macOS.
+# KEEP=1 leaves everything running at the end (service on http://127.0.0.1:$PORT); "run-docker.sh stop" stops it.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/../.." && pwd)"
@@ -10,6 +11,7 @@ out="$here/out"
 export PORT="${PORT:-5080}"
 key="sandbox-client-key"; login="owner@example.test"; store="sandbox1"
 dc() { docker compose -f "$here/docker-compose.yml" "$@"; }
+if [ "${1:-}" = stop ]; then SANDBOX_PG_PASSWORD=- dc down -v --remove-orphans; exit; fi
 
 if curl -s -o /dev/null "http://127.0.0.1:$PORT/"; then echo "port $PORT is in use; set PORT=..." >&2; exit 1; fi
 rm -rf "$out" && mkdir -p "$out/config"
@@ -27,8 +29,8 @@ build "$repo/deploy/filter-service/Dockerfile" orange5/filter-service:sandbox
 build "$here/Dockerfile" orange5/filter-sandbox-fakes:local
 
 cleanup() { dc down -v --remove-orphans >/dev/null 2>&1 || true; }
-trap cleanup EXIT
 cleanup
+[ "${KEEP:-0}" = 1 ] || trap cleanup EXIT
 
 echo "== settings file for the legacy filter code (sandbox values only), mounted read-only"
 cat > "$out/config/FurnitureWorker.FilterHost.dll.config" <<XML
@@ -84,10 +86,18 @@ echo "== the worker login may not touch the token (must be denied)"
 dc exec -T -e "PGPASSWORD=$SANDBOX_WORKER_PASSWORD" postgres psql -h 127.0.0.1 -U of_filter_worker -d orange5 -qAt \
   -c "UPDATE filters.store SET access_token = 'x'" 2>&1 | sed 's/^/  /' || true
 echo "== files on the store's WebDAV"
-( cd "$out/dav" 2>/dev/null && find . -type f -printf '%s\t%p\n' | sort -k2 ) || echo "(none)"
+( cd "$out/dav" 2>/dev/null && find . -type f | sort | while read -r f; do printf '%s\t%s\n' "$(wc -c < "$f" | tr -d ' ')" "$f"; done ) || echo "(none)"
 echo "== writes to the store's REST API (must be empty)"
 cat "$out/rest-writes.log" 2>/dev/null || true
 echo "== service log (errors only)"
 dc logs --no-color filter-service 2>&1 | grep -iE '\|(ERROR|FATAL)\||exception' | head -20 || true
+if [ "${KEEP:-0}" = 1 ]; then
+  echo "== left running (KEEP=1)"
+  echo "  $base/health/ready"
+  echo "  curl -H 'Client_Id: $key' -H 'login: $login' $base/api/Work/GetFilterDomains"
+  echo "  filter files: $out/dav/content/OrangeFilters/"
+  echo "  stop: $here/run-docker.sh stop"
+  exit 0
+fi
 dc stop -t 30 filter-service >/dev/null 2>&1
 echo "stopped by SIGTERM: $(dc logs --no-color filter-service 2>&1 | grep -c 'Application is shutting down') shutdown line(s)"

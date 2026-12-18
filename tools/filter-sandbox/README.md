@@ -24,3 +24,7 @@ No connection string, WebDAV account, BigCommerce token or script manager from t
 `./run-docker.sh` does the same with the service in its Linux container (`deploy/filter-service/Dockerfile`): PostgreSQL,
 the stubs and the service all run in Docker; the migration runs as a one-off container of the same image (`docker-compose.yml`), the settings file is mounted read-only, and at the end
 the script checks that the worker login is denied a token update, and the service is stopped with SIGTERM. Behind a TLS-inspecting proxy set `CA_BUNDLE=<proxy CA file>`.
+
+`KEEP=1 ./run-docker.sh` leaves PostgreSQL, the stubs and the service running after the check, on
+`http://127.0.0.1:5080` (`PORT=...` to change); `./run-docker.sh stop` stops and removes them. Both scripts run on Linux
+and macOS.

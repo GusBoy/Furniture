@@ -80,6 +80,6 @@ echo "StatusFilter after: $(call "StatusFilter/$store")"
 echo "== run result in PostgreSQL (filters.store)"
 psql -c "SELECT concat('last_sync=', last_sync, ' current_status=[', current_status, '] last_run_report=', left(last_run_report, 400)) FROM filters.store"
 echo "== files on the store's WebDAV"
-( cd "$out/dav" 2>/dev/null && find . -type f -printf '%s\t%p\n' | sort -k2 ) || echo "(none)"
+( cd "$out/dav" 2>/dev/null && find . -type f | sort | while read -r f; do printf '%s\t%s\n' "$(wc -c < "$f" | tr -d ' ')" "$f"; done ) || echo "(none)"
 echo "== writes to the store's REST API (must be empty)"
 cat "$out/rest-writes.log" 2>/dev/null || true
