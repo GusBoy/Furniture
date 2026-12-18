@@ -39,7 +39,16 @@ psql "host=127.0.0.1 dbname=orange5 user=postgres" -v worker_password=... -v app
 The running service gets only `ConnectionStrings__Filters` (the worker login); `migrate` alone gets
 `ConnectionStrings__FiltersOwner`. If the analytics schema is migrated into the same database later, run
 `create-logins.sql` again: it grants `filters_contacts` to `analytics_admin` once that role exists. Data from the old SQL
-Server table is copied once by `tools/filter-store-transfer` (dry run by default; see its README) at the cutover.
+Server table is loaded once at the cutover from a CSV export of the whole table (owner's decision, 2026-12-18):
+
+```bash
+PSQL="docker compose -f deploy/filter-service/docker-compose.yml exec -T postgres psql -U postgres -d orange5" \
+  deploy/filter-service/postgres/load-stores.sh export.csv      # one transaction; REPLACE=1 loads over existing rows
+```
+
+It matches columns by header name, keeps one record per store (the one the old code picked) and prints only counts. The
+export holds store tokens and WebDAV passwords: keep it off git and delete it after the load. `tools/filter-store-transfer`
+does the same straight from SQL Server, if a direct connection is ever easier.
 
 If FilterApp or the analytics console run on another host, set `PG_BIND` to the private address, allow only those hosts in
 `pg_hba.conf`, and turn on TLS (`ssl=on` and `SSL Mode=Require` in their connection strings).
@@ -66,7 +75,7 @@ FILTER_PORT=8080 docker compose -f deploy/filter-service/docker-compose.yml up -
 curl -fs http://localhost:8080/health/ready          # "ready" includes a check that filters.store is reachable
 ```
 
-0. Copy the store records once: `tools/filter-store-transfer` (dry run, then `--apply`). From then on the old service
+0. Load the store records once: `load-stores.sh` with a fresh CSV export of the table. From then on the old service
    and FilterApp must not write store records to SQL Server: switch FilterApp to PostgreSQL (`ConnectionStrings:Filters`)
    in the same window.
 1. Start it with `Orange5FilterAPI` empty and check one store by hand (`RunFilter/<store>`, then `StatusFilter/<store>`).
